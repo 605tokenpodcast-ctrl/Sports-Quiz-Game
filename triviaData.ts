@@ -31,6 +31,7 @@ import {
   QuestionClue,
   TriviaCategory,
   categoryFamily,
+  isNameSuffix,
 } from './triviaEngine';
 import {seededRandom} from './utils/episode';
 
@@ -459,7 +460,7 @@ export function checkTypedAnswer(input: string, clue: QuestionClue, threshold = 
   // "23-16" and "Round 3" is not "Round 2", even though the spelling is one character off.
   const numbersIn = (s: string) => (normalizeSpoken(s).match(/\d+/g) || []).join(' ');
   const correctNumbers = numbersIn(clue.correctAnswer);
-  if (correctNumbers) return numbersIn(input) === correctNumbers;
+  if (correctNumbers) return numbersIn(input) === correctNumbers && !hasUnrelatedWords(input, clue.correctAnswer);
 
   const correctWords = new Set(correctClean.split(' '));
   for (const alias of clue.aliases) {
@@ -486,6 +487,22 @@ export function checkTypedAnswer(input: string, clue: QuestionClue, threshold = 
   }
 
   return false;
+}
+
+// Words a player may say around a number answer without it counting against them ("I guess 7").
+const NUMBER_ANSWER_FILLER = new Set(['round', 'guess', 'maybe', 'pick', 'answer', 'it', 'was', 'be', 'would', 'like', 'er', 'hmm', 'okay', 'ok', 'yeah', 'final', 'score']);
+
+/**
+ * For answers with a number in them ("Round 7", "23-16", "Super Bowl 50"): the digits must match,
+ * and so must the words around them. "pizza 7" is not "Round 7". A word close to one of the
+ * answer's own words ("rnd", "bowel") still passes, so small slips don't cost a clue.
+ */
+function hasUnrelatedWords(input: string, correct: string): boolean {
+  const wordsOf = (s: string) => normalizeSpoken(s).split(' ').filter((w) => w && !/^\d+$/.test(w));
+  const known = [...new Set([...wordsOf(correct), ...correct.toLowerCase().split(/[^a-z]+/).filter(Boolean)])];
+  return wordsOf(input).some(
+    (w) => !NUMBER_ANSWER_FILLER.has(w) && !known.includes(w) && !known.some((k) => k.length >= 3 && w.length >= 3 && calculateSimilarity(w, k) >= 0.6)
+  );
 }
 
 function calculateSimilarity(s1: string, s2: string): number {
@@ -562,10 +579,13 @@ function spokenScore(heard: string, option: string): number {
   // Numeric options ("13", "Round 6", "29-13") must match their digits exactly.
   if (/^[\d\s]+$/.test(o)) return h.split(' ').join(' ') === o || h.replace(/\s/g, '') === o.replace(/\s/g, '') ? 1 : 0;
   const hTokens = new Set(h.split(' '));
-  const oTokens = o.split(' ').filter((t) => t.length >= 3);
+  // "Jr." and "III" aren't said: leave them out of what has to be heard, and out of the last name.
+  const oWords = o.split(' ');
+  while (oWords.length > 2 && isNameSuffix(oWords[oWords.length - 1])) oWords.pop();
+  const oTokens = oWords.filter((t) => t.length >= 3);
   const tokenHits = oTokens.length ? oTokens.filter((t) => hTokens.has(t)).length / oTokens.length : 0;
   // Saying only a last name or a nickname ("Mahomes", "Chiefs") counts as a strong match.
-  const lastWord = o.split(' ').pop() || '';
+  const lastWord = oWords[oWords.length - 1] || '';
   const lastHit = lastWord.length >= 3 && hTokens.has(lastWord) ? 0.85 : 0;
   return Math.max(calculateSimilarity(h, o), tokenHits, lastHit);
 }

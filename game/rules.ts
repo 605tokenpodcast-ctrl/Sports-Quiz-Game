@@ -1,6 +1,6 @@
 // Game rules as plain functions: timers, scoring, wagers and how a clue moves from phase to
 // phase. Nothing here touches React, sound or the network, so it can be tested on its own.
-import {checkTypedAnswer, type QuestionClue} from '../triviaData';
+import {checkTypedAnswer, isSameChoice, type QuestionClue} from '../triviaData';
 import type {ActiveClueState, AIDifficulty, Contestant, ContestantId, Countdown} from './types';
 
 // Seconds for each step of a clue.
@@ -171,9 +171,15 @@ export function readingSeconds(text: string, minimum: number, rate = 1.2): numbe
 
 // --- Answers ----------------------------------------------------------------------------
 
+/**
+ * Whether a tapped multiple-choice option is the right one. Options are shown without
+ * parentheses ("Tom Brady", not "Tom Brady (GOAT)"), so the comparison ignores them too.
+ */
+export const isRightChoice = (option: string, clue: QuestionClue): boolean => isSameChoice(option, clue.correctAnswer);
+
 /** Multiple choice needs the exact option; typed answers get the usual spelling tolerance. */
 export function isFinalAnswerRight(input: string, clue: QuestionClue, options: string[], threshold: number): boolean {
-  if (options.length) return input.trim().toLowerCase() === clue.correctAnswer.trim().toLowerCase();
+  if (options.length) return isRightChoice(input, clue);
   return checkTypedAnswer(input, clue, threshold);
 }
 
