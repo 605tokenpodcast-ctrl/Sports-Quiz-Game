@@ -29,12 +29,16 @@ import {
 } from '../triviaData';
 import {aiPicks, clearSavedPicks, loadSavedPicks, pickemPayouts, PICKEM_BONUS, savePicks, type PickemPayout, type SavedPicks} from '../utils/pickem';
 import {useWakeLock} from '../utils/wakeLock';
+import {readSetting, SETTING_KEYS, writeOnOff, writeSetting} from '../utils/deviceSettings';
+import {newRoomCode, normalizeRoomCode} from '../utils/roomCode';
+import {categoryIntroLines, finalRevealLine, partsText, spokenClue, spokenFinal} from './narration';
+import {draftDailyDoubles, needsDraft, openColumns, startDraft, strikeColumn} from './draft';
 import {newEpisodeCode, normalizeEpisodeCode, episodeLength, seededRandom} from '../utils/episode';
 import {P2PConnectionManager, P2PMessage} from '../utils/p2pSync';
 import {exportHistory, mergeHistory} from '../utils/questionHistory';
 import {rememberStumper, showNotesMarkdown, stumperOf, stumperOfTheWeek, type LoggedClue} from '../utils/showNotes';
 import {isReactionEmoji, reactionGate, REACTION_SHOW_MS, type Reaction, type ReactionEmoji} from '../utils/reactions';
-import {clearSavedGame, loadSavedGame, saveGame, type SavedGame} from '../utils/savedGame';
+import {clearSavedGame, loadSavedGame, makeSavedGame, saveGame, savedDraftKeep, type SavedGame} from '../utils/savedGame';
 import {
   answerLine,
   streakLine,
@@ -92,6 +96,7 @@ import {
   defaultDailyDoubleWager,
   frozenCountdown,
   isFinalAnswerRight,
+  isRightChoice,
   maxFinalWager,
   pauseCountdown,
   playsFinal,
@@ -126,35 +131,8 @@ import {
 } from '../utils/leaderboard';
 import {BGM_TRIVIA, BGM_FINAL} from '../ui/shared';
 
-// What is read aloud when a clue opens.
-// The intro is read with a little more energy than the clue itself.
-/** What the host voice says as a player's Final Showdown result is revealed. */
-export const finalRevealLine = (c: Contestant) =>
-  `${c.name} wrote ${c.finalAnswer && c.finalAnswer !== '(No Answer)' ? c.finalAnswer : 'nothing'}. ${
-    c.finalCorrect ? "That's right!" : 'Sorry, no.'
-  } The wager: ${c.wager.toLocaleString('en-US')} dollars, for a total of ${c.score.toLocaleString('en-US')}.`;
-
-/** What the host voice says for each column in a round's category reveal (the first line opens the round). */
-export const categoryIntroLines = (round: RoundType, board: {title: string; description?: string}[]): string[] =>
-  board.map((cat, i) => {
-    const opener =
-      i > 0 ? '' : round === 'ROUND_1' ? "Here are today's categories. " : 'Round 2, where the values double! Your categories. ';
-    const about = cat.description ? ` ${cat.description}` : '';
-    return `${opener}${cat.title}.${about}`;
-  });
-
 /** Where the host's chosen AI level is remembered. */
-const AI_LEVEL_KEY = 'quiz_ai_difficulty';
-
-const spokenClue = (clue: QuestionClue, text = clue.clue): SpeechPart[] => [
-  {text: `${clue.category}, for ${spokenMoney(clue.value)}!`, hype: true},
-  text,
-];
-const spokenFinal = (clue: QuestionClue): SpeechPart[] => [
-  {text: `Final Showdown! The category: ${clue.category}.`, hype: true},
-  clue.clue,
-];
-const partsText = (parts: SpeechPart[]) => parts.map((p) => (typeof p === 'string' ? p : p.text)).join(' ');
+const AI_LEVEL_KEY = SETTING_KEYS.aiLevel;
 
 // The game this device was hosting before a reload, looked up once. A link for a different
 // room, or a phone or stream screen link, starts clean.
@@ -168,7 +146,7 @@ function savedGameAtLoad(): SavedGame | null {
   if (params.get('role') || hashParams.get('role')) return null;
   const saved = loadSavedGame();
   const room = params.get('room') || hashParams.get('room');
-  if (saved && room && room.toUpperCase().trim() !== saved.roomCode) return null;
+  if (saved && room && normalizeRoomCode(room) !== saved.roomCode) return null;
   foundSavedGame = saved;
   return saved;
 }
@@ -189,15 +167,15 @@ export function useGameController() {
   });
 
   const [roomCode, setRoomCode] = useState<string>(() => {
-    if (typeof window === 'undefined') return 'SPORT-7892';
+    if (typeof window === 'undefined') return 'SPORT-SERVER00';
     const params = new URLSearchParams(window.location.search);
     const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
     const codeParam = params.get('room') || hashParams.get('room');
-    if (codeParam) return codeParam.toUpperCase().trim();
+    if (codeParam) return normalizeRoomCode(codeParam);
     // Reopen the room a reloaded host was running, so its phones find it again.
     const saved = savedGameAtLoad();
     if (saved) return saved.roomCode;
-    return `SPORT-${Math.floor(1000 + Math.random() * 9000)}`;
+    return newRoomCode();
   });
 
   const [joinInputCode, setJoinInputCode] = useState('');
@@ -250,19 +228,11 @@ export function useGameController() {
   // Game setup options
   // The AI level is remembered on this device, so the show's usual level is picked every time.
   const [difficulty, setDifficulty] = useState<AIDifficulty>(() => {
-    try {
-      const saved = localStorage.getItem(AI_LEVEL_KEY);
-      return saved === 'EASY' || saved === 'MEDIUM' || saved === 'HARD' || saved === 'EXPERT' ? saved : 'MEDIUM';
-    } catch {
-      return 'MEDIUM';
-    }
+    const saved = readSetting(AI_LEVEL_KEY);
+    return saved === 'EASY' || saved === 'MEDIUM' || saved === 'HARD' || saved === 'EXPERT' ? saved : 'MEDIUM';
   });
   useEffect(() => {
-    try {
-      localStorage.setItem(AI_LEVEL_KEY, difficulty);
-    } catch {
-      // storage blocked: the level just isn't remembered
-    }
+    writeSetting(AI_LEVEL_KEY, difficulty);
   }, [difficulty]);
   const [answerMode, setAnswerMode] = useState<AnswerMode>('STANDARD');
   // Full: 6 categories x 5 clues per round. Short: 5 categories x 3 clues per round.
@@ -286,67 +256,35 @@ export function useGameController() {
   const [isTwoPlayerMode, setIsTwoPlayerMode] = useState(false);
   // Whether this host device also plays as Player 1. Off, it only hosts (a laptop on the
   // stream) and all three players are on phones, with the first phone to join as P1.
-  const [hostPlays, setHostPlaysState] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem('host_plays') !== 'false';
-    } catch {
-      return true;
-    }
-  });
+  const [hostPlays, setHostPlaysState] = useState<boolean>(() => readSetting(SETTING_KEYS.hostPlays) !== 'false');
   const hostPlaysRef = useRef(hostPlays);
   hostPlaysRef.current = hostPlays;
   const readAloudRef = useRef(false);
   // Read each clue aloud. The buzzers wait until it has been read. The stream screen does the
   // reading when one is connected, otherwise the host device does.
-  const [readAloud, setReadAloudState] = useState(() => {
-    try {
-      return isSpeechSupported && localStorage.getItem('read_aloud') === 'on';
-    } catch {
-      return false;
-    }
-  });
+  const [readAloud, setReadAloudState] = useState(() => isSpeechSupported && readSetting(SETTING_KEYS.readAloud) === 'on');
   readAloudRef.current = readAloud;
   const setReadAloud = useCallback((on: boolean) => {
     setReadAloudState(on);
     if (on) unlockSpeech();
-    try {
-      localStorage.setItem('read_aloud', on ? 'on' : 'off');
-    } catch {
-      // Private browsing: the setting just isn't remembered.
-    }
+    writeOnOff(SETTING_KEYS.readAloud, on);
   }, []);
 
   // Football scoring: pick-six (1.5x for a right answer after someone else's miss) and go for two
   // (a harder follow-up after a right answer on a top-dollar tile). On unless the host turns it off.
-  const [footballRules, setFootballRulesState] = useState(() => {
-    try {
-      return localStorage.getItem('football_rules') !== 'off';
-    } catch {
-      return true;
-    }
-  });
+  const [footballRules, setFootballRulesState] = useState(() => readSetting(SETTING_KEYS.footballRules) !== 'off');
   const footballRulesRef = useRef(footballRules);
   footballRulesRef.current = footballRules;
   const setFootballRules = useCallback((on: boolean) => {
     setFootballRulesState(on);
-    try {
-      localStorage.setItem('football_rules', on ? 'on' : 'off');
-    } catch {}
+    writeOnOff(SETTING_KEYS.footballRules, on);
   }, []);
   // Category draft: each round deals a few extra columns and the players take turns striking
   // them until a normal board is left. Off unless the host turns it on.
-  const [categoryDraft, setCategoryDraftState] = useState(() => {
-    try {
-      return localStorage.getItem('category_draft') === 'on';
-    } catch {
-      return false;
-    }
-  });
+  const [categoryDraft, setCategoryDraftState] = useState(() => readSetting(SETTING_KEYS.categoryDraft) === 'on');
   const setCategoryDraft = useCallback((on: boolean) => {
     setCategoryDraftState(on);
-    try {
-      localStorage.setItem('category_draft', on ? 'on' : 'off');
-    } catch {}
+    writeOnOff(SETTING_KEYS.categoryDraft, on);
   }, []);
   const [draft, setDraft] = useState<CategoryDraftState | null>(null);
   const draftRef = useRef(draft);
@@ -794,8 +732,7 @@ export function useGameController() {
 
   // Generate a fresh unique room code
   const generateRoomCode = useCallback(() => {
-    const num = Math.floor(1000 + Math.random() * 9000);
-    const code = `SPORT-${num}`;
+    const code = newRoomCode();
     setRoomCode(code);
     showToast(`New Room Code: ${code}`);
     return code;
@@ -1135,6 +1072,8 @@ export function useGameController() {
     setFinalOptions(g.currentRound === 'FINAL_SHOWDOWN' && g.finalClue ? generateOptions(g.finalClue, g.answerMode) : []);
     introducedRoundsRef.current = new Set(g.introducedRounds);
     setCategoryIntro(null);
+    // A board saved before its draft ran still has its extra columns: the draft starts over.
+    draftKeepRef.current = savedDraftKeep(g);
     setDraft(null);
     pendingFinalRef.current = null;
     setFinalReveal(null);
@@ -1392,7 +1331,7 @@ export function useGameController() {
     }
     const isCorrect = isOpenAnswerMode(answerMode)
       ? checkTypedAnswer(answer, current.clue, threshold)
-      : answer.trim().toLowerCase() === current.clue.correctAnswer.trim().toLowerCase();
+      : isRightChoice(answer, current.clue);
     applyAnswer(answeringId, isCorrect, {kind: 'player', answer, byVoice: spokenGuesses !== undefined});
   };
 
@@ -1968,7 +1907,7 @@ export function useGameController() {
     if (deviceRole !== 'HOST' || gameState.status !== 'PLAYING' || !readAloud || !currentBoard.length) return;
     if (currentRound !== 'ROUND_1' && currentRound !== 'CHAMPIONSHIP') return;
     if (introducedRoundsRef.current.has(currentRound) || activeClue || draft) return;
-    if (draftKeepRef.current && currentBoard.length > draftKeepRef.current) return;
+    if (needsDraft(currentBoard.length, draftKeepRef.current)) return;
     introducedRoundsRef.current.add(currentRound);
     setCategoryIntro({round: currentRound, shown: 0});
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1980,9 +1919,8 @@ export function useGameController() {
     if (deviceRole !== 'HOST' || gameState.status !== 'PLAYING' || draft || activeClue) return;
     if (currentRound !== 'ROUND_1' && currentRound !== 'CHAMPIONSHIP') return;
     const keep = draftKeepRef.current;
-    if (!keep || currentBoard.length <= keep) return;
-    const order = [...activeContestantsList].sort((a, b) => contestants[a].score - contestants[b].score);
-    const next = {round: currentRound, struck: [], strikes: currentBoard.length - keep, order, turn: 0};
+    if (!needsDraft(currentBoard.length, keep)) return;
+    const next = startDraft(currentRound, currentBoard.length, keep, activeContestantsList, contestants);
     draftRef.current = next;
     setDraft(next);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1995,20 +1933,18 @@ export function useGameController() {
     }
     if (deviceRole !== 'HOST') return;
     const d = draftRef.current;
-    if (!d || draftTurn(d) !== seat || d.struck.includes(categoryId) || categoryId === 'nfl_custom_column') return;
+    if (!d) return;
     const board = d.round === 'ROUND_1' ? round1Board : round2Board;
-    if (!board.some((c) => c.id === categoryId)) return;
+    const result = strikeColumn(d, categoryId, board, seat);
+    if (result.kind === 'ignored') return;
     gameAudio.playErrorBuzz();
-    const struck = [...d.struck, categoryId];
-    if (struck.length < d.strikes) {
-      const next = {...d, struck, turn: d.turn + 1};
-      draftRef.current = next;
-      setDraft(next);
+    if (result.kind === 'next') {
+      draftRef.current = result.draft;
+      setDraft(result.draft);
       return;
     }
-    const kept = board.filter((c) => !struck.includes(c.id)).map((c) => ({...c, clues: c.clues.map((q) => ({...q, isBonusWager: false}))}));
-    placeDailyDoubles(kept, d.round === 'ROUND_1' ? 1 : gameLength === 'FULL' ? 2 : 1, Math.random);
-    (d.round === 'ROUND_1' ? setRound1Board : setRound2Board)(kept);
+    placeDailyDoubles(result.kept, draftDailyDoubles(d.round, gameLength === 'FULL'), Math.random);
+    (d.round === 'ROUND_1' ? setRound1Board : setRound2Board)(result.kept);
     draftRef.current = null;
     setDraft(null);
     gameAudio.playConfirmSelect();
@@ -2025,7 +1961,7 @@ export function useGameController() {
       const d = draftRef.current;
       if (!d || d.turn !== draft.turn) return;
       const board = d.round === 'ROUND_1' ? round1Board : round2Board;
-      const open = board.filter((c) => !d.struck.includes(c.id) && c.id !== 'nfl_custom_column');
+      const open = openColumns(d, board);
       if (open.length) strikeDraftColumnRef.current(open[Math.floor(Math.random() * open.length)].id, who);
     }, isHumanSeat(who) ? DRAFT_TURN_MS : 1800);
     return () => clearTimeout(timer);
@@ -2197,7 +2133,7 @@ export function useGameController() {
       const clue = activeClue.clue;
       // A wrong AI answer is one of the choices everyone else can see.
       const wrongChoices = activeClue.options.length
-        ? activeClue.options.filter((o) => o !== clue.correctAnswer)
+        ? activeClue.options.filter((o) => !isRightChoice(o, clue))
         : clue.distractors;
       const answer = isCorrect
         ? clue.correctAnswer
@@ -2405,9 +2341,7 @@ export function useGameController() {
     if (currentRound === 'RESULTS' || (currentRound === 'FINAL_SHOWDOWN' && finalShowdownPhase !== 'WAGER')) return;
     const phoneSeats: Partial<Record<RemoteSeat, string>> = {...awaySeats};
     for (const seat of Object.values(remoteSeats) as RemoteSeat[]) phoneSeats[seat] = contestants[seat].name;
-    const game: SavedGame = {
-      version: 1,
-      savedAt: Date.now(),
+    const game = makeSavedGame({
       roomCode,
       currentRound,
       round1Board,
@@ -2428,7 +2362,8 @@ export function useGameController() {
       introducedRounds: [...introducedRoundsRef.current],
       phoneSeats,
       seatDevices: seatDevicesRef.current,
-    };
+      draftKeep: draftKeepRef.current,
+    });
     saveGame(game);
     setSavedGame(game);
   }, [
@@ -2553,7 +2488,7 @@ export function useGameController() {
     const isRight = (input: string) => isFinalAnswerRight(input, finalClue, finalOptions, threshold);
     // A wrong AI answer is one of the choices everyone else saw.
     const wrongChoices = finalOptions.length
-      ? finalOptions.filter((o) => o !== finalClue.correctAnswer)
+      ? finalOptions.filter((o) => !isRightChoice(o, finalClue))
       : finalClue.distractors;
     const aiAnswer = (correct: boolean, pick: number) =>
       correct ? finalClue.correctAnswer : wrongChoices[pick] || wrongChoices[0] || '(No Answer)';

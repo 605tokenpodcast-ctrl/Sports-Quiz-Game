@@ -3,6 +3,7 @@ import {RotateCw, Users, Share2, Copy, Smartphone, QrCode, ExternalLink, Gamepad
 import {gameAudio, MenuOverlay} from '../utils/helper';
 import {QRCodeView} from '../ui/shared';
 import {useGame} from '../game/GameContext';
+import {normalizeRoomCode} from '../utils/roomCode';
 
 export default function InviteModal() {
   const {
@@ -251,19 +252,19 @@ export default function InviteModal() {
               <div className="flex flex-col gap-3 text-xs sm:text-sm text-slate-300">
                 <div className="bg-slate-950 p-4 rounded-xl border border-emerald-500/40 flex flex-col gap-3">
                   <div className="text-xs font-bold text-emerald-300 uppercase">
-                    Enter Friend's 4-6 Digit Room Code
+                    Enter Friend's Room Code
                   </div>
                   <div className="flex gap-2">
                     <input
                       type="text"
-                      placeholder="e.g. SPORT-1234"
+                      placeholder="e.g. SPORT-K7QX2M9D"
                       value={joinInputCode}
                       onChange={(e) => setJoinInputCode(e.target.value.toUpperCase())}
                       className="flex-1 bg-slate-900 border-2 border-emerald-400 px-3 py-2 text-white font-black text-center rounded-lg text-base uppercase tracking-widest"
                     />
                     <button
                       onClick={() => {
-                        const sanitized = joinInputCode.trim();
+                        const sanitized = normalizeRoomCode(joinInputCode);
                         if (sanitized) {
                           setRoomCode(sanitized);
                           setDeviceRole('CLIENT');
