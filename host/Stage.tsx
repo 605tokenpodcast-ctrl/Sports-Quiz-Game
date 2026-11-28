@@ -198,6 +198,7 @@ export default function Stage() {
                       <div className="flex items-center gap-2">
                         <span className="text-base font-bold text-amber-400">$</span>
                         <input
+                          aria-label="Player 1 Final Showdown wager in dollars"
                           type="number"
                           min={0}
                           max={maxFinalWager(contestants.player.score)}
@@ -246,6 +247,7 @@ export default function Stage() {
                         <div className="flex items-center gap-2">
                           <span className="text-base font-bold text-amber-400">$</span>
                           <input
+                            aria-label="Player 2 Final Showdown wager in dollars"
                             type="number"
                             min={0}
                             max={maxFinalWager(contestants.player2.score)}
@@ -326,6 +328,7 @@ export default function Stage() {
                       </>
                     ) : (
                     <input
+                      aria-label="Your final answer"
                       type="text"
                       placeholder={(isTwoPlayerMode || isClientConnected) ? `${playerName} (P1): Type final answer...` : 'Type your final answer here...'}
                       value={finalPlayerInput}
@@ -349,6 +352,7 @@ export default function Stage() {
                       </>
                     ) : (
                       <input
+                        aria-label="Player 2 final answer"
                         type="text"
                         placeholder="Player 2: Type final answer..."
                         value={finalPlayer2Input}
