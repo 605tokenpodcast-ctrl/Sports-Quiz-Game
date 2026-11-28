@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "tsc --noEmit -p . && npm run -s test:typed && npm run -s test:voice && npm run -s test:rules && npm run -s test:length && npm run -s test:leaderboard && npm run -s test:speech && npm run -s test:options && npm run -s test:bank && npm run -s test:season && npm run -s test:ice && npm run -s test:choices && npm run -s test:episode && npm run -s test:history && npm run -s test:variety && npm run -s test:custom && npm run -s test:big-plays && npm run -s test:daily && npm run -s test:show-notes && npm run -s test:football && npm run -s test:pickem",
+    "test": "tsc --noEmit -p . && npm run -s test:typed && npm run -s test:voice && npm run -s test:rules && npm run -s test:length && npm run -s test:leaderboard && npm run -s test:speech && npm run -s test:options && npm run -s test:bank && npm run -s test:season && npm run -s test:ice && npm run -s test:choices && npm run -s test:episode && npm run -s test:history && npm run -s test:variety && npm run -s test:custom && npm run -s test:big-plays && npm run -s test:daily && npm run -s test:show-notes && npm run -s test:football && npm run -s test:pickem && npm run -s test:fixes",
     "dev": "vite",
     "build": "vite build",
     "questions": "tsx scripts/build-nfl-questions.ts",
@@ -38,7 +38,8 @@
     "test:daily": "tsx tests/daily-drive.ts",
     "test:show-notes": "tsx tests/show-notes.ts",
     "test:football": "tsx tests/football-scoring.ts",
-    "test:pickem": "tsx tests/pickem.ts"
+    "test:pickem": "tsx tests/pickem.ts",
+    "test:fixes": "tsx tests/review-fixes.ts"
   },
   "keywords": [],
   "author": "",
@@ -49,7 +50,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^4.7.0",
     "autoprefixer": "^10.6.2",
-    "csv-parse": "^5.6.0",
+    "csv-parse": "^7.0.3",
     "postcss": "^8.5.32",
     "tailwindcss": "^3.4.19",
     "tsx": "^4.23.15",
@@ -63,5 +64,5 @@
     "react-dom": "^19.3.1"
   },
   "type": "module",
-  "private": "true"
+  "private": true
 }
