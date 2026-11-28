@@ -30,7 +30,19 @@ export interface SavedGame {
   phoneSeats: Partial<Record<RemoteSeat, string>>;
   /** Which phone (by device id) sat in each seat. */
   seatDevices: Partial<Record<RemoteSeat, string>>;
+  /**
+   * How many columns a drafted round keeps (0 without the category draft). A board saved before its
+   * draft ran has more columns than this, and the draft starts again when the game is picked back up.
+   */
+  draftKeep?: number;
 }
+
+/** A saved game for these fields, stamped with the version and the time. */
+export const makeSavedGame = (fields: Omit<SavedGame, 'version' | 'savedAt'>, now = Date.now()): SavedGame => ({version: 1, savedAt: now, ...fields});
+
+/** The draft's column count to restore with a saved game (older saves have none). */
+export const savedDraftKeep = (g: Pick<SavedGame, 'draftKeep'>): number =>
+  typeof g.draftKeep === 'number' && Number.isInteger(g.draftKeep) && g.draftKeep > 0 ? g.draftKeep : 0;
 
 const KEY = 'sportsarena_saved_game';
 // A game left longer than this is not offered again.

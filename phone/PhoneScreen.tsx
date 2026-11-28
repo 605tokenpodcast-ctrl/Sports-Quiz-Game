@@ -195,7 +195,7 @@ export default function PhoneScreen() {
                   </p>
                 )}
 
-                <div className="text-xs font-bold text-amber-300">
+                <div role="status" aria-live="polite" className="text-xs font-bold text-amber-300">
                   {activeClue.feedbackText}
                 </div>
               </div>
@@ -236,6 +236,7 @@ export default function PhoneScreen() {
                         }
                         sendClientBuzz();
                       }}
+                      aria-label="Buzz in"
                       className="w-full min-h-[140px] rounded-3xl bg-gradient-to-tr from-amber-500 via-yellow-400 to-amber-400 text-slate-950 font-black text-2xl tracking-widest uppercase shadow-2xl border-4 border-white active:scale-90 transition-transform flex flex-col items-center justify-center gap-2 animate-pulse cursor-pointer">
                       <Zap className="w-12 h-12 fill-slate-950 text-slate-950" />
                       <span>TAP TO BUZZ IN!</span>
@@ -267,6 +268,7 @@ export default function PhoneScreen() {
                   <div className="flex items-center gap-2 w-full justify-center">
                     <span className="text-lg font-bold text-amber-400">$</span>
                     <input
+                      aria-label="Daily Double wager in dollars"
                       type="number"
                       inputMode="numeric"
                       min={5}
@@ -329,6 +331,7 @@ export default function PhoneScreen() {
                       {activeClue.options.map((opt, idx) => (
                         <button
                           key={`${opt}-${idx}`}
+                          aria-label={`Answer: ${opt}`}
                           onClick={() => {
                             p2pRef.current?.send({
                               type: 'CLIENT_ANSWER',
@@ -344,6 +347,7 @@ export default function PhoneScreen() {
                   ) : (
                     <div className="flex gap-2">
                       <input
+                        aria-label="Type your answer"
                         type="text"
                         placeholder="Type answer..."
                         value={clientTypedInput}
@@ -497,6 +501,7 @@ export default function PhoneScreen() {
                       <div className="flex justify-center items-center gap-2">
                         <span className="text-lg font-bold text-amber-400">$</span>
                         <input
+                          aria-label="Final Showdown wager in dollars"
                           type="number"
                           inputMode="numeric"
                           min={0}
@@ -545,6 +550,7 @@ export default function PhoneScreen() {
                         />
                       ) : (
                       <input
+                        aria-label="Final Showdown answer"
                         type="text"
                         placeholder="Type final answer..."
                         value={finalPlayer2Input}

@@ -162,6 +162,7 @@ export default function ClueCard() {
                       <span className="text-base font-bold text-amber-400">$</span>
                       <input
                         type="number"
+                        aria-label="Daily Double wager in dollars"
                         min={5}
                         max={maxDailyDoubleWager(roundMaxClue, contestants[activeClue.bonusSelectingPlayerId]?.score)}
                         step={50}
@@ -239,7 +240,7 @@ export default function ClueCard() {
             )}
 
             {/* FEEDBACK / STATUS TEXT */}
-            <div className="text-xs sm:text-sm font-bold text-amber-300 mb-3 short:mb-1 min-h-[20px] short:min-h-0">
+            <div role="status" aria-live="polite" className="text-xs sm:text-sm font-bold text-amber-300 mb-3 short:mb-1 min-h-[20px] short:min-h-0">
               {activeClue.feedbackText}
             </div>
 
@@ -254,6 +255,7 @@ export default function ClueCard() {
                 {hostPlays && !activeClue.buzzerLockout.player && (
                   <button
                     onClick={() => handleContestantBuzz('player')}
+                    aria-label="Buzz in now"
                     className="flex-1 min-h-[56px] py-3 px-4 rounded-xl font-black text-sm sm:text-base tracking-wider flex items-center justify-center gap-2 shadow-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 text-slate-950 hover:brightness-110 active:scale-95 border-2 border-white animate-pulse cursor-pointer">
                     <Zap className="w-5 h-5 fill-slate-950 text-slate-950" />
                     <span>BUZZ IN NOW! (SPACE / ENTER / TAP)</span>
@@ -263,6 +265,7 @@ export default function ClueCard() {
                 {isTwoPlayerMode && !isClientConnected && !activeClue.buzzerLockout.player2 && (
                   <button
                     onClick={() => handleContestantBuzz('player2')}
+                    aria-label="Player 2 buzz in"
                     className="flex-1 min-h-[56px] py-3 px-4 rounded-xl font-black text-sm sm:text-base tracking-wider flex items-center justify-center gap-2 shadow-xl bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-500 text-slate-950 hover:brightness-110 active:scale-95 border-2 border-white animate-pulse cursor-pointer">
                     <Zap className="w-5 h-5 fill-slate-950 text-slate-950" />
                     <span>P2 BUZZ (ENTER / L / TAP)</span>
@@ -276,6 +279,7 @@ export default function ClueCard() {
               <div className="w-full mb-2">
                 <button
                   onClick={() => handleContestantBuzz('player')}
+                  aria-label="Wait for the buzzer light before buzzing"
                   className="w-full min-h-[48px] py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm tracking-wider flex items-center justify-center gap-2 bg-slate-950/80 text-rose-300 border border-rose-700/80">
                   <Clock className="w-4 h-4 text-rose-400" />
                   <span>WAIT FOR HOST LIGHT BEFORE BUZZING</span>
@@ -321,6 +325,7 @@ export default function ClueCard() {
                           return (
                             <button
                               key={`${opt}-${idx}`}
+                              aria-label={`Answer ${letterLabel}: ${opt}`}
                               onClick={() => handleContestantSubmitAnswer(opt, activeClue.buzzedContestantId as 'player' | 'player2')}
                               className="min-h-[48px] sm:min-h-[52px] short:min-h-[40px] p-2.5 short:p-1.5 rounded-xl bg-gradient-to-b from-blue-900 to-blue-950 hover:from-blue-800 hover:to-blue-900 text-slate-100 hover:text-amber-300 border-2 border-blue-600 hover:border-amber-400 font-bold text-xs sm:text-sm transition-all active:scale-95 text-left shadow-md hover:shadow-amber-500/20 flex items-center gap-2 cursor-pointer leading-tight group">
                               <span className="w-6 h-6 rounded-lg bg-blue-950 border border-amber-400/80 group-hover:bg-amber-400 group-hover:text-slate-950 text-amber-300 font-black text-xs flex items-center justify-center shrink-0 shadow-inner">
@@ -337,6 +342,7 @@ export default function ClueCard() {
                       <div className="w-full flex gap-2">
                         <input
                           type="text"
+                          aria-label="Type your answer"
                           placeholder="Type player, team, or stat..."
                           value={activeClue.typedInput}
                           onChange={(e) =>

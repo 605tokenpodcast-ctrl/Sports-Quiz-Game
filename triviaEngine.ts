@@ -88,13 +88,23 @@ export function sanitizeQuestionClue(str: string): string {
  * Only for people: the last word of a school or stadium ("Florida" in Central Florida, "Stadium")
  * names something else.
  */
+const NAME_SUFFIX = /^(jr|sr|ii|iii|iv|v)\.?$/i;
+/** True for "Jr.", "Sr.", "II", "III", "IV" and "V" when they end a name. */
+export const isNameSuffix = (word: string) => NAME_SUFFIX.test(word);
+
 function lastNameAlias(answer: string): string {
   if (answerKind(answer) !== 'person') return '';
   const words = answer.toLowerCase().trim().split(/\s+/);
+  // "Odell Beckham Jr." goes by "Beckham": the ending doesn't count as the last name.
+  while (words.length > 2 && isNameSuffix(words[words.length - 1])) words.pop();
   const last = words[words.length - 1] || '';
-  if (words.length < 2 || /^(jr|sr|ii|iii|iv|v|st)\.?$/.test(last) || /^\d+$/.test(last)) return '';
+  if (words.length < 2 || isNameSuffix(last) || /^st\.?$/.test(last) || /^\d+$/.test(last)) return '';
   return last;
 }
+
+/** Two answer choices that read the same once parentheses, spacing and capitals are ignored (the way options are shown). */
+export const isSameChoice = (a: string, b: string): boolean =>
+  sanitizeAnswerChoice(a).toLowerCase() === sanitizeAnswerChoice(b).toLowerCase();
 
 export function normalizeAnswer(str: string): string {
   if (!str) return '';
@@ -313,7 +323,7 @@ export function generateSmartDistractors(
 }
 
 // ===========================================================================
-// CATEGORY DEFINITIONS & BUILDER ENGINE (100+ UNIQUE QUESTIONS PER CATEGORY)
+// CATEGORY DEFINITIONS & BUILDER ENGINE
 // ===========================================================================
 
 export interface CategorySpec {
@@ -338,9 +348,6 @@ import {freshestFirst, heldBackCount, isHeldBack, markShown, resetHistory, shown
 
 /** Questions the host flagged as bad, left out of games on this device (not for episode codes, which must match everywhere). */
 const flaggedHere = (): Set<string> => (gameRandomSource || typeof localStorage === 'undefined' ? new Set() : flaggedIds());
-
-// Import builder helper that creates deep 100+ cohorts per category
-import { BUILT_IN_NFL_SPECS } from './triviaBankData';
 
 // ===========================================================================
 // RUNTIME QUESTION BANKS (THE GAME IS NFL ONLY)
@@ -418,16 +425,15 @@ export function getActiveCategories(): TriviaCategory[] {
 }
 
 /**
- * Validates and compiles all categories, guaranteeing:
- * 1. Every single category contains at least 100 unique questions.
- * 2. Every question has a unique non-spoiling clue text and distinct correct answer.
- * 3. 8 options supported (1 correct + 7 smart distractors).
+ * Compiles every loaded column into categories. Clues with no usable answer are dropped, every
+ * clue gets its aliases and subjects, and each carries up to 7 wrong answers (8 options in all).
+ * Column sizes vary: small ones, such as Waiver Wire, simply come up less often on a board.
  */
 export function getAllCompiledCategories(): TriviaCategory[] {
   if (COMPILED_CACHE) return COMPILED_CACHE;
   const result: TriviaCategory[] = [];
 
-  for (const spec of [...BUILT_IN_NFL_SPECS, ...EXTERNAL_SPECS]) {
+  for (const spec of EXTERNAL_SPECS) {
     const clues: QuestionClue[] = [];
 
     // College answers are shown the way a host says them ("Boston College", "Miami of Ohio"),
@@ -495,6 +501,17 @@ function firstNameAliases(answer: string): string[] {
   return group && rest.length ? group.filter((n) => n !== first).map((n) => [n, ...rest].join(' ')) : [];
 }
 
+/**
+ * Who a name is, for telling whether two clues are about the same person: nicknames of a first
+ * name count as one ("Matt" and "Matthew" Stafford), but a suffix keeps father and son apart
+ * ("Patrick Surtain" is not "Pat Surtain II").
+ */
+export function personKey(name: string): string {
+  const [first = '', ...rest] = sanitizeAnswerChoice(name).trim().split(/\s+/);
+  const group = rest.length ? FIRST_NAME_GROUPS.find((g) => g.includes(first.toLowerCase())) : undefined;
+  return normalizeAnswer([group ? group[1] ?? group[0] : first, ...rest].join(' '));
+}
+
 // One franchise under the names it has gone by: "Las Vegas Raiders" counts for the Oakland Raiders.
 const FRANCHISE_NAMES: string[][] = [
   ['Oakland Raiders', 'Los Angeles Raiders', 'Las Vegas Raiders'],
@@ -503,12 +520,16 @@ const FRANCHISE_NAMES: string[][] = [
   ['Washington Redskins', 'Washington Football Team', 'Washington Commanders', 'Commanders'],
   ['St. Louis Cardinals', 'Phoenix Cardinals', 'Arizona Cardinals'],
   ['Baltimore Colts', 'Indianapolis Colts'],
-  ['Houston Oilers', 'Tennessee Oilers'],
+  ['Houston Oilers', 'Tennessee Oilers', 'Tennessee Titans'],
 ];
 
 function franchiseAliases(answer: string): string[] {
   const group = FRANCHISE_NAMES.find((g) => g.includes(answer));
-  return group ? group.filter((n) => n !== answer).map((n) => n.toLowerCase()) : [];
+  if (!group) return [];
+  const others = group.filter((n) => n !== answer);
+  // The nickname alone counts too: "Oilers" for the Titans, "Titans" for the Oilers.
+  const nicknames = others.filter((n) => n.includes(' ') && !/ Team$/.test(n)).map((n) => n.split(' ').pop()!);
+  return [...others, ...nicknames].map((n) => n.toLowerCase());
 }
 
 // Cities with more than one team: "New York" alone doesn't say Giants or Jets.
@@ -546,30 +567,30 @@ const VENUE_ANSWER = /\b(Stadium|Field|Dome|Superdome|Coliseum)$|\bField at /;
  * stadiums it names, and the Super Bowl it's about.
  */
 function tagSubjects(categories: TriviaCategory[]): void {
-  const people = new Map<string, string>(); // "Willie Roaf" -> "willieroaf"
+  // Who counts as a person, by identity: "Matt Stafford" and "Matthew Stafford" are one man.
+  const personKeys = new Set<string>();
   const venues = new Map<string, string>(); // "u.s. bank stadium" -> "usbankstadium"
+  const isPersonAnswer = (cat: TriviaCategory, answer: string) =>
+    answerKind(answer) === 'person' && !cat.id.startsWith('nfl_colleges_'); // a school can look like a name ("Notre Dame")
   for (const cat of categories) {
     for (const q of cat.clues) {
-      const kind = answerKind(q.correctAnswer);
-      // A school can look like a name ("Notre Dame", "North Carolina"), and it isn't a person.
-      if (kind === 'person' && !cat.id.startsWith('nfl_colleges_')) people.set(q.correctAnswer, normalizeAnswer(q.correctAnswer));
-      else if (kind === 'other' && VENUE_ANSWER.test(q.correctAnswer)) venues.set(q.correctAnswer.toLowerCase(), normalizeAnswer(q.correctAnswer));
+      if (isPersonAnswer(cat, q.correctAnswer)) personKeys.add(personKey(q.correctAnswer));
+      else if (answerKind(q.correctAnswer) === 'other' && VENUE_ANSWER.test(q.correctAnswer)) venues.set(q.correctAnswer.toLowerCase(), normalizeAnswer(q.correctAnswer));
     }
   }
-  const personNames = new Set(people.values());
   // Runs of 2 to 4 capitalized words, the shape of a name ("Patrick Mahomes", "Kenneth Walker III").
   const nameRun = /[A-Z][A-Za-z.'\-]+(?: [A-Z][A-Za-z.'\-]+){1,3}/g;
   for (const cat of categories) {
     for (const q of cat.clues) {
       const found = new Set<string>();
-      if (people.has(q.correctAnswer)) found.add(people.get(q.correctAnswer)!);
+      if (isPersonAnswer(cat, q.correctAnswer)) found.add(personKey(q.correctAnswer));
       for (const run of q.clue.match(nameRun) ?? []) {
         const words = run.split(' ');
         // Try every 2 to 4 word stretch, since a run can include words before the name ("Georgia quarterback Matthew Stafford" has none, "Kansas City Chiefs Patrick Mahomes" does).
         for (let i = 0; i < words.length; i++) {
           for (let j = i + 2; j <= Math.min(words.length, i + 4); j++) {
-            const norm = people.get(words.slice(i, j).join(' '));
-            if (norm) found.add(norm);
+            const key = personKey(words.slice(i, j).join(' '));
+            if (personKeys.has(key)) found.add(key);
           }
         }
       }
@@ -580,7 +601,7 @@ function tagSubjects(categories: TriviaCategory[]): void {
       for (const m of q.clue.matchAll(/\bSuper Bowl ([IVXLC]+)\b/g)) found.add(`superbowl${m[1].toLowerCase()}`);
       if (/^Super Bowl [IVXLC]+$/.test(q.correctAnswer)) found.add(`superbowl${q.correctAnswer.slice(11).toLowerCase()}`);
       q.subjects = [...found];
-      q.people = q.subjects.filter((s) => personNames.has(s));
+      q.people = q.subjects.filter((s) => personKeys.has(s));
     }
   }
 }

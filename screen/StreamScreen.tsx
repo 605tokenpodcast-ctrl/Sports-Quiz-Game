@@ -11,6 +11,7 @@ import {unlockSpeech, isSpeechSupported} from '../utils/speech';
 import {QRCodeView, SeasonTable} from '../ui/shared';
 import type {ContestantId} from '../game/types';
 import {isOnFire, shownClueText, currentWorth, hintCount} from '../game/rules';
+import {isSameChoice} from '../triviaData';
 import {useGame} from '../game/GameContext';
 import ReactionFloat from '../ui/ReactionFloat';
 
@@ -392,7 +393,7 @@ function ClueOverlay() {
         {!hidden && activeClue.options.length > 0 && (
           <div className={`grid gap-3 ${activeClue.options.length > 4 ? 'grid-cols-4' : 'grid-cols-2'}`}>
             {activeClue.options.map((opt, i) => {
-              const right = revealed && opt === clue.correctAnswer;
+              const right = revealed && isSameChoice(opt, clue.correctAnswer);
               const picked = opt === activeClue.selectedOption;
               return (
                 <div
