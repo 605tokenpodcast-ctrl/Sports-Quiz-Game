@@ -354,6 +354,14 @@ function add(
 }
 
 /** "the Georgia Dome", "the Rose Bowl", but "Raymond James Stadium". */
+// Stadium names the nflverse game rows still give after a rename, with the season the new name started.
+const STADIUM_RENAMES: {old: string; from: number; name: string}[] = [{old: 'New Era Field', from: 2021, name: 'Highmark Stadium'}];
+/** The stadium's name in the season the game was played. */
+function stadiumIn(name: string, season: number): string {
+  const r = STADIUM_RENAMES.find((x) => x.old === name && season >= x.from);
+  return r ? r.name : name;
+}
+
 function theStadium(name: string): string {
   return /(Dome|Superdome|Metrodome|Bowl|Coliseum)$/.test(name) && !/^The /.test(name) ? `the ${name}` : name;
 }
@@ -2072,7 +2080,7 @@ async function main() {
     if (qb && (big || t <= 5)) {
       const qbs = [...new Set(regGames.filter((x) => num(x.season) === s).flatMap((x) => [x.home_qb_name, x.away_qb_name]).filter(Boolean))];
       add(coldCat, `coldqb_${g.game_id}`,
-        `He was the winning quarterback in ${when}, played in ${coldAdj} cold${g.stadium ? ` at ${theStadium(g.stadium)}` : ''}: ${nickname(winner)} ${hi}, ${nickname(loser)} ${lo}.`, qb,
+        `He was the winning quarterback in ${when}, played in ${coldAdj} cold${g.stadium ? ` at ${theStadium(stadiumIn(g.stadium, s))}` : ''}: ${nickname(winner)} ${hi}, ${nickname(loser)} ${lo}.`, qb,
         pickDistractors(qb, [], qbs.filter((q) => q !== g[`${l}_qb_name`]), `coldq${g.game_id}`), ageDifficulty(s, currentSeason, big ? 2 : 3), nameAliases(qb));
     }
   }

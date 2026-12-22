@@ -1,5 +1,5 @@
 // The start screen: game settings and the button to start.
-import {ClipboardCheck, Play, HelpCircle, Trophy, Users, Shield, User, Smartphone, Edit3, Megaphone} from 'lucide-react';
+import {ClipboardCheck, Play, HelpCircle, Trophy, Users, Shield, User, Smartphone, Edit3, Megaphone, Settings2} from 'lucide-react';
 import {gameAudio, MenuOverlay} from '../utils/helper';
 import {AIDifficulty, AnswerMode, RemoteSeat, seatLabel} from '../game/types';
 import {isVoiceSupported} from '../utils/VoiceAnswerButton';
@@ -12,6 +12,7 @@ import CustomColumn from './CustomColumn';
 import PreShowCheck from './PreShowCheck';
 import DailyDrive from './DailyDrive';
 import {useState} from 'react';
+import {readSetting, writeSetting, SETTING_KEYS} from '../utils/deviceSettings';
 
 export default function StartMenu() {
   const {
@@ -61,6 +62,8 @@ export default function StartMenu() {
     discardSavedGame,
   } = useGame();
   const [preShowOpen, setPreShowOpen] = useState(false);
+  // First time on this device: the settings are open. After a game, Quick Play keeps them folded away.
+  const [settingsOpen, setSettingsOpen] = useState(() => readSetting(SETTING_KEYS.setupSeen) !== 'yes');
   // ?daily=1 (the link in a shared Daily Drive result) opens today's drive once the questions are in.
   const [dailyOpen, setDailyOpen] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('daily') === '1');
   const seatedPhones = Object.keys(remoteSeats).length;
@@ -138,20 +141,6 @@ export default function StartMenu() {
               </button>
             </div>
 
-            {/* Zero-Repeat Protection Badge */}
-            <div className="w-full mb-3 px-3 py-1.5 bg-emerald-950/70 border border-emerald-700/80 rounded-xl text-[11px] text-emerald-300 flex items-center justify-between">
-              <div className="flex items-center gap-1.5 font-bold">
-                <Shield className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Question Freshness: On</span>
-              </div>
-              <span className="font-mono text-slate-200">
-                {Math.min(heldBackQuestionsCount, totalQuestionCount).toLocaleString()} / {totalQuestionCount.toLocaleString()} held back
-              </span>
-            </div>
-            <div className="w-full text-center text-[10px] text-emerald-400/90 font-medium mb-2">
-              Questions your group saw in the last 90 days are held back. Phones that join add what they've seen.
-            </div>
-
             {/* Game Mode: Solo vs Cross-Device vs Pass & Play */}
             <div className="w-full mb-3 text-left">
               <label className="text-[11px] font-bold text-amber-300 uppercase tracking-wider block mb-1">
@@ -222,6 +211,70 @@ export default function StartMenu() {
               </label>
             </div>
 
+            {/* Quick Play: the settings you used last time, one tap away. The rest is in Game settings. */}
+            <div className="w-full mb-2 text-[11px] text-slate-300 flex flex-wrap items-center justify-center gap-1" data-setup-summary>
+              {[
+                difficulty.charAt(0) + difficulty.slice(1).toLowerCase(),
+                gameLength === 'SHORT' ? 'Short game' : 'Full game',
+                ({STANDARD: '4-Choice', HARD: '8-Choice', EXPERT: 'Typed', VOICE: 'Mic Only'} as Record<AnswerMode, string>)[answerMode],
+                ...(footballRules ? ['Football scoring'] : []),
+                ...(categoryDraft ? ['Category draft'] : []),
+                ...(readAloud ? ['Read aloud'] : []),
+                ...(episodeCode ? [`Episode ${episodeCode}`] : []),
+              ].map((t) => (
+                <span key={t} className="px-2 py-0.5 rounded-full bg-slate-950/80 border border-slate-700 font-bold">
+                  {t}
+                </span>
+              ))}
+            </div>
+            {/* Start Button */}
+            <button
+              ref={startButtonRef}
+              autoFocus
+              onClick={() => {
+                writeSetting(SETTING_KEYS.setupSeen, 'yes');
+                startMatch();
+              }}
+              disabled={needsPhones || bankStatus !== 'ready'}
+              className="min-w-[48px] min-h-[48px] w-full py-3 rounded-full bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 text-slate-950 font-black text-base shadow-xl transition-transform active:scale-95 flex items-center justify-center gap-2 mb-3 disabled:opacity-50 disabled:cursor-wait">
+              <Play className="w-5 h-5 fill-slate-950" />
+              {bankStatus === 'loading'
+                ? 'LOADING QUESTIONS...'
+                : bankStatus === 'failed'
+                ? "QUESTIONS DIDN'T LOAD"
+                : needsPhones
+                ? `WAITING FOR PHONES (${seatedPhones}/2+)`
+                : 'ENTER THE ARENA'}
+            </button>
+            {bankStatus === 'failed' && (
+              <button onClick={loadBank} className="-mt-1 mb-3 text-sm font-black text-amber-300 underline underline-offset-2">
+                Check your connection, then tap to try again
+              </button>
+            )}
+
+            {/* Daily Drive: five questions a day, solo, the same for everyone */}
+            <button
+              onClick={() => {
+                gameAudio.playCrispClick();
+                setDailyOpen(true);
+              }}
+              disabled={bankStatus !== 'ready'}
+              className="w-full mb-3 min-h-[44px] flex items-center justify-center gap-2 rounded-xl border border-blue-500/70 bg-blue-950/60 text-sm font-black text-blue-100 hover:border-amber-400 disabled:opacity-50">
+              📅 Daily Drive <span className="text-[11px] font-normal text-blue-200">5 questions, same for everyone today</span>
+            </button>
+            {dailyOpen && bankStatus === 'ready' && <DailyDrive onClose={() => setDailyOpen(false)} />}
+
+            <button
+              onClick={() => {
+                gameAudio.playCrispClick();
+                setSettingsOpen((o) => !o);
+              }}
+              aria-expanded={settingsOpen}
+              className="w-full mb-3 min-h-[44px] flex items-center justify-center gap-1.5 rounded-lg border border-blue-700 bg-blue-950/60 text-xs font-black text-blue-100 hover:border-amber-400">
+              <Settings2 className="w-4 h-4 text-amber-400" /> Game settings {settingsOpen ? '▲' : '▼'}
+            </button>
+            {settingsOpen && (
+              <div className="w-full flex flex-col items-center" data-game-settings>
             {/* AI Difficulty Selector */}
             <div className="w-full mb-3 text-left">
               <label className="text-[11px] font-bold text-amber-300 uppercase tracking-wider block mb-1">
@@ -422,39 +475,22 @@ export default function StartMenu() {
               </div>
             )}
 
-            {/* Start Button */}
-            <button
-              ref={startButtonRef}
-              autoFocus
-              onClick={startMatch}
-              disabled={needsPhones || bankStatus !== 'ready'}
-              className="min-w-[48px] min-h-[48px] w-full py-3 rounded-full bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 text-slate-950 font-black text-base shadow-xl transition-transform active:scale-95 flex items-center justify-center gap-2 mb-3 disabled:opacity-50 disabled:cursor-wait">
-              <Play className="w-5 h-5 fill-slate-950" />
-              {bankStatus === 'loading'
-                ? 'LOADING QUESTIONS...'
-                : bankStatus === 'failed'
-                ? "QUESTIONS DIDN'T LOAD"
-                : needsPhones
-                ? `WAITING FOR PHONES (${seatedPhones}/2+)`
-                : 'ENTER THE ARENA'}
-            </button>
-            {bankStatus === 'failed' && (
-              <button onClick={loadBank} className="-mt-1 mb-3 text-sm font-black text-amber-300 underline underline-offset-2">
-                Check your connection, then tap to try again
-              </button>
+              </div>
             )}
 
-            {/* Daily Drive: five questions a day, solo, the same for everyone */}
-            <button
-              onClick={() => {
-                gameAudio.playCrispClick();
-                setDailyOpen(true);
-              }}
-              disabled={bankStatus !== 'ready'}
-              className="w-full mb-3 min-h-[44px] flex items-center justify-center gap-2 rounded-xl border border-blue-500/70 bg-blue-950/60 text-sm font-black text-blue-100 hover:border-amber-400 disabled:opacity-50">
-              📅 Daily Drive <span className="text-[11px] font-normal text-blue-200">5 questions, same for everyone today</span>
-            </button>
-            {dailyOpen && bankStatus === 'ready' && <DailyDrive onClose={() => setDailyOpen(false)} />}
+            {/* Zero-Repeat Protection Badge */}
+            <div className="w-full mb-3 px-3 py-1.5 bg-emerald-950/70 border border-emerald-700/80 rounded-xl text-[11px] text-emerald-300 flex items-center justify-between">
+              <div className="flex items-center gap-1.5 font-bold">
+                <Shield className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Question Freshness: On</span>
+              </div>
+              <span className="font-mono text-slate-200">
+                {Math.min(heldBackQuestionsCount, totalQuestionCount).toLocaleString()} / {totalQuestionCount.toLocaleString()} held back
+              </span>
+            </div>
+            <div className="w-full text-center text-[10px] text-emerald-400/90 font-medium mb-2">
+              Questions your group saw in the last 90 days are held back. Phones that join add what they've seen.
+            </div>
 
             {/* Secondary Buttons: Leaderboards, Phone Duel, Rules */}
             <div className="flex flex-wrap items-center justify-center gap-3">

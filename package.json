@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "tsc --noEmit -p . && npm run -s test:typed && npm run -s test:voice && npm run -s test:rules && npm run -s test:length && npm run -s test:leaderboard && npm run -s test:speech && npm run -s test:options && npm run -s test:bank && npm run -s test:season && npm run -s test:ice && npm run -s test:choices && npm run -s test:episode && npm run -s test:history && npm run -s test:variety && npm run -s test:custom && npm run -s test:big-plays && npm run -s test:daily && npm run -s test:show-notes && npm run -s test:football && npm run -s test:pickem && npm run -s test:fixes",
+    "test": "tsc --noEmit -p . && npm run -s test:typed && npm run -s test:voice && npm run -s test:rules && npm run -s test:length && npm run -s test:leaderboard && npm run -s test:speech && npm run -s test:options && npm run -s test:bank && npm run -s test:season && npm run -s test:ice && npm run -s test:choices && npm run -s test:episode && npm run -s test:history && npm run -s test:variety && npm run -s test:custom && npm run -s test:big-plays && npm run -s test:daily && npm run -s test:show-notes && npm run -s test:football && npm run -s test:pickem && npm run -s test:fixes && npm run -s test:game-show",
     "dev": "vite",
     "build": "vite build",
     "questions": "tsx scripts/build-nfl-questions.ts",
@@ -39,7 +39,8 @@
     "test:show-notes": "tsx tests/show-notes.ts",
     "test:football": "tsx tests/football-scoring.ts",
     "test:pickem": "tsx tests/pickem.ts",
-    "test:fixes": "tsx tests/review-fixes.ts"
+    "test:fixes": "tsx tests/review-fixes.ts",
+    "test:game-show": "tsx tests/game-show.ts"
   },
   "keywords": [],
   "author": "",

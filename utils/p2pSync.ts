@@ -5,11 +5,14 @@
 
 import Peer, {DataConnection} from 'peerjs';
 import {exportHistory, type SharedHistory} from './questionHistory';
+import {savedTeam} from '../game/teams';
 
 export type P2PMessage =
   | { type: 'STATE_SYNC'; payload: any }
   // history: the questions this phone has been shown, so the host can hold them back.
-  | { type: 'CLIENT_JOIN'; playerName?: string; deviceId?: string; history?: SharedHistory }
+  | { type: 'CLIENT_JOIN'; playerName?: string; deviceId?: string; history?: SharedHistory; team?: string }
+  // A phone's player picked (or changed) their team colors.
+  | { type: 'CLIENT_TEAM'; team: string }
   // Host to a phone that just joined: the group's question history, so that phone can host next time.
   | { type: 'QUESTION_HISTORY'; history: SharedHistory }
   // A big-screen stream view that only watches. quiet: the scoreboard strip, which makes no sound,
@@ -344,7 +347,7 @@ export class P2PConnectionManager {
       this.lostHostAt = 0;
       this.setupDataConnection(conn);
       this.callbacks.onStatus('connected', back ? 'Back in the game!' : 'Connected to the host!');
-      this.send(this.joinAs !== 'player' ? { type: 'SCREEN_JOIN', quiet: this.joinAs === 'strip' } : { type: 'CLIENT_JOIN', playerName: this.playerName, deviceId: P2PConnectionManager.deviceId(), history: exportHistory() });
+      this.send(this.joinAs !== 'player' ? { type: 'SCREEN_JOIN', quiet: this.joinAs === 'strip' } : { type: 'CLIENT_JOIN', playerName: this.playerName, deviceId: P2PConnectionManager.deviceId(), history: exportHistory(), team: savedTeam() });
     });
 
     conn.on('error', (err: any) => {

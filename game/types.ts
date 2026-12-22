@@ -44,6 +44,7 @@ export interface Contestant {
   voiceRight?: number; // right answers given with the mic
   voiceTries?: number;
   streak?: number; // right answers in a row, broken by a miss or by someone else getting one right
+  team?: string; // team colors the player picked (a code from game/teams.ts)
 }
 
 /** The biggest single win of the match, for the recap. */
@@ -62,6 +63,8 @@ export interface BigPlay {
 export interface Countdown {
   endsAt: number | null;
   leftMs: number;
+  /** The countdown's full length, for drawing how much is left. */
+  totalMs?: number;
 }
 
 export interface ActiveClueState extends Countdown {
@@ -92,6 +95,8 @@ export interface ActiveClueState extends Countdown {
   goForTwo?: {who: ContestantId; stage: 'offer' | 'playing'};
   /** A right answer here paid the pick-six bonus. */
   pickSix?: boolean;
+  /** Wrong answers given on this clue, shown crossed out at the reveal. */
+  wrongPicks?: string[];
 }
 
 export type FinalPhase = 'WAGER' | 'CLUE' | 'RESULTS';

@@ -12,6 +12,9 @@ import GoForTwoOffer from '../ui/GoForTwoOffer';
 import CategoryDraft from '../ui/CategoryDraft';
 import {PickemCard, PickemPayoutBanner} from '../ui/Pickem';
 import {draftTurn} from '../game/types';
+import {AnimatedMoney, AnswerReveal, Confetti, ScoreFx, Splash, TalkBubble, TimerBar, TimerRing, seatColors, useSplash} from '../ui/fx';
+import TeamPicker from '../ui/TeamPicker';
+import HalftimeCard from '../ui/Halftime';
 
 export default function PhoneScreen() {
   // Shows "Too early!" for a moment after a buzz before the light.
@@ -61,7 +64,13 @@ export default function PhoneScreen() {
     pickem,
     pickemResult,
     setPickemPick,
+    myTeam,
+    setMyTeam,
+    talk,
+    halftime,
   } = useGame();
+    const splash = useSplash(activeClue);
+    const myColors = seatColors({id: mySeat, team: contestants[mySeat]?.team ?? myTeam});
     const isPlayer2Selector = activeSelector === mySeat;
     const isPlayer2Buzzed = activeClue?.buzzedContestantId === mySeat;
     const isPlayer2Locked = Boolean(activeClue?.buzzerLockout[mySeat]);
@@ -99,7 +108,9 @@ export default function PhoneScreen() {
           <div className="flex items-center gap-2">
             <div className="bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-700 text-right">
               <div className="text-[9px] text-amber-400 font-bold uppercase">YOUR BANK</div>
-              <div className="text-xs font-black text-emerald-400">${contestants[mySeat].score.toLocaleString()}</div>
+              <ScoreFx value={contestants[mySeat].score} className="rounded">
+                <AnimatedMoney value={contestants[mySeat].score} className="text-xs font-black text-emerald-400" />
+              </ScoreFx>
             </div>
 
             <button
@@ -157,6 +168,7 @@ export default function PhoneScreen() {
                 <Wifi className="w-3.5 h-3.5" />
                 <span>Ready for Buzzer Battles</span>
               </div>
+              {p2pStatus === 'connected' && !joinWaiting && <TeamPicker value={myTeam} onPick={setMyTeam} />}
             </div>
           )}
 
@@ -164,7 +176,7 @@ export default function PhoneScreen() {
           {gameState.status === 'PLAYING' && activeClue && (
             <div className="w-full flex flex-col items-center gap-3">
               {/* Clue Header & Prompt Card */}
-              <div className="w-full bg-slate-900/95 border-2 border-blue-600 rounded-2xl p-4 shadow-xl text-center">
+              <div key={activeClue.clue.id} className="anim-clue-in w-full bg-slate-900/95 border-2 border-blue-600 rounded-2xl p-4 shadow-xl text-center">
                 <div className="flex items-center justify-between border-b border-blue-800 pb-2 mb-2">
                   <span className="text-xs font-black text-amber-400 uppercase">{activeClue.clue.category}</span>
                   <span className="text-xs font-black text-amber-300 bg-blue-950 px-2 py-0.5 rounded border border-blue-700">
@@ -195,6 +207,16 @@ export default function PhoneScreen() {
                   </p>
                 )}
 
+                {activeClue.phase !== 'REVEALED' && !isClueObscured && (
+                  <TimerBar
+                    c={activeClue}
+                    dangerMs={activeClue.phase === 'READING' ? 0 : 3000}
+                    ticks={activeClue.phase === 'ANSWERING' && isPlayer2Buzzed}
+                    className={`mb-2 ${activeClue.phase === 'READING' ? 'opacity-60' : ''}`}
+                  />
+                )}
+                <AnswerReveal clue={activeClue} showChoices={!isOpenAnswerMode(answerMode)} />
+
                 <div role="status" aria-live="polite" className="text-xs font-bold text-amber-300">
                   {activeClue.feedbackText}
                 </div>
@@ -214,11 +236,11 @@ export default function PhoneScreen() {
                     setTooEarly(true);
                     window.setTimeout(() => setTooEarly(false), EARLY_BUZZ_LOCKOUT_MS + 150);
                   }}
-                  className={`w-full min-h-[140px] py-8 px-4 rounded-3xl border-2 text-center flex flex-col items-center justify-center gap-2 transition-colors ${
-                    tooEarly ? 'bg-rose-700 border-rose-300' : 'bg-rose-950/70 border-rose-600'
+                  className={`w-full min-h-[38vh] short:min-h-[140px] py-8 px-4 rounded-[2rem] border-2 text-center flex flex-col items-center justify-center gap-2 transition-colors ${
+                    tooEarly ? 'anim-shake bg-rose-700 border-rose-300' : 'bg-rose-950/70 border-rose-600'
                   }`}>
                   <Clock className="w-8 h-8 text-rose-300" />
-                  <span className="text-sm font-black text-rose-100">{tooEarly ? 'TOO EARLY!' : 'WAIT FOR THE LIGHT'}</span>
+                  <span className="text-lg font-black text-rose-100">{tooEarly ? 'TOO EARLY! LOCKED OUT' : 'WAIT FOR THE LIGHT'}</span>
                   <span className="text-xs text-rose-300 font-mono">
                     {tooEarly ? 'Buzzing early locks you out for a moment' : <>Buzzer opens in <TimeLeft c={activeClue} />s</>}
                   </span>
@@ -237,13 +259,19 @@ export default function PhoneScreen() {
                         sendClientBuzz();
                       }}
                       aria-label="Buzz in"
-                      className="w-full min-h-[140px] rounded-3xl bg-gradient-to-tr from-amber-500 via-yellow-400 to-amber-400 text-slate-950 font-black text-2xl tracking-widest uppercase shadow-2xl border-4 border-white active:scale-90 transition-transform flex flex-col items-center justify-center gap-2 animate-pulse cursor-pointer">
-                      <Zap className="w-12 h-12 fill-slate-950 text-slate-950" />
+                      style={{background: `radial-gradient(circle at 50% 40%, ${myColors.accent}, ${myColors.deep})`}}
+                      className="w-full min-h-[38vh] short:min-h-[140px] rounded-[2rem] text-white font-black text-2xl tracking-widest uppercase shadow-[0_0_40px_rgba(251,191,36,0.35)] border-4 border-white active:scale-95 transition-transform flex flex-col items-center justify-center gap-3 cursor-pointer [text-shadow:0_2px_4px_rgba(0,0,0,0.8)]">
+                      <span className="relative w-28 h-28 short:w-16 short:h-16 flex items-center justify-center">
+                        <TimerRing c={activeClue} className="absolute inset-0 w-full h-full" color="#ffffff" />
+                        <Zap className="w-14 h-14 short:w-8 short:h-8 fill-white text-white drop-shadow-lg animate-pulse" />
+                      </span>
                       <span>TAP TO BUZZ IN!</span>
                     </button>
                   ) : (
-                    <div className="w-full py-8 bg-slate-900 border border-slate-800 rounded-2xl text-center text-slate-500 font-bold">
-                      Buzzer Locked for this question
+                    <div className="anim-shake w-full min-h-[22vh] short:min-h-0 py-8 bg-slate-900 border-2 border-rose-800 rounded-[2rem] text-center flex flex-col items-center justify-center gap-1">
+                      <Lock className="w-10 h-10 text-rose-400" />
+                      <span className="text-xl font-black text-rose-300 tracking-widest">LOCKED OUT</span>
+                      <span className="text-xs text-slate-400 font-bold">You already answered this one</span>
                     </div>
                   )}
                 </div>
@@ -586,7 +614,8 @@ export default function PhoneScreen() {
           {/* 5. Post Game Standings */}
           {(gameState.status === 'VICTORY' || gameState.status === 'GAME_OVER') && (
             <div className="w-full bg-slate-900 border-2 border-amber-400 rounded-2xl p-5 text-center flex flex-col items-center gap-3">
-              <Trophy className="w-10 h-10 text-amber-400 animate-bounce" />
+              {activeContestantsList.every((id) => contestants[id].score <= contestants[mySeat].score) && <Confetti />}
+              <Trophy className="anim-trophy-drop w-10 h-10 text-amber-400" />
               <h2 className="text-lg font-black text-amber-400 uppercase">MATCH COMPLETE</h2>
               <div className="w-full bg-slate-950 p-3 rounded-xl border border-slate-800 flex flex-col gap-1.5">
                 {activeContestantsList
@@ -636,18 +665,24 @@ export default function PhoneScreen() {
           </div>
         )}
 
+        <Splash kind={splash} />
+        <HalftimeCard halftime={halftime} contestants={contestants} />
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-[90]">
+          <TalkBubble talk={talk} />
+        </div>
+
         {/* Client Bottom Footer Standings */}
         <footer className="relative z-10 w-full bg-slate-900/90 border border-slate-800 rounded-xl p-2 flex items-center justify-around text-center">
-          {(['player', 'player2', 'analyst'] as ContestantId[]).map((id, idx) => (
+          {activeContestantsList.map((id: ContestantId, idx: number) => (
             <React.Fragment key={id}>
               {idx > 0 && <div className="w-px h-6 bg-slate-800" />}
               <div>
                 <div className={`text-[9px] uppercase ${id === mySeat ? 'text-emerald-400 font-black' : 'text-slate-400'}`}>
                   {id === mySeat ? `You (${seatLabel(id)})` : contestants[id].name}
                 </div>
-                <div className={`text-xs font-black ${id === mySeat ? 'text-emerald-300' : 'text-white'}`}>
-                  ${contestants[id].score.toLocaleString()}
-                </div>
+                <ScoreFx value={contestants[id].score} className="rounded">
+                  <AnimatedMoney value={contestants[id].score} className={`text-xs font-black ${id === mySeat ? 'text-emerald-300' : 'text-white'}`} />
+                </ScoreFx>
               </div>
             </React.Fragment>
           ))}

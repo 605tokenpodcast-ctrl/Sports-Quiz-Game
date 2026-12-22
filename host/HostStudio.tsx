@@ -16,9 +16,12 @@ import InviteModal from './InviteModal';
 import GameMenu from './GameMenu';
 import HowToPlay from './HowToPlay';
 import ResultsOverlay from './ResultsOverlay';
+import {Splash, TalkBubble, useSplash} from '../ui/fx';
+import HalftimeCard from '../ui/Halftime';
 
 export default function HostStudio() {
-  const {musicMuted, toastMessage, activeBgmUrl, isMusicPlaying, pendingJoins, answerJoinRequest, pickemResult} = useGame();
+  const {musicMuted, toastMessage, activeBgmUrl, isMusicPlaying, pendingJoins, answerJoinRequest, pickemResult, activeClue, talk, halftime, skipHalftime, contestants} = useGame();
+  const splash = useSplash(activeClue, true);
   return (
     <div className="fixed inset-0 overflow-hidden touch-none flex flex-col bg-slate-950 text-white font-sans select-none">
       {/* Background BGM */}
@@ -73,6 +76,12 @@ export default function HostStudio() {
       <GameMenu />
       <HowToPlay />
       <ResultsOverlay />
+      <HalftimeCard halftime={halftime} contestants={contestants} onSkip={skipHalftime} />
+      <Splash kind={splash} />
+      {/* The AI players' trash talk, under the top bar. */}
+      <div className="fixed top-14 sm:top-16 left-1/2 -translate-x-1/2 z-[90]">
+        <TalkBubble talk={talk} />
+      </div>
     </div>
   );
 }

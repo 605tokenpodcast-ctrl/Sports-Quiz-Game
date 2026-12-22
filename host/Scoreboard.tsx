@@ -4,6 +4,7 @@ import {Menu as MenuIcon, Trophy, Users, Star, Edit3, Flame} from 'lucide-react'
 import {isOnFire} from '../game/rules';
 import {gameAudio} from '../utils/helper';
 import {useGame} from '../game/GameContext';
+import {AnimatedMoney, ScoreFx, seatColors} from '../ui/fx';
 
 export default function Scoreboard() {
   const {
@@ -67,6 +68,7 @@ export default function Scoreboard() {
             return (
               <React.Fragment key={cid}>
                 {idx > 0 && <div className="w-px h-5 sm:h-6 bg-slate-800" />}
+                <ScoreFx value={c.score} className="rounded-full min-w-0">
                 <div
                   onClick={() => {
                     if (cid === 'player' && hostPlays) openTagEditorModal();
@@ -83,8 +85,9 @@ export default function Scoreboard() {
                       ? 'bg-amber-500/10 border border-amber-500/30'
                       : 'bg-slate-900/50'
                   }`}>
-                  {/* Status Indicator LED Pill */}
+                  {/* Status Indicator LED Pill (team color when idle) */}
                   <div
+                    style={!isBuzzed && !isCorrect && !isWrong && !isSelector ? {background: seatColors(c).accent} : undefined}
                     className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full shrink-0 transition-colors ${
                       isBuzzed
                         ? 'bg-slate-950 animate-ping'
@@ -103,7 +106,7 @@ export default function Scoreboard() {
                   />
                   <div className="text-left leading-none">
                     <div
-                      className={`text-[8px] sm:text-[9px] uppercase tracking-wider font-bold truncate max-w-[50px] sm:max-w-none flex items-center gap-0.5 ${
+                      className={`text-[8px] sm:text-[9px] uppercase tracking-wider font-bold flex items-center gap-0.5 min-w-0 ${
                         isBuzzed
                           ? 'text-slate-950 font-black'
                           : isPlayerType
@@ -112,7 +115,17 @@ export default function Scoreboard() {
                           ? 'text-blue-300'
                           : 'text-emerald-300'
                       }`}>
-                      <span>{c.shortName}</span>
+                      {/* Full names where there's room; a narrow phone shortens the AI players to Coach and Riley. */}
+                      <span className="truncate max-w-[64px] sm:max-w-[120px]">
+                        {cid === 'coach' || (cid === 'analyst' && !isPlayerType && c.shortName === 'Riley') ? (
+                          <>
+                            <span className="sm:hidden">{c.shortName}</span>
+                            <span className="hidden sm:inline">{c.name}</span>
+                          </>
+                        ) : (
+                          c.name.replace(/ \(P\d\)$/, '')
+                        )}
+                      </span>
                       {cid === 'player' && hostPlays && !isBuzzed && <Edit3 className="w-2 h-2 text-amber-400/70 ml-0.5" />}
                       {isSelector && !isBuzzed && <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />}
                       {isOnFire(c) && <Flame className="w-2.5 h-2.5 fill-orange-500 text-orange-400" aria-label={`${c.streak} in a row`} />}
@@ -127,10 +140,11 @@ export default function Scoreboard() {
                             : 'text-slate-100'
                           : 'text-rose-400'
                       }`}>
-                      ${c.score.toLocaleString()}
+                      <AnimatedMoney value={c.score} />
                     </div>
                   </div>
                 </div>
+                </ScoreFx>
               </React.Fragment>
             );
           })}
