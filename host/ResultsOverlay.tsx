@@ -5,6 +5,7 @@ import {AnswerFormat, TriviaTier} from '../utils/leaderboard';
 import {IMG_TROPHY, SeasonTable} from '../ui/shared';
 import {useGame} from '../game/GameContext';
 import {PickemCard} from '../ui/Pickem';
+import {Confetti} from '../ui/fx';
 
 export default function ResultsOverlay() {
   const {
@@ -37,16 +38,17 @@ export default function ResultsOverlay() {
       {(gameState.status === 'VICTORY' || gameState.status === 'GAME_OVER') && (
         <MenuOverlay tone={gameState.status === 'VICTORY' ? 'victory' : 'danger'} zIndex={60}>
           <div className="w-full max-w-md bg-slate-900 border-2 border-amber-400 rounded-2xl p-4 sm:p-5 shadow-2xl flex flex-col items-center text-center">
+            {gameState.status === 'VICTORY' && <Confetti />}
             {/* Trophy Icon */}
             <div className="relative w-14 h-14 sm:w-16 sm:h-16 mb-1">
               <img
                 src={IMG_TROPHY}
                 alt="Championship Trophy"
-                className="w-full h-full object-contain filter drop-shadow-[0_0_15px_rgba(245,158,11,0.6)] animate-pulse"
+                className="anim-trophy-drop w-full h-full object-contain filter drop-shadow-[0_0_15px_rgba(245,158,11,0.6)]"
               />
             </div>
 
-            <h1 className="text-lg sm:text-2xl md:text-3xl font-black text-amber-400 tracking-wider uppercase mb-1">
+            <h1 className="anim-pop text-lg sm:text-2xl md:text-3xl font-black text-amber-400 tracking-wider uppercase mb-1">
               {gameState.status === 'VICTORY' ? 'ARENA CHAMPION!' : 'MATCH COMPLETED'}
             </h1>
 

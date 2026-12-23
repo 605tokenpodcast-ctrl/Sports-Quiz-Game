@@ -1,5 +1,5 @@
 // The open clue on the host screen: buzzers, answer choices or typing, and Daily Double wagers.
-import {useState} from 'react';
+import React, {useLayoutEffect, useState} from 'react';
 import {Zap, Clock, DollarSign, Star, Flag} from 'lucide-react';
 import {isFlagged, toggleFlag} from '../utils/badQuestions';
 import {gameAudio} from '../utils/helper';
@@ -9,6 +9,7 @@ import {maxDailyDoubleWager, shownClueText, currentWorth, hintCount} from '../ga
 import VoiceAnswerButton, {isVoiceSupported} from '../utils/VoiceAnswerButton';
 import {useGame} from '../game/GameContext';
 import GoForTwoOffer from '../ui/GoForTwoOffer';
+import {AnswerReveal, TimerBar} from '../ui/fx';
 
 export default function ClueCard() {
   const {
@@ -30,11 +31,29 @@ export default function ClueCard() {
     decideGoForTwo,
   } = useGame();
   const [, rerender] = useState(0);
+  // The card grows out of the tile that was picked: measure where that tile sits on the board.
+  const [from, setFrom] = useState<{x: number; y: number}>({x: 0, y: 0});
+  const clueId = activeClue?.clue.id;
+  useLayoutEffect(() => {
+    if (!activeClue) return;
+    const tile = document.querySelector(`[data-tile="${activeClue.catIndex}-${activeClue.clueIndex}"]`);
+    const r = tile?.getBoundingClientRect();
+    setFrom(r ? {x: r.left + r.width / 2 - window.innerWidth / 2, y: r.top + r.height / 2 - window.innerHeight / 2} : {x: 0, y: 0});
+    gameAudio.playTilePick();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clueId]);
+  // Who answers on this device: they hear the clock tick in the last seconds.
+  const answersHere =
+    activeClue?.phase === 'ANSWERING' &&
+    ((activeClue.buzzedContestantId === 'player' && hostPlays) || (activeClue.buzzedContestantId === 'player2' && isTwoPlayerMode && !isClientConnected));
   return (
     <>
       {activeClue && (
         <div className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 overflow-y-auto touch-auto">
-          <div className="w-full max-w-2xl bg-gradient-to-b from-slate-900 via-slate-900 to-blue-950 border-2 border-amber-400 rounded-2xl p-3 sm:p-5 short:p-2 shadow-2xl flex flex-col items-center text-center my-auto max-h-[94vh] overflow-y-auto">
+          <div
+            key={clueId}
+            style={{'--from-x': `${from.x}px`, '--from-y': `${from.y}px`} as React.CSSProperties}
+            className="anim-clue-in w-full max-w-2xl bg-gradient-to-b from-slate-900 via-slate-900 to-blue-950 border-2 border-amber-400 rounded-2xl p-3 sm:p-5 short:p-2 shadow-2xl flex flex-col items-center text-center my-auto max-h-[94vh] overflow-y-auto">
             {/* Header: Clue Category, Value & Contestant Status Badges */}
             <div className="w-full flex items-center justify-between border-b border-blue-800/80 pb-2 mb-2 short:pb-1 short:mb-1">
               <div className="flex items-center gap-1.5">
@@ -89,7 +108,7 @@ export default function ClueCard() {
             </div>
 
             {/* Countdown / Status Light Bar */}
-            <div className="w-full flex items-center justify-center gap-2 mb-2 short:mb-1">
+            <div className="w-full flex flex-col items-center justify-center gap-1 mb-2 short:mb-1">
               {activeClue.isBonusWager && !activeClue.bonusWagerLocked && (
                 <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-black animate-pulse">
                   <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
@@ -97,22 +116,33 @@ export default function ClueCard() {
                 </div>
               )}
               {!activeClue.isBonusWager && activeClue.phase === 'READING' && (
-                <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-rose-950/80 border border-rose-700 text-rose-300 text-xs font-bold animate-pulse">
-                  <div className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-                  <span>READING CLUE... (BUZZER OPENS IN <TimeLeft c={activeClue} />s)</span>
-                </div>
+                <>
+                  <div className="flex items-center gap-2 text-rose-300 text-[11px] font-bold">
+                    <div className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse" />
+                    <span>READING CLUE... BUZZERS OPEN IN <TimeLeft c={activeClue} format="seconds" /></span>
+                  </div>
+                  <TimerBar c={activeClue} dangerMs={0} className="max-w-sm opacity-70" />
+                </>
               )}
               {activeClue.phase === 'BUZZER_OPEN' && (
-                <div className="flex items-center gap-2 px-4 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-black animate-bounce">
-                  <div className="w-3 h-3 rounded-full bg-amber-400" />
-                  <span>BUZZERS ACTIVE! (<TimeLeft c={activeClue} />s)</span>
-                </div>
+                <>
+                  <div className="flex items-center gap-2 text-amber-300 text-xs font-black">
+                    <div className="w-3 h-3 rounded-full bg-amber-400 animate-ping" />
+                    <span>BUZZERS ACTIVE!</span>
+                  </div>
+                  <TimerBar c={activeClue} className="max-w-md" />
+                </>
               )}
               {activeClue.phase === 'ANSWERING' && (!activeClue.isBonusWager || activeClue.bonusWagerLocked) && (
-                <div className="flex items-center gap-2 px-4 py-1 rounded-full bg-blue-900 border border-blue-500 text-blue-200 text-xs font-bold">
-                  <Clock className="w-3.5 h-3.5 text-amber-400" />
-                  <span>ANSWER TIMER: <TimeLeft c={activeClue} />s</span>
-                </div>
+                <>
+                  <div className="flex items-center gap-1.5 text-blue-200 text-[11px] font-bold">
+                    <Clock className="w-3.5 h-3.5 text-amber-400" />
+                    <span>
+                      {contestants[activeClue.buzzedContestantId ?? activeClue.bonusSelectingPlayerId]?.name ?? 'Player'} is answering
+                    </span>
+                  </div>
+                  <TimerBar c={activeClue} ticks={answersHere} className="max-w-md h-2.5" />
+                </>
               )}
             </div>
 
@@ -239,6 +269,8 @@ export default function ClueCard() {
               </div>
             )}
 
+            <AnswerReveal clue={activeClue} showChoices={!isOpenAnswerMode(answerMode)} />
+
             {/* FEEDBACK / STATUS TEXT */}
             <div role="status" aria-live="polite" className="text-xs sm:text-sm font-bold text-amber-300 mb-3 short:mb-1 min-h-[20px] short:min-h-0">
               {activeClue.feedbackText}
@@ -258,7 +290,9 @@ export default function ClueCard() {
                     aria-label="Buzz in now"
                     className="flex-1 min-h-[56px] py-3 px-4 rounded-xl font-black text-sm sm:text-base tracking-wider flex items-center justify-center gap-2 shadow-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 text-slate-950 hover:brightness-110 active:scale-95 border-2 border-white animate-pulse cursor-pointer">
                     <Zap className="w-5 h-5 fill-slate-950 text-slate-950" />
-                    <span>BUZZ IN NOW! (SPACE / ENTER / TAP)</span>
+                    <span>
+                      BUZZ IN NOW!<span className="hidden [@media(hover:hover)]:inline"> (SPACE / ENTER)</span>
+                    </span>
                   </button>
                 )}
 

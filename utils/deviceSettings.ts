@@ -6,6 +6,9 @@ export const SETTING_KEYS = {
   footballRules: 'football_rules',
   categoryDraft: 'category_draft',
   aiLevel: 'quiz_ai_difficulty',
+  answerMode: 'answer_mode',
+  gameLength: 'game_length',
+  setupSeen: 'setup_seen',
 } as const;
 
 export function readSetting(key: string): string | null {

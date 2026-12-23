@@ -3,9 +3,10 @@ import {Check, User, X} from 'lucide-react';
 import {gameAudio, MenuOverlay} from '../utils/helper';
 import {PRESET_TAG_SUGGESTIONS} from '../ui/shared';
 import {useGame} from '../game/GameContext';
+import TeamPicker from '../ui/TeamPicker';
 
 export default function TagEditor() {
-  const {isTagEditorOpen, setIsTagEditorOpen, tagEditorInput, setTagEditorInput, handleSaveTag} = useGame();
+  const {isTagEditorOpen, setIsTagEditorOpen, tagEditorInput, setTagEditorInput, handleSaveTag, myTeam, setMyTeam} = useGame();
   return (
     <>
       {isTagEditorOpen && (
@@ -71,6 +72,17 @@ export default function TagEditor() {
                   </button>
                 ))}
               </div>
+            </div>
+
+            {/* Team colors: the podium, buzzer and score chip take them on (applied right away). */}
+            <div className="mb-4">
+              <TeamPicker
+                value={myTeam}
+                onPick={(code) => {
+                  gameAudio.playHoverMicroTone();
+                  setMyTeam(code);
+                }}
+              />
             </div>
 
             {/* Modal Buttons: Save & Cancel */}

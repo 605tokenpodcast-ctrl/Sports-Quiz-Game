@@ -57,8 +57,8 @@ export const inEarlyBuzzLockout = (pressedAt: number, lockedUntil: number | unde
 
 // --- Countdowns -------------------------------------------------------------------------
 
-export const startCountdown = (seconds: number, now: number): Countdown => ({endsAt: now + seconds * 1000, leftMs: seconds * 1000});
-export const frozenCountdown = (seconds: number): Countdown => ({endsAt: null, leftMs: seconds * 1000});
+export const startCountdown = (seconds: number, now: number): Countdown => ({endsAt: now + seconds * 1000, leftMs: seconds * 1000, totalMs: seconds * 1000});
+export const frozenCountdown = (seconds: number): Countdown => ({endsAt: null, leftMs: seconds * 1000, totalMs: seconds * 1000});
 
 export const msLeft = (c: Countdown, now: number) => (c.endsAt === null ? c.leftMs : Math.max(0, c.endsAt - now));
 
@@ -344,6 +344,7 @@ export function resolveAnswer(
   }
 
   const buzzerLockout = {...prev.buzzerLockout, [who]: true};
+  const wrongPicks = how.kind !== 'timeout' && how.answer.trim() ? [...(prev.wrongPicks ?? []), how.answer] : prev.wrongPicks;
   const nobodyLeft = ctx.buzzerSeats.every((id) => buzzerLockout[id]);
   if (prev.isBonusWager || nobodyLeft) {
     return {
@@ -352,6 +353,7 @@ export function resolveAnswer(
       phase: 'REVEALED',
       selectedOption,
       buzzerLockout,
+      wrongPicks,
       feedbackText:
         how.kind === 'ai'
           ? `${ctx.name} said "${how.answer}" (Incorrect). Correct was: ${right}`
@@ -369,6 +371,7 @@ export function resolveAnswer(
     phase: 'BUZZER_OPEN',
     buzzedContestantId: null,
     buzzerLockout,
+    wrongPicks,
     // After a miss everyone sees every hint, and the clue is worth its lowest value.
     ...(hints ? {hintsShown: hints, stakeAtBuzz: undefined} : {}),
     feedbackText:

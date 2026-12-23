@@ -1,3 +1,115 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* --- Game show motion. CSS only, so phones stay smooth; all of it turns off for reduced motion. --- */
+
+/* The picked tile grows into the clue card. --from-x/--from-y: the tile's offset from screen centre. */
+@keyframes clue-in {
+  0% { transform: translate(var(--from-x, 0px), var(--from-y, 0px)) scale(0.12) rotateX(70deg); opacity: 0.4; }
+  60% { transform: translate(0, 0) scale(1.03) rotateX(-6deg); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+.anim-clue-in { animation: clue-in 520ms cubic-bezier(0.2, 0.8, 0.25, 1) both; transform-origin: center; }
+
+@keyframes pop-in {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.06); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+.anim-pop { animation: pop-in 360ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+
+/* Board tiles fill in one by one at the start of a round (--d = delay). */
+@keyframes tile-in {
+  0% { transform: rotateX(90deg) scale(0.8); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+.anim-tile-in { animation: tile-in 380ms ease-out both; animation-delay: var(--d, 0ms); }
+
+/* Full-screen splash: Daily Double, Go for Two, Pick-Six. */
+@keyframes splash {
+  0% { transform: scale(0.2) rotate(-8deg); opacity: 0; }
+  18% { transform: scale(1.12) rotate(2deg); opacity: 1; }
+  28% { transform: scale(1) rotate(0deg); }
+  82% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+.anim-splash { animation: splash 1700ms ease-out both; }
+@keyframes splash-bg {
+  0%, 100% { opacity: 0; }
+  15%, 85% { opacity: 1; }
+}
+.anim-splash-bg { animation: splash-bg 1700ms ease-out both; }
+@keyframes rays { to { transform: rotate(360deg); } }
+.anim-rays { animation: rays 6s linear infinite; }
+
+/* "+$400" floats up off a score. */
+@keyframes float-up {
+  0% { transform: translate(-50%, 0) scale(0.7); opacity: 0; }
+  15% { transform: translate(-50%, -6px) scale(1.1); opacity: 1; }
+  100% { transform: translate(-50%, -38px) scale(1); opacity: 0; }
+}
+.anim-float-up { animation: float-up 1400ms ease-out both; }
+
+@keyframes flash-green { 0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); } 30% { box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.9), 0 0 24px rgba(52, 211, 153, 0.7); } }
+@keyframes flash-red { 0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); } 30% { box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.9), 0 0 24px rgba(244, 63, 94, 0.7); } }
+.anim-flash-green { animation: flash-green 900ms ease-out; }
+.anim-flash-red { animation: flash-red 900ms ease-out; }
+
+/* Timer bar: shrinks from --start (0..1) to empty over --dur. */
+@keyframes timer-drain { from { transform: scaleX(var(--start, 1)); } to { transform: scaleX(0); } }
+.anim-timer { transform-origin: left center; animation: timer-drain var(--dur, 1s) linear both; }
+/* Buzzer ring: the same, as an SVG stroke. */
+@keyframes ring-drain { from { stroke-dashoffset: calc(var(--len) * (1 - var(--start, 1))); } to { stroke-dashoffset: var(--len); } }
+.anim-ring { animation: ring-drain var(--dur, 1s) linear both; }
+
+/* Right answer reveal: flips in. */
+@keyframes flip-in {
+  0% { transform: perspective(600px) rotateX(-90deg); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+.anim-flip-in { animation: flip-in 450ms ease-out both; animation-delay: var(--d, 0ms); }
+
+@keyframes shake { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+.anim-shake { animation: shake 400ms ease-in-out; }
+
+/* Results: confetti and the trophy drop. */
+@keyframes confetti-fall {
+  0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(var(--drift, 0px), 105vh, 0) rotate(var(--spin, 540deg)); opacity: 0.9; }
+}
+.confetti-piece { position: absolute; top: 0; width: 9px; height: 14px; border-radius: 2px; animation: confetti-fall var(--fall, 3s) linear var(--d, 0s) both; }
+@keyframes trophy-drop {
+  0% { transform: translateY(-120px) scale(0.5) rotate(-20deg); opacity: 0; }
+  60% { transform: translateY(8px) scale(1.15) rotate(6deg); opacity: 1; }
+  80% { transform: translateY(-4px) scale(0.97) rotate(-2deg); }
+  100% { transform: none; opacity: 1; }
+}
+.anim-trophy-drop { animation: trophy-drop 900ms cubic-bezier(0.2, 0.8, 0.3, 1.1) both; }
+
+/* AI trash talk speech bubble. */
+@keyframes bubble {
+  0% { transform: translateY(8px) scale(0.85); opacity: 0; }
+  10%, 88% { transform: none; opacity: 1; }
+  100% { transform: translateY(-6px); opacity: 0; }
+}
+.anim-bubble { animation: bubble 3200ms ease-out both; }
+
+/* The football field behind the board: turf with yard lines, and end-zone category headers. */
+.turf-field {
+  background-color: #0b3d1e;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.10) 0 2px, transparent 2px 10%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.16) 0 5%, rgba(255, 255, 255, 0.03) 5% 10%),
+    radial-gradient(ellipse at center, rgba(34, 197, 94, 0.25), transparent 70%);
+}
+.endzone {
+  background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0 8px, transparent 8px 16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class*='anim-']:not(.anim-timer):not(.anim-ring), .confetti-piece { animation: none !important; }
+  .confetti-piece { display: none; }
+}
+
+.score-delta::after { content: attr(data-delta); }

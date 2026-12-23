@@ -6,6 +6,8 @@ import {maxFinalWager} from '../game/rules';
 import VoiceAnswerButton from '../utils/VoiceAnswerButton';
 import {FinalChoices} from '../ui/shared';
 import {useGame} from '../game/GameContext';
+import {AnimatedMoney, ScoreFx, seatColors} from '../ui/fx';
+import {teamByCode} from '../game/teams';
 
 export default function Stage() {
   const {
@@ -104,12 +106,17 @@ export default function Stage() {
                 </div>
               </div>
 
+              {/* The board sits on a football field: turf, yard lines, end-zone headers. */}
+              <div
+                style={{'--rows': boardRowIndexes.length} as React.CSSProperties}
+                className="turf-field flex-1 min-h-0 flex flex-col gap-1 sm:gap-1.5 rounded-xl border-2 border-white/20 p-1 sm:p-2 short:p-1 shadow-[inset_0_0_40px_rgba(0,0,0,0.55)] [@media(max-width:639px)]:max-h-[calc(var(--rows)*7rem+5rem)]">
               {/* Category Headers */}
               <div className={`grid ${boardColsClass} gap-1 sm:gap-1.5 text-center`}>
                 {(currentRound === 'ROUND_1' ? round1Board : round2Board).map((cat, catIdx) => (
                   <div
                     key={cat.title}
-                    className={`bg-gradient-to-b from-blue-900 to-slate-900 border rounded-md p-1 sm:p-1.5 shadow-md flex items-center justify-center min-h-[52px] sm:min-h-[44px] short:min-h-[30px] ${
+                    style={{'--d': `${catIdx * 70}ms`} as React.CSSProperties}
+                    className={`anim-tile-in endzone bg-gradient-to-b from-blue-900 to-slate-900 border rounded-md p-1 sm:p-1.5 shadow-md flex items-center justify-center min-h-[52px] sm:min-h-[44px] short:min-h-[30px] ${
                       categoryIntro && catIdx === categoryIntro.shown - 1 ? 'border-amber-300 ring-2 ring-amber-300/70' : 'border-blue-600'
                     }`}>
                     <span className={`${shortBoard ? 'text-[10px]' : 'text-[8px]'} sm:text-[11px] md:text-xs short:text-[10px] font-black tracking-tight text-amber-300 line-clamp-4 sm:line-clamp-2 uppercase leading-tight break-words hyphens-auto`} title={hiddenColumn(catIdx) ? '' : cat.title}>
@@ -139,11 +146,13 @@ export default function Stage() {
                     return (
                       <button
                         key={clue.id}
+                        data-tile={`${catIdx}-${rowIdx}`}
+                        style={{'--d': `${300 + (rowIdx + catIdx) * 45}ms`} as React.CSSProperties}
                         disabled={isAnswered || Boolean(activeClue) || !canHumanPick}
                         onClick={() => canHumanPick && selectClue(catIdx, rowIdx, activeSelector)}
-                        className={`w-full h-full min-h-0 rounded-lg border flex flex-col items-center justify-center transition-all ${
+                        className={`anim-tile-in w-full h-full min-h-0 rounded-lg border flex flex-col items-center justify-center transition-all ${
                           isAnswered
-                            ? 'bg-slate-950/60 border-slate-800/80 text-slate-700 cursor-not-allowed'
+                            ? 'bg-black/25 border-white/10 text-transparent cursor-not-allowed'
                             : isAIPickingThis
                             ? 'bg-amber-400 border-white text-slate-950 font-black scale-105 shadow-2xl animate-pulse ring-4 ring-amber-400'
                             : canHumanPick
@@ -156,12 +165,13 @@ export default function Stage() {
                             <span>{clue.value}</span>
                           </div>
                         ) : (
-                          <span className="text-xs text-slate-700 font-bold">—</span>
+                          <span className="sr-only">Played</span>
                         )}
                       </button>
                     );
                   })
                 )}
+              </div>
               </div>
             </div>
           ) : (
@@ -400,7 +410,9 @@ export default function Stage() {
                       <span className="text-amber-300 animate-pulse">Revealing the answers...</span>
                     ) : (
                       <>
-                        Correct Answer was: <strong className="text-amber-400">{finalClue?.correctAnswer}</strong>
+                        <span className="anim-pop inline-block">
+                          Correct Answer was: <strong className="text-amber-400">{finalClue?.correctAnswer}</strong>
+                        </span>
                       </>
                     )}
                   </div>
@@ -428,7 +440,7 @@ export default function Stage() {
                       return (
                         <div
                           key={id}
-                          className={`p-2 sm:p-3 rounded-lg border ${
+                          className={`anim-flip-in p-2 sm:p-3 rounded-lg border ${
                             c.finalCorrect
                               ? 'bg-emerald-950/80 border-emerald-500 text-emerald-200'
                               : 'bg-rose-950/80 border-rose-500 text-rose-200'
@@ -449,7 +461,8 @@ export default function Stage() {
         </div>
 
         {/* LOWER ARENA: Sleek Modern TV Game-Show Stage Podiums (Clean Nameplates + Digital LED Scores + Buzz Lightbars) */}
-        <div className="relative z-10 w-full shrink-0 pt-1 pb-1 short:pt-0.5 short:pb-0 flex items-end justify-center gap-2 sm:gap-4 md:gap-8 max-w-4xl mx-auto">
+        {/* On an upright phone the top bar already shows every score, so the podiums give the board their room. */}
+        <div className="relative z-10 w-full shrink-0 pt-1 pb-1 short:pt-0.5 short:pb-0 flex items-end justify-center gap-2 sm:gap-4 md:gap-8 max-w-4xl mx-auto [@media(max-width:639px)_and_(min-height:501px)]:hidden" data-podiums>
           {activeContestantsList.map((cid) => {
             const c = contestants[cid];
             const isPlayer = cid === 'player';
@@ -458,14 +471,16 @@ export default function Stage() {
             const isLocked = Boolean(activeClue?.buzzerLockout[cid]);
             const isCorrect = c.reaction === 'correct';
             const isWrong = c.reaction === 'wrong';
+            const colors = seatColors(c);
+            const team = teamByCode(c.team);
 
             return (
+              <ScoreFx value={c.score} key={cid} className="flex-1 max-w-[140px] sm:max-w-[180px] md:max-w-[210px] rounded-t-xl">
               <div
-                key={cid}
                 onClick={() => {
                   if (isPlayer) openTagEditorModal();
                 }}
-                className={`flex-1 max-w-[140px] sm:max-w-[180px] md:max-w-[210px] flex flex-col rounded-t-xl overflow-hidden border-2 transition-all duration-200 shadow-xl ${
+                className={`w-full flex flex-col rounded-t-xl overflow-hidden border-2 transition-all duration-200 shadow-xl ${
                   isPlayer ? 'cursor-pointer group hover:scale-[1.02] active:scale-98' : ''
                 } ${
                   isBuzzed
@@ -478,8 +493,9 @@ export default function Stage() {
                     ? 'border-amber-500/80 bg-gradient-to-b from-amber-950/30 via-slate-900 to-slate-950 shadow-amber-500/10'
                     : 'border-slate-800 bg-gradient-to-b from-slate-900/95 to-slate-950'
                 }`}>
-                {/* 1. Buzzer Indicator Lightbar Strip */}
+                {/* 1. Buzzer Indicator Lightbar Strip (in the player's team colors when idle) */}
                 <div
+                  style={!isBuzzed && !isCorrect && !isWrong && !isLocked && !isSelector ? {background: `linear-gradient(90deg, ${colors.deep}, ${colors.accent})`} : undefined}
                   className={`w-full h-1.5 sm:h-2 short:h-1 transition-colors flex items-center justify-center ${
                     isBuzzed
                       ? 'bg-amber-400 shadow-[0_0_12px_rgba(251,191,36,1)] animate-pulse'
@@ -520,6 +536,11 @@ export default function Stage() {
                       }`}>
                       {c.name}
                     </span>
+                    {team && (
+                      <span className="shrink-0 text-[8px] sm:text-[9px] font-black px-1 rounded" style={{background: team.primary, color: team.secondary}}>
+                        {team.code}
+                      </span>
+                    )}
                   </div>
 
                   {isPlayer && (
@@ -540,7 +561,7 @@ export default function Stage() {
                         ? 'text-emerald-400 drop-shadow-[0_0_6px_rgba(52,211,153,0.5)]'
                         : 'text-rose-500 drop-shadow-[0_0_6px_rgba(244,63,94,0.5)]'
                     }`}>
-                    ${c.score.toLocaleString()}
+                    <AnimatedMoney value={c.score} />
                   </div>
 
                   {/* Active Status Pill */}
@@ -559,6 +580,7 @@ export default function Stage() {
                   </div>
                 </div>
               </div>
+              </ScoreFx>
             );
           })}
         </div>

@@ -14,6 +14,10 @@ import {isOnFire, shownClueText, currentWorth, hintCount} from '../game/rules';
 import {isSameChoice} from '../triviaData';
 import {useGame} from '../game/GameContext';
 import ReactionFloat from '../ui/ReactionFloat';
+import {AnimatedMoney, AnswerReveal, Confetti, ScoreFx, Splash, TalkBubble, TimerBar, seatColors, useSplash} from '../ui/fx';
+import HalftimeCard from '../ui/Halftime';
+import {teamByCode} from '../game/teams';
+import type React from 'react';
 
 const money = (n: number) => `${n < 0 ? '-' : ''}$${Math.abs(n).toLocaleString()}`;
 
@@ -126,7 +130,10 @@ function FullStreamScreen() {
     draft,
     pickem,
     pickemResult,
+    talk,
+    halftime,
   } = game;
+  const splash = useSplash(activeClue, true);
   // Browsers keep a page silent until someone taps it, so the screen starts with one tap.
   const [started, setStarted] = useState(false);
   const board = currentRound === 'ROUND_1' ? round1Board : round2Board;
@@ -236,6 +243,7 @@ function FullStreamScreen() {
               </span>
               {aiThinkingStatus && <span className="text-amber-400 animate-pulse">{aiThinkingStatus}</span>}
             </div>
+            <div className="turf-field flex-1 min-h-0 flex flex-col gap-2 rounded-2xl border-4 border-white/20 p-2 shadow-[inset_0_0_60px_rgba(0,0,0,0.55)]">
             <div className={`shrink-0 grid ${boardColsClass} gap-2`}>
               {board.map((cat, catIdx) => {
                 // The category reveal shows the columns one at a time, the newest one lit up.
@@ -244,7 +252,8 @@ function FullStreamScreen() {
                 return (
                   <div
                     key={cat.title}
-                    className={`min-h-[clamp(44px,11vh,90px)] bg-gradient-to-b from-blue-800 to-blue-950 border-2 rounded-lg p-1.5 flex flex-col items-center justify-center text-center transition-all duration-500 ${
+                    style={{'--d': `${catIdx * 70}ms`} as React.CSSProperties}
+                    className={`anim-tile-in endzone min-h-[clamp(44px,11vh,90px)] bg-gradient-to-b from-blue-800 to-blue-950 border-2 rounded-lg p-1.5 flex flex-col items-center justify-center text-center transition-all duration-500 ${
                       newest ? 'border-amber-300 ring-4 ring-amber-300/60 scale-105' : 'border-blue-500'
                     }`}>
                     <span className={`text-[clamp(0.75rem,min(1.5vw,2.6vh),1.8rem)] font-black text-amber-300 uppercase leading-tight transition-opacity duration-500 ${hidden ? 'opacity-0' : 'opacity-100'}`}>
@@ -269,9 +278,10 @@ function FullStreamScreen() {
                   return (
                     <div
                       key={clue.id}
-                      className={`min-h-0 rounded-lg border-2 flex items-center justify-center font-black text-[clamp(1rem,min(3.2vw,6vh),4rem)] ${
+                      style={{'--d': `${300 + (rowIdx + catIdx) * 45}ms`} as React.CSSProperties}
+                      className={`anim-tile-in min-h-0 rounded-lg border-2 flex items-center justify-center font-black text-[clamp(1rem,min(3.2vw,6vh),4rem)] ${
                         answered
-                          ? 'bg-slate-950/60 border-slate-800 text-transparent'
+                          ? 'bg-black/25 border-white/10 text-transparent'
                           : picking
                           ? 'bg-amber-400 border-white text-slate-950 animate-pulse'
                           : 'bg-gradient-to-b from-blue-900 to-blue-950 border-blue-700 text-amber-400'
@@ -281,6 +291,7 @@ function FullStreamScreen() {
                   );
                 })
               )}
+            </div>
             </div>
           </div>
         )}
@@ -293,7 +304,13 @@ function FullStreamScreen() {
         )}
         <PickemPayoutBanner result={pickemResult} />
         {playing && activeClue && <ClueOverlay />}
+        {playing && <HalftimeCard halftime={halftime} contestants={contestants} big />}
       </main>
+      <Splash kind={splash} big />
+      {over && <Confetti />}
+      <div className="fixed top-28 left-1/2 -translate-x-1/2 z-[90] scale-150 origin-top">
+        <TalkBubble talk={talk} />
+      </div>
 
       {/* Podiums (the results list the scores themselves) */}
       {!over && (
@@ -365,7 +382,7 @@ function ClueOverlay() {
 
   return (
     <div className="absolute inset-0 z-30 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-[clamp(0.5rem,2vh,1.5rem)]">
-      <div className="w-full max-w-[1400px] max-h-full overflow-y-auto bg-gradient-to-b from-blue-900 to-blue-950 border-4 border-amber-400 rounded-3xl px-[clamp(1rem,3vw,2.5rem)] py-[clamp(0.75rem,3vh,2.5rem)] flex flex-col gap-[clamp(0.5rem,2.5vh,1.5rem)] shadow-2xl">
+      <div key={clue.id} className="anim-clue-in w-full max-w-[1400px] max-h-full overflow-y-auto bg-gradient-to-b from-blue-900 to-blue-950 border-4 border-amber-400 rounded-3xl px-[clamp(1rem,3vw,2.5rem)] py-[clamp(0.75rem,3vh,2.5rem)] flex flex-col gap-[clamp(0.5rem,2.5vh,1.5rem)] shadow-2xl">
         <div className="flex items-center justify-between gap-4 text-[clamp(1rem,3.6vh,1.875rem)] font-black uppercase">
           <span className="text-amber-300">{clue.category}</span>
           <span className="text-amber-400">
@@ -432,6 +449,8 @@ function ClueOverlay() {
             </span>
           ) : null}
         </div>
+        {!revealed && !hidden && <TimerBar c={activeClue} dangerMs={phase === 'READING' ? 0 : 3000} className="h-4" />}
+        {revealed && activeClue.options.length === 0 && <AnswerReveal clue={activeClue} showChoices={false} big />}
         {revealed && <div className="text-xl lg:text-2xl text-center text-slate-300">{activeClue.feedbackText}</div>}
       </div>
     </div>
@@ -542,8 +561,8 @@ function Results() {
   const winners = standings.filter((c) => c.score === standings[0]?.score);
   return (
     <div className="w-full max-w-[1100px] max-h-full overflow-y-auto bg-slate-900/95 border-4 border-amber-400 rounded-3xl p-6 lg:p-10 flex flex-col items-center gap-6 text-center">
-      <Trophy className="w-20 h-20 text-amber-400" />
-      <div className="text-5xl lg:text-7xl font-black text-amber-400 uppercase">
+      <Trophy className="anim-trophy-drop w-20 h-20 text-amber-400" />
+      <div className="anim-pop text-5xl lg:text-7xl font-black text-amber-400 uppercase">
         {winners.length > 1 ? `${winners.map((c) => c.name).join(' & ')} tie!` : `${winners[0]?.name} wins!`}
       </div>
       <div className="w-full flex flex-col gap-3">
@@ -595,8 +614,10 @@ function Podium({id}: {id: ContestantId}) {
   const c = contestants[id];
   const buzzed = activeClue?.buzzedContestantId === id && !(activeClue.isBonusWager && !activeClue.bonusWagerLocked);
   const control = activeSelector === id && !activeClue && currentRound !== 'FINAL_SHOWDOWN';
+  const colors = seatColors(c);
+  const team = teamByCode(c.team);
   return (
-    <div className="relative">
+    <ScoreFx value={c.score} className="relative rounded-t-2xl">
     <ReactionFloat reactions={reactions} seat={id} />
     <div
       className={`w-[min(28vw,360px)] rounded-t-2xl border-2 overflow-hidden ${
@@ -610,10 +631,15 @@ function Podium({id}: {id: ContestantId}) {
           ? 'border-amber-500/80 bg-slate-900'
           : 'border-slate-700 bg-slate-900'
       }`}>
-      <div className={`h-1.5 ${buzzed ? 'bg-amber-400 animate-pulse' : 'bg-blue-700/60'}`} />
+      <div className={`h-1.5 ${buzzed ? 'bg-amber-400 animate-pulse' : ''}`} style={buzzed ? undefined : {background: `linear-gradient(90deg, ${colors.deep}, ${colors.accent})`}} />
       <div className="px-4 py-[clamp(0.15rem,0.8vh,0.5rem)] flex items-center justify-center gap-2 text-[clamp(1rem,2.8vh,1.5rem)] font-black uppercase truncate">
         {control && <Star className="w-5 h-5 fill-amber-400 text-amber-400 shrink-0" />}
         <span className="truncate">{c.name}</span>
+        {team && (
+          <span className="shrink-0 text-[0.6em] px-1.5 rounded" style={{background: team.primary, color: team.secondary}}>
+            {team.code}
+          </span>
+        )}
         {isOnFire(c) && (
           <span className="flex items-center text-orange-400 shrink-0 animate-pulse" title={`${c.streak} in a row`}>
             <Flame className="w-6 h-6 fill-orange-500" />
@@ -622,9 +648,9 @@ function Podium({id}: {id: ContestantId}) {
         )}
       </div>
       <div className={`pb-[clamp(0.15rem,1vh,0.75rem)] text-center font-mono font-black text-[clamp(1.25rem,4.4vh,2.25rem)] ${c.score >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-        {money(c.score)}
+        <AnimatedMoney value={c.score} />
       </div>
     </div>
-    </div>
+    </ScoreFx>
   );
 }

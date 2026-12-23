@@ -30,6 +30,10 @@ import {
 import {aiPicks, clearSavedPicks, loadSavedPicks, pickemPayouts, PICKEM_BONUS, savePicks, type PickemPayout, type SavedPicks} from '../utils/pickem';
 import {useWakeLock} from '../utils/wakeLock';
 import {readSetting, SETTING_KEYS, writeOnOff, writeSetting} from '../utils/deviceSettings';
+import {isVoiceSupported} from '../utils/VoiceAnswerButton';
+import {pickTalk, newAiLeader, TALK_GAP_MS, type Talk, type TalkEvent} from './trashTalk';
+import {buildHalftime, type Halftime} from './halftime';
+import {savedTeam, saveTeam, teamByCode} from './teams';
 import {newRoomCode, normalizeRoomCode} from '../utils/roomCode';
 import {categoryIntroLines, finalRevealLine, partsText, spokenClue, spokenFinal} from './narration';
 import {draftDailyDoubles, needsDraft, openColumns, startDraft, strikeColumn} from './draft';
@@ -151,6 +155,22 @@ function savedGameAtLoad(): SavedGame | null {
   return saved;
 }
 
+
+/** A new game keeps the team colors of the people playing; AI seats have none. */
+function keepTeams(
+  prev: Record<ContestantId, Contestant>,
+  next: Record<ContestantId, Contestant>,
+  o: {hostPlays: boolean; player3Human: boolean; phones: boolean}
+): Record<ContestantId, Contestant> {
+  return {
+    ...next,
+    player: {...next.player, team: o.hostPlays ? savedTeam() : prev.player.team},
+    player2: {...next.player2, team: o.phones ? prev.player2.team : undefined},
+    analyst: {...next.analyst, team: o.player3Human ? prev.analyst.team : undefined},
+    coach: {...next.coach, team: undefined},
+  };
+}
+
 export function useGameController() {
   // Audio mute controls: Music MUST be OFF by default, SFX MUST be ON by default
   const [sfxMuted, setSfxMuted] = useState(false);
@@ -234,11 +254,19 @@ export function useGameController() {
   useEffect(() => {
     writeSetting(AI_LEVEL_KEY, difficulty);
   }, [difficulty]);
-  const [answerMode, setAnswerMode] = useState<AnswerMode>('STANDARD');
+  // The answer format and game length are remembered too, for Quick Play.
+  const [answerMode, setAnswerMode] = useState<AnswerMode>(() => {
+    const saved = readSetting(SETTING_KEYS.answerMode);
+    return saved === 'HARD' || saved === 'EXPERT' || (saved === 'VOICE' && isVoiceSupported) ? saved : 'STANDARD';
+  });
+  useEffect(() => {
+    if (deviceRole === 'HOST') writeSetting(SETTING_KEYS.answerMode, answerMode);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [answerMode]);
   // Full: 6 categories x 5 clues per round. Short: 5 categories x 3 clues per round.
   const [gameLength, setGameLengthState] = useState<GameLength>(() => {
     const code = normalizeEpisodeCode(new URLSearchParams(window.location.search).get('episode') || '');
-    return code ? episodeLength(code) : 'FULL';
+    return code ? episodeLength(code) : readSetting(SETTING_KEYS.gameLength) === 'SHORT' ? 'SHORT' : 'FULL';
   });
   // Episode code: deals the same boards on any device (a link with ?episode=F-7KQ2 fills it in).
   const [episodeCode, setEpisodeCodeState] = useState(() => normalizeEpisodeCode(new URLSearchParams(window.location.search).get('episode') || ''));
@@ -251,6 +279,7 @@ export function useGameController() {
   // Changing the game length drops a code made for the other length.
   const setGameLength = useCallback((length: GameLength) => {
     setGameLengthState(length);
+    writeSetting(SETTING_KEYS.gameLength, length);
     setEpisodeCodeState((code) => (code && episodeLength(code) !== length ? '' : code));
   }, []);
   const [isTwoPlayerMode, setIsTwoPlayerMode] = useState(false);
@@ -402,6 +431,7 @@ export function useGameController() {
       name: playerName || 'Champion',
       shortName: 'P1',
       title: 'Host Champion',
+      team: savedTeam(),
       score: 0,
       reaction: 'idle',
       correctCount: 0,
@@ -493,6 +523,13 @@ export function useGameController() {
   const categoryIntroRef = useRef(categoryIntro);
   categoryIntroRef.current = categoryIntro;
   const introducedRoundsRef = useRef(new Set<RoundType>());
+  // The AI players' trash talk (shown in a bubble; read with the answer when reading aloud).
+  const [talk, setTalk] = useState<Talk | null>(null);
+  const talkRef = useRef<Talk | null>(null);
+  // Halftime between Round 1 and Round 2. Nobody picks a tile until it's over or skipped.
+  const [halftime, setHalftime] = useState<Halftime | null>(null);
+  const halftimeRef = useRef(halftime);
+  halftimeRef.current = halftime;
   // The Final Showdown reveal: players' results in `order`, `shown` of them revealed so far.
   // The Final's results wait in the ref until the reveal ends.
   const [finalReveal, setFinalReveal] = useState<{order: ContestantId[]; shown: number} | null>(null);
@@ -833,7 +870,7 @@ export function useGameController() {
   // Open a clue card (authoritative selection on host)
   const selectClue = useCallback(
     (categoryIndex: number, clueIndex: number, pickerId: ContestantId = activeSelector) => {
-      if (activeClue || categoryIntroRef.current || draftRef.current) return;
+      if (activeClue || categoryIntroRef.current || draftRef.current || halftimeRef.current) return;
       const board = currentRound === 'ROUND_1' ? round1Board : round2Board;
       const clue = board[categoryIndex]?.clues[clueIndex];
       if (!clue || answeredClueIds.has(clue.id)) return;
@@ -941,7 +978,7 @@ export function useGameController() {
     setBigPlay(null);
     if (readAloud) unlockSpeech();
 
-    setContestants((prev) => ({
+    setContestants((prev) => keepTeams(prev, {
       coach: {
         id: 'coach',
         name: 'Coach Dave',
@@ -987,7 +1024,7 @@ export function useGameController() {
         wrongCount: 0,
         wager: 0,
       },
-    }));
+    }, {hostPlays, player3Human, phones: isClientConnected}));
 
     setMatchStats({
       totalQuestions: 0,
@@ -1209,6 +1246,29 @@ export function useGameController() {
   };
 
   // Score an answer to the open clue (a person's, an AI's, or a timeout) and move the clue on.
+  // An AI player says something after an answer: about its own, a person's miss, or taking the lead.
+  const sayAfterAnswer = (who: ContestantId, correct: boolean, payout: number) => {
+    const now = Date.now();
+    if (talkRef.current && now - talkRef.current.at < TALK_GAP_MS) return;
+    const ai = activeContestantsList.filter((id): id is 'coach' | 'analyst' => (id === 'coach' || id === 'analyst') && !isHumanSeat(id));
+    if (!ai.length) return;
+    const before = contestantsRef.current;
+    const scores = (delta: number) =>
+      Object.fromEntries(activeContestantsList.map((id) => [id, before[id].score + (id === who ? delta : 0)]));
+    const leader = newAiLeader(scores(0), scores(correct ? payout : -payout), ai);
+    let speaker: 'coach' | 'analyst' | null = null;
+    let event: TalkEvent = 'right';
+    if (leader) [speaker, event] = [leader as 'coach' | 'analyst', 'lead'];
+    else if (ai.includes(who as 'coach' | 'analyst')) [speaker, event] = [who as 'coach' | 'analyst', correct ? 'right' : 'wrong'];
+    else if (!correct) [speaker, event] = [ai[Math.floor(Math.random() * ai.length)], 'rival_wrong'];
+    if (!speaker) return;
+    const text = pickTalk(speaker, event);
+    if (!text) return;
+    const line: Talk = {who: speaker, name: before[speaker].name, text, at: now};
+    talkRef.current = line;
+    setTalk(line);
+  };
+
   const applyAnswer = (who: ContestantId, correct: boolean, how: AnswerHow) => {
     const prev = activeClueRef.current;
     if (!prev || prev.phase !== 'ANSWERING' || prev.buzzedContestantId !== who) return;
@@ -1231,7 +1291,10 @@ export function useGameController() {
       );
     } else {
       gameAudio.playErrorBuzz();
+      // The crowd groans at a miss on one of the board's top-dollar tiles.
+      if (!prev.isBonusWager && prev.clue.value >= roundMaxClue * 0.8) gameAudio.playGroan();
     }
+    sayAfterAnswer(who, correct, payout);
     if (who === 'player') {
       const before = contestantsRef.current.player.score;
       setMatchStats((ms) =>
@@ -1251,7 +1314,6 @@ export function useGameController() {
     if (logged) (correct ? logged.right : logged.wrong).push(name);
     let next = resolveAnswer(prev, who, correct, how, {name, buzzerSeats, now: Date.now()});
     if (pickSix) {
-      gameAudio.playLevelUpStinger();
       next = {...next, pickSix: true, feedbackText: `🏈 PICK-SIX! ${name} jumped on the miss for +$${pickSix.toLocaleString()}!`};
     }
     if (correct && footballRulesRef.current && earnsGoForTwo(prev, roundMaxClue, isHumanSeat(who))) {
@@ -1437,7 +1499,7 @@ export function useGameController() {
           gameAudio.playConfirmSelect();
           setContestants((prev) => ({
             ...prev,
-            [seat]: {...prev[seat], name, shortName: label, title: 'Online Challenger'},
+            [seat]: {...prev[seat], name, shortName: label, title: 'Online Challenger', team: teamByCode(msg.team)?.code},
           }));
           return;
         }
@@ -1454,6 +1516,12 @@ export function useGameController() {
           case 'CLIENT_GO_FOR_TWO':
             decideGoForTwoRef.current(Boolean(msg.accept), seat);
             break;
+
+          case 'CLIENT_TEAM': {
+            const team = teamByCode(String(msg.team || ''))?.code;
+            setContestants((c) => ({...c, [seat]: {...c[seat], team}}));
+            break;
+          }
 
           case 'CLIENT_PICKEM':
             setPickemPickRef.current(msg.gameId, msg.team, seat, Boolean(msg.lockIn));
@@ -1608,6 +1676,8 @@ export function useGameController() {
           if (s.pickem !== undefined) setPickem(s.pickem);
           if (s.pickemResult !== undefined) setPickemResult(s.pickemResult);
           if (s.finalReveal !== undefined) setFinalReveal(s.finalReveal);
+          if (s.talk !== undefined) setTalk(s.talk);
+          if (s.halftime !== undefined) setHalftime(s.halftime);
           if (s.aiPickingTile !== undefined) setAiPickingTile(s.aiPickingTile);
           if (s.aiThinkingStatus !== undefined) setAiThinkingStatus(s.aiThinkingStatus);
         }
@@ -1773,9 +1843,13 @@ export function useGameController() {
         pickem,
         pickemResult,
         finalReveal,
+        talk,
+        halftime,
       },
     });
   }, [
+    talk,
+    halftime,
     draft,
     pickem,
     pickemResult,
@@ -1807,6 +1881,7 @@ export function useGameController() {
       activeClue ||
       categoryIntro ||
       draft ||
+      halftime ||
       currentRound === 'FINAL_SHOWDOWN' ||
       isGameMenuOpen ||
       isHowToPlayOpen ||
@@ -1906,17 +1981,17 @@ export function useGameController() {
   useEffect(() => {
     if (deviceRole !== 'HOST' || gameState.status !== 'PLAYING' || !readAloud || !currentBoard.length) return;
     if (currentRound !== 'ROUND_1' && currentRound !== 'CHAMPIONSHIP') return;
-    if (introducedRoundsRef.current.has(currentRound) || activeClue || draft) return;
+    if (introducedRoundsRef.current.has(currentRound) || activeClue || draft || halftime) return;
     if (needsDraft(currentBoard.length, draftKeepRef.current)) return;
     introducedRoundsRef.current.add(currentRound);
     setCategoryIntro({round: currentRound, shown: 0});
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deviceRole, gameState.status, readAloud, currentRound, currentBoard.length, draft]);
+  }, [deviceRole, gameState.status, readAloud, currentRound, currentBoard.length, draft, halftime]);
 
   // Category draft: a round dealt with extra columns opens with the players striking them, lowest
   // score first, one column a turn, until a normal board is left.
   useEffect(() => {
-    if (deviceRole !== 'HOST' || gameState.status !== 'PLAYING' || draft || activeClue) return;
+    if (deviceRole !== 'HOST' || gameState.status !== 'PLAYING' || draft || activeClue || halftime) return;
     if (currentRound !== 'ROUND_1' && currentRound !== 'CHAMPIONSHIP') return;
     const keep = draftKeepRef.current;
     if (!needsDraft(currentBoard.length, keep)) return;
@@ -1924,7 +1999,7 @@ export function useGameController() {
     draftRef.current = next;
     setDraft(next);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deviceRole, gameState.status, currentRound, currentBoard.length, draft, activeClue]);
+  }, [deviceRole, gameState.status, currentRound, currentBoard.length, draft, activeClue, halftime]);
 
   const strikeDraftColumn = (categoryId: string, seat: ContestantId = 'player') => {
     if (deviceRole === 'CLIENT') {
@@ -1985,6 +2060,46 @@ export function useGameController() {
     if (deviceRole !== 'HOST') return;
     stopSpeaking();
     setCategoryIntro(null);
+  };
+
+  // Halftime ends by itself after its clock (held while a menu is open), or when the host skips it.
+  useEffect(() => {
+    if (deviceRole !== 'HOST' || !halftime || clocksPaused) return;
+    const timer = setTimeout(() => setHalftime(null), Math.max(0, halftime.endsAt - Date.now()));
+    return () => clearTimeout(timer);
+  }, [deviceRole, halftime, clocksPaused]);
+  useEffect(() => {
+    if (speaksHere && halftime) {
+      const top = halftime.rows[0];
+      speak({text: `That's halftime! ${top.name} leads with ${top.score} dollars. ${contestants[halftime.picker]?.name} picks first in Round 2.`, hype: true});
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [Boolean(halftime)]);
+  const skipHalftime = () => {
+    if (deviceRole !== 'HOST') return;
+    stopSpeaking();
+    setHalftime(null);
+  };
+  // A new game or a reload never starts at halftime.
+  useEffect(() => {
+    if (gameState.status !== 'PLAYING') setHalftime(null);
+  }, [gameState.status]);
+
+  // A line of trash talk stays up for a few seconds.
+  useEffect(() => {
+    if (deviceRole !== 'HOST' || !talk) return;
+    const timer = setTimeout(() => setTalk(null), 3300);
+    return () => clearTimeout(timer);
+  }, [deviceRole, talk]);
+
+  // The team colors this device's player picked. A phone tells the host; the host plays P1.
+  const [myTeam, setMyTeamState] = useState<string | undefined>(() => savedTeam());
+  const setMyTeam = (code: string | undefined) => {
+    const team = teamByCode(code)?.code;
+    saveTeam(team);
+    setMyTeamState(team);
+    if (deviceRole === 'CLIENT') p2pRef.current?.send({type: 'CLIENT_TEAM', team: team ?? ''});
+    else setContestants((c) => ({...c, player: {...c.player, team}}));
   };
 
   // Host: when the open clue's clock runs out, move it to the next phase.
@@ -2182,7 +2297,9 @@ export function useGameController() {
       // A player on a hot streak gets a shout-out after the answer.
       const who = activeClue.buzzedContestantId;
       const hot = who && streakLine(contestants[who].name, contestants[who].streak || 0);
-      speak(hot ? [{text: answerLine(clue.correctAnswer), hype: true}, {text: hot, hype: true}] : {text: answerLine(clue.correctAnswer), hype: true});
+      // A fresh line of AI trash talk is read after the answer.
+      const said = talk && Date.now() - talk.at < 2500 ? `${talk.name}: ${talk.text}` : null;
+      speak([{text: answerLine(clue.correctAnswer), hype: true}, ...(hot ? [{text: hot, hype: true}] : []), ...(said ? [{text: said}] : [])]);
     }
     // Only when the clue moves to a new phase.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2308,6 +2425,7 @@ export function useGameController() {
       const sortedContestants = [...buzzerSeats];
       sortedContestants.sort((a, b) => contestants[a].score - contestants[b].score);
       setActiveSelector(sortedContestants[0]);
+      setHalftime(buildHalftime(activeContestantsList, contestants, clueLogRef.current, sortedContestants[0], Date.now()));
     } else if (currentRound !== 'FINAL_SHOWDOWN' && answeredCount >= allClueIds.length) {
       gameAudio.playPowerupChime();
       setCurrentRound('FINAL_SHOWDOWN');
@@ -2547,6 +2665,8 @@ export function useGameController() {
     if (!pending) return;
     const done = shown >= order.length;
     const seconds = shown === 0 ? 1.5 : readAloud ? Math.max(4, readingSeconds(finalRevealLine(pending.after[order[shown - 1]]), 0, speechRate())) : 3.5;
+    // A drum roll builds into each player's reveal.
+    const roll = done ? undefined : setTimeout(() => gameAudio.playDrumRoll(1.2), Math.max(0, seconds - 1.25) * 1000);
     const timer = setTimeout(() => {
       if (done) {
         finishGameRef.current();
@@ -2559,7 +2679,10 @@ export function useGameController() {
       setContestants((all) => ({...all, [id]: c}));
       setFinalReveal({order, shown: shown + 1});
     }, (done ? 2.5 : seconds) * 1000);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      if (roll) clearTimeout(roll);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deviceRole, finalReveal, clocksPaused]);
 
@@ -2604,6 +2727,7 @@ export function useGameController() {
 
     if (humanWon) {
       gameAudio.playVictoryFanfare();
+      gameAudio.playCrowdCheer();
       setGameState((prev) => ({...prev, status: 'VICTORY', score: Math.max(finalPlayerScore, finalPlayer2Score)}));
     } else {
       gameAudio.playDefeatMotif();
@@ -2983,6 +3107,11 @@ export function useGameController() {
     bigPlay,
     categoryIntro,
     skipCategoryIntro,
+    talk,
+    halftime,
+    skipHalftime,
+    myTeam,
+    setMyTeam,
     finalReveal,
     finalShownFor,
     seasonRows,

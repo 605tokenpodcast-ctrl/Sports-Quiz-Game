@@ -356,6 +356,61 @@ class GameAudio {
     }
   }
 
+  /** Tile picked: a quick rising whoosh as the clue flies out of the board. */
+  playTilePick() {
+    const b = this.begin();
+    if (!b) return;
+    this.noiseBurst(b, b.now, { dur: 0.28, gain: 0.07, from: 600, to: 5000 });
+    this.blip(b, b.now, { type: 'sine', freq: 330, freqTo: 990, dur: 0.22, gain: 0.05 });
+  }
+
+  /** One soft clock tick for the last seconds of an answer timer. */
+  playTick(urgent = false) {
+    const b = this.begin();
+    if (!b) return;
+    this.blip(b, b.now, { type: 'square', freq: urgent ? 1500 : 1100, dur: 0.035, gain: 0.05 });
+  }
+
+  /** Daily Double sting: a falling laser then a bright three-note hit. */
+  playDailyDouble() {
+    const b = this.begin();
+    if (!b) return;
+    this.blip(b, b.now, { type: 'sawtooth', freq: 1800, freqTo: 220, dur: 0.35, gain: 0.05 });
+    [523.25, 659.25, 1046.5].forEach((freq, i) => {
+      this.blip(b, b.now + 0.32 + i * 0.09, { type: 'square', freq, dur: 0.28, gain: 0.06 });
+      this.blip(b, b.now + 0.32 + i * 0.09, { type: 'triangle', freq: freq * 2, dur: 0.28, gain: 0.03 });
+    });
+  }
+
+  /** Stadium crowd roar for a pick-six or a big win: rising filtered noise plus an air horn. */
+  playCrowdCheer() {
+    const b = this.begin();
+    if (!b) return;
+    this.noiseBurst(b, b.now, { dur: 1.6, gain: 0.12, from: 700, to: 2600 });
+    this.noiseBurst(b, b.now + 0.15, { dur: 1.3, gain: 0.08, from: 1800, to: 900 });
+    this.blip(b, b.now + 0.05, { type: 'sawtooth', freq: 311, dur: 0.6, gain: 0.05 });
+    this.blip(b, b.now + 0.05, { type: 'sawtooth', freq: 392, dur: 0.6, gain: 0.04 });
+  }
+
+  /** Crowd groan after a miss on a top-dollar tile: a falling low murmur. */
+  playGroan() {
+    const b = this.begin();
+    if (!b) return;
+    this.noiseBurst(b, b.now, { dur: 0.9, gain: 0.08, from: 500, to: 120 });
+    this.blip(b, b.now, { type: 'sawtooth', freq: 220, freqTo: 110, dur: 0.8, gain: 0.04, glide: 'lin' });
+  }
+
+  /** Snare drum roll that builds, for the Final Showdown reveal. */
+  playDrumRoll(seconds = 1.4) {
+    const b = this.begin();
+    if (!b) return;
+    const hits = Math.round(seconds / 0.045);
+    for (let i = 0; i < hits; i++) {
+      this.noiseBurst(b, b.now + i * 0.045, { dur: 0.06, gain: 0.02 + (0.06 * i) / hits, from: 4000, to: 1500 });
+    }
+    this.noiseBurst(b, b.now + hits * 0.045, { dur: 0.5, gain: 0.12, from: 5000, to: 800 });
+  }
+
   playLevelUpStinger() {
     const b = this.begin();
     if (!b) return;

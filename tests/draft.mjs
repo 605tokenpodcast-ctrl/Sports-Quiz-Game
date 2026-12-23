@@ -62,10 +62,19 @@ const strikeRound = async (host, phone, round) => {
   const struckBy = new Set();
   const turns = new Set();
   const deadline = Date.now() + 60000;
-  while (Date.now() < deadline && (await host.locator('[data-draft]').count())) {
+  // Whose turn it is is read again just before each tap: checking whether the host can strike takes
+  // up to half a second, and an AI strike in that time can hand the turn to the phone, which then
+  // strikes before the next pass of the loop would have seen its turn.
+  const noteTurn = async () => {
     for (const t of await host.locator('[data-draft-turn]').evaluateAll((els) => els.map((e) => e.dataset.draftTurn))) turns.add(t);
+  };
+  while (Date.now() < deadline && (await host.locator('[data-draft]').count())) {
+    await noteTurn();
     for (const t of await host.locator('[data-draft-column="struck"]').allInnerTexts()) struckBy.add(t.split('struck by ')[1]);
-    if (!(await tap(host, '[data-draft-column="open"]:not([disabled])'))) await tap(phone, '[data-draft-column="open"]:not([disabled])');
+    if (!(await tap(host, '[data-draft-column="open"]:not([disabled])'))) {
+      await noteTurn();
+      await tap(phone, '[data-draft-column="open"]:not([disabled])');
+    }
     await host.waitForTimeout(200);
   }
   return {columns, onPhone, struckBy: [...struckBy].filter(Boolean), turns: [...turns].sort().join(',')};
@@ -96,7 +105,9 @@ try {
       await tap(p, 'button:has-text("BUZZ IN NOW")');
       await tap(p, 'button:has-text("TAP TO BUZZ IN!")');
       await tap(p, 'button:has(span:text-matches("^[A-H]$"))');
-      await tap(p, 'button.border-2.border-amber-400');
+      // Not a draft column: Round 2's draft can open mid-pass (after halftime), and that column is
+      // the phone's turn for strikeRound to see.
+      await tap(p, 'button.border-2.border-amber-400:not([data-draft-column])');
       if (await visible(host, 'text=Your turn! Select any clue tile.')) await tap(host, 'button:has-text("$"):not([disabled])');
       if (await visible(phone, 'text=YOU HAVE BOARD CONTROL')) await tap(phone, 'button.border-amber-500\\/60:not([disabled])');
     }
