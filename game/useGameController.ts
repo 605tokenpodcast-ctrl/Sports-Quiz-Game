@@ -1968,6 +1968,10 @@ export function useGameController() {
     selectClue,
     player3Human,
     categoryIntro,
+    // Without these two the effect never runs again when the category draft or halftime ends,
+    // and an AI with the first pick of the round would never choose a tile.
+    draft,
+    halftime,
   ]);
 
   // Clocks stop while a menu is open on the host.
