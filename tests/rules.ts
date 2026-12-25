@@ -6,6 +6,8 @@ import {
   clampDailyDoubleWager,
   clampFinalWager,
   playsFinal,
+  hailMaryWager,
+  maxFinalWager,
   readingSeconds,
   clueTimeUp,
   countdownForSync,
@@ -181,6 +183,46 @@ check('wagers stay inside the limits', () => {
   assert.equal(aiFinalWager(-100, false), 0);
   assert.equal(aiFinalWager(0, true), 0);
   assert.ok(playsFinal(200) && !playsFinal(0) && !playsFinal(-600), 'only players with money play the Final');
+});
+
+check('Hail Mary: who gets it and how much', () => {
+  assert.equal(hailMaryWager(4000, 10_000), 6001, 'doubling is not enough: $1 past the leader');
+  assert.equal(hailMaryWager(5000, 10_000), null, 'doubling ties the leader');
+  assert.equal(hailMaryWager(6000, 10_000), null);
+  assert.equal(hailMaryWager(10_000, 10_000), null, 'the leader');
+  assert.equal(hailMaryWager(0, 10_000), 10_001);
+  assert.equal(hailMaryWager(-800, 10_000), 10_801);
+  assert.equal(hailMaryWager(-800, -300), 501, 'nobody has money');
+  assert.equal(hailMaryWager(-300, -300), 1, 'a leader without money can still play for $1');
+  assert.equal(hailMaryWager(0, 0), 1);
+  for (const [score, leader] of [[4000, 10_000], [0, 700], [-2500, 12_345], [1, 3]]) {
+    assert.equal(score + hailMaryWager(score, leader)!, leader + 1);
+    assert.equal(clampFinalWager(99_999_999, score, leader), leader - score + 1, 'the host allows it and no more');
+    assert.equal(clampFinalWager(99_999_999, score), Math.max(0, score), 'not with the rule off');
+  }
+  assert.equal(clampFinalWager(99_999, 6000, 10_000), 6000, 'someone who can catch up bets their bank at most');
+  assert.equal(clampFinalWager(-5, -200, 900), 0);
+  assert.ok(playsFinal(0, true) && playsFinal(-900, true), 'everyone plays the Final');
+  assert.deepEqual(finalWagerAtLock('6001', 4000, {}, 10_000), {wager: 6001, sitsOut: false});
+  assert.deepEqual(finalWagerAtLock('6001', 4000), {wager: 4000, sitsOut: false});
+  assert.deepEqual(finalWagerAtLock('500', -100, {away: true}, 900), {wager: 0, sitsOut: true});
+});
+
+check('Hail Mary: an AI covers a lead with as little as it takes, and throws deep when that is its only way', () => {
+  // A leader's right answer wins whatever the rivals do, and $1 less would not be enough.
+  for (const [score, ...rivals] of [[10_000, 6000, 3000], [10_000, 2000, -500], [10_000, 9999, 9000], [5000, 2500, 0], [10_000, 5001, 4999]]) {
+    const wager = aiFinalWager(score, true, 0.5, rivals);
+    const best = Math.max(...rivals.map((r) => r + maxFinalWager(r, score)));
+    assert.equal(score + wager, best + 1, `${score} against ${rivals}`);
+    assert.ok(wager <= score);
+  }
+  assert.equal(aiFinalWager(10_000, true, 0.5, [2000, 1000]), 2, 'a runaway leader risks next to nothing');
+  assert.equal(aiFinalWager(8000, true, 0.5, [8000, 100]), 8000, 'tied for the lead: all in');
+  assert.equal(aiFinalWager(2000, false, 0.5, [10_000, 6000]), 8001);
+  assert.equal(aiFinalWager(-400, false, 0.5, [10_000, 6000]), 10_401);
+  assert.equal(aiFinalWager(6000, false, 0.5, [10_000, 100]), Math.floor(6000 * 0.9), 'one who can catch up bets as before');
+  assert.equal(aiFinalWager(-100, true, 0.5, [-300, -400]), 1);
+  assert.equal(aiFinalWager(10_000, true, 0.5), 6500, 'rule off: as before');
 });
 
 check('reading a clue aloud holds the buzzers until it is read', () => {

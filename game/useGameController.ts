@@ -29,7 +29,7 @@ import {
 } from '../triviaData';
 import {aiPicks, clearSavedPicks, loadSavedPicks, pickemPayouts, PICKEM_BONUS, savePicks, type PickemPayout, type SavedPicks} from '../utils/pickem';
 import {useWakeLock} from '../utils/wakeLock';
-import {readSetting, SETTING_KEYS, writeOnOff, writeSetting} from '../utils/deviceSettings';
+import {readSetting, SETTING_KEYS, readOnOff, writeOnOff, writeSetting} from '../utils/deviceSettings';
 import {isVoiceSupported} from '../utils/VoiceAnswerButton';
 import {pickTalk, newAiLeader, TALK_GAP_MS, type Talk, type TalkEvent} from './trashTalk';
 import {buildHalftime, type Halftime} from './halftime';
@@ -310,6 +310,15 @@ export function useGameController() {
     setFootballRulesState(on);
     writeOnOff(SETTING_KEYS.footballRules, on);
   }, []);
+  // Hail Mary, part of football scoring: a bigger Final wager for players who can't catch the leader
+  // otherwise (see hailMaryWager). On unless the host turns it off.
+  const [hailMary, setHailMaryState] = useState(() => readOnOff(SETTING_KEYS.hailMary, true));
+  const setHailMary = useCallback((on: boolean) => {
+    setHailMaryState(on);
+    writeOnOff(SETTING_KEYS.hailMary, on);
+  }, []);
+  // Phones and the stream screen: whether the host's game has it on.
+  const [syncedHailMary, setSyncedHailMary] = useState(false);
   // Category draft: each round deals a few extra columns and the players take turns striking
   // them until a normal board is left. Off unless the host turns it on.
   const [categoryDraft, setCategoryDraftState] = useState(() => readSetting(SETTING_KEYS.categoryDraft) === 'on');
@@ -629,6 +638,10 @@ export function useGameController() {
     }
     return ['coach', 'player', 'analyst'] as ContestantId[];
   }, [deviceRole, syncedLineup, isTwoPlayerMode, isClientConnected, awaySeats]);
+
+  /** Hail Mary: the best score in the game, or undefined while the rule is off. The Final's wager limits need it. */
+  const hailMaryOn = deviceRole === 'HOST' ? footballRules && hailMary : syncedHailMary;
+  const hailMaryLeader = hailMaryOn ? Math.max(...activeContestantsList.map((id) => contestants[id].score)) : undefined;
 
   // Final Showdown: which players have locked their wager and their answer.
   const [finalLocks, setFinalLocks] = useState<FinalLocks>(NO_FINAL_LOCKS);
@@ -1594,7 +1607,7 @@ export function useGameController() {
 
           case 'CLIENT_FINAL_WAGER': {
             if (finalShowdownPhase !== 'WAGER' || finalLocks.wager[seat]) break;
-            const wager = clampFinalWager(msg.wager, contestants[seat]?.score || 0);
+            const wager = clampFinalWager(msg.wager, contestants[seat]?.score || 0, hailMaryLeader);
             if (seat === 'player') setPlayerFinalWager(wager);
             else if (seat === 'player2') setPlayer2FinalWager(wager);
             else setPlayer3FinalWager(wager);
@@ -1675,6 +1688,7 @@ export function useGameController() {
           if (s.finalShowdownPhase) setFinalShowdownPhase(s.finalShowdownPhase);
           if (s.finalTimer) setFinalTimer(countdownFromSync(s.finalTimer, Date.now()));
           if (s.finalLocks) setFinalLocks(s.finalLocks);
+          setSyncedHailMary(Boolean(s.hailMary));
           if (s.finalOptions) setFinalOptions(s.finalOptions);
           if (s.readAloud !== undefined) setReadAloudState(s.readAloud);
           if (s.voiceSpeed) {
@@ -1697,7 +1711,7 @@ export function useGameController() {
         }
       }
     },
-    [deviceRole, handleContestantBuzz, handleContestantSubmitAnswer, activeSelector, selectClue, showToast, contestants, currentRound, roundMaxClue, finalShowdownPhase, finalLocks]
+    [deviceRole, handleContestantBuzz, handleContestantSubmitAnswer, activeSelector, selectClue, showToast, contestants, currentRound, roundMaxClue, finalShowdownPhase, finalLocks, hailMaryLeader]
   );
 
   // The connection lives as long as the room. It reads the latest handler through a ref
@@ -1849,6 +1863,7 @@ export function useGameController() {
         finalShowdownPhase,
         finalTimer: countdownForSync(finalTimer, Date.now()),
         finalLocks,
+        hailMary: hailMaryOn,
         lineup: activeContestantsList,
         bigPlay,
         aiPickingTile,
@@ -1879,6 +1894,7 @@ export function useGameController() {
     finalShowdownPhase,
     finalTimer,
     finalLocks,
+    hailMaryOn,
     remoteSeats,
     screenCount,
     activeContestantsList,
@@ -2514,8 +2530,8 @@ export function useGameController() {
       setPlayer3FinalWager(null);
       pausedFinalRef.current = clocksPaused;
       setFinalTimer(clocksPaused ? frozenCountdown(TIMES.finalWager) : startCountdown(TIMES.finalWager, Date.now()));
-      // Players with no money sit the Final out: their wager and answer count as locked from the start.
-      const sitters = (Object.keys(contestants) as ContestantId[]).filter((id) => !playsFinal(contestants[id].score));
+      // Players with no money sit the Final out (unless the Hail Mary rule lets them in): their wager and answer count as locked from the start.
+      const sitters = (Object.keys(contestants) as ContestantId[]).filter((id) => !playsFinal(contestants[id].score, hailMaryOn && activeContestantsList.includes(id)));
       setContestants((c) => {
         const next = {...c};
         for (const id of Object.keys(c) as ContestantId[]) next[id] = {...c[id], sitsOutFinal: sitters.includes(id)};
@@ -2525,7 +2541,7 @@ export function useGameController() {
       setFinalLocks({wager: {...locked}, answer: {...locked}});
       setFinalOptions(finalClue ? generateOptions(finalClue, answerMode) : []);
     }
-  }, [deviceRole, activeClue, currentRound, round1Board, round2Board, answeredClueIds, contestants, buzzerSeats, finalClue, answerMode, generateOptions]);
+  }, [deviceRole, activeClue, currentRound, round1Board, round2Board, answeredClueIds, contestants, buzzerSeats, finalClue, answerMode, generateOptions, hailMaryOn, activeContestantsList]);
 
   // Host: keep a copy of the game between clues, so a reload doesn't end it. A clue that was
   // open when the page reloaded goes back on the board, and a Final starts over at the wagers.
@@ -2628,7 +2644,9 @@ export function useGameController() {
         sitsOut: contestants[id].sitsOutFinal,
         away: isAwaySeat(awaySeats, id),
         locked: finalLocks.wager[id],
-      });
+      }, hailMaryLeader);
+    const rivals = (id: ContestantId) =>
+      hailMaryOn ? activeContestantsList.filter((other) => other !== id).map((other) => contestants[other].score) : undefined;
     const people = {
       player: person('player', playerFinalWager),
       player2: person('player2', player2FinalWager),
@@ -2639,11 +2657,11 @@ export function useGameController() {
       ...c,
       coach: {
         ...c.coach,
-        wager: aiFinalWager(c.coach.score, c.coach.score === maxScore),
+        wager: c.coach.sitsOutFinal ? 0 : aiFinalWager(c.coach.score, c.coach.score === maxScore, Math.random(), rivals('coach')),
       },
       analyst: player3Human
         ? {...c.analyst, wager: people.analyst.wager, sitsOutFinal: people.analyst.sitsOut}
-        : {...c.analyst, wager: c.analyst.sitsOutFinal ? 0 : aiFinalWager(c.analyst.score, c.analyst.score === maxScore)},
+        : {...c.analyst, wager: c.analyst.sitsOutFinal ? 0 : aiFinalWager(c.analyst.score, c.analyst.score === maxScore, Math.random(), rivals('analyst'))},
       player: {...c.player, wager: people.player.wager, sitsOutFinal: people.player.sitsOut},
       player2: {...c.player2, wager: people.player2.wager, sitsOutFinal: people.player2.sitsOut},
     }));
@@ -2654,7 +2672,7 @@ export function useGameController() {
     setFinalShowdownPhase('CLUE');
     const reading = readAloud && finalClue ? readingSeconds(partsText(spokenFinal(finalClue)), 0, speechRate()) : 0;
     setFinalTimer(startCountdown(TIMES.final + reading, Date.now()));
-  }, [contestants, playerFinalWager, player2FinalWager, player3FinalWager, player3Human, awaySeats, finalLocks, finalShowdownPhase, isTwoPlayerMode, isClientConnected, readAloud, finalClue]);
+  }, [contestants, playerFinalWager, player2FinalWager, player3FinalWager, player3Human, awaySeats, finalLocks, finalShowdownPhase, isTwoPlayerMode, isClientConnected, readAloud, finalClue, hailMaryOn, hailMaryLeader, activeContestantsList]);
   const confirmFinalWagersRef = useRef(confirmFinalWagers);
   confirmFinalWagersRef.current = confirmFinalWagers;
 
@@ -3228,6 +3246,9 @@ export function useGameController() {
     exportShowNotes,
     footballRules,
     setFootballRules,
+    hailMary,
+    setHailMary,
+    hailMaryLeader,
     decideGoForTwo,
     categoryDraft,
     setCategoryDraft,

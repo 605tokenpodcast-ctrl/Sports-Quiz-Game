@@ -3,7 +3,7 @@ import type React from 'react';
 import {Zap, CheckCircle2, Clock, Flame, Star, Edit3} from 'lucide-react';
 import TimeLeft from '../utils/TimeLeft';
 import FinalWagerBox from '../ui/FinalWagerBox';
-import {maxFinalWager} from '../game/rules';
+import {recapMoney} from '../game/recap';
 import VoiceAnswerButton from '../utils/VoiceAnswerButton';
 import {FinalChoices} from '../ui/shared';
 import {useGame} from '../game/GameContext';
@@ -54,10 +54,11 @@ export default function Stage() {
     skipCategoryIntro,
     finalReveal,
     finalShownFor,
+    hailMaryLeader,
   } = useGame();
   // During the category reveal, columns not yet revealed show a blank header.
   const hiddenColumn = (catIdx: number) => Boolean(categoryIntro && catIdx >= categoryIntro.shown);
-  // Players at $0 or below sit out the Final Showdown.
+  // Players at $0 or below sit out the Final Showdown (not with the Hail Mary rule on).
   const sitsOut = (id: 'player' | 'player2' | 'analyst' | 'coach') => Boolean(contestants[id].sitsOutFinal);
   const nobodyPlays = activeContestantsList.every(sitsOut);
   // The host's lock button stays off until every wager box on this device has an amount.
@@ -213,11 +214,12 @@ export default function Stage() {
                     ) : (
                     <div className="bg-slate-950 p-2.5 rounded-xl border border-amber-500/50">
                       <div className="text-xs font-bold text-amber-300 mb-1">
-                        {contestants.player.name} (Bank: ${contestants.player.score.toLocaleString()}):
+                        {contestants.player.name} (Bank: {recapMoney(contestants.player.score)}):
                       </div>
                       <FinalWagerBox
                         label="Player 1 Final Showdown wager in dollars"
-                        max={maxFinalWager(contestants.player.score)}
+                        score={contestants.player.score}
+                        leaderScore={hailMaryLeader}
                         value={playerFinalWager}
                         onChange={setPlayerFinalWager}
                       />
@@ -243,11 +245,12 @@ export default function Stage() {
                     {isTwoPlayerMode && !isClientConnected && !sitsOut('player2') && (
                       <div className="bg-slate-950 p-2.5 rounded-xl border border-amber-500/50">
                         <div className="text-xs font-bold text-amber-300 mb-1">
-                          {contestants.player2.name} (Bank: ${contestants.player2.score.toLocaleString()}):
+                          {contestants.player2.name} (Bank: {recapMoney(contestants.player2.score)}):
                         </div>
                         <FinalWagerBox
                           label="Player 2 Final Showdown wager in dollars"
-                          max={maxFinalWager(contestants.player2.score)}
+                          score={contestants.player2.score}
+                          leaderScore={hailMaryLeader}
                           value={player2FinalWager}
                           onChange={setPlayer2FinalWager}
                         />

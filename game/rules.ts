@@ -197,12 +197,24 @@ export function pendingWagerStep(waitedMs: number, awayMs: number | null): 'wait
   return waitedMs > HOST_WAGER_LOCK_MS ? 'offer-lock' : 'wait';
 }
 
-/** Only players with money in the bank play the Final Showdown (the TV rule); the rest sit it out. */
-export const playsFinal = (score: number) => score > 0;
-/** The Final Showdown lets a player bet up to their whole score. */
-export const maxFinalWager = (score: number) => Math.max(0, score);
-export const clampFinalWager = (wager: number, score: number) =>
-  Math.max(0, Math.min(maxFinalWager(score), Math.round(Number(wager)) || 0));
+/**
+ * Hail Mary (part of football scoring): what a player who can't catch the leader by doubling their
+ * score, or has $0 or less, may wager in the Final, so a right answer puts them $1 ahead of where
+ * the leader stands now. Null when it doesn't apply.
+ */
+export const hailMaryWager = (score: number, leaderScore: number): number | null =>
+  score <= 0 || score * 2 < leaderScore ? Math.max(score, leaderScore) - score + 1 : null;
+
+// In the functions below `leaderScore` is the best score in the game when the Hail Mary rule is
+// on, and undefined when it is off.
+
+/** Only players with money in the bank play the Final Showdown (the TV rule); the rest sit it out, unless the Hail Mary rule is on. */
+export const playsFinal = (score: number, hailMary = false) => hailMary || score > 0;
+/** The Final Showdown lets a player bet up to their whole score, or a Hail Mary. */
+export const maxFinalWager = (score: number, leaderScore?: number) =>
+  (leaderScore === undefined ? null : hailMaryWager(score, leaderScore)) ?? Math.max(0, score);
+export const clampFinalWager = (wager: number, score: number, leaderScore?: number) =>
+  Math.max(0, Math.min(maxFinalWager(score, leaderScore), Math.round(Number(wager)) || 0));
 
 /**
  * What a person takes into the Final when the wagers lock (by the host, or when the wager clock
@@ -213,15 +225,29 @@ export const clampFinalWager = (wager: number, score: number) =>
 export function finalWagerAtLock(
   entered: string | number,
   score: number,
-  seat: {sitsOut?: boolean; away?: boolean; locked?: boolean} = {}
+  seat: {sitsOut?: boolean; away?: boolean; locked?: boolean} = {},
+  leaderScore?: number
 ): {wager: number; sitsOut: boolean} {
   if (seat.sitsOut || (seat.away && !seat.locked)) return {wager: 0, sitsOut: true};
-  return {wager: clampFinalWager(Number(entered), score), sitsOut: false};
+  return {wager: clampFinalWager(Number(entered), score, leaderScore), sitsOut: false};
 }
 
-/** The leader protects some of the lead; everyone else goes big. */
-export function aiFinalWager(score: number, isLeader: boolean, random = Math.random()): number {
-  if (!playsFinal(score)) return 0;
+/**
+ * The leader protects some of the lead; everyone else goes big. `rivals` are the other players'
+ * scores when the Hail Mary rule is on: then a leader wagers just enough to stay $1 ahead with a
+ * right answer whatever a rival does, and an AI with no other way to win throws the Hail Mary.
+ */
+export function aiFinalWager(score: number, isLeader: boolean, random = Math.random(), rivals?: number[]): number {
+  if (!playsFinal(score, Boolean(rivals))) return 0;
+  if (rivals?.length) {
+    const leaderScore = Math.max(score, ...rivals);
+    if (score === leaderScore) {
+      const rivalsBest = Math.max(...rivals.map((r) => r + maxFinalWager(r, leaderScore)));
+      return clampFinalWager(rivalsBest - score + 1, score, leaderScore);
+    }
+    const hailMary = hailMaryWager(score, leaderScore);
+    if (hailMary !== null) return hailMary;
+  }
   const bank = maxFinalWager(score);
   return isLeader ? Math.floor(bank * 0.65) : Math.floor(bank * (0.8 + random * 0.2));
 }
