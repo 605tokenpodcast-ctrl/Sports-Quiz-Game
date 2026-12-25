@@ -986,19 +986,19 @@ export function shuffleWith<T>(items: T[], random: () => number): T[] {
  * code gives the same choices everywhere. A draft round stays: there are only so many.
  */
 export function keepAnswersOutOfChoices(board: TriviaCategory[]): TriviaCategory[] {
-  const answers = board.flatMap((cat) => cat.clues.map((q) => ({ id: q.id, key: choiceKey(q.correctAnswer, kindOfClue(q)) })));
-  return board.map((cat) => ({
-    ...cat,
-    clues: cat.clues.map((q) => {
-      const kind = kindOfClue(q);
-      const avoid = new Set(answers.filter((a) => a.id !== q.id).map((a) => a.key));
-      if (/^Round \d+$/.test(q.correctAnswer) || !q.distractors.some((d) => avoid.has(choiceKey(d, kind)))) return q;
-      const distractors = generateSmartDistractors(q.correctAnswer, q.sport, q.category, q.distractors, q.clue, kind, q.id, avoid);
-      // Better a wrong choice from the board than too few of them.
-      for (const d of q.distractors) if (distractors.length < q.distractors.length && !distractors.includes(d)) distractors.push(d);
-      return { ...q, distractors };
-    }),
-  }));
+  const clues = board.flatMap((cat) => cat.clues);
+  return board.map((cat) => ({ ...cat, clues: cat.clues.map((q) => withoutAnswersOf(q, clues)) }));
+}
+
+/** The clue with none of the other clues' answers among its wrong choices (see keepAnswersOutOfChoices). */
+export function withoutAnswersOf(q: QuestionClue, others: QuestionClue[]): QuestionClue {
+  const kind = kindOfClue(q);
+  const avoid = new Set(others.filter((o) => o.id !== q.id).map((o) => choiceKey(o.correctAnswer, kindOfClue(o))));
+  if (/^Round \d+$/.test(q.correctAnswer) || !q.distractors.some((d) => avoid.has(choiceKey(d, kind)))) return q;
+  const distractors = generateSmartDistractors(q.correctAnswer, q.sport, q.category, q.distractors, q.clue, kind, q.id, avoid);
+  // Better a wrong choice from the board than too few of them.
+  for (const d of q.distractors) if (distractors.length < q.distractors.length && !distractors.includes(d)) distractors.push(d);
+  return { ...q, distractors };
 }
 
 export function createDeterministicHash(str: string): string {

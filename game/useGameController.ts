@@ -96,6 +96,7 @@ import {
   goForTwoMissCost,
   missCost,
   earnsGoForTwo,
+  goForTwoFollowUp,
   placeDailyDoubles,
   pickSixPayout,
   clueTimeUp,
@@ -1343,7 +1344,7 @@ export function useGameController() {
     }
     if (correct && footballRulesRef.current && earnsGoForTwo(prev, roundMaxClue, isHumanSeat(who))) {
       const played = clueLogRef.current.map((c) => ({id: c.id, correctAnswer: c.answer}) as QuestionClue);
-      const followUp = goForTwoClue(prev.clue, [...round1Board, ...round2Board].flatMap((c) => c.clues).concat(played));
+      const followUp = goForTwoClue(prev.clue, [...round1Board, ...round2Board].flatMap((c) => c.clues).concat(finalClue ?? [], played));
       if (followUp) {
         goForTwoRef.current = {clue: followUp, stake};
         next = {
@@ -1382,27 +1383,9 @@ export function useGameController() {
     const clue = {...offer.clue, value: offer.stake};
     const name = contestantsRef.current[seat]?.name || seatLabel(seat);
     setContestants((c) => ({...c, [seat]: {...c[seat], reaction: 'answering'}}));
-    commitClue({
-      ...prev,
-      ...dailyDoubleClock(clue, now),
-      clue,
-      phase: 'ANSWERING',
-      buzzedContestantId: seat,
-      buzzMs: undefined,
-      buzzerLockout: {coach: false, player: false, analyst: false, player2: false},
-      options: generateOptions(clue, answerMode),
-      isBonusWager: true,
-      bonusSelectingPlayerId: seat,
-      bonusWagerInput: offer.stake,
-      bonusWagerLocked: true,
-      selectedOption: null,
-      typedInput: '',
-      hintsShown: undefined,
-      stakeAtBuzz: undefined,
-      pickSix: undefined,
-      goForTwo: {who: seat, stage: 'playing'},
-      feedbackText: `🏈 GOING FOR TWO! ${name} plays a follow-up for $${offer.stake.toLocaleString()}.`,
-    });
+    commitClue(
+      goForTwoFollowUp(prev, clue, {who: seat, name, stake: offer.stake, options: generateOptions(clue, answerMode), clock: dailyDoubleClock(clue, now)})
+    );
   };
   const decideGoForTwoRef = useRef(decideGoForTwo);
   decideGoForTwoRef.current = decideGoForTwo;

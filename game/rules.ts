@@ -35,6 +35,36 @@ export function earnsGoForTwo(prev: ActiveClueState, roundMaxClue: number, human
 }
 
 /**
+ * The follow-up a player goes for two on, as the open clue. It is built from scratch and takes only the
+ * tile's place on the board from the clue before it, so nothing else of that clue (a rival's crossed-out
+ * answer, its hints, who was locked out) can carry over.
+ */
+export function goForTwoFollowUp(
+  tile: ActiveClueState,
+  clue: QuestionClue,
+  {who, name, stake, options, clock}: {who: ContestantId; name: string; stake: number; options: string[]; clock: Countdown}
+): ActiveClueState {
+  return {
+    ...clock,
+    clue,
+    catIndex: tile.catIndex,
+    clueIndex: tile.clueIndex,
+    phase: 'ANSWERING',
+    buzzedContestantId: who,
+    buzzerLockout: {coach: false, player: false, analyst: false, player2: false},
+    options,
+    isBonusWager: true,
+    bonusSelectingPlayerId: who,
+    bonusWagerInput: stake,
+    bonusWagerLocked: true,
+    selectedOption: null,
+    typedInput: '',
+    goForTwo: {who, stage: 'playing'},
+    feedbackText: `🏈 GOING FOR TWO! ${name} plays a follow-up for $${stake.toLocaleString()}.`,
+  };
+}
+
+/**
  * A missed go-for-two costs this share of what a right one pays. The follow-up is as hard as the
  * top-dollar tile that earned it and people get about 4 in 10 of those right, so at even money
  * going for two lost money over a night. 1 is even money.
