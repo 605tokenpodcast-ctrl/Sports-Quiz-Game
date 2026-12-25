@@ -35,6 +35,16 @@ export function earnsGoForTwo(prev: ActiveClueState, roundMaxClue: number, human
 }
 
 /**
+ * A missed go-for-two costs this share of what a right one pays. The follow-up is as hard as the
+ * top-dollar tile that earned it and people get about 4 in 10 of those right, so at even money
+ * going for two lost money over a night. 1 is even money.
+ */
+export const GO_FOR_TWO_MISS_SHARE = 0.5;
+export const goForTwoMissCost = (stake: number) => Math.round(stake * GO_FOR_TWO_MISS_SHARE);
+/** What a wrong answer takes off the score. */
+export const missCost = (prev: ActiveClueState) => (prev.goForTwo?.stage === 'playing' ? goForTwoMissCost(clueStake(prev)) : clueStake(prev));
+
+/**
  * Buzzing while the clue is still being read locks that player out for this long, as on TV,
  * so tapping over and over doesn't beat waiting for the light.
  */
@@ -449,7 +459,7 @@ export function resolveAnswer(
           ? `${ctx.name} said "${how.answer}" (Incorrect). Correct was: ${right}`
           : how.kind === 'timeout'
           ? `Time expired! Correct answer: ${right}`
-          : `INCORRECT! (-$${stake}) Correct answer: ${right}`,
+          : `INCORRECT! (-$${missCost(prev).toLocaleString()}) Correct answer: ${right}`,
     };
   }
 

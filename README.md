@@ -169,8 +169,8 @@ answers, plus a link (`?daily=1`) that opens that day's drive.
 
 - **Football Scoring** (start screen, on by default). **Pick-six:** a right answer right after a
   rival missed the same clue pays 1.5 times. **Go for two:** a player who gets a top-dollar tile
-  right can take a harder follow-up about the same person (or from the same column). Right doubles
-  the tile, wrong gives it back. AI players never go for two.
+  right can take one more clue from the same column at the same level. Right doubles the tile, wrong
+  costs half of it. AI players never go for two.
 - **Category Draft** (start screen, off by default). Each round deals 3 extra columns (2 in a short
   game) and the players take turns striking one, lowest score first, on their own phones. AI players
   strike after a moment, and a person who takes longer than 20 seconds gets one struck for them. Not

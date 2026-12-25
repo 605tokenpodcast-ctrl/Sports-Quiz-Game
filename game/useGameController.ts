@@ -91,6 +91,8 @@ import {
   clampDailyDoubleWager,
   clampFinalWager,
   clueStake,
+  goForTwoMissCost,
+  missCost,
   earnsGoForTwo,
   placeDailyDoubles,
   pickSixPayout,
@@ -300,7 +302,7 @@ export function useGameController() {
   }, []);
 
   // Football scoring: pick-six (1.5x for a right answer after someone else's miss) and go for two
-  // (a harder follow-up after a right answer on a top-dollar tile). On unless the host turns it off.
+  // (a follow-up after a right answer on a top-dollar tile). On unless the host turns it off.
   const [footballRules, setFootballRulesState] = useState(() => readSetting(SETTING_KEYS.footballRules) !== 'off');
   const footballRulesRef = useRef(footballRules);
   footballRulesRef.current = footballRules;
@@ -1279,7 +1281,7 @@ export function useGameController() {
     if (!prev || prev.phase !== 'ANSWERING' || prev.buzzedContestantId !== who) return;
     const stake = clueStake(prev);
     const pickSix = correct && footballRulesRef.current ? pickSixPayout(prev, stake) : null;
-    const payout = pickSix ?? stake;
+    const payout = pickSix ?? (correct ? stake : missCost(prev));
     // A go-for-two follow-up is played like a Daily Double but doesn't count as one.
     const dailyDouble = prev.isBonusWager && !prev.goForTwo;
 
@@ -1330,7 +1332,7 @@ export function useGameController() {
           ...next,
           ...startCountdown(TIMES.goForTwoOffer, Date.now()),
           goForTwo: {who, stage: 'offer'},
-          feedbackText: `${next.feedbackText} GO FOR TWO? A harder follow-up for $${stake.toLocaleString()}: right doubles it, wrong gives it back.`,
+          feedbackText: `${next.feedbackText} GO FOR TWO? One more like it: right pays $${stake.toLocaleString()} more, wrong costs $${goForTwoMissCost(stake).toLocaleString()}.`,
         };
       }
     }
@@ -1381,7 +1383,7 @@ export function useGameController() {
       stakeAtBuzz: undefined,
       pickSix: undefined,
       goForTwo: {who: seat, stage: 'playing'},
-      feedbackText: `🏈 GOING FOR TWO! ${name} plays a harder follow-up for $${offer.stake.toLocaleString()}.`,
+      feedbackText: `🏈 GOING FOR TWO! ${name} plays a follow-up for $${offer.stake.toLocaleString()}.`,
     });
   };
   const decideGoForTwoRef = useRef(decideGoForTwo);

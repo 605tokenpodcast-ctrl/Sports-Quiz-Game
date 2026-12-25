@@ -140,7 +140,7 @@ export type SplashKind = 'DAILY_DOUBLE' | 'GO_FOR_TWO' | 'PICK_SIX';
 
 const SPLASH: Record<SplashKind, {title: string; sub: string; from: string; to: string}> = {
   DAILY_DOUBLE: {title: 'DAILY DOUBLE!', sub: 'Name your wager', from: '#f59e0b', to: '#b45309'},
-  GO_FOR_TWO: {title: 'GOING FOR TWO!', sub: 'Double or nothing', from: '#10b981', to: '#047857'},
+  GO_FOR_TWO: {title: 'GOING FOR TWO!', sub: 'One more from the same column', from: '#10b981', to: '#047857'},
   PICK_SIX: {title: 'PICK-SIX!', sub: 'Jumped on the miss', from: '#ef4444', to: '#9f1239'},
 };
 

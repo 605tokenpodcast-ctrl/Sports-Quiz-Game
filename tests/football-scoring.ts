@@ -1,4 +1,4 @@
-// Football scoring: pick-six pays 1.5x after a rival's miss, and go for two finds a harder follow-up.
+// Football scoring: pick-six pays 1.5x after a rival's miss, and go for two finds a follow-up at the same level.
 // Usage: npm run test:football
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -37,10 +37,25 @@ assert.ok(!R.earnsGoForTwo(clue(1000, {isBonusWager: true}), 1000, true), 'not o
 assert.ok(!R.earnsGoForTwo(clue(1000, {goForTwo: {who: 'player', stage: 'playing'}}), 1000, true), 'not twice in a row');
 console.log('ok   go for two only after a human gets a top-dollar tile right');
 
-// Every top tile of ten deals gets a follow-up: harder or as hard, not on the board, a new answer.
-let found = 0, sameSubject = 0, tiles = 0;
-for (let g = 0; g < 10; g++) {
-  const session = T.createFullGameSession('MEDIUM' as any, 'FULL' as any);
+// A miss costs half the tile; an ordinary miss and a Daily Double still cost all of it.
+{
+  const playing = clue(1500, {isBonusWager: true, goForTwo: {who: 'player', stage: 'playing'}});
+  assert.equal(R.missCost(playing), 750);
+  assert.equal(R.missCost(clue(1500)), 1500);
+  assert.equal(R.missCost(clue(1500, {isBonusWager: true})), 1500);
+  const ctx = {name: 'Ann', buzzerSeats: ['player', 'coach', 'analyst'] as any, now: 0};
+  assert.ok(R.resolveAnswer(playing, 'player', false, {kind: 'player', answer: 'z'}, ctx).feedbackText.includes('(-$750)'));
+  assert.ok(R.resolveAnswer(playing, 'player', true, {kind: 'player', answer: 'a'}, ctx).feedbackText.includes('+$1,500'));
+}
+console.log('ok   a missed go-for-two costs half of what a right one pays');
+
+// Every top tile of twenty deals gets a follow-up: at the same level (or one off when the column has none),
+// not on the board, a new answer, and neither clue names the other's answer.
+const plain = (t: string) => ` ${t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
+const names = (text: string, q: any) => [q.correctAnswer, ...(q.aliases ?? [])].some((a: string) => plain(a).trim() && plain(text).includes(plain(a)));
+let found = 0, sameColumn = 0, sameLevel = 0, tiles = 0;
+for (let g = 0; g < 20; g++) {
+  const session = T.createFullGameSession('MEDIUM' as any, (g % 2 ? 'SHORT' : 'FULL') as any);
   const boards = [session.round1Board, session.round2Board] as any[];
   const all = boards.flatMap((b: any[]) => b.flatMap((c) => c.clues));
   for (const board of boards) for (const cat of board) {
@@ -49,11 +64,27 @@ for (let g = 0; g < 10; g++) {
     const f = T.goForTwoClue(top, all);
     if (!f) continue;
     found++;
-    assert.ok(f.difficulty >= top.difficulty, 'at least as hard');
+    assert.ok(Math.abs(f.difficulty - top.difficulty) <= 1, `never more than one level off: ${top.id} ${f.id}`);
     assert.ok(!all.some((q: any) => q.id === f.id), 'not on the board');
-    assert.notEqual(T.normalizeAnswer(f.correctAnswer), T.normalizeAnswer(top.correctAnswer), 'not the answer just revealed');
-    if ((f.subjects ?? []).some((s) => [T.normalizeAnswer(top.correctAnswer), ...(top.subjects ?? [])].includes(s))) sameSubject++;
+    assert.ok(!all.some((q: any) => T.normalizeAnswer(q.correctAnswer) === T.normalizeAnswer(f.correctAnswer)), 'not an answer on the boards');
+    assert.ok(!names(top.clue, f), `the clue just played names the follow-up's answer: ${top.id} ${f.id}`);
+    assert.ok(!names(f.clue, top), `the follow-up names the answer just played: ${top.id} ${f.id}`);
+    if (f.categoryId === top.categoryId) sameColumn++;
+    if (f.difficulty === top.difficulty) sameLevel++;
   }
 }
-assert.ok(found / tiles > 0.9, `follow-ups for ${found} of ${tiles} top tiles`);
-console.log(`ok   a follow-up for ${found} of ${tiles} top tiles (${sameSubject} about the same person, the rest from the same column)`);
+assert.equal(found, tiles, 'a follow-up for every top tile');
+assert.ok(sameColumn / tiles > 0.85 && sameLevel / tiles > 0.85, `${sameColumn} from the same column, ${sameLevel} at the same level, of ${tiles}`);
+console.log(`ok   a follow-up for ${found} of ${tiles} top tiles (${sameColumn} from the same column, ${sameLevel} at the same level)`);
+
+// With its column used up, the follow-up comes from another column at the same level; and a team's nickname counts as its name.
+{
+  const cats = T.getActiveCategories();
+  const cat = cats.find((c: any) => c.clues.some((q: any) => q.difficulty === 4 && !q.hints))!;
+  const top = cat.clues.find((q: any) => q.difficulty === 4 && !q.hints)!;
+  const f = T.goForTwoClue(top, cat.clues)!;
+  assert.ok(f && f.categoryId !== top.categoryId && f.difficulty === 4);
+  const eagles = {...top, clue: 'He retired after beating the Eagles.', subjects: [], mentions: undefined};
+  for (let i = 0; i < 300; i++) assert.notEqual(T.goForTwoClue(eagles, cat.clues)!.correctAnswer, 'Philadelphia Eagles');
+}
+console.log('ok   an empty column hands over to another at the same level, and nicknames count as names');

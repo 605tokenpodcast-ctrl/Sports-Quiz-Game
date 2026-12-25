@@ -68,7 +68,7 @@ export default function HowToPlay() {
               <div>
                 <strong className="text-amber-300">Football Scoring (on by default):</strong>
                 <p className="mt-0.5 text-slate-400">
-                  <strong>Pick-six:</strong> answer right after a rival missed the same clue and it pays <strong>1.5 times</strong>. <strong>Go for two:</strong> get a top-dollar tile right and you can take a harder follow-up about the same subject. Right doubles the tile, wrong gives it back. Turn it off on the start screen.
+                  <strong>Pick-six:</strong> answer right after a rival missed the same clue and it pays <strong>1.5 times</strong>. <strong>Go for two:</strong> get a top-dollar tile right and you can take one more clue at the same level. Right doubles the tile, wrong costs half of it. Turn it off on the start screen.
                 </p>
               </div>
 
