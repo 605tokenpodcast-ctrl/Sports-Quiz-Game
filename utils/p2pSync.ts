@@ -13,6 +13,8 @@ export type P2PMessage =
   | { type: 'CLIENT_JOIN'; playerName?: string; deviceId?: string; history?: SharedHistory; team?: string }
   // A phone's player picked (or changed) their team colors.
   | { type: 'CLIENT_TEAM'; team: string }
+  // A phone's player typed (or changed) their name in the lobby.
+  | { type: 'CLIENT_NAME'; playerName: string }
   // Host to a phone that just joined: the group's question history, so that phone can host next time.
   | { type: 'QUESTION_HISTORY'; history: SharedHistory }
   // A big-screen stream view that only watches. quiet: the scoreboard strip, which makes no sound,
@@ -186,6 +188,11 @@ export class P2PConnectionManager {
   public oneWayDelayMs(peerId: string): number {
     const rtt = this.roundTrips.get(peerId);
     return rtt === undefined ? 0 : Math.min(rtt / 2, 500);
+  }
+
+  /** Phone: the name to join with from now on (a reconnect in the lobby joins afresh). */
+  public setPlayerName(name: string) {
+    this.playerName = name;
   }
 
   /** This device's PeerJS id (a client uses it to find its seat in the host's state). */

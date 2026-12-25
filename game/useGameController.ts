@@ -34,6 +34,7 @@ import {isVoiceSupported} from '../utils/VoiceAnswerButton';
 import {pickTalk, newAiLeader, TALK_GAP_MS, type Talk, type TalkEvent} from './trashTalk';
 import {buildHalftime, type Halftime} from './halftime';
 import {savedTeam, saveTeam, teamByCode} from './teams';
+import {cleanPhoneName, isUnnamed, seatName} from './names';
 import {newRoomCode, normalizeRoomCode} from '../utils/roomCode';
 import {categoryIntroLines, finalRevealLine, partsText, spokenClue, spokenFinal} from './narration';
 import {draftDailyDoubles, needsDraft, openColumns, startDraft, strikeColumn} from './draft';
@@ -1403,6 +1404,18 @@ export function useGameController() {
     applyAnswer(answeringId, isCorrect, {kind: 'player', answer, byVoice: spokenGuesses !== undefined});
   };
 
+  // Host: the name for a phone's seat, told apart from everyone else in the lineup. A seat whose
+  // phone left the lobby still carries its old name, which is free to use again.
+  const nameForSeat = (wanted: string, seat: RemoteSeat) => {
+    const taken = Object.values(remoteSeatsRef.current);
+    const others = (Object.keys(contestantsRef.current) as ContestantId[]).filter(
+      (id) =>
+        id !== seat &&
+        (taken.includes(id as RemoteSeat) || Boolean(awaySeatsRef.current[id as RemoteSeat]) || id === 'coach' || id === 'analyst' || (id === 'player' && hostPlaysRef.current))
+    );
+    return seatName(wanted, seatLabel(seat).slice(1), others.map((id) => contestantsRef.current[id].name));
+  };
+
   // P2P Message Dispatcher for Host & Client
   const handleP2PMessage = useCallback(
     (msg: P2PMessage, fromPeerId: string, admitted = false) => {
@@ -1443,7 +1456,7 @@ export function useGameController() {
             }
             p2pRef.current?.hold(fromPeerId);
             pendingJoinsRef.current = {...pending, [fromPeerId]: msg};
-            setPendingJoins((list) => [...list, {peerId: fromPeerId, name: (msg.playerName || 'A phone').slice(0, 24)}]);
+            setPendingJoins((list) => [...list, {peerId: fromPeerId, name: cleanPhoneName(msg.playerName) || 'A phone'}]);
             p2pRef.current?.send({type: 'JOIN_WAITING'}, fromPeerId);
             gameAudio.playConfirmSelect();
             return;
@@ -1495,12 +1508,11 @@ export function useGameController() {
           // A seat nobody sat in (marked '') is taken like any free seat: only a dropped friend is "back".
           const rejoined = Boolean(away[seat]);
           // A phone coming back keeps the name it had (including a " 2" added to tell two Friends apart).
-          const wanted = (rejoined && away[seat]) || msg.playerName || `Friend (${label})`;
+          const wanted = (rejoined && away[seat]) || cleanPhoneName(msg.playerName) || `Friend (${label})`;
           // Two phones with the same name get their seat added, so the scoreboard tells them apart.
-          const nameTaken = (Object.keys(contestantsRef.current) as (keyof typeof contestantsRef.current)[]).some(
-            (id) => id !== seat && contestantsRef.current[id].name === wanted
-          );
-          const name = nameTaken && !rejoined ? `${wanted} ${label.slice(1)}` : wanted;
+          const name = rejoined ? wanted : nameForSeat(wanted, seat);
+          // Two phones can join before the next render: the second has to see the first one's name.
+          contestantsRef.current = {...contestantsRef.current, [seat]: {...contestantsRef.current[seat], name}};
           if (away[seat] !== undefined) {
             const nextAway = {...away};
             delete nextAway[seat];
@@ -1513,6 +1525,16 @@ export function useGameController() {
             ...prev,
             [seat]: {...prev[seat], name, shortName: label, title: 'Online Challenger', team: teamByCode(msg.team)?.code},
           }));
+          return;
+        }
+
+        // A phone waiting to be let in typed its name: show it to the host, and seat it under it.
+        const waiting = pendingJoinsRef.current[fromPeerId];
+        if (msg.type === 'CLIENT_NAME' && waiting) {
+          const name = cleanPhoneName(msg.playerName);
+          if (!name) return;
+          pendingJoinsRef.current = {...pendingJoinsRef.current, [fromPeerId]: {...waiting, playerName: name}};
+          setPendingJoins((list) => list.map((j) => (j.peerId === fromPeerId ? {...j, name} : j)));
           return;
         }
 
@@ -1532,6 +1554,19 @@ export function useGameController() {
           case 'CLIENT_TEAM': {
             const team = teamByCode(String(msg.team || ''))?.code;
             setContestants((c) => ({...c, [seat]: {...c[seat], team}}));
+            break;
+          }
+
+          case 'CLIENT_NAME': {
+            const old = contestantsRef.current[seat].name;
+            const wanted = cleanPhoneName(msg.playerName);
+            // Names are fixed once the game starts, except for a player who never got to give one.
+            if (!wanted || (gameStatusRef.current !== 'START' && !isUnnamed(old))) break;
+            const name = nameForSeat(wanted, seat);
+            if (name === old) break;
+            contestantsRef.current = {...contestantsRef.current, [seat]: {...contestantsRef.current[seat], name}};
+            setContestants((c) => ({...c, [seat]: {...c[seat], name}}));
+            showToast(`${seatLabel(seat)} is now ${name}`);
             break;
           }
 
@@ -2118,6 +2153,18 @@ export function useGameController() {
     setMyTeamState(team);
     if (deviceRole === 'CLIENT') p2pRef.current?.send({type: 'CLIENT_TEAM', team: team ?? ''});
     else setContestants((c) => ({...c, player: {...c.player, team}}));
+  };
+
+  /** Phone: the name this player typed. Kept on this phone for next time and sent to the host. */
+  const setPhoneName = (raw: string) => {
+    const name = cleanPhoneName(raw);
+    if (!name) return;
+    setPlayerName(name);
+    setLastPlayerName(name);
+    localStorage.setItem('contestant_name', name);
+    localStorage.setItem('player_tag', name);
+    p2pRef.current?.setPlayerName(name);
+    p2pRef.current?.send({type: 'CLIENT_NAME', playerName: name});
   };
 
   // Host: when the open clue's clock runs out, move it to the next phase.
@@ -3214,6 +3261,7 @@ export function useGameController() {
     skipHalftime,
     myTeam,
     setMyTeam,
+    setPhoneName,
     finalReveal,
     finalShownFor,
     seasonRows,

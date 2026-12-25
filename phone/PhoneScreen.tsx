@@ -16,10 +16,59 @@ import {draftTurn} from '../game/types';
 import {AnimatedMoney, AnswerReveal, Confetti, ScoreFx, Splash, TalkBubble, TimerBar, TimerRing, seatColors, useSplash} from '../ui/fx';
 import TeamPicker from '../ui/TeamPicker';
 import HalftimeCard from '../ui/Halftime';
+import {cleanPhoneName, PHONE_NAME_MAX} from '../game/names';
+
+/**
+ * Asks this phone's player for their name, once, in the lobby. The phone already has its seat, so
+ * nobody loses a place while typing. A name still being typed when the game starts is sent then.
+ */
+function NameForm({initial, onSave}: {initial: string; onSave: (name: string) => void}) {
+  const [text, setText] = React.useState(initial);
+  const name = cleanPhoneName(text);
+  const unsent = React.useRef({name, onSave});
+  unsent.current = {name: name === initial ? '' : name, onSave};
+  React.useEffect(() => () => {
+    if (unsent.current.name) unsent.current.onSave(unsent.current.name);
+  }, []);
+  return (
+    <form
+      data-name-form
+      className="w-full flex flex-col gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!name) return;
+        unsent.current.name = '';
+        onSave(name);
+      }}>
+      <label className="flex flex-col gap-1 text-sm font-black text-amber-300">
+        Your name
+        <input
+          type="text"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          maxLength={PHONE_NAME_MAX}
+          autoComplete="nickname"
+          autoCapitalize="words"
+          enterKeyHint="done"
+          placeholder="What friends call you"
+          className="w-full min-h-[48px] px-3 rounded-lg bg-slate-950 border-2 border-amber-400 text-white text-base font-bold text-center placeholder:text-slate-500 select-text"
+        />
+      </label>
+      <button
+        type="submit"
+        disabled={!name}
+        className="w-full min-h-[48px] px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-slate-950 font-black text-sm shadow-lg active:scale-95 disabled:opacity-50 truncate">
+        {name ? `JOIN AS ${name}` : 'JOIN'}
+      </button>
+    </form>
+  );
+}
 
 export default function PhoneScreen() {
   // Shows "Too early!" for a moment after a buzz before the light.
   const [tooEarly, setTooEarly] = React.useState(false);
+  // The name question is open until it is answered, and again after a tap on Change.
+  const [askName, setAskName] = React.useState(true);
   const {
     setDeviceRole,
     roomCode,
@@ -67,6 +116,8 @@ export default function PhoneScreen() {
     setPickemPick,
     myTeam,
     setMyTeam,
+    playerName,
+    setPhoneName,
     talk,
     halftime,
   } = useGame();
@@ -163,8 +214,32 @@ export default function PhoneScreen() {
                   ? p2pDetail
                   : joinWaiting
                     ? 'This game has already started. Waiting for the host to let you in.'
-                    : 'You are locked in for the match! Waiting for the host to pick the settings and start the game.'}
+                    : p2pStatus !== 'connected'
+                      ? 'Looking for the game...'
+                      : askName
+                        ? 'You have a seat. Tell the others who you are.'
+                        : 'You are in! Waiting for the host to pick the settings and start the game.'}
               </p>
+              {p2pStatus !== 'error' &&
+                (askName ? (
+                  <NameForm
+                    initial={playerName === 'Champion' ? '' : cleanPhoneName(playerName)}
+                    onSave={(name) => {
+                      setPhoneName(name);
+                      setAskName(false);
+                    }}
+                  />
+                ) : (
+                  <div className="w-full flex items-center justify-between gap-2 rounded-xl border border-amber-500/50 bg-slate-950/80 pl-3">
+                    <span className="min-w-0 truncate text-sm text-slate-300">
+                      {/* The host's version of the name, which has a number added when two players share one. */}
+                      Playing as <strong data-my-name className="text-white">{p2pStatus === 'connected' && !joinWaiting ? contestants[mySeat].name : playerName}</strong>
+                    </span>
+                    <button onClick={() => setAskName(true)} className="shrink-0 min-h-[44px] min-w-[44px] px-3 text-xs font-black text-amber-300 underline">
+                      Change
+                    </button>
+                  </div>
+                ))}
               <div className="text-[11px] text-emerald-400 font-bold bg-emerald-950/80 px-3 py-1.5 rounded-full border border-emerald-700 flex items-center gap-1.5">
                 <Wifi className="w-3.5 h-3.5" />
                 <span>Ready for Buzzer Battles</span>
