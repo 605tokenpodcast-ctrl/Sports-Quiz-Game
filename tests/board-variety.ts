@@ -14,6 +14,7 @@ const bank = JSON.parse(readFileSync(new URL('../public/questions/nfl.json', imp
 (globalThis as any).fetch = async () => ({ok: true, json: async () => bank});
 
 const T = await import('../triviaData');
+const {countLadders} = await import('../triviaEngine');
 const H = await import('../utils/questionHistory');
 const {seededRandom} = await import('../utils/episode');
 await T.loadExternalQuestionBank();
@@ -337,9 +338,10 @@ type Clue = ReturnType<typeof clues>[number];
 // ---- Columns that lack whole levels --------------------------------------------------------------
 // (The clue levels are on one scale for the whole bank, so a column can be all easy or all hard.)
 {
-  const LEVELS: Record<string, number[]> = {easy: [1, 2], hard: [4, 5], middle: [3], ends: [1, 5], gap: [1, 2, 5], all: [1, 2, 3, 4, 5]};
-  const kinds = Object.keys(LEVELS);
-  const load = async (perColumn: number, copies: number) => {
+  const LEVELS: Record<string, number[]> = {easy: [1, 2], hard: [4, 5], middle: [3], ends: [1, 5], gap: [1, 2, 5], all: [1, 2, 3, 4, 5], lowless: [2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5]};
+  const FAIR = ['all', 'ends', 'gap']; // these can fill every row with a clue from two levels easier to one harder
+  const UNFAIR = ['easy', 'hard', 'middle']; // these can't: a level 2 clue on the top tile, a level 3 or 4 on the bottom one
+  const load = async (perColumn: number, copies: number, kinds = [...FAIR, ...UNFAIR]) => {
     const categories = kinds.flatMap((kind) =>
       Array.from({length: copies}, (_, n) => ({
         id: `nfl_made_${kind}_${n}`, title: `${kind} ${n}`, sport: 'NFL', description: '',
@@ -356,28 +358,56 @@ type Clue = ReturnType<typeof clues>[number];
   const made = (s: Session) => [...s.round1Board, ...s.round2Board].filter((c) => c.id.startsWith('nfl_made_'));
   const kindOfColumn = (id: string) => id.split('_')[2];
 
-  await load(30, 5);
-  for (const length of ['FULL', 'SHORT'] as const) {
-    const {categories, difficulties} = T.BOARD_LAYOUTS[length];
-    const met = new Set<string>();
-    T.resetSeenQuestions();
-    for (let g = 0; g < 40; g++) {
-      const code = g % 2 ? seededRandom(`levels-${g}`) : null;
-      if (!code) T.resetSeenQuestions();
-      const s = T.dealWith(code, () => T.createFullGameSession('MEDIUM', length));
-      assert.equal(s.round1Board.length, categories);
-      assert.equal(s.round2Board.length, categories);
-      for (const c of made(s)) {
-        const levels = c.clues.map((q) => q.difficulty);
-        met.add(kindOfColumn(c.id));
-        assert.equal(levels.length, difficulties.length);
-        assert.deepEqual(levels, [...levels].sort((a, b) => a - b), `${c.id}: ${levels} does not rise`);
-        levels.forEach((level, row) => assert.equal(Math.abs(level - difficulties[row]), nearest(kindOfColumn(c.id), difficulties[row]), `${c.id} ${length}: ${levels}`));
+  for (const [kinds, wanted] of [[[...FAIR, ...UNFAIR], FAIR], [UNFAIR, UNFAIR]]) {
+    await load(30, 5, kinds);
+    for (const length of ['FULL', 'SHORT'] as const) {
+      const {categories, difficulties} = T.BOARD_LAYOUTS[length];
+      const met = new Set<string>();
+      for (let g = 0; g < 40; g++) {
+        const code = g % 2 ? seededRandom(`levels-${g}`) : null;
+        T.resetSeenQuestions();
+        const s = T.dealWith(code, () => T.createFullGameSession('MEDIUM', length));
+        assert.equal(s.round1Board.length, categories);
+        assert.equal(s.round2Board.length, categories);
+        for (const c of made(s)) {
+          const levels = c.clues.map((q) => q.difficulty);
+          met.add(kindOfColumn(c.id));
+          assert.equal(levels.length, difficulties.length);
+          assert.deepEqual(levels, [...levels].sort((a, b) => a - b), `${c.id}: ${levels} does not rise`);
+          levels.forEach((level, row) => assert.equal(Math.abs(level - difficulties[row]), nearest(kindOfColumn(c.id), difficulties[row]), `${c.id} ${length}: ${levels}`));
+        }
       }
+      assert.deepEqual([...met].sort(), [...wanted].sort(), 'a column that would need a tile priced wrong is dealt only when no other can fill the board');
     }
-    assert.deepEqual([...met].sort(), [...kinds].sort(), 'every kind of column was dealt');
   }
-  console.log('ok   columns that lack whole levels: full and short ladders fill, rise, and take the nearest level there is');
+  console.log('ok   columns that lack whole levels: full and short ladders fill, rise, and take the nearest level there is; a column with no fair ladder waits until no other is left');
+
+  // How many fair ladders a column has, by its clues of level 1 to 5.
+  const FULL = T.BOARD_LAYOUTS.FULL.difficulties;
+  const SHORT = T.BOARD_LAYOUTS.SHORT.difficulties;
+  for (const [levels, full, short] of [
+    [[10, 10, 10, 10, 10], 10, 16],
+    [[32, 13, 8, 1, 0], 9, 9], // the top row takes the level 3 and 4 clues
+    [[78, 65, 26, 0, 0], 26, 26],
+    [[0, 2, 24, 109, 108], 2, 2], // the bottom row takes the level 2 ones
+    [[0, 1, 0, 0, 46], 0, 0],
+    [[0, 0, 9, 9, 2], 0, 0],
+    [[50, 50, 0, 0, 0], 0, 0],
+    [[0, 0, 0, 0, 0], 0, 0],
+  ]) {
+    assert.equal(countLadders([0, ...(levels as number[])], FULL), full, `${levels} full`);
+    assert.equal(countLadders([0, ...(levels as number[])], SHORT), short, `${levels} short`);
+  }
+  console.log('ok   fair ladders are counted by what each row can take, not by five clues of every level');
+
+  // A level comes before a resting answer: every level 2 answer was in the last game, and still
+  // no level 3 clue lands on the bottom row.
+  await load(15, 14, ['lowless']);
+  T.resetSeenQuestions();
+  const lowless = T.getActiveCategories().filter((c) => c.id.startsWith('nfl_made_'));
+  H.rememberColumns(['nfl_records'], lowless.flatMap((c) => c.clues.filter((q) => q.difficulty === 2).map((q) => T.normalizeAnswer(q.correctAnswer))));
+  for (let g = 0; g < 20; g++) for (const c of made(T.createFullGameSession('MEDIUM'))) assert.equal(c.clues[0].difficulty, 2, `${c.id}: ${c.clues.map((q) => q.difficulty)}`);
+  console.log('ok   a resting answer is dealt before a clue two levels off its tile');
 
   // One level nearly used up: the ladder takes the next one, never one two off while a closer clue is left.
   // And a column with exactly one ladder of clues left still gives it, however its levels fall.

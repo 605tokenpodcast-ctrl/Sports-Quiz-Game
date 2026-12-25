@@ -362,7 +362,7 @@ export interface CategorySpec {
 
 import { collegeName, collegeAliases } from './colleges';
 import { flaggedIds } from './utils/badQuestions';
-import {freshestFirst, heldBackCount, isHeldBack, markShown, resetHistory, shownCount, isPersonHeldBack, markPeopleShown, markAnswersShown, wasAnswerLately, recentGameColumns, lastGameAnswers, lastShownDay, rememberColumns} from './utils/questionHistory';
+import {today, freshestFirst, heldBackCount, isHeldBack, markShown, resetHistory, shownCount, isPersonHeldBack, markPeopleShown, markAnswersShown, wasAnswerLately, recentGameColumns, lastGameAnswers, lastShownDay, rememberColumns} from './utils/questionHistory';
 
 /** Questions the host flagged as bad, left out of games on this device (not for episode codes, which must match everywhere). */
 const flaggedHere = (): Set<string> => (gameRandomSource || typeof localStorage === 'undefined' ? new Set() : flaggedIds());
@@ -1024,6 +1024,9 @@ const FEWEST_LADDERS = 12;
 const MOST_LADDERS = 20;
 /** A column that was on the third-last game is drawn this much less often. */
 const THIRD_GAME_WEIGHT = 0.5;
+const WAIT_BOOST_DAYS = Number(process.env.WB ?? 7);
+const MOST_WAIT_BOOST = Number(process.env.MB ?? 4);
+const LONG_WAIT = Number(process.env.LW ?? 21);
 
 const levelOf = (q: QuestionClue): number => Math.max(1, Math.min(5, Math.round(q.difficulty)));
 
@@ -1136,7 +1139,9 @@ function buildLadder(cat: TriviaCategory, rows: number[], usedQuestionIds: Set<s
   };
 
   // A clue of each of these levels, no two of which give each other away, or null.
-  const pick = (byLevel: QuestionClue[][], levels: number[]): QuestionClue[] | null => {
+  // The level with the fewest clues picks first, so a dead end shows at once.
+  const pick = (byLevel: QuestionClue[][], ladderLevels: number[]): QuestionClue[] | null => {
+    const levels = [...ladderLevels].sort((a, b) => byLevel[a].length - byLevel[b].length || a - b);
     let tries = 0;
     const from = (row: number, start: number, inLadder: Set<string>): QuestionClue[] | null => {
       if (row === levels.length) return [];
@@ -1313,10 +1318,12 @@ export function generateBoardForRound(
     const draw = new Map<string, number>();
     for (const c of open) {
       lateness.set(c.id, (games[0]?.has(c.id) ? 2 : 0) + (games[1]?.has(c.id) ? 1 : 0));
+      // Days since the group last saw anything of the column: one that keeps losing out moves up.
+      const waited = today() - c.clues.reduce((last, q) => Math.max(last, lastShownDay(q.id) ?? -Infinity), -Infinity);
       const {unseen, fresh} = freshLadders(c, rows, avoid.flagged);
       if (!fresh) dry.add(c.id);
-      if (!unseen) seenThrough.add(c.id);
-      const weight = Math.min(MOST_LADDERS, Math.max(FEWEST_LADDERS, unseen || fresh)) * (games[2]?.has(c.id) ? THIRD_GAME_WEIGHT : 1);
+      if (!unseen && waited < LONG_WAIT) seenThrough.add(c.id);
+      const weight = Math.min(MOST_LADDERS, Math.max(FEWEST_LADDERS, unseen || fresh)) * (games[2]?.has(c.id) ? THIRD_GAME_WEIGHT : 1) * Math.min(MOST_WAIT_BOOST, 1 + waited / WAIT_BOOST_DAYS);
       draw.set(c.id, -Math.log(1 - gameRandom()) / weight);
     }
     // The back of the line, from the front: columns the group has seen through, columns from the
