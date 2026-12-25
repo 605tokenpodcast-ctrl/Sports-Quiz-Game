@@ -101,7 +101,6 @@ import {
   frozenCountdown,
   isFinalAnswerRight,
   isRightChoice,
-  maxFinalWager,
   pauseCountdown,
   playsFinal,
   readingSeconds,
@@ -123,7 +122,7 @@ import {
   shownClueText,
   currentWorth,
 } from './rules';
-import {emptySeatsAtStart, isAwaySeat, isEmptySeat, mayAnswer, peopleWhoPlayed, pendingWagerStep, seatsInPlay} from './rules';
+import {emptySeatsAtStart, finalWagerAtLock, isAwaySeat, isEmptySeat, mayAnswer, peopleWhoPlayed, pendingWagerStep, seatsInPlay} from './rules';
 import {
   AnswerFormat,
   GameLength,
@@ -468,13 +467,14 @@ export function useGameController() {
 
   // Final Showdown states
   const [finalClue, setFinalClue] = useState<QuestionClue | null>(null);
-  const [playerFinalWager, setPlayerFinalWager] = useState(1000);
-  const [player2FinalWager, setPlayer2FinalWager] = useState(1000);
+  // Final Showdown wagers as entered: null while a box is still empty.
+  const [playerFinalWager, setPlayerFinalWager] = useState<number | null>(null);
+  const [player2FinalWager, setPlayer2FinalWager] = useState<number | null>(null);
   const [finalShowdownPhase, setFinalShowdownPhase] = useState<FinalPhase>('WAGER');
   const [finalTimer, setFinalTimer] = useState<Countdown>(frozenCountdown(TIMES.final));
   const [finalPlayerInput, setFinalPlayerInput] = useState('');
   const [finalPlayer2Input, setFinalPlayer2Input] = useState('');
-  const [player3FinalWager, setPlayer3FinalWager] = useState(1000);
+  const [player3FinalWager, setPlayer3FinalWager] = useState<number | null>(null);
   const [finalPlayer3Input, setFinalPlayer3Input] = useState('');
 
   // Every device (host, phones, stream screen) remembers each question it actually showed,
@@ -1045,10 +1045,10 @@ export function useGameController() {
     setFinalTimer(frozenCountdown(TIMES.final));
     setFinalPlayerInput('');
     setFinalPlayer2Input('');
-    setPlayerFinalWager(1000);
-    setPlayer2FinalWager(1000);
+    setPlayerFinalWager(null);
+    setPlayer2FinalWager(null);
     setFinalPlayer3Input('');
-    setPlayer3FinalWager(1000);
+    setPlayer3FinalWager(null);
     setFinalOptions([]);
     setFinalLocks(NO_FINAL_LOCKS);
     awaySeatsRef.current = emptySeats;
@@ -1104,13 +1104,14 @@ export function useGameController() {
     const locked = Object.fromEntries(sitters.map((id) => [id, true]));
     setFinalLocks({wager: {...locked}, answer: {...locked}});
     setFinalShowdownPhase('WAGER');
-    setFinalTimer(frozenCountdown(TIMES.final));
+    // The wager boxes come back empty and the wager clock starts again.
+    setFinalTimer(g.currentRound === 'FINAL_SHOWDOWN' ? startCountdown(TIMES.finalWager, Date.now()) : frozenCountdown(TIMES.final));
     setFinalPlayerInput('');
     setFinalPlayer2Input('');
     setFinalPlayer3Input('');
-    setPlayerFinalWager(maxFinalWager(next.player.score));
-    setPlayer2FinalWager(maxFinalWager(next.player2.score));
-    setPlayer3FinalWager(maxFinalWager(next.analyst.score));
+    setPlayerFinalWager(null);
+    setPlayer2FinalWager(null);
+    setPlayer3FinalWager(null);
     setFinalOptions(g.currentRound === 'FINAL_SHOWDOWN' && g.finalClue ? generateOptions(g.finalClue, g.answerMode) : []);
     introducedRoundsRef.current = new Set(g.introducedRounds);
     setCategoryIntro(null);
@@ -2483,9 +2484,13 @@ export function useGameController() {
       gameAudio.playPowerupChime();
       setCurrentRound('FINAL_SHOWDOWN');
       setFinalShowdownPhase('WAGER');
-      setPlayerFinalWager(maxFinalWager(contestants.player.score));
-      setPlayer2FinalWager(maxFinalWager(contestants.player2.score));
-      setPlayer3FinalWager(maxFinalWager(contestants.analyst.score));
+      // The wager boxes start empty and the wager clock starts. With a host menu open it starts
+      // frozen, and runs once the menu closes.
+      setPlayerFinalWager(null);
+      setPlayer2FinalWager(null);
+      setPlayer3FinalWager(null);
+      pausedFinalRef.current = clocksPaused;
+      setFinalTimer(clocksPaused ? frozenCountdown(TIMES.finalWager) : startCountdown(TIMES.finalWager, Date.now()));
       // Players with no money sit the Final out: their wager and answer count as locked from the start.
       const sitters = (Object.keys(contestants) as ContestantId[]).filter((id) => !playsFinal(contestants[id].score));
       setContestants((c) => {
@@ -2556,14 +2561,24 @@ export function useGameController() {
     isTwoPlayerMode,
   ]);
 
-  // Client: start the Final Showdown wager box at the same amount the host assumes (the whole bank).
+  // Client: the Final Showdown wager box starts empty.
   useEffect(() => {
     if (deviceRole !== 'CLIENT' || currentRound !== 'FINAL_SHOWDOWN') return;
-    setPlayer2FinalWager(maxFinalWager(contestants[mySeat].score));
+    setPlayer2FinalWager(null);
     setFinalPlayer2Input('');
     // Only when the round starts, not on every score sync.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deviceRole, currentRound, mySeat]);
+
+  // Client: the host locks what is in the box when the wager clock runs out, so it is told again
+  // after this phone reconnects or the host restarts the wagers (a host reload forgets them).
+  useEffect(() => {
+    if (deviceRole !== 'CLIENT' || !isClientConnected || gameState.status !== 'PLAYING') return;
+    if (currentRound !== 'FINAL_SHOWDOWN' || finalShowdownPhase !== 'WAGER' || player2FinalWager === null || finalLocks.wager[mySeat]) return;
+    p2pRef.current?.send({type: 'CLIENT_FINAL_WAGER', contestantId: mySeat, wager: player2FinalWager});
+    // Not on every keystroke: the box sends those itself.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deviceRole, isClientConnected, gameState.status, currentRound, finalShowdownPhase, mySeat]);
 
   // Host: a friend who dropped can't pick a tile, so another player takes the board until they're back.
   useEffect(() => {
@@ -2572,8 +2587,9 @@ export function useGameController() {
     if (away && buzzerSeats[0]) setActiveSelector(buzzerSeats[0]);
   }, [deviceRole, player2Away, player1Away, activeSelector, activeClue, buzzerSeats]);
 
-  // Final Showdown Wager Confirmation (Host)
+  // Final Showdown Wager Confirmation (Host): the host's button, or the wager clock running out.
   const confirmFinalWagers = useCallback(() => {
+    if (finalShowdownPhase !== 'WAGER') return;
     gameAudio.playConfirmSelect();
 
     const maxScore = Math.max(
@@ -2583,34 +2599,42 @@ export function useGameController() {
       (isTwoPlayerMode || isClientConnected) ? contestants.player2.score : -9999
     );
 
+    // A person plays for what is in their wager box, $0 for an empty one. A player whose phone is
+    // away and who never locked a wager sits the Final out: their score stands and nothing waits for them.
+    const person = (id: 'player' | 'player2' | 'analyst', entered: number | null) =>
+      finalWagerAtLock(entered ?? '', contestants[id].score, {
+        sitsOut: contestants[id].sitsOutFinal,
+        away: isAwaySeat(awaySeats, id),
+        locked: finalLocks.wager[id],
+      });
+    const people = {
+      player: person('player', playerFinalWager),
+      player2: person('player2', player2FinalWager),
+      analyst: person('analyst', player3FinalWager),
+    };
+
     setContestants((c) => ({
       ...c,
       coach: {
         ...c.coach,
         wager: aiFinalWager(c.coach.score, c.coach.score === maxScore),
       },
-      analyst: {
-        ...c.analyst,
-        wager: c.analyst.sitsOutFinal
-          ? 0
-          : player3Human
-          ? player3FinalWager
-          : aiFinalWager(c.analyst.score, c.analyst.score === maxScore),
-      },
-      player: {
-        ...c.player,
-        wager: player1Away || c.player.sitsOutFinal ? 0 : playerFinalWager,
-      },
-      player2: {
-        ...c.player2,
-        wager: player2Away || c.player2.sitsOutFinal ? 0 : player2FinalWager,
-      },
+      analyst: player3Human
+        ? {...c.analyst, wager: people.analyst.wager, sitsOutFinal: people.analyst.sitsOut}
+        : {...c.analyst, wager: c.analyst.sitsOutFinal ? 0 : aiFinalWager(c.analyst.score, c.analyst.score === maxScore)},
+      player: {...c.player, wager: people.player.wager, sitsOutFinal: people.player.sitsOut},
+      player2: {...c.player2, wager: people.player2.wager, sitsOutFinal: people.player2.sitsOut},
     }));
+    // Whoever sits out has nothing to answer, also when their phone comes back during the clue.
+    const out = Object.fromEntries((['player', 'player2', 'analyst'] as const).filter((id) => people[id].sitsOut && (id !== 'analyst' || player3Human)).map((id) => [id, true]));
+    setFinalLocks((l) => ({wager: {...l.wager, ...out}, answer: {...l.answer, ...out}}));
 
     setFinalShowdownPhase('CLUE');
     const reading = readAloud && finalClue ? readingSeconds(partsText(spokenFinal(finalClue)), 0, speechRate()) : 0;
     setFinalTimer(startCountdown(TIMES.final + reading, Date.now()));
-  }, [contestants, playerFinalWager, player2FinalWager, player3FinalWager, player3Human, player2Away, player1Away, isTwoPlayerMode, isClientConnected, readAloud, finalClue]);
+  }, [contestants, playerFinalWager, player2FinalWager, player3FinalWager, player3Human, awaySeats, finalLocks, finalShowdownPhase, isTwoPlayerMode, isClientConnected, readAloud, finalClue]);
+  const confirmFinalWagersRef = useRef(confirmFinalWagers);
+  confirmFinalWagersRef.current = confirmFinalWagers;
 
   // Record every human player's result on this device's leaderboard. The celebration is for Player 1.
   const saveMatchToLeaderboard = useCallback(
@@ -2803,13 +2827,29 @@ export function useGameController() {
   const finalizeFinalShowdownRef = useRef(finalizeFinalShowdown);
   finalizeFinalShowdownRef.current = finalizeFinalShowdown;
 
-  // Host: end the Final when its clock runs out.
+  // Host that only hosts: nobody wagers on this device, so the Final moves on by itself once
+  // every phone that is there has locked. (A host that plays moves it on with their own lock button.)
   useEffect(() => {
-    if (deviceRole !== 'HOST' || currentRound !== 'FINAL_SHOWDOWN' || finalShowdownPhase !== 'CLUE' || clocksPaused) return;
+    if (deviceRole !== 'HOST' || currentRound !== 'FINAL_SHOWDOWN' || finalShowdownPhase !== 'WAGER' || clocksPaused) return;
+    if (hostPlays || onlineRemoteSeats.length === 0 || !allRemoteWagersLocked) return;
+    // With nobody in the money the host ends the game from the wager screen.
+    if (activeContestantsList.every((id) => contestants[id].sitsOutFinal)) return;
+    confirmFinalWagersRef.current();
+  }, [deviceRole, currentRound, finalShowdownPhase, clocksPaused, hostPlays, onlineRemoteSeats.length, allRemoteWagersLocked, activeContestantsList, contestants]);
+
+  // Host: when the wager clock runs out, every wager still open locks as entered and the clue
+  // is shown. When the answer clock runs out, the Final ends.
+  useEffect(() => {
+    if (deviceRole !== 'HOST' || currentRound !== 'FINAL_SHOWDOWN' || finalShowdownPhase === 'RESULTS' || clocksPaused) return;
     if (finalTimer.endsAt === null) return;
-    const timeout = setTimeout(() => finalizeFinalShowdownRef.current(), Math.max(0, finalTimer.endsAt - Date.now()));
+    const onTime = () => {
+      const nobodyPlays = activeContestantsList.every((id) => contestantsRef.current[id].sitsOutFinal);
+      if (finalShowdownPhase === 'WAGER' && !nobodyPlays) confirmFinalWagersRef.current();
+      else finalizeFinalShowdownRef.current();
+    };
+    const timeout = setTimeout(onTime, Math.max(0, finalTimer.endsAt - Date.now()));
     return () => clearTimeout(timeout);
-  }, [deviceRole, currentRound, finalShowdownPhase, clocksPaused, finalTimer.endsAt]);
+  }, [deviceRole, currentRound, finalShowdownPhase, clocksPaused, finalTimer.endsAt, activeContestantsList]);
 
   // The end-of-game recap card, shared from any device once the match is over.
   const recapMomentsList = useMemo(

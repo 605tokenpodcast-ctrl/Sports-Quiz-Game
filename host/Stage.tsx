@@ -2,6 +2,7 @@
 import type React from 'react';
 import {Zap, CheckCircle2, Clock, Flame, Star, Edit3} from 'lucide-react';
 import TimeLeft from '../utils/TimeLeft';
+import FinalWagerBox from '../ui/FinalWagerBox';
 import {maxFinalWager} from '../game/rules';
 import VoiceAnswerButton from '../utils/VoiceAnswerButton';
 import {FinalChoices} from '../ui/shared';
@@ -59,6 +60,10 @@ export default function Stage() {
   // Players at $0 or below sit out the Final Showdown.
   const sitsOut = (id: 'player' | 'player2' | 'analyst' | 'coach') => Boolean(contestants[id].sitsOutFinal);
   const nobodyPlays = activeContestantsList.every(sitsOut);
+  // The host's lock button stays off until every wager box on this device has an amount.
+  const hostWagersEntered =
+    (!hostPlays || sitsOut('player') || playerFinalWager !== null) &&
+    (!isTwoPlayerMode || isClientConnected || sitsOut('player2') || player2FinalWager !== null);
   const aiSitters = activeContestantsList.filter((id) => sitsOut(id) && (id === 'coach' || (id === 'analyst' && !player3Human)));
   // A short game has 5 wide columns, so its labels and dollar values can be bigger on a phone.
   const shortBoard = boardColsClass === 'grid-cols-5';
@@ -195,6 +200,11 @@ export default function Stage() {
                       ? 'Nobody has money in the bank, so nobody can play the Final Showdown. The scores stand.'
                       : 'Lock in your cash wager based on your confidence in this championship category. Players at $0 or below sit this one out.'}
                   </p>
+                  {/* The wager clock: when it runs out, every wager still open locks as entered ($0 for an empty box). */}
+                  <div className="flex items-center gap-2 text-amber-300 text-sm sm:text-base font-black bg-slate-950/80 px-4 py-1 rounded-full border border-amber-600/60">
+                    <Clock className="w-4 h-4" />
+                    <span data-final-clock><TimeLeft c={finalTimer} format="clock" /></span>
+                  </div>
 
                   <div className="w-full max-w-sm flex flex-col gap-3">
                     {/* Player 1 Wager Input (a phone playing P1 is listed with the other phones) */}
@@ -205,31 +215,12 @@ export default function Stage() {
                       <div className="text-xs font-bold text-amber-300 mb-1">
                         {contestants.player.name} (Bank: ${contestants.player.score.toLocaleString()}):
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-base font-bold text-amber-400">$</span>
-                        <input
-                          aria-label="Player 1 Final Showdown wager in dollars"
-                          type="number"
-                          min={0}
-                          max={maxFinalWager(contestants.player.score)}
-                          step={100}
-                          value={playerFinalWager}
-                          onChange={(e) =>
-                            setPlayerFinalWager(
-                              Math.max(
-                                0,
-                                Math.min(maxFinalWager(contestants.player.score), parseInt(e.target.value) || 0)
-                              )
-                            )
-                          }
-                          className="flex-1 bg-slate-900 border border-amber-400 text-amber-400 text-base font-black px-3 py-1.5 rounded-lg text-center"
-                        />
-                        <button
-                          onClick={() => setPlayerFinalWager(maxFinalWager(contestants.player.score))}
-                          className="text-[10px] px-2 py-1.5 bg-blue-950 hover:bg-blue-800 text-blue-200 border border-blue-700 rounded font-bold">
-                          MAX
-                        </button>
-                      </div>
+                      <FinalWagerBox
+                        label="Player 1 Final Showdown wager in dollars"
+                        max={maxFinalWager(contestants.player.score)}
+                        value={playerFinalWager}
+                        onChange={setPlayerFinalWager}
+                      />
                     </div>
                     )}
 
@@ -254,31 +245,12 @@ export default function Stage() {
                         <div className="text-xs font-bold text-amber-300 mb-1">
                           {contestants.player2.name} (Bank: ${contestants.player2.score.toLocaleString()}):
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-base font-bold text-amber-400">$</span>
-                          <input
-                            aria-label="Player 2 Final Showdown wager in dollars"
-                            type="number"
-                            min={0}
-                            max={maxFinalWager(contestants.player2.score)}
-                            step={100}
-                            value={player2FinalWager}
-                            onChange={(e) =>
-                              setPlayer2FinalWager(
-                                Math.max(
-                                  0,
-                                  Math.min(maxFinalWager(contestants.player2.score), parseInt(e.target.value) || 0)
-                                )
-                              )
-                            }
-                            className="flex-1 bg-slate-900 border border-amber-400 text-amber-400 text-base font-black px-3 py-1.5 rounded-lg text-center"
-                          />
-                          <button
-                            onClick={() => setPlayer2FinalWager(maxFinalWager(contestants.player2.score))}
-                            className="text-[10px] px-2 py-1.5 bg-blue-950 hover:bg-blue-800 text-blue-200 border border-blue-700 rounded font-bold">
-                            MAX
-                          </button>
-                        </div>
+                        <FinalWagerBox
+                          label="Player 2 Final Showdown wager in dollars"
+                          max={maxFinalWager(contestants.player2.score)}
+                          value={player2FinalWager}
+                          onChange={setPlayer2FinalWager}
+                        />
                       </div>
                     )}
                   </div>
@@ -297,7 +269,7 @@ export default function Stage() {
                   ) : (
                   <button
                     onClick={confirmFinalWagers}
-                    disabled={!allRemoteWagersLocked}
+                    disabled={!allRemoteWagersLocked || !hostWagersEntered}
                     className="min-w-[48px] min-h-[48px] mt-2 px-6 sm:px-8 py-3 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-sm sm:text-base shadow-lg transition-transform active:scale-95 flex items-center gap-2 disabled:opacity-50 disabled:cursor-wait">
                     <Zap className="w-5 h-5" />
                     {allRemoteWagersLocked ? 'LOCK IN WAGER & REVEAL CLUE' : 'WAITING FOR WAGERS...'}
