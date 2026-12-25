@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const bank = JSON.parse(readFileSync(new URL('../public/questions/nfl.json', import.meta.url), 'utf8'));
 (globalThis as any).fetch = async () => ({ ok: true, json: async () => bank });
-const { loadExternalQuestionBank } = await import('../triviaEngine');
+const { getChampionshipFinalClues, loadExternalQuestionBank } = await import('../triviaEngine');
 const { getFreshFinalShowdownClue } = await import('../triviaData');
 await loadExternalQuestionBank();
 
@@ -253,12 +253,43 @@ for (const c of cats) {
 }
 
 // Finals come from the big-game categories, never draft rounds, colleges or jersey numbers.
+const POOR_FINAL = /lasted until this round|played (?:his|their) college ball|jersey number|shipped|in this stadium|in this building|final score/;
+const LINEMAN_RESUME = /^This [\w.&' ]*?(?:tackle|guard|center|nose tackle|offensive lineman) was (?:a |an |the )/;
 for (let i = 0; i < 300; i++) {
   const f = getFreshFinalShowdownClue(new Set(), new Set());
-  if (/^Round \d+$/.test(f.correctAnswer) || /lasted until this round|played his college ball|jersey number|shipped/.test(f.clue)) {
+  if (/^Round \d+$/.test(f.correctAnswer) || POOR_FINAL.test(f.clue)) {
     fail(`poor Final: ${f.clue}`);
     break;
   }
+}
+
+// A bank whose levels mean the same in every column also says which clues are big and famous enough
+// for a Final (`final: true`). Check every one of them, not a sample.
+if (bank.levels === 'absolute') {
+  const finals = getChampionshipFinalClues();
+  const answers = new Set(finals.map((f) => f.correctAnswer));
+  const split = new Map<string, number>();
+  for (const f of finals) {
+    split.set(f.category, (split.get(f.category) ?? 0) + 1);
+    const kind = f.kind ?? '';
+    if (['number', 'score', 'year', 'college', 'stadium'].includes(kind) || /^[\d\s-]+$|^Round \d/.test(f.correctAnswer)) fail(`a Final whose answer is a ${kind || 'number'}: ${f.clue} => ${f.correctAnswer}`);
+    if (POOR_FINAL.test(f.clue)) fail(`poor Final: ${f.clue}`);
+    if (f.categoryId === 'nfl_who_am_i' && LINEMAN_RESUME.test(f.clue) && !/defensive tackle/.test(f.clue)) fail(`a lineman's draft resume as a Final: ${f.clue} => ${f.correctAnswer}`);
+    if (f.difficulty < 2 || f.difficulty > 4) fail(`a Final at level ${f.difficulty}: ${f.clue}`);
+  }
+  for (const who of ['Michael Carter', 'Ron Stone']) if (answers.has(who)) fail(`${who} is not a household name, but is a Final`);
+  if (finals.length < 100) fail(`only ${finals.length} bank clues are fit for a Final, expected at least 100`);
+  if (split.size < 6) fail(`Finals come from only ${split.size} columns`);
+  console.log(`Finals from the bank: ${finals.length} (${[...split].map(([title, n]) => `${title.toLowerCase()} ${n}`).join(', ')})`);
+}
+
+// The hand-written Finals are the best: at least 60% of the time while there are unseen ones.
+{
+  const draws = 3000;
+  let byHand = 0;
+  for (let i = 0; i < draws; i++) if (getFreshFinalShowdownClue(new Set(), new Set()).id.startsWith('final_')) byHand++;
+  if (byHand / draws < 0.6) fail(`only ${((100 * byHand) / draws).toFixed(0)}% of Finals are hand-written`);
+  console.log(`Hand-written Finals: ${((100 * byHand) / draws).toFixed(0)}% of ${draws} draws`);
 }
 
 if (problems.length) {
