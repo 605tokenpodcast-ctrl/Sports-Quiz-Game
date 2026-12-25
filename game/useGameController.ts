@@ -2255,7 +2255,7 @@ export function useGameController() {
     // and harder clues outside its specialty make that less likely.
     const {clue} = activeClue;
     const chance = (who: 'coach' | 'analyst') => aiCorrectChance(who === 'coach' ? aiConfig.coachAcc : aiConfig.analystAcc, who, clue.difficulty, clue.categoryId);
-    const knows = (who: 'coach' | 'analyst') => Math.random() < aiBuzzChance(chance(who));
+    const knows = (who: 'coach' | 'analyst') => Math.random() < aiBuzzChance(chance(who), aiConfig.eagerness);
     const coachCanBuzz = !isTwoPlayerMode && !isClientConnected && !activeClue.buzzerLockout.coach && knows('coach');
     const analystCanBuzz = !player3Human && !activeClue.buzzerLockout.analyst && knows('analyst');
 
@@ -2718,11 +2718,11 @@ export function useGameController() {
       analyst: player3Human
         ? {correct: isRight(finalPlayer3Input), answer: finalPlayer3Input || '(No Answer)'}
         : (() => {
-            const correct = Math.random() < aiConfig.analystAcc;
+            const correct = Math.random() < aiCorrectChance(aiConfig.analystAcc, 'analyst', finalClue.difficulty, finalClue.categoryId);
             return {correct, answer: aiAnswer(correct, 1)};
           })(),
       coach: (() => {
-        const correct = Math.random() < aiConfig.coachAcc;
+        const correct = Math.random() < aiCorrectChance(aiConfig.coachAcc, 'coach', finalClue.difficulty, finalClue.categoryId);
         return {correct, answer: aiAnswer(correct, 0)};
       })(),
     };

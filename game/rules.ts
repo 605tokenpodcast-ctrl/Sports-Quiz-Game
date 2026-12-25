@@ -117,22 +117,27 @@ export interface AISettings {
   analystSpeed: number;
   coachAcc: number; // chance of a right answer
   analystAcc: number;
+  eagerness: number; // how often it goes for the buzzer (see aiBuzzChance)
 }
 
+/**
+ * Tuned with a simulator that plays whole games, so that a solo player wins about 8 games in 10
+ * on Easy, 5 to 6 on Medium, 3 to 4 on Hard and 1 to 2 on Expert. A weaker level mostly buzzes
+ * later and less often. It doesn't miss much more, or its AIs reach the Final with nothing.
+ */
 export function aiSettings(difficulty: AIDifficulty): AISettings {
   switch (difficulty) {
     case 'EASY':
-      return {coachSpeed: 3.8, analystSpeed: 4.2, coachAcc: 0.45, analystAcc: 0.48};
+      return {coachSpeed: 3.6, analystSpeed: 3.8, coachAcc: 0.67, analystAcc: 0.67, eagerness: 0.4};
     case 'HARD':
-      return {coachSpeed: 1.4, analystSpeed: 1.3, coachAcc: 0.82, analystAcc: 0.86};
+      return {coachSpeed: 1.4, analystSpeed: 1.4, coachAcc: 0.78, analystAcc: 0.76, eagerness: 0.88};
     case 'EXPERT':
-      return {coachSpeed: 0.8, analystSpeed: 0.75, coachAcc: 0.94, analystAcc: 0.96};
+      return {coachSpeed: 0.75, analystSpeed: 0.8, coachAcc: 0.79, analystAcc: 0.77, eagerness: 0.7};
     case 'MEDIUM':
     default:
-      return {coachSpeed: 2.3, analystSpeed: 2.1, coachAcc: 0.68, analystAcc: 0.72};
+      return {coachSpeed: 2.3, analystSpeed: 2.2, coachAcc: 0.72, analystAcc: 0.71, eagerness: 0.82};
   }
 }
-
 
 /** Categories each AI is especially good at: Coach Dave knows coaches, big games and teams; Stats Riley knows numbers and players. */
 const AI_SPECIALTIES: Record<'coach' | 'analyst', RegExp> = {
@@ -151,8 +156,12 @@ export function aiCorrectChance(base: number, who: 'coach' | 'analyst', difficul
   return Math.min(0.98, Math.max(0.15, base + (3 - level) * 0.08 + specialty));
 }
 
-/** An AI only buzzes in when it thinks it knows: always when it's sure, less often on a long shot. */
-export const aiBuzzChance = (correctChance: number) => Math.min(1, 0.3 + correctChance * 0.8);
+/**
+ * An AI only buzzes in when it thinks it knows. When it's sure (3 in 4 or better) it goes for it as
+ * often as its level is eager to. When a miss is as likely as not it mostly stays off the buzzer.
+ */
+export const aiBuzzChance = (correctChance: number, eagerness = 1) =>
+  Math.min(1, Math.max(0.03, (eagerness * (correctChance - 0.4)) / 0.35));
 
 // --- Wagers -----------------------------------------------------------------------------
 

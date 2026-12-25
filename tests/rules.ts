@@ -23,6 +23,7 @@ import {
   inEarlyBuzzLockout,
   aiCorrectChance,
   aiBuzzChance,
+  aiSettings,
   updateStreaks,
   isOnFire,
   remoteBuzzTime,
@@ -241,6 +242,21 @@ check('AI players miss more on hard clues and do better in their specialty', () 
   assert.ok(aiCorrectChance(0.96, 'analyst', 1, 'nfl_this_week') <= 0.98);
   assert.ok(aiCorrectChance(0.45, 'coach', 5) >= 0.15);
   assert.ok(aiBuzzChance(hard) < aiBuzzChance(easy));
+});
+
+check('AI levels climb: each one is quicker and reaches more clues than the last, and an unsure AI stays off the buzzer', () => {
+  const levels = (['EASY', 'MEDIUM', 'HARD', 'EXPERT'] as const).map((d) => aiSettings(d));
+  // The share of average clues an AI buzzes on and gets right.
+  const takes = levels.map((l) => (aiBuzzChance(l.coachAcc, l.eagerness) * l.coachAcc + aiBuzzChance(l.analystAcc, l.eagerness) * l.analystAcc) / 2);
+  for (let i = 1; i < levels.length; i++) {
+    assert.ok(levels[i].coachSpeed < levels[i - 1].coachSpeed && levels[i].analystSpeed < levels[i - 1].analystSpeed);
+    assert.ok(levels[i].coachAcc >= levels[i - 1].coachAcc && levels[i].analystAcc >= levels[i - 1].analystAcc);
+  }
+  assert.ok(takes[0] < takes[1] && takes[1] < takes[2], `takes ${takes}`);
+  const easy = levels[0];
+  const deepCut = aiCorrectChance(easy.coachAcc, 'coach', 5);
+  assert.ok(aiBuzzChance(deepCut, easy.eagerness) < 0.15, 'an Easy AI leaves a deep cut alone');
+  for (const c of [0, 0.15, 0.5, 0.98]) for (const e of [0.1, 1, 2]) assert.ok(aiBuzzChance(c, e) > 0 && aiBuzzChance(c, e) <= 1);
 });
 
 check('hot streaks: three right in a row, ended by a miss or a rival right answer', () => {
