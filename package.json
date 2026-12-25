@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "tsc --noEmit -p . && npm run -s test:typed && npm run -s test:voice && npm run -s test:rules && npm run -s test:length && npm run -s test:leaderboard && npm run -s test:speech && npm run -s test:options && npm run -s test:bank && npm run -s test:season && npm run -s test:ice && npm run -s test:choices && npm run -s test:episode && npm run -s test:history && npm run -s test:variety && npm run -s test:custom && npm run -s test:big-plays && npm run -s test:daily && npm run -s test:show-notes && npm run -s test:football && npm run -s test:pickem && npm run -s test:fixes && npm run -s test:game-show",
+    "test": "tsc --noEmit -p . && npm run -s test:typed && npm run -s test:voice && npm run -s test:rules && npm run -s test:length && npm run -s test:leaderboard && npm run -s test:speech && npm run -s test:options && npm run -s test:bank && npm run -s test:season && npm run -s test:ice && npm run -s test:choices && npm run -s test:episode && npm run -s test:history && npm run -s test:variety && npm run -s test:custom && npm run -s test:big-plays && npm run -s test:daily && npm run -s test:show-notes && npm run -s test:football && npm run -s test:pickem && npm run -s test:fixes && npm run -s test:game-show && npm run -s test:judging && npm run -s test:builder-facts",
     "dev": "vite",
     "build": "vite build",
     "questions": "tsx scripts/build-nfl-questions.ts",
@@ -27,7 +27,9 @@
     "test:stream-extras": "node tests/stream-extras.mjs",
     "test:draft": "node tests/draft.mjs",
     "test:halftime": "node tests/halftime-pick.mjs",
-    "test:browser": "npm run -s test:game && npm run -s test:host-only && npm run -s test:reconnect && npm run -s test:host-reload && npm run -s test:group-history && npm run -s test:read-aloud && npm run -s test:phone-fit && npm run -s test:stream-extras && npm run -s test:draft && npm run -s test:halftime",
+    "test:phone-stalls": "node tests/phone-stalls.mjs",
+    "test:wager-boxes": "node tests/wager-boxes.mjs",
+    "test:browser": "npm run -s test:game && npm run -s test:host-only && npm run -s test:reconnect && npm run -s test:host-reload && npm run -s test:group-history && npm run -s test:read-aloud && npm run -s test:phone-fit && npm run -s test:stream-extras && npm run -s test:draft && npm run -s test:halftime && npm run -s test:phone-stalls && npm run -s test:wager-boxes && npm run -s test:typed-game",
     "test:ice": "tsx tests/ice-servers.ts",
     "test:choices": "tsx tests/wrong-choices.ts",
     "test:episode": "tsx tests/episode.ts",
@@ -41,7 +43,10 @@
     "test:football": "tsx tests/football-scoring.ts",
     "test:pickem": "tsx tests/pickem.ts",
     "test:fixes": "tsx tests/review-fixes.ts",
-    "test:game-show": "tsx tests/game-show.ts"
+    "test:game-show": "tsx tests/game-show.ts",
+    "test:judging": "tsx tests/judging-battery.ts",
+    "test:typed-game": "node tests/typed-game.mjs",
+    "test:builder-facts": "tsx tests/builder-facts.ts"
   },
   "keywords": [],
   "author": "",
