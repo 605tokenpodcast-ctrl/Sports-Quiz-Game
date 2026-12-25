@@ -165,6 +165,11 @@ const madeCases: [Made, [string, boolean][]][] = [
   [{answer: 'Indianapolis Colts', kind: 'team'}, [['baltimore', false], ['Baltimore Ravens', false], ['Baltimore Colts', true], ['colts', true], ['indianapolis', true]]],
   [{answer: 'Tennessee Titans', kind: 'team', wrong: ['Houston Texans', 'Indianapolis Colts']},
     [['houston', false], ['Houston Texans', false], ['texans', false], ['Houston Oilers', true], ['oilers', true], ['titans', true], ['tennessee', true]]],
+  [{answer: 'Arizona Cardinals', kind: 'team', wrong: ['St. Louis Rams', 'Seattle Seahawks']},
+    [['St. Louis Cardinals', true], ['Phoenix Cardinals', true], ['cardinals', true], ['cards', true], ['arizona', true], ['st louis', false],
+      ['phoenix', false], ['St. Louis Rams', false]]],
+  [{answer: 'Los Angeles Chargers', kind: 'team', wrong: ['Los Angeles Rams', 'Las Vegas Raiders']},
+    [['San Diego Chargers', true], ['chargers', true], ['la chargers', true], ['bolts', true], ['san diego', false], ['los angeles', false], ['LA Rams', false]]],
   [{answer: 'Washington Football Team', kind: 'team'},
     [['team', false], ['football', false], ['football team', true], ['washington', true], ['commanders', true], ['Washington Redskins', true]]],
   [{answer: 'Washington Football Team'}, [['team', false], ['football team', true], ['washington', true]]], // no kind
