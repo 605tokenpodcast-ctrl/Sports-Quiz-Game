@@ -20,13 +20,15 @@ export default function ClueCard() {
     contestants,
     activeClue,
     setActiveClue,
-    player3Human,
     answerByVoice,
     handleContestantBuzz,
     handleContestantSubmitAnswer,
     activeContestantsList,
     dailyDoubleClock,
     hostPlays,
+    wagerOnPhone,
+    wagerLockOffered,
+    lockPendingWager,
     showToast,
     decideGoForTwo,
   } = useGame();
@@ -251,11 +253,21 @@ export default function ClueCard() {
                       <span>LOCK IN WAGER & REVEAL CLUE</span>
                     </button>
                   </div>
-                ) : isClientConnected && (activeClue.bonusSelectingPlayerId === 'player2' || (player3Human && activeClue.bonusSelectingPlayerId === 'analyst')) ? (
-                  /* Waiting for a friend on their own phone */
-                  <div className="text-xs text-amber-300 font-bold flex items-center gap-2">
-                    <Clock className="w-4 h-4 animate-spin text-amber-400" />
-                    <span>Waiting for {contestants[activeClue.bonusSelectingPlayerId]?.name} to submit their wager on their device...</span>
+                ) : wagerOnPhone ? (
+                  /* Waiting for a friend on their own phone (any seat, there or away) */
+                  <div className="flex flex-col items-center gap-2">
+                    <div className="text-xs text-amber-300 font-bold flex items-center gap-2">
+                      <Clock className="w-4 h-4 animate-spin text-amber-400" />
+                      <span>Waiting for {contestants[activeClue.bonusSelectingPlayerId]?.name} to submit their wager on their device...</span>
+                    </div>
+                    {/* After a long wait the host can move the game along. */}
+                    {wagerLockOffered && (
+                      <button
+                        onClick={lockPendingWager}
+                        className="min-w-[48px] min-h-[44px] px-4 py-2 bg-blue-950 hover:bg-blue-800 text-blue-100 border border-blue-600 rounded-lg text-xs sm:text-sm font-bold transition-all active:scale-95">
+                        Lock in ${activeClue.bonusWagerInput.toLocaleString()} for {contestants[activeClue.bonusSelectingPlayerId]?.name}
+                      </button>
+                    )}
                   </div>
                 ) : (
                   /* AI Opponent Wager Announcement */

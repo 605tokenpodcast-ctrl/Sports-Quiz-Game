@@ -123,7 +123,7 @@ import {
   shownClueText,
   currentWorth,
 } from './rules';
-import {emptySeatsAtStart, isEmptySeat, peopleWhoPlayed, seatsInPlay} from './rules';
+import {emptySeatsAtStart, isAwaySeat, isEmptySeat, mayAnswer, peopleWhoPlayed, pendingWagerStep, seatsInPlay} from './rules';
 import {
   AnswerFormat,
   GameLength,
@@ -1390,7 +1390,8 @@ export function useGameController() {
   // Host: a person answered (Player 1 here, or a friend's phone).
   const handleContestantSubmitAnswer = (answer: string, answeringId: 'player' | RemoteSeat, spokenGuesses?: string[]) => {
     const current = activeClueRef.current;
-    if (!current || current.phase !== 'ANSWERING' || current.buzzedContestantId !== answeringId) return;
+    // Not their clue to answer, or a Daily Double whose wager isn't locked yet.
+    if (!mayAnswer(current, answeringId)) return;
     const threshold = SETTINGS.fuzzyMatchThreshold;
     // Phones don't get the answer, so they send all the recognizer's guesses and the host picks.
     if (spokenGuesses?.length && isOpenAnswerMode(answerMode)) {
@@ -2147,6 +2148,48 @@ export function useGameController() {
     const timeout = setTimeout(() => onClueTimeUpRef.current(), Math.max(0, activeClue.endsAt - Date.now()));
     return () => clearTimeout(timeout);
   }, [deviceRole, clocksPaused, activeClue?.endsAt]);
+
+  // Host: a Daily Double wager owed by a player on a phone must not hold the game up. A phone
+  // that is away gets a few seconds to come back, then the wager on the card is locked for it and
+  // the clue carries on. For a phone that is there but slow, the host's card offers a button.
+  const wagerSeat = activeClue?.isBonusWager && !activeClue.bonusWagerLocked ? activeClue.bonusSelectingPlayerId : null;
+  const wagerSeatAway = wagerSeat !== null && isAwaySeat(awaySeats, wagerSeat);
+  const wagerOnPhone = wagerSeat !== null && (wagerSeatAway || (onlineRemoteSeats as ContestantId[]).includes(wagerSeat));
+  const [wagerLockOffered, setWagerLockOffered] = useState(false);
+  const wagerWaitRef = useRef<{clueId: string; openedAt: number; awaySince: number | null} | null>(null);
+  const lockPendingWager = () => {
+    const prev = activeClueRef.current;
+    if (!prev || !prev.isBonusWager || prev.bonusWagerLocked) return;
+    gameAudio.playConfirmSelect();
+    const name = contestantsRef.current[prev.bonusSelectingPlayerId]?.name || seatLabel(prev.bonusSelectingPlayerId);
+    commitClue({
+      ...prev,
+      ...dailyDoubleClock(prev.clue, Date.now()),
+      bonusWagerLocked: true,
+      feedbackText: `Wager locked at $${prev.bonusWagerInput.toLocaleString()} for ${name}. Provide answer.`,
+    });
+  };
+  const lockPendingWagerRef = useRef(lockPendingWager);
+  lockPendingWagerRef.current = lockPendingWager;
+  useEffect(() => {
+    setWagerLockOffered(false);
+    if (deviceRole !== 'HOST' || !wagerOnPhone || !activeClue || clocksPaused) return;
+    const clueId = activeClue.clue.id;
+    const last = wagerWaitRef.current?.clueId === clueId ? wagerWaitRef.current : null;
+    const now = Date.now();
+    const wait = {clueId, openedAt: last?.openedAt ?? now, awaySince: wagerSeatAway ? last?.awaySince ?? now : null};
+    wagerWaitRef.current = wait;
+    const check = () => {
+      const t = Date.now();
+      const step = pendingWagerStep(t - wait.openedAt, wait.awaySince === null ? null : t - wait.awaySince);
+      if (step === 'lock') lockPendingWagerRef.current();
+      else setWagerLockOffered(step === 'offer-lock');
+    };
+    check();
+    const timer = setInterval(check, 500);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deviceRole, wagerOnPhone, wagerSeatAway, activeClue?.clue.id, clocksPaused]);
 
   // Host: freeze the running clocks when a menu opens and restart them where they were when it closes.
   // A Daily Double waiting for its wager is frozen on purpose, so only clocks this paused are restarted.
@@ -3148,6 +3191,9 @@ export function useGameController() {
     confirmFinalWagers,
     finalizeFinalShowdown,
     allRemoteWagersLocked,
+    wagerOnPhone,
+    wagerLockOffered,
+    lockPendingWager,
     handleCopyInviteLink,
     handleCopyRoomCode,
     activeContestantsList,
