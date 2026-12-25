@@ -1047,7 +1047,7 @@ export function getChampionshipFinalClues(): QuestionClue[] {
       // Stadium names make poor Finals: hard to spell and easy to half-know.
       // Numbers and scores ("13", "24-10") make poor Finals too: a near miss is still wrong.
       const kind = answerKind(q.correctAnswer);
-      if ((marked ? q.final : q.difficulty >= 4) && !/in this stadium/i.test(q.clue) && kind !== 'number' && kind !== 'score' && kind !== 'year') {
+      if ((marked ? q.final : q.difficulty >= 4) && !/in this (stadium|building)/i.test(q.clue) && kind !== 'number' && kind !== 'score' && kind !== 'year') {
         clues.push({
           ...q,
           value: 0,
