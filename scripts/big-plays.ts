@@ -41,6 +41,12 @@ export interface BigPlay {
   secondsLeft: number;
   /** Clutch TDs: how far the scoring team was behind before the play (0 = tied). */
   trailedBy: number;
+  /**
+   * Clutch TDs: what put the team ahead for good. 'td' when the touchdown itself did; 'kick' when the
+   * touchdown only tied the game and the extra point did; 'two' when it took a two-point try after it.
+   * '' for every other kind of play.
+   */
+  goAhead: '' | 'td' | 'kick' | 'two';
   /** Scored with 8 seconds or less left in the half. */
   beatTheClock: boolean;
 }
@@ -50,7 +56,22 @@ export interface Comeback {
   winner: string;
   /** The winner's biggest deficit in the game. */
   deficit: number;
+  /**
+   * The quarterback who led the comeback: the one in the game for the winner's points from its biggest
+   * deficit to the end. Not always the starter: Ryan Fitzpatrick came off the bench when the Rams were
+   * down 21 in Houston in 2005, and Sage Rosenfels took over for the Dolphins' 21-point fourth quarter
+   * against the Bills that year. '' when no one man clearly led it (see LED_SHARE).
+   */
+  qbId: string;
 }
+
+/**
+ * To have led a comeback, a quarterback must have been in the game for this share of the points his team
+ * scored during it, and have thrown at least LED_PASSES passes during it. Five passes in the game is also
+ * what makes a passer a quarterback here, so a receiver's trick throw does not put him "in the game".
+ */
+const LED_SHARE = 0.75;
+const LED_PASSES = 5;
 
 const n = (s: string | undefined) => {
   const v = Number(s);
@@ -87,8 +108,35 @@ export function comebacks(plays: Play[]): Comeback[] {
     const winner = winnerOf(game);
     if (!winner) continue;
     const loser = other(game[0], winner);
-    const deficit = Math.max(0, ...game.map((p) => scoreOf(p, loser) - scoreOf(p, winner)));
-    out.push({ gameId, winner, deficit });
+    const behind = (p: Play) => scoreOf(p, loser) - scoreOf(p, winner);
+    const deficit = Math.max(0, ...game.map(behind));
+    // The comeback starts at the score that last put the winner that far behind. (Down 21, then 21-7,
+    // then down 21 again at 28-7: it starts at 28-7.)
+    let start = game.length;
+    for (let i = game.length - 1; i >= 0; i--) {
+      if (behind(game[i]) === deficit) start = i;
+      else if (start < game.length) break;
+    }
+    // Points count, not passes: Gus Frerotte threw 24 times for Miami after Buffalo went up 21-0 in 2005
+    // and got 3 points for it, and Sage Rosenfels then threw for 21 in the fourth quarter. Each score
+    // goes to the quarterback in the game at the time (the winner's last passer), a defensive score too.
+    const thrown = new Map<string, number>();
+    const isThrow = (p: Play) => p.posteam === winner && p.play_type === 'pass' && !!p.passer_player_id;
+    for (const p of game) if (isThrow(p)) thrown.set(p.passer_player_id, (thrown.get(p.passer_player_id) ?? 0) + 1);
+    const isQb = (p: Play) => isThrow(p) && (thrown.get(p.passer_player_id) ?? 0) >= LED_PASSES;
+    let inGame = game.find(isQb)?.passer_player_id ?? '';
+    const points = new Map<string, number>(), passes = new Map<string, number>();
+    game.forEach((p, i) => {
+      if (isQb(p)) inGame = p.passer_player_id;
+      if (i <= start) return;
+      if (isQb(p)) passes.set(inGame, (passes.get(inGame) ?? 0) + 1);
+      const scored = scoreOf(p, winner) - scoreOf(game[i - 1], winner);
+      if (scored > 0) points.set(inGame, (points.get(inGame) ?? 0) + scored);
+    });
+    const total = [...points.values()].reduce((a, b) => a + b, 0);
+    const [topId = '', top = 0] = [...points].sort((a, b) => b[1] - a[1])[0] ?? [];
+    const qbId = deficit > 0 && topId && top >= total * LED_SHARE && (passes.get(topId) ?? 0) >= LED_PASSES ? topId : '';
+    out.push({ gameId, winner, deficit, qbId });
   }
   return out;
 }
@@ -102,7 +150,7 @@ export function bigPlays(plays: Play[]): BigPlay[] {
       yards: n(p.yards_gained), qbId: p.passer_player_id || '',
       via: p.play_type === 'pass' ? 'pass' : p.play_type === 'run' ? 'run' : 'return',
       detail: p.play_type === 'pass' ? p.pass_length || '' : p.run_location || '',
-      qtr: n(p.qtr), secondsLeft: n(p.game_seconds_remaining), trailedBy: 0,
+      qtr: n(p.qtr), secondsLeft: n(p.game_seconds_remaining), trailedBy: 0, goAhead: '',
       beatTheClock: (n(p.qtr) === 2 || n(p.qtr) === 4) && n(p.half_seconds_remaining) <= 8, ...extra,
     });
 
@@ -135,9 +183,11 @@ export function bigPlays(plays: Play[]): BigPlay[] {
     const loser = other(game[0], winner);
     let lastNotAhead = -1;
     game.forEach((p, i) => { if (scoreOf(p, winner) <= scoreOf(p, loser)) lastNotAhead = i; });
-    let i = lastNotAhead + 1;
+    const aheadAt = lastNotAhead + 1;
+    let i = aheadAt;
     if (i <= 0 || i >= game.length) continue;
-    // Behind by 1 after the TD and ahead after the extra point: the TD is the go-ahead play.
+    // Tied after the TD and ahead after the extra point: the TD is still the play to ask about,
+    // but the clue must not say that the touchdown itself put them ahead (see goAhead).
     while (i > 0 && !yes(game[i].touchdown) && (yes(game[i].extra_point_attempt) || yes(game[i].two_point_attempt) || !game[i].desc)) i--;
     const td = game[i];
     if (!yes(td.touchdown) || td.td_team !== winner || td.td_team !== td.posteam || yes(td.return_touchdown) || !td.td_player_id) continue;
@@ -145,7 +195,9 @@ export function bigPlays(plays: Play[]): BigPlay[] {
     if (!late) continue;
     const before = game[i - 1] ?? td;
     const trailedBy = Math.max(0, scoreOf(before, loser) - scoreOf(before, winner));
-    out.push(base(td, 'clutchTd', td.td_player_id, winner, { trailedBy }));
+    const tryAfter = game.slice(i + 1, aheadAt + 1).find((p) => yes(p.extra_point_attempt) || yes(p.two_point_attempt));
+    const goAhead = scoreOf(td, winner) > scoreOf(td, loser) || !tryAfter ? 'td' : yes(tryAfter.two_point_attempt) ? 'two' : 'kick';
+    out.push(base(td, 'clutchTd', td.td_player_id, winner, { trailedBy, goAhead }));
   }
   return out;
 }
@@ -153,6 +205,7 @@ export function bigPlays(plays: Play[]): BigPlay[] {
 /** "45 seconds", "1:10", or "2:00", for "with ... left". */
 export function clockText(seconds: number): string {
   const s = Math.max(0, Math.round(seconds));
-  if (s < 60) return `${s} seconds`;
+  // "With no time left" (a score on an untimed down) and "1 second", not "0 seconds" and "1 seconds".
+  if (s < 60) return s === 0 ? 'no time' : s === 1 ? '1 second' : `${s} seconds`;
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }

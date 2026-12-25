@@ -32,6 +32,8 @@ export interface HistoryPlay {
   qtr: number;
   secondsLeft: number;
   trailedBy: number;
+  /** Late winners: whether the touchdown itself, the extra point or a two-point try put the team ahead for good. */
+  goAhead: BigPlay['goAhead'];
   playoff: boolean;
 }
 
@@ -40,6 +42,9 @@ export interface HistoryComeback {
   gameId: string;
   winner: string;
   deficit: number;
+  /** The quarterback who led the comeback (his id, and his name where the season's stats have it), or '' when no one man clearly did. */
+  qbId: string;
+  qb: string;
 }
 
 export interface SeasonHistory {
@@ -88,7 +93,7 @@ export function seasonHistory(season: number, pbp: Play[], weekRows: Row[]): Sea
       season, week: b.week, gameId: b.gameId, playId: b.playId, kind: b.kind,
       player: who.name, playerId: b.playerId, pos: who.pos, team: b.team, opp: b.opp, yards: b.yards,
       qb: b.qbId && b.qbId !== b.playerId ? people.get(b.qbId)?.name ?? '' : '',
-      via: b.via, detail: b.detail, qtr: b.qtr, secondsLeft: b.secondsLeft, trailedBy: b.trailedBy,
+      via: b.via, detail: b.detail, qtr: b.qtr, secondsLeft: b.secondsLeft, trailedBy: b.trailedBy, goAhead: b.goAhead,
       playoff: playoffGames.has(b.gameId),
     });
   }
@@ -97,7 +102,7 @@ export function seasonHistory(season: number, pbp: Play[], weekRows: Row[]): Sea
     .filter((c) => c.deficit >= 17)
     .sort((a, b) => b.deficit - a.deficit)
     .slice(0, 8)
-    .map((c) => ({ season, gameId: c.gameId, winner: c.winner, deficit: c.deficit }));
+    .map((c) => ({ season, gameId: c.gameId, winner: c.winner, deficit: c.deficit, qbId: c.qbId, qb: people.get(c.qbId)?.name ?? '' }));
 
   return { season, plays, comebacks: big };
 }
