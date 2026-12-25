@@ -20,7 +20,7 @@ export const seatLabel = (seat: ContestantId) => (seat === 'analyst' ? 'P3' : se
 export const isOpenAnswerMode = (mode: AnswerMode) => mode === 'EXPERT' || mode === 'VOICE';
 // What a phone gets of a question before the reveal: the clue without its answer, or the
 // names of who it is about (which would give the answer away).
-export const hideAnswer = (clue: QuestionClue): QuestionClue => ({...clue, correctAnswer: '', aliases: [], distractors: [], subjects: undefined, people: undefined});
+export const hideAnswer = (clue: QuestionClue): QuestionClue => ({...clue, correctAnswer: '', aliases: [], distractors: [], subjects: undefined, people: undefined, kind: undefined});
 
 export interface Contestant {
   id: ContestantId;

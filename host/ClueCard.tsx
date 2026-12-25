@@ -5,7 +5,7 @@ import {isFlagged, toggleFlag} from '../utils/badQuestions';
 import {gameAudio} from '../utils/helper';
 import TimeLeft from '../utils/TimeLeft';
 import {isOpenAnswerMode} from '../game/types';
-import {maxDailyDoubleWager, shownClueText, currentWorth, hintCount} from '../game/rules';
+import {clampDailyDoubleWager, maxDailyDoubleWager, shownClueText, currentWorth, hintCount} from '../game/rules';
 import VoiceAnswerButton, {isVoiceSupported} from '../utils/VoiceAnswerButton';
 import {useGame} from '../game/GameContext';
 import GoForTwoOffer from '../ui/GoForTwoOffer';
@@ -20,17 +20,31 @@ export default function ClueCard() {
     contestants,
     activeClue,
     setActiveClue,
-    player3Human,
     answerByVoice,
     handleContestantBuzz,
     handleContestantSubmitAnswer,
     activeContestantsList,
     dailyDoubleClock,
     hostPlays,
+    wagerOnPhone,
+    wagerLockOffered,
+    lockPendingWager,
     showToast,
     decideGoForTwo,
   } = useGame();
   const [, rerender] = useState(0);
+  // The Daily Double wager box keeps the digits as typed, for this clue. Forcing every keystroke
+  // into range turned a typed 300 into the maximum: the amount is put in range when it is locked.
+  const [wagerDraft, setWagerDraft] = useState<{clueId: string; text: string} | null>(null);
+  const wagerText = !activeClue ? '' : wagerDraft?.clueId === activeClue.clue.id ? wagerDraft.text : String(activeClue.bonusWagerInput);
+  const typeWager = (text: string) => {
+    if (!activeClue) return;
+    const digits = text.replace(/\D/g, '');
+    setWagerDraft({clueId: activeClue.clue.id, text: digits});
+    // The other screens get the amount in range.
+    const score = contestants[activeClue.bonusSelectingPlayerId]?.score;
+    if (digits !== '') setActiveClue((prev) => (prev ? {...prev, bonusWagerInput: clampDailyDoubleWager(Number(digits), roundMaxClue, score)} : null));
+  };
   // The card grows out of the tile that was picked: measure where that tile sits on the board.
   const [from, setFrom] = useState<{x: number; y: number}>({x: 0, y: 0});
   const clueId = activeClue?.clue.id;
@@ -180,7 +194,7 @@ export default function ClueCard() {
                   <span>DAILY DOUBLE WAGER — {contestants[activeClue.bonusSelectingPlayerId]?.name}</span>
                 </div>
 
-                <div className="text-[11px] sm:text-xs text-slate-300">
+                <div data-wager-range className="text-[11px] sm:text-xs text-slate-300">
                   Current Bankroll: <strong className="text-amber-400">${contestants[activeClue.bonusSelectingPlayerId]?.score.toLocaleString()}</strong> | Min: $5 | Max: $
                   {maxDailyDoubleWager(roundMaxClue, contestants[activeClue.bonusSelectingPlayerId]?.score).toLocaleString()}
                 </div>
@@ -191,26 +205,18 @@ export default function ClueCard() {
                     <div className="flex items-center gap-1.5 bg-slate-950 px-3 py-1.5 rounded-lg border-2 border-amber-400 shadow-inner">
                       <span className="text-base font-bold text-amber-400">$</span>
                       <input
-                        type="number"
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="off"
                         aria-label="Daily Double wager in dollars"
-                        min={5}
-                        max={maxDailyDoubleWager(roundMaxClue, contestants[activeClue.bonusSelectingPlayerId]?.score)}
-                        step={50}
-                        value={activeClue.bonusWagerInput}
-                        onChange={(e) => {
-                          const val = parseInt(e.target.value) || 5;
-                          const maxVal = maxDailyDoubleWager(roundMaxClue, contestants[activeClue.bonusSelectingPlayerId]?.score);
-                          setActiveClue((prev) => (prev ? {...prev, bonusWagerInput: Math.max(5, Math.min(maxVal, val))} : null));
-                        }}
+                        value={wagerText}
+                        onChange={(e) => typeWager(e.target.value)}
                         className="w-24 sm:w-32 bg-transparent text-amber-300 font-black text-center text-base sm:text-lg focus:outline-none"
                       />
                     </div>
 
                     <button
-                      onClick={() => {
-                        const maxVal = maxDailyDoubleWager(roundMaxClue, contestants[activeClue.bonusSelectingPlayerId]?.score);
-                        setActiveClue((prev) => (prev ? {...prev, bonusWagerInput: maxVal} : null));
-                      }}
+                      onClick={() => typeWager(String(maxDailyDoubleWager(roundMaxClue, contestants[activeClue.bonusSelectingPlayerId]?.score)))}
                       className="px-3 py-1.5 bg-blue-950 hover:bg-blue-800 text-blue-200 border border-blue-700 rounded-md text-xs font-bold transition-all active:scale-95">
                       TRUE DAILY DOUBLE (MAX)
                     </button>
@@ -218,44 +224,56 @@ export default function ClueCard() {
                     <button
                       onClick={() => {
                         const maxVal = maxDailyDoubleWager(roundMaxClue, contestants[activeClue.bonusSelectingPlayerId]?.score);
-                        setActiveClue((prev) => (prev ? {...prev, bonusWagerInput: Math.max(50, Math.floor(maxVal / 2))} : null));
+                        typeWager(String(Math.max(50, Math.floor(maxVal / 2))));
                       }}
                       className="px-3 py-1.5 bg-blue-950 hover:bg-blue-800 text-blue-200 border border-blue-700 rounded-md text-xs font-bold transition-all active:scale-95">
                       HALF
                     </button>
 
                     <button
-                      onClick={() => {
-                        setActiveClue((prev) => (prev ? {...prev, bonusWagerInput: roundMaxClue} : null));
-                      }}
+                      onClick={() => typeWager(String(roundMaxClue))}
                       className="px-3 py-1.5 bg-blue-950 hover:bg-blue-800 text-blue-200 border border-blue-700 rounded-md text-xs font-bold transition-all active:scale-95">
                       ${roundMaxClue.toLocaleString()}
                     </button>
 
                     <button
+                      disabled={wagerText === ''}
                       onClick={() => {
                         gameAudio.playConfirmSelect();
+                        // The typed amount is put in range here, not while typing.
+                        const wager = clampDailyDoubleWager(Number(wagerText), roundMaxClue, contestants[activeClue.bonusSelectingPlayerId]?.score);
                         setActiveClue((prev) =>
                           prev
                             ? {
                                 ...prev,
                                 ...dailyDoubleClock(prev.clue, Date.now()),
+                                bonusWagerInput: wager,
                                 bonusWagerLocked: true,
-                                feedbackText: `Wager locked at $${prev.bonusWagerInput.toLocaleString()}! Provide your answer.`,
+                                feedbackText: `Wager locked at $${wager.toLocaleString()}! Provide your answer.`,
                               }
                             : null
                         );
                       }}
-                      className="min-w-[48px] min-h-[44px] px-6 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 text-slate-950 font-black rounded-lg text-xs sm:text-sm tracking-wider shadow-lg transition-all active:scale-95 flex items-center gap-1.5">
+                      className="min-w-[48px] min-h-[44px] px-6 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 text-slate-950 font-black rounded-lg text-xs sm:text-sm tracking-wider shadow-lg transition-all active:scale-95 flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
                       <Zap className="w-4 h-4 fill-slate-950" />
                       <span>LOCK IN WAGER & REVEAL CLUE</span>
                     </button>
                   </div>
-                ) : isClientConnected && (activeClue.bonusSelectingPlayerId === 'player2' || (player3Human && activeClue.bonusSelectingPlayerId === 'analyst')) ? (
-                  /* Waiting for a friend on their own phone */
-                  <div className="text-xs text-amber-300 font-bold flex items-center gap-2">
-                    <Clock className="w-4 h-4 animate-spin text-amber-400" />
-                    <span>Waiting for {contestants[activeClue.bonusSelectingPlayerId]?.name} to submit their wager on their device...</span>
+                ) : wagerOnPhone ? (
+                  /* Waiting for a friend on their own phone (any seat, there or away) */
+                  <div className="flex flex-col items-center gap-2">
+                    <div className="text-xs text-amber-300 font-bold flex items-center gap-2">
+                      <Clock className="w-4 h-4 animate-spin text-amber-400" />
+                      <span>Waiting for {contestants[activeClue.bonusSelectingPlayerId]?.name} to submit their wager on their device...</span>
+                    </div>
+                    {/* After a long wait the host can move the game along. */}
+                    {wagerLockOffered && (
+                      <button
+                        onClick={lockPendingWager}
+                        className="min-w-[48px] min-h-[44px] px-4 py-2 bg-blue-950 hover:bg-blue-800 text-blue-100 border border-blue-600 rounded-lg text-xs sm:text-sm font-bold transition-all active:scale-95">
+                        Lock in ${activeClue.bonusWagerInput.toLocaleString()} for {contestants[activeClue.bonusSelectingPlayerId]?.name}
+                      </button>
+                    )}
                   </div>
                 ) : (
                   /* AI Opponent Wager Announcement */
