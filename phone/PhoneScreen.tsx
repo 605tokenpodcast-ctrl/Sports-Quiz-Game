@@ -4,7 +4,7 @@ import {Trophy, Zap, Clock, Flame, Star, Smartphone, Wifi, Gamepad2, ArrowLeft, 
 import TimeLeft from '../utils/TimeLeft';
 import FinalWagerBox from '../ui/FinalWagerBox';
 import {ContestantId, isOpenAnswerMode, seatLabel} from '../game/types';
-import {maxDailyDoubleWager, maxFinalWager, EARLY_BUZZ_LOCKOUT_MS, shownClueText, currentWorth, hintCount} from '../game/rules';
+import {maxDailyDoubleWager, maxFinalWager, EARLY_BUZZ_LOCKOUT_MS, shownClueText, currentWorth, hintCount, isRuledOut} from '../game/rules';
 import VoiceAnswerButton, {isVoiceSupported} from '../utils/VoiceAnswerButton';
 import {FinalChoices} from '../ui/shared';
 import {REACTION_EMOJI} from '../utils/reactions';
@@ -179,7 +179,7 @@ export default function PhoneScreen() {
                 setDeviceRole('HOST');
                 showToast('Switched to Host Arena mode');
               }}
-              className="p-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300"
               title="Switch to Host Arena View">
               <ArrowLeft className="w-4 h-4" />
             </button>
@@ -198,7 +198,7 @@ export default function PhoneScreen() {
             ) : (
               <span className="flex items-center justify-center gap-2">
                 {p2pDetail || 'Lost connection to the host.'}
-                <button onClick={() => window.location.reload()} className="px-2 py-1 rounded bg-rose-600 text-white">
+                <button onClick={() => window.location.reload()} className="min-w-[44px] min-h-[44px] px-3 rounded bg-rose-600 text-white">
                   Rejoin
                 </button>
               </span>
@@ -394,13 +394,13 @@ export default function PhoneScreen() {
                   <div className="grid grid-cols-2 gap-2 w-full">
                     <button
                       onClick={() => setClientWager(String(maxVal))}
-                      className="py-2 px-2 bg-blue-950 border border-blue-700 text-blue-200 rounded-lg text-xs font-bold">
+                      className="min-h-[44px] py-2 px-2 bg-blue-950 border border-blue-700 text-blue-200 rounded-lg text-xs font-bold">
                       TRUE DAILY DOUBLE (MAX)
                     </button>
 
                     <button
                       onClick={() => setClientWager(String(Math.max(50, Math.floor(maxVal / 2))))}
-                      className="py-2 px-2 bg-blue-950 border border-blue-700 text-blue-200 rounded-lg text-xs font-bold">
+                      className="min-h-[44px] py-2 px-2 bg-blue-950 border border-blue-700 text-blue-200 rounded-lg text-xs font-bold">
                       HALF BANK
                     </button>
                   </div>
@@ -439,11 +439,12 @@ export default function PhoneScreen() {
                   ) : (
                   <>
                   {!isOpenAnswerMode(answerMode) ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div className={`grid gap-2 ${activeClue.options.length > 4 ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-2'}`}>
                       {activeClue.options.map((opt, idx) => (
                         <button
                           key={`${opt}-${idx}`}
                           aria-label={`Answer: ${opt}`}
+                          disabled={isRuledOut(opt, activeClue)}
                           onClick={() => {
                             p2pRef.current?.send({
                               type: 'CLIENT_ANSWER',
@@ -451,7 +452,7 @@ export default function PhoneScreen() {
                               answer: opt,
                             });
                           }}
-                          className="min-h-[52px] p-3 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm border-2 border-amber-400 shadow-md active:scale-95 text-center">
+                          className="min-h-[52px] p-3 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm border-2 border-amber-400 shadow-md active:scale-95 text-center disabled:bg-slate-900 disabled:border-slate-700 disabled:text-slate-500 disabled:line-through disabled:active:scale-100">
                           {opt}
                         </button>
                       ))}
@@ -480,7 +481,7 @@ export default function PhoneScreen() {
                             answer: clientTypedInput,
                           });
                         }}
-                        className="px-5 bg-amber-500 text-slate-950 font-black rounded-lg text-sm">
+                        className="min-h-[48px] px-5 bg-amber-500 text-slate-950 font-black rounded-lg text-sm">
                         SUBMIT
                       </button>
                     </div>
@@ -530,9 +531,9 @@ export default function PhoneScreen() {
                   {/* One row per category, so the names have room to be read and the tiles are big enough to tap */}
                   <div className="flex flex-col gap-1.5">
                     {board.map((cat, cIdx) => (
-                      <div key={cat.title} className="flex items-stretch gap-1.5">
+                      <div key={cat.title} className={`flex gap-1.5 ${cat.clues.length > 3 ? 'flex-col gap-0.5 sm:flex-row sm:gap-1.5' : ''}`}>
                         <div
-                          className="w-[30%] shrink-0 flex items-center px-1.5 py-1 bg-blue-950 rounded-lg border border-blue-800 text-left text-[11px] sm:text-xs font-black text-amber-300 uppercase leading-tight line-clamp-3 break-words"
+                          className={`${cat.clues.length > 3 ? 'w-full sm:w-[30%] py-0.5 sm:py-1' : 'w-[30%] py-1'} shrink-0 flex items-center px-1.5 bg-blue-950 rounded-lg border border-blue-800 text-left text-[11px] sm:text-xs font-black text-amber-300 uppercase leading-tight line-clamp-3 break-words`}
                           title={cat.title}>
                           {cat.title}
                         </div>
@@ -586,8 +587,8 @@ export default function PhoneScreen() {
             const sendAnswer = (answer: string, lockIn = false) =>
               p2pRef.current?.send({type: 'CLIENT_FINAL_ANSWER', contestantId: mySeat, answer, lockIn});
             return (
-            <div className="w-full bg-slate-900 border-2 border-amber-400 rounded-2xl p-4 text-center flex flex-col items-center gap-3">
-              <Flame className="w-8 h-8 text-amber-400 animate-pulse" />
+            <div className="w-full bg-slate-900 border-2 border-amber-400 rounded-2xl p-4 short:p-2 text-center flex flex-col items-center gap-3 short:gap-1.5">
+              <Flame className="w-8 h-8 text-amber-400 animate-pulse short:hidden" />
               <h2 className="text-base font-black text-amber-400 uppercase">FINAL SHOWDOWN</h2>
               <div className="text-xs text-blue-200">
                 CATEGORY: <strong className="text-white">{finalClue?.category}</strong>
@@ -622,17 +623,20 @@ export default function PhoneScreen() {
                           p2pRef.current?.send({type: 'CLIENT_FINAL_WAGER', contestantId: mySeat, wager: wager ?? 0});
                         }}
                       />
-                      <button
-                        disabled={player2FinalWager === null}
-                        onClick={() => {
-                          if (player2FinalWager === null) return;
-                          p2pRef.current?.send({type: 'CLIENT_FINAL_WAGER', contestantId: mySeat, wager: player2FinalWager, lockIn: true});
-                        }}
-                        className="w-full py-3 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-black rounded-xl text-sm shadow-lg active:scale-95 disabled:opacity-50">
-                        LOCK WAGER
-                      </button>
                       <div className="text-[11px] text-slate-400">
                         Time left: <span data-final-clock className="font-mono font-bold text-amber-300"><TimeLeft c={finalTimer} format="clock" /></span>. Then your wager locks as entered.
+                      </div>
+                      {/* Pinned to the bottom of the screen until the end of the card is in view. */}
+                      <div data-action-bar className="sticky bottom-0 z-10 w-full bg-slate-900 py-2">
+                        <button
+                          disabled={player2FinalWager === null}
+                          onClick={() => {
+                            if (player2FinalWager === null) return;
+                            p2pRef.current?.send({type: 'CLIENT_FINAL_WAGER', contestantId: mySeat, wager: player2FinalWager, lockIn: true});
+                          }}
+                          className="w-full py-3 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-black rounded-xl text-sm shadow-lg active:scale-95 disabled:opacity-50">
+                          LOCK WAGER
+                        </button>
                       </div>
                     </>
                   )}
@@ -683,11 +687,13 @@ export default function PhoneScreen() {
                           })
                         }
                       />
-                      <button
-                        onClick={() => sendAnswer(finalPlayer2Input, true)}
-                        className="w-full py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-slate-950 font-black rounded-xl text-sm shadow-lg active:scale-95">
-                        LOCK IN ANSWER
-                      </button>
+                      <div data-action-bar className="sticky bottom-0 z-10 w-full bg-slate-900 py-2">
+                        <button
+                          onClick={() => sendAnswer(finalPlayer2Input, true)}
+                          className="w-full py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-slate-950 font-black rounded-xl text-sm shadow-lg active:scale-95">
+                          LOCK IN ANSWER
+                        </button>
+                      </div>
                     </>
                   )}
                 </div>
@@ -744,7 +750,7 @@ export default function PhoneScreen() {
                 key={e}
                 onClick={() => sendReaction(e)}
                 aria-label={`React ${e}`}
-                className="min-w-[44px] min-h-[38px] rounded-full bg-slate-900/80 border border-slate-800 text-xl active:scale-90 transition-transform">
+                className="min-w-[44px] min-h-[44px] rounded-full bg-slate-900/80 border border-slate-800 text-xl active:scale-90 transition-transform">
                 {e}
               </button>
             ))}

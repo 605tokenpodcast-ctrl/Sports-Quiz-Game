@@ -71,6 +71,7 @@ import {
   DeviceRole,
   FinalLocks,
   FinalPhase,
+  finalCategoryOnly,
   hideAnswer,
   isOpenAnswerMode,
   MatchStats,
@@ -123,7 +124,7 @@ import {
   shownClueText,
   currentWorth,
 } from './rules';
-import {earliestBuzz, emptySeatsAtStart, finalWagerAtLock, isAwaySeat, isEmptySeat, mayAnswer, peopleWhoPlayed, pendingWagerStep, seatsInPlay} from './rules';
+import {earliestBuzz, emptySeatsAtStart, isRuledOut, finalWagerAtLock, isAwaySeat, isEmptySeat, mayAnswer, peopleWhoPlayed, pendingWagerStep, seatsInPlay} from './rules';
 import {
   AnswerFormat,
   GameLength,
@@ -1842,6 +1843,7 @@ export function useGameController() {
     };
   }, [roomCode, deviceRole, showToast]);
 
+  const finalClueOut = currentRound === 'FINAL_SHOWDOWN' && finalShowdownPhase !== 'WAGER';
   // Host sends STATE_SYNC broadcasts to joined friends in two parts. The boards and settings
   // (most of the data) only go out when they change or someone joins. The live part goes out on
   // whenever play moves on. Clocks aren't sent each tick: phones get how long is left and count down themselves.
@@ -1858,8 +1860,9 @@ export function useGameController() {
         difficulty,
         answerMode,
         // The Final's answer goes out once every player's result has been revealed.
-        finalClue: finalClue && (finalShowdownPhase === 'RESULTS' && !finalReveal ? finalClue : hideAnswer(finalClue)),
-        finalOptions,
+        // Its text and choices go out once the wagers are locked: until then phones only know the category.
+        finalClue: finalClue && (!finalClueOut ? finalCategoryOnly(finalClue) : finalShowdownPhase === 'RESULTS' && !finalReveal ? finalClue : hideAnswer(finalClue)),
+        finalOptions: finalClueOut ? finalOptions : [],
         seats: remoteSeats,
         readAloud,
         voiceSpeed,
@@ -1867,7 +1870,7 @@ export function useGameController() {
         season: seasonRows.slice(0, 8),
       },
     });
-  }, [deviceRole, round1Board, round2Board, difficulty, answerMode, finalClue, finalOptions, finalShowdownPhase === 'RESULTS' && !finalReveal, remoteSeats, readAloud, voiceSpeed, gameLength, screenCount, stripCount, seasonRows, resync]);
+  }, [deviceRole, round1Board, round2Board, difficulty, answerMode, finalClue, finalOptions, finalClueOut, finalShowdownPhase === 'RESULTS' && !finalReveal, remoteSeats, readAloud, voiceSpeed, gameLength, screenCount, stripCount, seasonRows, resync]);
 
   useEffect(() => {
     if (deviceRole !== 'HOST' || !p2pRef.current) return;
@@ -2486,6 +2489,7 @@ export function useGameController() {
 
         if (chosenIdx >= 0 && chosenIdx < activeClue.options.length) {
           const selectedAnswer = activeClue.options[chosenIdx];
+          if (isRuledOut(selectedAnswer, activeClue)) return;
           if (deviceRole === 'CLIENT' && activeClue.buzzedContestantId === mySeat) {
             e.preventDefault();
             p2pRef.current?.send({

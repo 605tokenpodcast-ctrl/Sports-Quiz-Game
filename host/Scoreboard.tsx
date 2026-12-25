@@ -154,7 +154,7 @@ export default function Scoreboard() {
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             onClick={() => openLeaderboardWithConfig()}
-            className="hidden sm:flex min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] px-2 sm:px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/80 items-center justify-center gap-1.5 transition-all active:scale-95 shadow-md"
+            className="hidden sm:flex min-w-[44px] min-h-[44px] px-2 sm:px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/80 items-center justify-center gap-1.5 transition-all active:scale-95 shadow-md"
             title="All Leaderboards">
             <Trophy className="w-4 h-4 text-amber-400" />
             <span className="text-xs font-black hidden xl:inline">LEADERBOARDS</span>
@@ -165,7 +165,7 @@ export default function Scoreboard() {
               gameAudio.playCrispClick();
               setIsInviteModalOpen(true);
             }}
-            className="min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] px-2 sm:px-3 py-1.5 rounded-lg bg-emerald-950/90 hover:bg-emerald-800 text-emerald-200 border border-emerald-600/80 flex items-center justify-center gap-1.5 transition-all active:scale-95 shadow-md"
+            className="min-w-[44px] min-h-[44px] px-2 sm:px-3 py-1.5 rounded-lg bg-emerald-950/90 hover:bg-emerald-800 text-emerald-200 border border-emerald-600/80 flex items-center justify-center gap-1.5 transition-all active:scale-95 shadow-md"
             title="Invite Friends">
             <Users className="w-4 h-4 text-emerald-400" />
             <span className="text-xs font-bold hidden lg:inline">
@@ -178,7 +178,7 @@ export default function Scoreboard() {
               gameAudio.playCrispClick();
               setIsGameMenuOpen(true);
             }}
-            className="min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-blue-950/90 hover:bg-blue-800 text-blue-200 border border-blue-700/80 flex items-center justify-center gap-1.5 transition-all active:scale-95 shadow-md"
+            className="min-w-[44px] min-h-[44px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-blue-950/90 hover:bg-blue-800 text-blue-200 border border-blue-700/80 flex items-center justify-center gap-1.5 transition-all active:scale-95 shadow-md"
             title="Game Menu">
             <MenuIcon className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400" />
             <span className="text-xs font-bold hidden md:inline">MENU</span>

@@ -70,7 +70,7 @@ export function PickemCard({
         ))}
       </div>
       {onSave && (
-        <button onClick={onSave} className="mt-2 w-full min-h-[40px] rounded-lg border border-emerald-500/70 text-emerald-200 text-xs font-bold uppercase">
+        <button onClick={onSave} className="mt-2 w-full min-h-[44px] rounded-lg border border-emerald-500/70 text-emerald-200 text-xs font-bold uppercase">
           Save picks now
         </button>
       )}

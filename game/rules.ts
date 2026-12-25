@@ -261,6 +261,9 @@ export function readingSeconds(text: string, minimum: number, rate = 1.2): numbe
  * Whether a tapped multiple-choice option is the right one. Options are shown without
  * parentheses ("Tom Brady", not "Tom Brady (GOAT)"), so the comparison ignores them too.
  */
+/** A choice another player already got wrong on this clue: shown greyed out and can't be picked again. */
+export const isRuledOut = (option: string, clue: ActiveClueState): boolean => (clue.wrongPicks ?? []).some((w) => isSameChoice(w, option));
+
 export const isRightChoice = (option: string, clue: QuestionClue): boolean => isSameChoice(option, clue.correctAnswer);
 
 /** Multiple choice needs the exact option; typed answers get the usual spelling tolerance. */

@@ -22,6 +22,9 @@ export const isOpenAnswerMode = (mode: AnswerMode) => mode === 'EXPERT' || mode 
 // names of who it is about (which would give the answer away).
 export const hideAnswer = (clue: QuestionClue): QuestionClue => ({...clue, correctAnswer: '', aliases: [], distractors: [], subjects: undefined, people: undefined, kind: undefined});
 
+/** The Final before the wagers lock: only its category may leave the host (the id would find the clue in the question file). */
+export const finalCategoryOnly = (clue: QuestionClue): QuestionClue => ({...hideAnswer(clue), id: 'final', clue: '', hints: undefined});
+
 export interface Contestant {
   id: ContestantId;
   name: string;
