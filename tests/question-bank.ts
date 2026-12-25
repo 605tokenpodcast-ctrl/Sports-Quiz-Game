@@ -15,11 +15,82 @@ const byId = new Map(cats.map((c) => [c.id, c]));
 
 if (bank.questionCount < 2500) fail(`only ${bank.questionCount} questions`);
 
+// ---- No column may vanish quietly ---------------------------------------------
+// Every column the builder makes, and the fewest questions it may hold: about two-thirds of what it
+// held in December 2026. When a data file changes shape, a column empties without any error (the
+// contracts file went from dollars to millions and Show Me the Money was gone for three weeks).
+// This list turns that into a failed weekly refresh instead of a published bank.
+// A new builder column must be added here, or the check below fails.
+const REQUIRED_COLUMNS: Record<string, number> = {
+  nfl_super_bowl: 40, nfl_super_bowl_details: 80, nfl_conference_title: 80, nfl_records: 200, nfl_playoff_qbs: 230,
+  nfl_passing_leaders: 30, nfl_rushing_leaders: 30, nfl_receiving_leaders: 45,
+  nfl_prime_time: 90, nfl_highlight_reel: 260, nfl_comeback_kings: 130, nfl_playoff_heroes: 90, nfl_monster_games: 65,
+  nfl_thanksgiving: 50, nfl_number_one_picks: 65, nfl_mr_irrelevant: 30, nfl_who_am_i: 420,
+  nfl_drafted_by_1980s: 100, nfl_drafted_by_1990s: 100, nfl_drafted_by_2000s: 100, nfl_drafted_by_2010s: 120, nfl_drafted_by_2020s: 25,
+  nfl_colleges_classic: 250, nfl_colleges_modern: 200, nfl_draft_steals: 120, nfl_combine: 15,
+  nfl_blockbuster_trades: 90, nfl_division_champs: 115, nfl_coaching_carousel: 250, nfl_defense_wins: 55,
+  nfl_rookie_report: 120, nfl_fantasy_studs: 130, nfl_suitcase_club: 120, nfl_common_thread: 210, nfl_frozen_tundra: 80,
+  nfl_show_me_the_money: 180,
+};
+// Columns about the season being played. They are only there once that many of its weeks are in the
+// bank ("2026 season, Week 15"), and not at all between the Super Bowl and the next Week 1 ("2026 season").
+const LIVE_COLUMNS: Record<string, { fromWeek: number; min: number }> = {
+  nfl_this_week: { fromWeek: 1, min: 12 },
+  nfl_head_coaches: { fromWeek: 1, min: 40 },
+  nfl_stadiums: { fromWeek: 1, min: 35 },
+  nfl_stars_now: { fromWeek: 1, min: 60 },
+  nfl_this_season: { fromWeek: 4, min: 30 },
+};
+// Waiver Wire comes from Sleeper, which can't always be reached: the one column that may be missing.
+const OPTIONAL_COLUMNS = new Set(['nfl_waiver_wire']);
+// The hand-written columns must keep nearly every clue that is in their file.
+const handWritten: { id: string; title: string; clues: unknown[] }[] =
+  JSON.parse(readFileSync(new URL('../scripts/data/legends.json', import.meta.url), 'utf8')).categories;
+
+const liveWeek = Number(String(bank.dataThrough).match(/^\d{4} season, Week (\d+)$/)?.[1] ?? 0);
+const sizeOf = (id: string) => byId.get(id)?.entries.length ?? 0;
+const needs = (id: string, min: number, why = '') => {
+  if (!byId.has(id)) fail(`column ${id} is missing${why}`);
+  else if (sizeOf(id) < min) fail(`column ${id} has only ${sizeOf(id)} questions, expected at least ${min}${why}`);
+};
+if (!/^\d{4} season(, Week \d+)?$/.test(String(bank.dataThrough))) fail(`can't tell which week the bank is from: "${bank.dataThrough}"`);
+for (const [id, min] of Object.entries(REQUIRED_COLUMNS)) needs(id, min);
+for (const [id, c] of Object.entries(LIVE_COLUMNS)) if (liveWeek >= c.fromWeek) needs(id, c.min, ` (the bank is from Week ${liveWeek})`);
+for (const c of handWritten) needs(`nfl_${c.id}`, Math.floor(c.clues.length * 0.9), ` (${c.clues.length} clues in legends.json)`);
+const known = new Set([...Object.keys(REQUIRED_COLUMNS), ...Object.keys(LIVE_COLUMNS), ...OPTIONAL_COLUMNS, ...handWritten.map((c) => `nfl_${c.id}`)]);
+for (const c of cats) if (!known.has(c.id)) fail(`column ${c.id} (${c.title}) is new: add it to REQUIRED_COLUMNS in tests/question-bank.ts with the fewest questions it may hold`);
+
 for (const c of cats) {
   for (const e of c.entries) {
     // Raw data leaking into clues: "Wyoming; Reedley", "NA", "undefined".
     if (/;|\bNA\b|undefined|NaN/.test(e.clue)) fail(`${c.title}: raw data in clue: ${e.clue}`);
     if (!e.answer.trim()) fail(`${c.title}: empty answer: ${e.clue}`);
+  }
+}
+
+// ---- Grammar the templates have got wrong before ------------------------------------
+for (const c of cats) {
+  for (const e of c.entries) {
+    // "in the Super Bowl XLII": a numbered Super Bowl takes no "the" unless it describes something
+    // ("the Super Bowl XLIX interception").
+    if (/\b[Tt]he Super Bowl (?:[IVXLC]+|50)(?:$|[.,:;!?]| (?:against|over|after|when|with|and|but|as|at|in|on|to|for|by|while)\b)/.test(e.clue)) fail(`${c.title}: "the" before a numbered Super Bowl: ${e.clue}`);
+    // "a Alabama product", "a Eagles mainstay", "a 85-yard", "a LSU product".
+    if (/(?:^|[\s("“])a (?:[AEIOaeio](?!ne\b|nce\b|u|w|uachita)|8|11\b|18\b|LSU|SMU|NFL|NFC|MVP|N\.C\.)/.test(e.clue)) fail(`${c.title}: "a" before a vowel sound: ${e.clue}`);
+    if (/(?:^|[.:!?] )A (?:[AEIOaeio](?!ne\b|nce\b|u|w|uachita)|8|11\b|18\b)/.test(e.clue)) fail(`${c.title}: "A" before a vowel sound: ${e.clue}`);
+    // "With 1 seconds left", "With 0 seconds left".
+    if (/(?<![\d,.:\-])\b[01] (?:seconds|yards|points|catches|touchdowns|games|seasons|wins|sacks)\b/.test(e.clue)) fail(`${c.title}: wrong plural: ${e.clue}`);
+    // "The Colts made this quarterback the first pick of the 1983 draft, then reached the Hall of Fame":
+    // the team did not reach the Hall of Fame.
+    if (/^The [\w ]+ made this .* draft, then /.test(e.clue)) fail(`${c.title}: dangling subject: ${e.clue}`);
+    // Super Bowls have been played in February since the 2003 season.
+    if (/January football.*Super Bowl/.test(e.clue)) fail(`${c.title}: a Super Bowl called January football: ${e.clue}`);
+    // A clue must not say one of its own accepted answers out loud ("Night Train intercepted 14 passes"
+    // accepted "Night Train"). Longer names only: a shared surname or city is not a giveaway by itself.
+    const said = ` ${e.clue.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
+    for (const a of e.aliases ?? []) {
+      const alias = a.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      if (alias.includes(' ') && said.includes(` ${alias} `)) fail(`${c.title}: the clue gives away an accepted answer ("${a}"): ${e.clue}`);
+    }
   }
 }
 
@@ -61,6 +132,124 @@ for (const e of byId.get('nfl_blockbuster_trades')?.entries ?? []) {
   if (!m) continue;
   const d = draftedBy.get(m[2].trim());
   if (d && d.team === e.answer && (d.year === +m[1] || d.year === +m[1] + 1)) fail(`draft-pick trade: ${e.clue}`);
+}
+
+// ---- Facts the builder has got wrong before -----------------------------------------
+// Coaching Carousel. A stint runs from a coach's first game to his last, so a season he did not finish
+// still counts (Jon Gruden's Raiders: 2018 to 2021; Jay Gruden: 2014 to 2019), and its record is his games
+// only. These fail if the game rows or the builder's list of corrections to them (SIDELINE_FIXES) change.
+const carousel = byId.get('nfl_coaching_carousel')?.entries ?? [];
+const carouselSays = (who: string, what: RegExp) => carousel.some((e) => (e.answer === who || e.clue.includes(who)) && what.test(e.clue));
+for (const [who, what] of [
+  ['Jon Gruden', /from 2018 to 2021/], ['Jon Gruden', /Raiders from 2018 to 2021, going 22-31 with no playoff trips|Raiders went 22-31 .* from 2018 to 2021, with no playoff trips/],
+  ['Jay Gruden', /from 2014 to 2019/], ['Jeff Fisher', /\b31-45-1\b/], ['Ron Rivera', /\b76-63-1\b/], ['Sean Payton', /from 2006 to 2021, going 152-89|went 152-89 .* from 2006 to 2021/],
+] as [string, RegExp][]) if (carousel.length && !carouselSays(who, what)) fail(`Coaching Carousel: no clue about ${who} says ${what}`);
+// The first and last season each name was in use, for a team that moved or was renamed.
+const eraOfName: Record<string, [number, number]> = {
+  'Oakland Raiders': [1995, 2019], 'Las Vegas Raiders': [2020, 9999], 'St. Louis Rams': [1995, 2015], 'Los Angeles Rams': [2016, 9999],
+  'San Diego Chargers': [1961, 2016], 'Los Angeles Chargers': [2017, 9999], 'Washington Redskins': [1937, 2019],
+  'Washington Football Team': [2020, 2021], 'Washington Commanders': [2022, 9999],
+};
+for (const e of carousel) {
+  // The game rows start in 1999. A coach already in the job then gets no first year, no record and no
+  // count of seasons: "through 2003, going 30-49" left out Dan Reeves' Super Bowl season of 1998.
+  const noStart = /^(?:He was the head coach of|His time as head coach of)|was this team's head coach|coached his last game for this team/.test(e.clue) && !/from \d{4} to \d{4}/.test(e.clue);
+  if (noStart && /\d+-\d+|playoff|Super Bowl|\d+ seasons/.test(e.clue)) fail(`Coaching Carousel: a record for a stint whose start is not known: ${e.clue}`);
+  if (/\bthrough (?:1999|\d{4}, )/.test(e.clue) && !/since \d{4}/.test(e.clue)) fail(`Coaching Carousel: a stint cut off where the data starts: ${e.clue}`);
+  // A stint that spans a move must not put one city on all of it ("the Las Vegas Raiders from 2018").
+  const span = e.clue.match(/the ([A-Z][\w.]+(?: [A-Z][\w.]+)+) from (\d{4}) to (\d{4})/);
+  const era = span && eraOfName[span[1]];
+  if (span && era && (Number(span[2]) < era[0] || Number(span[3]) > era[1])) fail(`Coaching Carousel: the team was not called that for the whole stint: ${e.clue}`);
+}
+
+// Suitcase Club. A star's final season is the last one he played in, with the team he played for: a
+// roster alone lists men who signed and never played (Ronnie Lott's 1995 Chiefs, Kyle Long's 2021
+// Chiefs, Anthony Munoz's 1993 Buccaneers) and one-day retirement contracts (Ryan Kerrigan, 2022).
+const lastStops = (byId.get('nfl_suitcase_club')?.entries ?? []).filter((e) => /played his final season|finished his career/.test(e.clue));
+for (const [who, team, what] of [
+  ['Ryan Kerrigan', 'Philadelphia Eagles', /\b2021\b/], ['Ronnie Lott', 'New York Jets', /\b1994\b/], ['Chris Spielman', 'Buffalo Bills', /\b1997\b/],
+  ['Ryan Kalil', 'New York Jets', /\b2019\b/], ['Kevin Williams', 'New Orleans Saints', /\b2015\b/],
+  // Every season with the team counts, not only those since 1999 or outside 2002-2015.
+  ['Isaac Bruce', 'San Francisco 49ers', /\b14 seasons\b/],
+] as [string, string, RegExp][]) {
+  const e = lastStops.find((x) => x.clue.includes(who));
+  if (lastStops.length && (!e || e.answer !== team || !what.test(e.clue))) fail(`Suitcase Club: ${who} should finish with the ${team} (${what}), got: ${e ? `${e.clue} -> ${e.answer}` : 'no clue'}`);
+}
+for (const e of lastStops) if (/Anthony Munoz|Kyle Long/.test(e.clue)) fail(`Suitcase Club: he never played for another team: ${e.clue}`);
+for (const c of cats) {
+  for (const e of c.entries) {
+    // "Made his name with" must be somewhere else, not the team that drafted him under an older name,
+    // and it counts his whole career (Tyrann Mathieu's five Cardinals seasons were once skipped).
+    if (/of the Oilers in \d{4},? but made his name with the Titans|of the Redskins in \d{4},? but made his name with the (?:Football Team|Commanders)/.test(e.clue)) fail(`${c.title}: made his name with the team that drafted him: ${e.clue}`);
+    if (/Tyrann Mathieu/.test(e.answer) && /made his name with the Saints/.test(e.clue)) fail(`${c.title}: Tyrann Mathieu made his name before New Orleans: ${e.clue}`);
+  }
+}
+
+// Season totals. They are added up from play-by-play and can be a few yards or half a sack off the
+// record book (Arian Foster's 2010: 1,614 here, 1,616 officially), so yardage and sacks are said as
+// "more than 1,600", "nearly 1,700" or "about 1,500", never as a bare exact figure.
+for (const id of ['nfl_passing_leaders', 'nfl_rushing_leaders', 'nfl_receiving_leaders', 'nfl_rookie_report', 'nfl_fantasy_studs', 'nfl_defense_wins', 'nfl_this_season']) {
+  for (const e of byId.get(id)?.entries ?? []) {
+    if (/(?<!more than |nearly |about )(?<![\d,])\d[\d,]{2,} (?:(?:passing|rushing|receiving) )?yards\b/.test(e.clue) || /finished with \d,\d{3}\./.test(e.clue)) fail(`${byId.get(id)!.title}: an exact season yardage: ${e.clue}`);
+    if (/(?<!more than )(?<![\d.])\d+(?:\.5)? sacks\b/.test(e.clue)) fail(`${byId.get(id)!.title}: an exact season sack total: ${e.clue}`);
+  }
+}
+// Three games of 1999 and 2000 are missing from the stats, so no total is quoted for those six teams:
+// Kurt Warner's 1999 came out as 38 touchdown passes and 4,044 yards (he threw 41 for 4,353).
+for (const c of cats) {
+  for (const e of c.entries) {
+    if (e.answer === 'Kurt Warner' && /\b1999\b/.test(e.clue) && /\b38 touchdown passes|4,044|39 total touchdowns|more than 4,000 passing/.test(e.clue)) fail(`${c.title}: Kurt Warner's 1999 is a game short: ${e.clue}`);
+    // The row of that game spelled him "Kurt Waner", which cost him a start.
+    const starts = e.answer === 'Kurt Warner' && /\b1999\b/.test(e.clue) ? e.clue.match(/start(?:ed|ing) (\d+) games/) : null;
+    if (starts && starts[1] !== '16') fail(`${c.title}: Kurt Warner started all 16 games in 1999: ${e.clue}`);
+    if (/Kurt Waner|Justin Herbery|Jay Rosburg/.test(`${e.clue} ${e.answer} ${(e as any).distractors?.join(' ') ?? ''}`)) fail(`${c.title}: a misspelled name from the game rows: ${e.clue}`);
+  }
+}
+
+// Positions come from the roster of the season the clue is about. The stats files give every season a
+// player's latest listing, which called Myles Garrett, a defensive end through 2025, a linebacker.
+for (const c of cats) {
+  for (const e of c.entries) {
+    const year = Number(e.clue.match(/\b(20[12]\d)\b/)?.[1] ?? 0);
+    if (e.answer === 'Myles Garrett' && year >= 2017 && year <= 2025 && /\blinebacker\b/.test(e.clue)) fail(`${c.title}: Myles Garrett was a defensive end in ${year}: ${e.clue}`);
+    // In a clue about sacks an edge rusher listed at linebacker is a "pass rusher".
+    if (/this (?:[A-Z0-9]\w+ )?linebacker (?:led the NFL with more than \d+ sacks|racked up more than \d+ sacks|sacked the quarterback)|this (?:[A-Z0-9]\w+ )?linebacker in \d{4}: more than \d+ sacks/.test(e.clue)) fail(`${c.title}: a sack clue calls him a linebacker: ${e.clue}`);
+  }
+}
+
+// Trades, draft-day trades and transfers: clues that were true on paper and pointed at the wrong
+// team or school.
+{
+  const trades = byId.get('nfl_blockbuster_trades')?.entries ?? [];
+  // A trade clue names a team the player played for. Terrell Owens went from the 49ers to the Eagles
+  // in 2004; he was a Raven for twelve days in between and never wore the uniform.
+  for (const e of trades) {
+    if (/Terrell Owens/.test(e.clue) && /2004/.test(e.clue) && (/Ravens/.test(e.clue) || e.answer !== 'Philadelphia Eagles')) fail(`Trade Winds: Terrell Owens went from the 49ers to the Eagles in 2004: ${e.clue} => ${e.answer}`);
+  }
+  // The rule must not lose a player who sat out the season before he was dealt.
+  if (!trades.some((e) => /Rob Gronkowski/.test(e.clue) && /New England Patriots/.test(e.clue) && e.answer === 'Tampa Bay Buccaneers')) fail('Trade Winds: the 2020 Rob Gronkowski trade from the Patriots to the Buccaneers is gone');
+
+  // "Which team drafted him" is a trick when he was traded on draft day and never played for that team.
+  for (const c of cats) {
+    if (!c.id.startsWith('nfl_drafted_by_')) continue;
+    for (const e of c.entries) if (/Steve Wisniewski/.test(e.clue) && e.answer === 'Dallas Cowboys') fail(`${c.title}: Steve Wisniewski never played for the Cowboys: ${e.clue}`);
+  }
+
+  // A transfer's college clue says it wants the school he finished at, and never offers his first
+  // school as a wrong answer.
+  const TRANSFERS = [['Russell Wilson', 'Wisconsin', 'North Carolina State'], ['Puka Nacua', 'BYU', 'Washington'], ['Joe Burrow', 'LSU', 'Ohio State'], ['Jalen Hurts', 'Oklahoma', 'Alabama']];
+  for (const id of ['nfl_colleges_classic', 'nfl_colleges_modern']) {
+    for (const e of byId.get(id)?.entries ?? []) {
+      const said = /transferred to this school/.test(e.clue);
+      for (const [who, school, first] of TRANSFERS) {
+        if (!e.clue.includes(who)) continue;
+        if (e.answer !== school || !said) fail(`${who} transferred to ${school}, and the clue should say so: ${e.clue} => ${e.answer}`);
+        if (((e as any).distractors ?? []).includes(first)) fail(`${who} also played at ${first}, which is offered as a wrong answer: ${e.clue}`);
+      }
+      // An old roster's "Texas A&amp;M" is one school, not a transfer.
+      if (said && /Von Miller|Mike Evans/.test(e.clue)) fail(`not a transfer: ${e.clue}`);
+    }
+  }
 }
 
 // Finals come from the big-game categories, never draft rounds, colleges or jersey numbers.
