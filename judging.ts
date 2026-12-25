@@ -300,6 +300,8 @@ interface Stadium {
 interface Phrase {
   is: 'phrase';
   phrases: string[][];
+  /** A college: "University of Alabama" and "Ohio State University" are the school. */
+  school?: boolean;
 }
 type Thing = Person | Team | Stadium | Phrase;
 
@@ -401,7 +403,7 @@ function firstNameFit(typed: string, p: Person, firstNames: Set<string>): {score
   return null;
 }
 
-function matchPerson(input: string[], p: Person, threshold: number, firstNames: Set<string>): Hit | null {
+function matchPerson(input: string[], p: Person, threshold: number, firstNames: Set<string>, turned = false): Hit | null {
   if (input.join('') === p.all) return {score: EXACT, form: `name:${p.all}`};
   let best = matchPhrases(input, p.phrases, threshold);
   let words = input;
@@ -443,6 +445,11 @@ function matchPerson(input: string[], p: Person, threshold: number, firstNames: 
         if (sim >= threshold) best = better(best, SLIP * sim, `name:${p.all}`);
       }
     }
+  }
+  // "Brady, Tom": the last name first.
+  if (!best && !turned && input.length === 2) {
+    const hit = matchPerson([input[1], input[0]], p, threshold, firstNames, true);
+    if (hit) return {score: Math.min(hit.score, SAME), form: hit.form};
   }
   return best;
 }
@@ -612,7 +619,7 @@ function thingOf(kind: AnswerKind, name: string, aliases: string[], known: Known
   if (kind === 'person') return personOf(name, aliases);
   if (kind === 'team') return teamOf(name, aliases);
   if (kind === 'stadium') return stadiumOf(name, aliases, known.stadiumParts, rivals.map((r) => judgeWords(r)));
-  if (kind === 'college') return {is: 'phrase', phrases: uniquePhrases([name, ...aliases, ...collegeAliases(name)])};
+  if (kind === 'college') return {is: 'phrase', phrases: uniquePhrases([name, ...aliases, ...collegeAliases(name)]), school: true};
   return {is: 'phrase', phrases: uniquePhrases([name, ...aliases])};
 }
 
@@ -620,7 +627,12 @@ function matchThing(input: string[], thing: Thing, threshold: number, known: Kno
   if (thing.is === 'person') return matchPerson(input, thing, threshold, known.firstNames);
   if (thing.is === 'team') return matchTeam(input, thing, threshold);
   if (thing.is === 'stadium') return matchStadium(input, thing, threshold);
-  return matchPhrases(input, thing.phrases, threshold);
+  const best = matchPhrases(input, thing.phrases, threshold);
+  if (best || !thing.school) return best;
+  const school = input.filter((w) => w !== 'university' && w !== 'univ');
+  if (!school.length || school.length === input.length) return best;
+  const hit = matchPhrases(school, thing.phrases, threshold);
+  return hit ? {score: Math.min(hit.score, SAME), form: hit.form} : null;
 }
 
 // ===========================================================================

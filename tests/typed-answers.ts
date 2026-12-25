@@ -115,6 +115,14 @@ const madeCases: [Made, [string, boolean][]][] = [
   [{answer: 'Amon-Ra St. Brown', kind: 'person', wrong: ['Equanimeous St. Brown', 'Jameson Williams']},
     [['st brown', true], ['brown', true], ['amon ra st brown', true], ['Amon-Ra Saint Brown', true], ['Equanimeous St. Brown', false], ['Antonio Brown', false]]],
   [{answer: 'Demarcus Van Dyke', kind: 'person'}, [['van dyke', true], ['dyke', true], ['vandyke', true], ['Dan Dyke', false], ['Ryan Dyke', false]]],
+  // Last name first, and a school with "University" around it.
+  [{answer: 'Tom Brady', kind: 'person', wrong: ['Joe Brady', 'Peyton Manning']},
+    [['Brady, Tom', true], ['brady tom', true], ['brady thomas', true], ['Brady, Joe', false], ['Manning, Peyton', false], ['brady brady', false]]],
+  [{answer: 'Alabama', kind: 'college', wrong: ['Alabama State', 'Auburn', 'South Alabama']},
+    [['University of Alabama', true], ['alabama university', true], ['univ. of alabama', true], ['Alabama State University', false],
+      ['University of South Alabama', false], ['university', false], ['University of Auburn', false]]],
+  [{answer: 'Ohio State', kind: 'college', wrong: ['Ohio', 'Michigan State']},
+    [['Ohio State University', true], ['the ohio state university', true], ['Ohio University', false], ['ohio', false], ['Michigan State University', false]]],
   // "Who is ...", "I think ..." and the like come off before judging.
   [{answer: 'Tom Brady', kind: 'person'},
     [['who is tom brady', true], ['Who was Tom Brady?', true], ["who's tom brady", true], ["it's tom brady", true], ['i think tom brady', true],
