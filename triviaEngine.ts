@@ -982,7 +982,9 @@ export const BOARD_LAYOUTS: Record<
 //    (one draft-or-college column ...), plus at least one big-game or famous-season column.
 // 2. No question repeats.
 // 3. No answer repeats, and no person, stadium or Super Bowl is the subject of two clues.
-// 4. A column's tiles rise in level: each holds its row's level, or the closest one left.
+// 4. A column's tiles rise in level: each holds its row's level, or one near it. A column that
+//    could only fill a tile with a clue 2 levels too hard, or 3 too easy, stays off the board
+//    while another column can do better.
 // From game to game (not with an episode code, which deals the same boards everywhere):
 // 5. A column from either of the last two games goes to the back of the line.
 // 6. Columns are drawn by how many good ladders of fresh clues they have left, so the whole
@@ -990,9 +992,27 @@ export const BOARD_LAYOUTS: Record<
 //    that goes for the two current columns too.
 // ===========================================================================
 
-/** A clue may sit this many levels from its tile and the column still gives a good ladder. */
-const LEVEL_SLACK = 1;
-/** What a soft rule costs a ladder: more than a clue one level off its tile, less than two. */
+/**
+ * A tile's price should match its clue. A good ladder has no clue more than this many levels
+ * easier, or harder, than its row: a cheap tile that is far too hard spoils a game more than a
+ * dear one that is a gimme.
+ */
+const MOST_EASIER = 2;
+const MOST_HARDER = 1;
+/**
+ * What a clue two or more levels off its row costs a ladder, by how far it is. It outweighs every
+ * soft rule, one that is too hard outweighs any number that are too easy, and each level further
+ * costs more than the one before (so a ladder in rising order is always the cheapest).
+ */
+const TOO_EASY_COST = [0, 0, 1e3, 3e3, 6e3];
+const TOO_HARD_COST = [0, 0, 1e5, 3e5, 6e5];
+/** What a clue seen lately costs, when nothing but repeats can fill the ladder: more than any level. */
+const SEEN_COST = 1e8;
+/** What it costs to use up a level the column is short of, for each good ladder lost beyond the one dealt. */
+const SCARCE_COST = 3;
+/** How many clues are tried for one set of levels before the next set gets its turn. */
+const MOST_TRIES = 2000;
+/** What a soft rule costs a ladder: more than a clue one level off its row, less than two. */
 const WAIT_COST = 3;
 /** Columns in season that are dealt first on a board, at most. */
 const SEASONAL_PER_BOARD = 2;
@@ -1005,20 +1025,34 @@ const MOST_LADDERS = 20;
 /** A column that was on the third-last game is drawn this much less often. */
 const THIRD_GAME_WEIGHT = 0.5;
 
-/** The level each tile of a column should hold: its row's level, or the nearest level the column has at all. */
-function fairLevels(cat: TriviaCategory, rows: number[]): number[] {
-  const levels = [...new Set(cat.clues.map((q) => q.difficulty))].sort((a, b) => a - b);
-  return levels.length ? rows.map((row) => levels.reduce((best, level) => (Math.abs(level - row) < Math.abs(best - row) ? level : best))) : rows;
+const levelOf = (q: QuestionClue): number => Math.max(1, Math.min(5, Math.round(q.difficulty)));
+
+/** How many clues there are of each level (index 0 is not used). */
+function countLevels(clues: QuestionClue[]): number[] {
+  const byLevel = [0, 0, 0, 0, 0, 0];
+  for (const q of clues) byLevel[levelOf(q)]++;
+  return byLevel;
 }
 
-/** How many good ladders these clues (counted by level) can fill: every tile within LEVEL_SLACK of where it belongs. */
-function countLadders(byLevel: number[], fair: number[]): number {
+/** What it costs to have these levels on these rows, for the clues two or more levels off. */
+const farCost = (levels: number[], rows: number[]): number =>
+  levels.reduce((sum, level, i) => sum + (level < rows[i] ? TOO_EASY_COST[rows[i] - level] : TOO_HARD_COST[level - rows[i]]), 0);
+
+const isFair = (levels: number[], rows: number[]): boolean => levels.every((level, i) => level >= rows[i] - MOST_EASIER && level <= rows[i] + MOST_HARDER);
+
+/**
+ * How many good ladders these clues (counted by level) can fill side by side: no tile more than
+ * MOST_EASIER levels under its row or MOST_HARDER over it. A column needs no clue of every
+ * level for that: one without level 5 has as many as it has level 3 and 4 clues for the top row.
+ * Counts no further than `enough`.
+ */
+export function countLadders(byLevel: number[], rows: number[], enough = Infinity): number {
   const fills = (ladders: number): boolean => {
     const left = [...byLevel];
     // Rows in rising order, each taking the lowest level it may use: what a higher row can also use is left for it.
-    for (const level of fair) {
+    for (const row of rows) {
       let need = ladders;
-      for (let l = level - LEVEL_SLACK; l <= level + LEVEL_SLACK && need > 0; l++) {
+      for (let l = Math.max(1, row - MOST_EASIER); l <= row + MOST_HARDER && need > 0; l++) {
         const take = Math.min(need, left[l] ?? 0);
         if (take > 0) left[l] -= take;
         need -= take;
@@ -1027,9 +1061,16 @@ function countLadders(byLevel: number[], fair: number[]): number {
     }
     return true;
   };
-  let most = Math.floor(byLevel.reduce((a, b) => a + b, 0) / fair.length);
+  let most = Math.min(enough, Math.floor(byLevel.reduce((a, b) => a + b, 0) / rows.length));
   while (most > 0 && !fills(most)) most--;
   return most;
+}
+
+/** Every way to put these levels on the rows without falling. */
+function risingLevels(levels: number[], rows: number): number[][] {
+  let out: number[][] = [[]];
+  for (let row = 0; row < rows; row++) out = out.flatMap((some) => levels.filter((l) => !some.length || l >= some[some.length - 1]).map((l) => [...some, l]));
+  return out;
 }
 
 /** What a ladder keeps clear of besides the game's own answers: flagged questions, and the answers of the game before. */
@@ -1044,21 +1085,14 @@ const whatToAvoid = (): Avoid => ({flagged: flaggedHere(), lastAnswers: useHisto
  * every clue it hasn't seen lately (those too, plus the ones that are back after their hold-back).
  */
 function freshLadders(cat: TriviaCategory, rows: number[], flagged: Set<string>): {unseen: number; fresh: number} {
-  const unseen = [0, 0, 0, 0, 0, 0, 0];
-  const fresh = [0, 0, 0, 0, 0, 0, 0];
-  for (const q of cat.clues) {
-    if (flagged.has(q.id) || isRecentlySeen(q.id)) continue;
-    const level = Math.max(1, Math.min(5, Math.round(q.difficulty)));
-    fresh[level]++;
-    if (!useHistory() || lastShownDay(q.id) === undefined) unseen[level]++;
-  }
-  const fair = fairLevels(cat, rows);
-  return {unseen: countLadders(unseen, fair), fresh: countLadders(fresh, fair)};
+  const fresh = cat.clues.filter((q) => !flagged.has(q.id) && !isRecentlySeen(q.id));
+  const unseen = fresh.filter((q) => !useHistory() || lastShownDay(q.id) === undefined);
+  return {unseen: countLadders(countLevels(unseen), rows), fresh: countLadders(countLevels(fresh), rows)};
 }
 
 /**
- * The ladder a column is asked for. `clean`: only clues the group hasn't seen lately, each within
- * a level of its row, none with an answer that rests. `good`: the same, but a team (or anything
+ * The ladder a column is asked for. `clean`: only clues the group hasn't seen lately, no
+ * tile priced wrong (see MOST_EASIER), none with an answer that rests. `good`: the same, but a team (or anything
  * else that isn't a person) from the game before may come back. `loose`: people who rest may too,
  * as few as the column allows. `any`: whatever the column can still give.
  */
@@ -1068,73 +1102,84 @@ type LadderKind = 'clean' | 'good' | 'loose' | 'any';
  * Picks a column's ladder, one clue per row, in rising order of level, or null when the column
  * can't give the kind asked for (another column takes the slot). An answer rests when the group
  * had it in the game before, or when it is a person who was an answer in the last few weeks.
- * Among the ladders of a kind, the one with the fewest clues off their row and the fewest that
- * should wait is dealt. `any` falls back, row by row, to the closest level left, and to clues
- * seen lately when nothing else is left.
+ * The level comes before every soft rule: a clue two or more levels off its row is dealt only
+ * when no fresh clue of the column is closer, a resting answer included. (A `clean` or `good`
+ * ladder that would need one is refused, so the resting answer gets its turn.) Among the ladders
+ * left, the one with the fewest clues off their row, the fewest that should wait and the least
+ * waste of a level the column is short of is dealt.
  */
 function buildLadder(cat: TriviaCategory, rows: number[], usedQuestionIds: Set<string>, usedAnswers: Set<string>, kind: LadderKind, avoid: Avoid): QuestionClue[] | null {
   // Clues not served yet whose answer and people are new this game, shuffled, freshest first: never seen, then seen longest ago.
   const eligible = freshFirst(fisherYatesShuffle(cat.clues.filter((q) => !usedQuestionIds.has(q.id) && !clueOverlaps(q, usedAnswers) && !avoid.flagged.has(q.id))));
-  if (eligible.length < rows.length) return null;
-  const fair = fairLevels(cat, rows);
-  const resting = new Set(eligible.filter((q) => isAnswerResting(q) || avoid.lastAnswers.has(normalizeAnswer(q.correctAnswer))));
+  const usable = kind === 'any' ? eligible : eligible.filter((q) => !isRecentlySeen(q.id));
+  if (usable.length < rows.length) return null;
+  const counts = countLevels(usable);
+  const ladders = countLadders(counts, rows, MOST_LADDERS + 1);
+  if (!ladders && kind !== 'any') return null;
+
   // Soft rules: a clue about someone the group met lately waits while another fits. So does one
   // the group has seen before (back after its hold-back) while the column has one it never saw.
   const waits = new Map<QuestionClue, number>();
-  for (const q of eligible) {
+  const allowed: QuestionClue[] = [];
+  for (const q of usable) {
+    const personRests = isAnswerResting(q);
+    const rests = personRests || avoid.lastAnswers.has(normalizeAnswer(q.correctAnswer));
     const seenBefore = useHistory() && lastShownDay(q.id) !== undefined;
-    waits.set(q, (resting.has(q) ? 2 * WAIT_COST : 0) + (isAboutRecentPerson(q) ? WAIT_COST : 0) + (seenBefore ? WAIT_COST : 0));
+    waits.set(q, (isRecentlySeen(q.id) ? SEEN_COST : 0) + (rests ? 2 * WAIT_COST : 0) + (isAboutRecentPerson(q) ? WAIT_COST : 0) + (seenBefore ? WAIT_COST : 0));
+    if (!(kind === 'clean' && rests) && !(kind === 'good' && personRests)) allowed.push(q);
   }
-  const inLevelOrder = (ladder: QuestionClue[]) => [...ladder].sort((a, b) => a.difficulty - b.difficulty);
-
-  // The clues the ladder may use, by level, the ones that need not wait first.
-  const byLevel = new Map<number, QuestionClue[]>();
-  for (const q of eligible) if (!isRecentlySeen(q.id) && !(kind === 'clean' && resting.has(q)) && !(kind === 'good' && isAnswerResting(q))) byLevel.set(q.difficulty, [...(byLevel.get(q.difficulty) ?? []), q]);
-  for (const [level, list] of byLevel) byLevel.set(level, [...list].sort((a, b) => waits.get(a)! - waits.get(b)!));
-  // Every way to give each row its own level or one next to it: keep the cheapest.
-  // (Waiting costs more than a level off.)
-  let best: {ladder: QuestionClue[]; cost: number} | null = null;
-  const tryLevels = (levels: number[]) => {
-    const ladder: QuestionClue[] = [];
-    const inLadder = new Set<string>();
-    let cost = 0;
-    for (let row = 0; row < rows.length; row++) {
-      const q = (byLevel.get(levels[row]) ?? []).find((c) => !ladder.includes(c) && !clueOverlaps(c, inLadder));
-      if (!q) return;
-      ladder.push(q);
-      markClueUsed(q, inLadder);
-      cost += 2 * Math.abs(levels[row] - fair[row]) + waits.get(q)!;
-    }
-    if (!best || cost < best.cost) best = {ladder, cost};
+  // By level, the ones that need not wait first.
+  const inLevels = (clues: QuestionClue[]): QuestionClue[][] => {
+    const byLevel: QuestionClue[][] = [[], [], [], [], [], []];
+    for (const q of clues) byLevel[levelOf(q)].push(q);
+    return byLevel.map((list) => list.sort((a, b) => waits.get(a)! - waits.get(b)!));
   };
-  const eachChoice = (row: number, levels: number[]) => {
-    if (best?.cost === 0) return;
-    if (row === rows.length) return tryLevels(levels);
-    // Its own level first, then the one below (a higher row has no use for that one), then the one above.
-    for (const step of [0, -1, 1].slice(0, 1 + 2 * LEVEL_SLACK)) eachChoice(row + 1, [...levels, fair[row] + step]);
-  };
-  eachChoice(0, []);
-  const found = best as {ladder: QuestionClue[]; cost: number} | null;
-  if (found) return inLevelOrder(found.ladder);
-  if (kind !== 'any') return null;
 
-  // Row by row: a fresh clue within a level of the row (one that need not wait first), then the
-  // nearest fresh level, then the clues seen lately (longest ago first).
-  const ladder: QuestionClue[] = [];
-  const inLadder = new Set<string>();
-  for (let row = 0; row < rows.length; row++) {
-    const rank = (q: QuestionClue) => {
-      const gap = Math.abs(q.difficulty - fair[row]);
-      // The level below before the one above: a higher row has no use for it.
-      return (isRecentlySeen(q.id) ? 1000 : 0) + (gap <= LEVEL_SLACK ? 2 * gap : 100 * gap) + waits.get(q)! + (q.difficulty > fair[row] ? 0.5 : 0);
+  // A clue of each of these levels, no two of which give each other away, or null.
+  const pick = (byLevel: QuestionClue[][], levels: number[]): QuestionClue[] | null => {
+    let tries = 0;
+    const from = (row: number, start: number, inLadder: Set<string>): QuestionClue[] | null => {
+      if (row === levels.length) return [];
+      const list = byLevel[levels[row]];
+      for (let i = start; i < list.length && tries < MOST_TRIES; i++) {
+        if (clueOverlaps(list[i], inLadder)) continue;
+        tries++;
+        const taken = new Set(inLadder);
+        markClueUsed(list[i], taken);
+        const above = from(row + 1, levels[row + 1] === levels[row] ? i + 1 : 0, taken);
+        if (above) return [list[i], ...above];
+      }
+      return null;
     };
-    let pick: QuestionClue | null = null;
-    for (const q of eligible) if (!ladder.includes(q) && !clueOverlaps(q, inLadder) && (!pick || rank(q) < rank(pick))) pick = q;
-    if (!pick) return null;
-    ladder.push(pick);
-    markClueUsed(pick, inLadder);
+    return from(0, 0, new Set());
+  };
+
+  // Every set of levels the column has clues for, the cheapest first, before any clue has to wait.
+  const has = [1, 2, 3, 4, 5].filter((level) => counts[level]);
+  const choices = risingLevels(has, rows.length)
+    .filter((levels) => (kind === 'any' || isFair(levels, rows)) && has.every((level) => levels.filter((l) => l === level).length <= counts[level]))
+    .map((levels) => {
+      const far = farCost(levels, rows);
+      const left = [...counts];
+      for (const level of levels) left[level]--;
+      const lost = Math.max(0, ladders - 1 - countLadders(left, rows, ladders - 1));
+      return {levels, far, cost: far + 2 * levels.reduce((sum, level, i) => sum + Math.abs(level - rows[i]), 0) + SCARCE_COST * lost};
+    })
+    .sort((a, b) => a.cost - b.cost);
+
+  const byLevel = inLevels(allowed);
+  // The nearest to its rows' levels the column can come at all, resting answers included.
+  const all = inLevels(usable);
+  const nearest = kind === 'any' ? Infinity : choices.find((c) => pick(all, c.levels))?.far ?? Infinity;
+  let best: {ladder: QuestionClue[]; cost: number} | null = null;
+  for (const {levels, far, cost} of choices) {
+    if (far > nearest || (best && cost >= best.cost)) break;
+    const ladder = pick(byLevel, levels);
+    if (!ladder) continue;
+    const total = cost + ladder.reduce((sum, q) => sum + waits.get(q)!, 0);
+    if (!best || total < best.cost) best = {ladder, cost: total};
   }
-  return inLevelOrder(ladder);
+  return best && [...best.ladder].sort((a, b) => a.difficulty - b.difficulty);
 }
 
 /** Deals this column's ladder onto a board of this round and marks its clues, answers and people used in the game. Null when it can't fill one. */
