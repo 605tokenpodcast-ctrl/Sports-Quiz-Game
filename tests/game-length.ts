@@ -2,6 +2,7 @@
 // Usage: npm run test:length
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { liveColumns } from './live-columns';
 
 const store: Record<string, string> = {};
 (globalThis as any).window = globalThis;
@@ -10,7 +11,9 @@ const store: Record<string, string> = {};
   setItem: (k: string, v: string) => (store[k] = v),
   removeItem: (k: string) => delete store[k],
 };
-(globalThis as any).fetch = async () => ({ ok: true, json: async () => JSON.parse(readFileSync('public/questions/nfl.json', 'utf8')) });
+const bank = JSON.parse(readFileSync('public/questions/nfl.json', 'utf8'));
+(globalThis as any).fetch = async () => ({ ok: true, json: async () => bank });
+const live = liveColumns(bank);
 
 const T = await import('../triviaData');
 await T.loadExternalQuestionBank();
@@ -33,9 +36,11 @@ for (const length of ['FULL', 'SHORT'] as const) {
     for (const cat of s.round2Board) assert.deepEqual(cat.clues.map((c) => c.value), want.r2);
     const ids = [...s.round1Board, ...s.round2Board].flatMap((c) => c.clues.map((q) => q.id));
     assert.equal(new Set(ids).size, ids.length, 'no question repeats in a game');
-    assert.ok(s.round1Board.some((c) => c.id === T.CURRENT_CATEGORY_IDS.ROUND_1), `${length} round 1 has This Week in the NFL`);
+    // In season This Week is on every Round 1 board; out of season neither current column is on any.
+    assert.equal(s.round1Board.some((c) => c.id === T.CURRENT_CATEGORY_IDS.ROUND_1), live.thisWeek, `${length} round 1 ${live.thisWeek ? 'has' : 'is without'} This Week in the NFL`);
+    if (!live.season) assert.ok(!s.round2Board.some((c) => c.id === T.CURRENT_CATEGORY_IDS.ROUND_2), `${length} round 2 has a season column out of season`);
     // Early in a season there may not be enough season-so-far questions for a column yet.
-    if (seasonAnswers >= want.r2.length) {
+    if (live.season && seasonAnswers >= want.r2.length) {
       assert.ok(s.round2Board.some((c) => c.id === T.CURRENT_CATEGORY_IDS.ROUND_2), `${length} round 2 has the season so far`);
     }
     // Board variety: one column per family, and a big-game or famous-season column every round.
@@ -55,5 +60,7 @@ for (const length of ['FULL', 'SHORT'] as const) {
   }
   const { cats, r1, r2 } = expected[length];
   const pot = cats * (r1.reduce((a, b) => a + b) + r2.reduce((a, b) => a + b));
-  console.log(`ok   ${length.toLowerCase()} game: ${cats} categories x ${r1.length} clues, $${pot.toLocaleString()} on the boards, current columns, varied boards, no repeat players`);
+  console.log(`ok   ${length.toLowerCase()} game: ${cats} categories x ${r1.length} clues, $${pot.toLocaleString()} on the boards, ${live.thisWeek ? 'current columns' : 'full without the current columns'}, varied boards, no repeat players`);
 }
+if (!live.thisWeek) console.log('note: This Week in the NFL is out of season, so the boards were checked for being full without it');
+if (!live.season) console.log('note: the season so far is not in this bank yet, so the boards were checked for being full without it');

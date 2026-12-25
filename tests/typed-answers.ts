@@ -2,13 +2,14 @@
 // Usage: npm run test:typed
 import { readFileSync } from 'node:fs';
 import { AnswerKind, answerAliases, checkTypedAnswer, getActiveCategories, loadExternalQuestionBank, QuestionClue, wrongChoicesThatAreRight } from '../triviaData';
+import { liveColumns } from './live-columns';
 
 const bank = JSON.parse(readFileSync(new URL('../public/questions/nfl.json', import.meta.url), 'utf8'));
 (globalThis as any).fetch = async () => ({ ok: true, json: async () => bank });
 
 const clues = new Map<string, QuestionClue>();
 const findClue = (answer: string) => {
-  const clue = clues.get(answer);
+  const clue = clues.get(answer) ?? outOfSeason.get(answer);
   if (!clue) throw new Error(`No question with answer "${answer}" in the bank`);
   return clue;
 };
@@ -198,9 +199,17 @@ const madeCases: [Made, [string, boolean][]][] = [
   [{answer: '23-16', kind: 'score'}, [['23 to 16', true], ['twenty three sixteen', true], ['23-17', false], ['16-23', false]]],
 ];
 
+// Answers that only the columns about the season being played ask for: out of season a clue written here
+// stands in. In season it must come from the bank.
+const outOfSeason = new Map<string, QuestionClue>();
+
 async function main() {
   await loadExternalQuestionBank();
   for (const cat of getActiveCategories()) for (const q of cat.clues) if (!clues.has(q.correctAnswer)) clues.set(q.correctAnswer, q);
+  if (!liveColumns(bank).thisWeek) {
+    outOfSeason.set('Acrisure Stadium', made({answer: 'Acrisure Stadium', kind: 'stadium', wrong: ['Lambeau Field', 'Soldier Field', 'Lincoln Financial Field']}));
+    if (!clues.has('Acrisure Stadium')) console.log('note: the stadium column is out of season, so a clue written in this test stands in for Acrisure Stadium');
+  }
 
   let failed = 0;
   for (const [answer, typed, want] of cases) {
