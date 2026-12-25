@@ -217,6 +217,41 @@ for (const c of cats) {
   }
 }
 
+// Trades, draft-day trades and transfers: clues that were true on paper and pointed at the wrong
+// team or school.
+{
+  const trades = byId.get('nfl_blockbuster_trades')?.entries ?? [];
+  // A trade clue names a team the player played for. Terrell Owens went from the 49ers to the Eagles
+  // in 2004; he was a Raven for twelve days in between and never wore the uniform.
+  for (const e of trades) {
+    if (/Terrell Owens/.test(e.clue) && /2004/.test(e.clue) && (/Ravens/.test(e.clue) || e.answer !== 'Philadelphia Eagles')) fail(`Trade Winds: Terrell Owens went from the 49ers to the Eagles in 2004: ${e.clue} => ${e.answer}`);
+  }
+  // The rule must not lose a player who sat out the season before he was dealt.
+  if (!trades.some((e) => /Rob Gronkowski/.test(e.clue) && /New England Patriots/.test(e.clue) && e.answer === 'Tampa Bay Buccaneers')) fail('Trade Winds: the 2020 Rob Gronkowski trade from the Patriots to the Buccaneers is gone');
+
+  // "Which team drafted him" is a trick when he was traded on draft day and never played for that team.
+  for (const c of cats) {
+    if (!c.id.startsWith('nfl_drafted_by_')) continue;
+    for (const e of c.entries) if (/Steve Wisniewski/.test(e.clue) && e.answer === 'Dallas Cowboys') fail(`${c.title}: Steve Wisniewski never played for the Cowboys: ${e.clue}`);
+  }
+
+  // A transfer's college clue says it wants the school he finished at, and never offers his first
+  // school as a wrong answer.
+  const TRANSFERS = [['Russell Wilson', 'Wisconsin', 'North Carolina State'], ['Puka Nacua', 'BYU', 'Washington'], ['Joe Burrow', 'LSU', 'Ohio State'], ['Jalen Hurts', 'Oklahoma', 'Alabama']];
+  for (const id of ['nfl_colleges_classic', 'nfl_colleges_modern']) {
+    for (const e of byId.get(id)?.entries ?? []) {
+      const said = /transferred to this school/.test(e.clue);
+      for (const [who, school, first] of TRANSFERS) {
+        if (!e.clue.includes(who)) continue;
+        if (e.answer !== school || !said) fail(`${who} transferred to ${school}, and the clue should say so: ${e.clue} => ${e.answer}`);
+        if (((e as any).distractors ?? []).includes(first)) fail(`${who} also played at ${first}, which is offered as a wrong answer: ${e.clue}`);
+      }
+      // An old roster's "Texas A&amp;M" is one school, not a transfer.
+      if (said && /Von Miller|Mike Evans/.test(e.clue)) fail(`not a transfer: ${e.clue}`);
+    }
+  }
+}
+
 // Finals come from the big-game categories, never draft rounds, colleges or jersey numbers.
 for (let i = 0; i < 300; i++) {
   const f = getFreshFinalShowdownClue(new Set(), new Set());

@@ -19,7 +19,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
-import { collegeName } from '../colleges';
+import { collegeAliases, collegeName } from '../colleges';
 import { bigPlays, clockText, comebacks, PBP_COLUMNS, type BigPlay, type Play } from './big-plays';
 import { download, DownloadError } from './download';
 import { seasonHistory, type SeasonHistory } from './history';
@@ -562,6 +562,11 @@ async function main() {
     )
   );
 
+  // Who had a stat in a game for which team in which season ("id|season|team"), filled in as each
+  // season's weekly stats are read. Trade Winds uses it to tell a team a player played for from one
+  // that only held his rights.
+  const playedIn = new Set<string>();
+  for (const r of weekStats) if (r.player_id && r.team) playedIn.add(`${r.player_id}|${currentSeason}|${franchise(r.team)}`);
   // A player's listed position in a given season, from that season's roster. The stats files give
   // every season his latest listing, which made Myles Garrett, a defensive end through 2025, "this
   // Browns linebacker" in clues about those years.
@@ -1418,6 +1423,7 @@ async function main() {
   for (let s = 1999; s <= lastComplete; s++) {
     // One season at a time, keeping only the columns used here, so memory stays small.
     const week = (await loadCsv(`stats_player_week_${s}.csv`, `${RELEASES}/stats_player/stats_player_week_${s}.csv`)).filter((r) => r.team && gameById.has(r.game_id));
+    for (const r of week) if (r.player_id) playedIn.add(`${r.player_id}|${s}|${franchise(r.team)}`);
     if (!week.length) continue;
     const teamOf = (r: Row) => { try { return teamName(r.team, s); } catch { return ''; } };
 
@@ -1750,6 +1756,22 @@ async function main() {
     return franchiseOfName(drafted) === best[0] ? nickname(drafted) : wornMost(best[1]);
   };
 
+  // Every school a player attended, newest first, where a roster lists more than one ("BYU; Washington").
+  // Few rosters before 2025 do, so most transfers by players who retired earlier are not known here.
+  // Older rosters write "Texas A&amp;M", which must not be read as two schools.
+  // Rosters also spell some schools their own way ("N.C. State", "University of South Florida"): the
+  // draft file's name is used where one matches, so the two sources can be compared.
+  const draftSchool = (listed: string) => {
+    const plain = listed.replace(/^University of | University$/g, '');
+    if (collegeCounts.has(listed)) return listed;
+    return collegeCounts.has(plain) ? plain : [...collegeCounts.keys()].find((c) => collegeAliases(c).includes(listed.toLowerCase())) ?? listed;
+  };
+  const otherSchools = new Map<string, string[]>();
+  for (const rows of [...pastRosters, rosters]) for (const r of rows) {
+    const schools = [...new Set((r.college || '').replace(/&amp;/g, '&').split(';').map((c) => draftSchool(collegeName(c.trim()))).filter((c) => c && c !== 'NA'))];
+    if (r.gsis_id && schools.length > 1) otherSchools.set(r.gsis_id, schools);
+  }
+
   const whoCat = category('who_am_i', 'Who Am I?', 'Guess the star from the clues: college, draft slot and what he did in the NFL.');
   for (const d of notable) {
     const y = num(d.season), player = d.pfr_player_name, team = teamName(d.team, y);
@@ -1784,7 +1806,10 @@ async function main() {
 
     const cat = category(`drafted_by_${decade}`, `Draft Day: ${decade}`, `Which team drafted the stars of the ${decade}.`);
     const nth = num(d.pick) === 1 ? 'first' : ordinal(num(d.pick));
-    add(cat, `draftteam_${pid}_${y}`, pick(`dt${pid}${y}`, [
+    // A player traded on draft day who never played for the team that picked him (Steve Wisniewski,
+    // a Cowboys pick for a few hours) makes "which team drafted him" a trick question: left out.
+    const careerTeams = d.gsis_id ? seasonsWith.get(d.gsis_id) : undefined;
+    if (!careerTeams || careerTeams.has(franchiseOfName(team))) add(cat, `draftteam_${pid}_${y}`, pick(`dt${pid}${y}`, [
       `In ${y}, this team drafted ${from}${pos} ${player} ${num(d.pick) === 1 ? 'first overall' : `with the ${ordinal(num(d.pick))} pick`}.`,
       cap(`${from}${pos} ${player} heard his name called by this team, ${nth} overall in ${y}.`),
       `This team spent the ${nth} pick of the ${y} draft on ${from}${pos} ${player}.`,
@@ -1817,13 +1842,19 @@ async function main() {
     if (d.college) {
       const career = starred || nickname(team);
       const accolade = num(d.probowls) >= 2 ? `${num(d.probowls)} Pro Bowls` : d.hof === 'TRUE' ? 'a Hall of Fame career' : num(d.probowls) === 1 ? 'a Pro Bowl nod' : 'a standout career';
+      // A player who transferred wore two schools' colors (Russell Wilson: NC State, then Wisconsin).
+      // The other school is never offered as a wrong answer, and when the roster agrees that the school
+      // he was drafted from was his last, the clue says it wants the one he finished at.
+      const schools = (d.gsis_id && otherSchools.get(d.gsis_id)) || [];
+      const earlier = schools.filter((c) => c !== d.college);
+      const transferred = earlier.length > 0 && schools[0] === d.college;
       add(category(`colleges_${y >= 2005 ? 'modern' : 'classic'}`, y >= 2005 ? 'Before They Were Pros' : 'Before They Were Pros: Classics', 'Where NFL stars played their college football.'),
-        `college_${pid}`, pick(`col${pid}`, [
+        `college_${pid}`, transferred ? cap(`${pos} ${player} transferred to this school and finished his college career there before ${accolade} with the ${career}.`) : pick(`col${pid}`, [
           `Before ${accolade} with the ${career}, ${pos} ${player} played his college ball here.`,
           `This school sent ${pos} ${player} to the NFL, where he earned ${accolade} with the ${career}.`,
           cap(`${pos} ${player} wore this school's colors before ${accolade} with the ${career}.`),
         ]), d.college,
-        pickDistractors(d.college, [], allColleges, `col${player}`), 3 + fame, [d.college]);
+        pickDistractors(d.college, [], allColleges.filter((c) => !earlier.includes(c)), `col${player}`), 3 + fame, [d.college]);
     }
   }
 
@@ -1852,8 +1883,27 @@ async function main() {
   const playerTrades = trades.filter((t) => !t.pick_season && !t.pick_round && t.pfr_id && notableById.has(t.pfr_id) && t.pfr_name);
   for (const t of playerTrades) {
     const y = num(t.season);
-    const to = teamName(t.received, y), from = teamName(t.gave, y);
     const d = notableById.get(t.pfr_id)!;
+    // Did he play for this team in one of these seasons? A stat in a game says so, or the season's roster.
+    const playedFor = (code: string, seasons: number[]) => {
+      if (!d.gsis_id) return true;
+      const key = franchiseOfName(teamName(code, y));
+      return seasons.some((s) => playedIn.has(`${d.gsis_id}|${s}|${franchise(code)}`) || rosterSeen.has(`${d.gsis_id}|${s}|${key}`)
+        || (s === currentSeason && rosters.some((r) => r.gsis_id === d.gsis_id && franchise(r.team) === franchise(code))));
+    };
+    // A trade for a player who never suited up for his new team was undone or was a stop on the way
+    // somewhere else: Terrell Owens was a Raven for twelve days in 2004 and went on to the Eagles.
+    if (!playedFor(t.received, [y, y + 1])) continue;
+    // The team he came from is one he played for, in any season up to the trade (Rob Gronkowski sat
+    // out 2019 before the Patriots dealt him): the 49ers in Owens's case, not the Ravens.
+    const upTo = Array.from({ length: Math.max(1, y - num(d.season) + 1) }, (_, i) => y - i);
+    let gave = t.gave;
+    if (!playedFor(gave, upTo)) {
+      const before = playerTrades.find((x) => x !== t && x.pfr_id === t.pfr_id && x.season === t.season && x.received === t.gave);
+      if (!before || !playedFor(before.gave, upTo)) continue;
+      gave = before.gave;
+    }
+    const to = teamName(t.received, y), from = teamName(gave, y);
     add(tradeCat, `trade_${t.trade_id}_${t.pfr_id}`, pick(`trade${t.trade_id}${t.pfr_id}`, [
       `In ${y}, the ${from} shipped ${posWord(d.position)} ${t.pfr_name} to this team.`,
       cap(`${posWord(d.position)} ${t.pfr_name} changed addresses in ${y}, going from the ${from} to this team in a trade.`),
