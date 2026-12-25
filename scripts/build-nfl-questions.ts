@@ -865,24 +865,92 @@ async function main() {
   }
 
   // ---- Starting quarterbacks of playoff teams -----------------------------
-  const qbCat = category('playoff_qbs', 'Under Center', 'Who was under center for the playoff teams of the past 25 years.');
+  // Only seasons with something to say about them: a rookie, a man in a new uniform, a last hurrah, the end
+  // of a long wait, a Super Bowl. "He started 14 games for a 10-6 team" was a lookup, and is gone.
+  const qbCat = category('playoff_qbs', 'Under Center', 'Rookies, backups, new arrivals and last hurrahs: quarterbacks with a playoff season to remember.');
+  const qbStarts = new Map<string, { s: number; code: string; post: string }[]>();
+  for (const g of [...played].sort((a, b) => a.gameday.localeCompare(b.gameday))) for (const side of ['home', 'away']) {
+    const id = g[`${side}_qb_id`];
+    if (id) qbStarts.set(id, [...(qbStarts.get(id) ?? []), { s: num(g.season), code: g[`${side}_team`], post: g.game_type === 'REG' ? '' : g.game_type }]);
+  }
+  const qbIdOf = (qb: string, s: number, code: string) => [...qbStarts].find(([id, l]) => qbNameById.get(id) === qb && l.some((x) => x.s === s && x.code === code))?.[0] ?? '';
+  const teamsHeld = new Map<string, Set<string>>();
+  pastRosters.forEach((rows, i) => {
+    for (const r of rows) if (r.gsis_id && r.team && qbStarts.has(r.gsis_id)) teamsHeld.set(r.gsis_id, (teamsHeld.get(r.gsis_id) ?? new Set<string>()).add(`${ROSTER_FROM + i}|${franchise(r.team)}`));
+  });
+  const nowOn = new Set(rosters.map((r) => r.gsis_id));
+  const playoffTeams = (s: number) => [...new Set(played.filter((g) => num(g.season) === s && g.game_type !== 'REG').flatMap((g) => [g.home_team, g.away_team]))];
+  // The game rows give the passer who played the most: Carson Palmer started, and was hurt on his first pass.
+  const PLAYOFF_STARTER_FIXES: Record<string, string> = { '2005|CIN': 'Carson Palmer' };
+  const qbSeasons: { rank: number; s: number; code: string; qb: string; clue: string }[] = [];
   for (let s = 1999; s <= lastComplete; s++) {
-    const seasonGames = regGames.filter((g) => num(g.season) === s);
-    const playoffCodes = new Set(played.filter((g) => num(g.season) === s && g.game_type !== 'REG').flatMap((g) => [g.home_team, g.away_team]));
-    const allQbs = [...new Set(seasonGames.flatMap((g) => [g.home_qb_name, g.away_qb_name]).filter(Boolean))];
-    for (const code of playoffCodes) {
+    const allQbs = [...new Set(regGames.filter((g) => num(g.season) === s).flatMap((g) => [g.home_qb_name, g.away_qb_name]).filter(Boolean))];
+    for (const code of playoffTeams(s)) {
       const [top, second] = starterOf(s, code);
-      if (!top || top[1] < 9 || (second && second[1] >= top[1] - 2)) continue; // only clear-cut starters
-      const team = teamName(code, s);
-      const rec = records.get(`${s}|${code}`);
-      const coach = coachOfSeason(s, code);
-      add(qbCat, `qb_${s}_${code}`, pick(`qb${s}${code}`, [
-        `He started ${top[1]} games at quarterback for the ${s} ${team}, who went ${rec ? recordText(rec) : 'on'}${coach ? ` under ${coach}` : ''} and made the playoffs.`,
-        `The ${s} ${team}${rec ? ` went ${recordText(rec)} and` : ''} made the playoffs${coach ? ` under ${coach}` : ''} with this quarterback starting ${top[1]} games.`,
-        `${coach ? `${coach}'s` : 'The'} ${s} ${nickname(team)} rode this quarterback to the playoffs: he started ${top[1]} games${rec ? ` in a ${recordText(rec)} season` : ''}.`,
-      ]), top[0],
-        pickDistractors(top[0], [], allQbs, `qb${s}${code}`), ageDifficulty(s, lastComplete, 2), nameAliases(top[0]));
+      const rec = records.get(`${s}|${code}`), coach = coachOfSeason(s, code);
+      // "went 10-6 and won Super Bowl XLV"; an 8-9 team gets no "but" for losing.
+      const fate = playoffFate(s, code).replace('and went on to win', 'and won').replace(/^but /, rec && rec.w <= rec.l ? 'and ' : 'but ');
+      const opener = played.filter((g) => num(g.season) === s && g.game_type !== 'REG' && sideOf(g, code)).sort((a, b) => a.gameday.localeCompare(b.gameday))[0];
+      if (!top || !rec || !fate || !opener) continue;
+      const nick = nickname(teamName(code, s)), won = recordText(rec);
+      const inPlayoffs = PLAYOFF_STARTER_FIXES[`${s}|${code}`] ?? opener[`${sideOf(opener, code)}_qb_name`];
+      // The backup who was handed the playoffs (Nick Foles, Super Bowl LII).
+      if (inPlayoffs && inPlayoffs !== top[0] && top[1] >= 8 && (starterOf(s, code).find(([n]) => n === inPlayoffs)?.[1] ?? 0) <= Math.min(8, top[1] - 2)) {
+        const end = `They ${fate.replace(/^(?:and|but) /, '')}.`;
+        add(qbCat, `qbrelief_${s}_${code}`, pick(`qbrelief${s}${code}`, [
+          `${top[0]} started ${top[1]} games for the ${s} ${nick}, but this quarterback got the call when the playoffs began. ${end}`,
+          `${top[0]} was the ${nick} starter ${top[1]} times in ${s}, but this quarterback started their playoff opener. ${end}`,
+        ]), inPlayoffs, pickDistractors(inPlayoffs, [], allQbs.filter((n) => n !== top[0]), `qbr${s}${code}`), 3, nameAliases(inPlayoffs));
+      }
+      if (top[1] < 9 || (second && second[1] >= top[1] - 2) || inPlayoffs !== top[0]) continue; // only clear-cut starters
+      const id = qbIdOf(top[0], s, code), starts = qbStarts.get(id) ?? [];
+      const row = draft.find((d) => d.gsis_id === id);
+      const debut = row ? num(row.season) : 0;
+      const before = records.get(`${s - 1}|${code}`);
+      const wait = Array.from({ length: s - 1999 }, (_, i) => s - 1 - i).find((y) => playoffTeams(y).some((c) => franchise(c) === franchise(code)));
+      const oneTrip = new Set(starts.filter((x) => x.post).map((x) => x.s)).size === 1;
+      const over = !nowOn.has(id) && !starts.some((x) => x.s >= lastComplete);
+      const elsewhere = starts.filter((x) => x.s < s && franchise(x.code) !== franchise(code)).length;
+      const wasHere = [...(teamsHeld.get(id) ?? [])].some((k) => Number(k.split('|')[0]) < s && k.split('|')[1] === franchise(code)) || starts.some((x) => x.s < s && franchise(x.code) === franchise(code));
+      const say = (options: string[]) => pick(`qb${s}${code}`, options);
+      const hook: [number, string] | undefined =
+        debut === s ? [1, say([
+          `A rookie ran the show for the ${s} ${nick}: this quarterback started ${top[1]} games for a team that went ${won} ${fate}.`,
+          `This quarterback was fresh out of ${row!.college || 'college'} when he took the ${s} ${nick} to the playoffs. They went ${won} ${fate}.`,
+        ])]
+        : elsewhere >= 10 && !wasHere ? [2, say([
+          `This veteran quarterback was new in town in ${s}, and the ${nick} went ${won} ${fate}.`,
+          `In his first season with the ${nick}, ${s}, this quarterback took them to the playoffs at ${won}.`,
+        ])]
+        : over && starts.length >= 60 && Math.max(...starts.map((x) => x.s)) === s ? [3, say([
+          `The ${s} season was this quarterback's last as an NFL starter. His ${nick} went ${won} ${fate}.`,
+          `One last ride: this quarterback took the ${s} ${nick} to the playoffs at ${won} and never started another season.`,
+        ])]
+        : wait && s - wait >= 7 ? [4, say([
+          `The ${nick} hadn't been to the playoffs since the ${wait} season when this quarterback took them there in ${s}.`,
+          `A wait of ${s - wait} years ended in ${s}, when this quarterback got the ${nick} back to the playoffs.`,
+        ])]
+        : before && before.w <= 5 && rec.w >= before.w + 5 ? [5, say([
+          `The ${nick} jumped from ${recordText(before)} to ${won} in ${s} with this quarterback under center.`,
+          `What a difference a year makes: ${recordText(before)} one season, ${won} the next. This quarterback started ${top[1]} games for the ${s} ${nick}.`,
+        ])]
+        : /Super Bowl [IVXL\d]/.test(fate) && starts.some((x) => x.s === s && x.post === 'SB') ? [6, `${coach ? `${coach}'s` : 'The'} ${s} ${nick} went ${won} ${fate} with this quarterback.`]
+        : over && oneTrip && debut >= 1999 && starts.length >= 40 ? [7, say([
+          `This quarterback started playoff games in only one season of his career: ${s}, when his ${nick} went ${won}.`,
+          `He never got back: ${s} was the only season this quarterback started a playoff game, for a ${won} ${nick} team.`,
+        ])]
+        : rec.w >= 14 ? [8, `With this quarterback, the ${s} ${nick} won ${rec.w} games ${fate}.`]
+        : undefined;
+      if (hook) qbSeasons.push({ rank: hook[0], s, code, qb: top[0], clue: hook[1] });
     }
+  }
+  // No quarterback more than four times: Tom Brady alone could fill a fifth of the column.
+  const toldQb = new Map<string, number>();
+  for (const q of qbSeasons.sort((a, b) => a.rank - b.rank || b.s - a.s)) {
+    if ((toldQb.get(q.qb) ?? 0) >= 4) continue;
+    toldQb.set(q.qb, (toldQb.get(q.qb) ?? 0) + 1);
+    const allQbs = [...new Set(regGames.filter((g) => num(g.season) === q.s).flatMap((g) => [g.home_qb_name, g.away_qb_name]).filter(Boolean))];
+    add(qbCat, `qb_${q.s}_${q.code}`, q.clue, q.qb, pickDistractors(q.qb, [], allQbs, `qb${q.s}${q.code}`), ageDifficulty(q.s, lastComplete, 2), nameAliases(q.qb));
   }
 
   // ---- Season stat leaders ------------------------------------------------
@@ -2746,10 +2814,12 @@ async function main() {
 
   // ---- Frozen Tundra -------------------------------------------------------
   const coldCat = category('frozen_tundra', 'Frozen Tundra', 'The coldest games of the last 25 years.');
+  /** Who won the game behind each clue, and how much the game is worth keeping. */
+  const coldWinner = new Map<string, { team: string; worth: number }>();
   const COLD_TOWNS = new Set(['GB', 'CHI', 'BUF', 'NE', 'KC', 'CLE', 'PIT', 'DEN', 'MIN', 'CIN', 'NYG', 'NYJ', 'PHI', 'BAL', 'WAS', 'IND', 'DET', 'SEA', 'TEN']);
   for (const g of played.filter((g) => !isNaN(num(g.temp)) && num(g.temp) <= 20 && (g.roof === 'outdoors' || g.roof === 'open') && g.home_score !== g.away_score)) {
     const s = num(g.season), t = num(g.temp);
-    const cold = t < 0 ? `${-t} below zero` : t === 0 ? 'zero degrees' : `${t} degrees`;
+    const cold = t < 0 ? `${-t} below zero` : t === 0 ? 'zero degrees' : t === 1 ? '1 degree' : `${t} degrees`;
     const coldAdj = t < 0 ? `${-t}-below-zero` : t === 0 ? 'zero-degree' : `${t}-degree`;
     const homeWon = num(g.home_score) > num(g.away_score);
     const [w, l] = homeWon ? ['home', 'away'] as const : ['away', 'home'] as const;
@@ -2759,16 +2829,33 @@ async function main() {
     const when = g.game_type === 'REG' ? `Week ${num(g.week)} of ${s}` : theRound(g);
     const chilly = [...new Set(games.filter((x) => num(x.season) === s).map((x) => x.home_team))].filter((c) => COLD_TOWNS.has(c)).map((c) => teamName(c, s)).filter((n) => n !== loser);
     const big = g.game_type !== 'REG';
+    // The clue names the losing quarterback: the winner's would give the team away.
+    const beaten = `${g[`${l}_qb_name`] ? `${g[`${l}_qb_name`]} and ` : ''}the ${nickname(loser)}`;
+    const before = coldCat.entries.length;
     add(coldCat, `cold_${g.game_id}`, pick(`cold${g.game_id}`, [
-      `It was ${cold} at kickoff when ${qb ? `${qb} and ` : ''}this team beat the ${loser} ${hi}-${lo} ${homeWon ? 'at home' : 'on the road'} in ${when}.`,
-      `In ${when}, ${qb ? `${qb} and ` : ''}this team won a ${coldAdj} deep freeze, beating the ${loser} ${hi}-${lo} ${homeWon ? 'at home' : 'on the road'}.`,
+      `It was ${cold} at kickoff when this team beat ${beaten} ${hi}-${lo} ${homeWon ? 'at home' : 'on the road'} in ${when}.`,
+      `In ${when}, this team won a ${coldAdj} deep freeze, beating ${beaten} ${hi}-${lo} ${homeWon ? 'at home' : 'on the road'}.`,
     ]), winner, pickDistractors(winner, [], chilly.concat(teamsInSeason(s, games).filter((n) => n !== loser)), `cold${g.game_id}`), ageDifficulty(s, currentSeason, big ? 1 : 3), teamAliases(winner));
-    if (qb && (big || t <= 5)) {
+    if (qb && (big || t <= 10)) {
       const qbs = [...new Set(regGames.filter((x) => num(x.season) === s).flatMap((x) => [x.home_qb_name, x.away_qb_name]).filter(Boolean))];
-      add(coldCat, `coldqb_${g.game_id}`,
-        `He was the winning quarterback in ${when}, played in ${coldAdj} cold${g.stadium ? ` at ${theStadium(stadiumIn(g.stadium, s))}` : ''}: ${nickname(winner)} ${hi}, ${nickname(loser)} ${lo}.`, qb,
-        pickDistractors(qb, [], qbs.filter((q) => q !== g[`${l}_qb_name`]), `coldq${g.game_id}`), ageDifficulty(s, currentSeason, big ? 2 : 3), nameAliases(qb));
+      // And not his team: the stadium is only named when he was the visitor.
+      const where = homeWon ? ' in front of his home fans' : g.stadium ? ` at ${theStadium(stadiumIn(g.stadium, s))}` : '';
+      add(coldCat, `coldqb_${g.game_id}`, pick(`coldqb${g.game_id}`, [
+        `He kept his hands warm: in ${coldAdj} cold, this quarterback beat ${beaten} ${hi}-${lo}${where} in ${when}.`,
+        `This quarterback could see his breath in ${when}: it was ${cold} when he beat ${beaten} ${hi}-${lo}${where}.`,
+        `In ${when}, this quarterback beat ${beaten} ${hi}-${lo}${where}. It was ${cold} at kickoff.`,
+      ]), qb, pickDistractors(qb, [], qbs.filter((q) => q !== g[`${l}_qb_name`]), `coldq${g.game_id}`), ageDifficulty(s, currentSeason, big ? 2 : 3), nameAliases(qb));
     }
+    for (const e of coldCat.entries.slice(before)) coldWinner.set(e.id, { team: franchise(g[`${w}_team`]), worth: (big ? 100 : 0) + (s - 1999) - t / 2 });
+  }
+  // Green Bay wins in the cold every winter: no team may be behind more than a tenth of the answers.
+  for (;;) {
+    const count = new Map<string, number>();
+    for (const e of coldCat.entries) count.set(coldWinner.get(e.id)!.team, (count.get(coldWinner.get(e.id)!.team) ?? 0) + 1);
+    const [team, n] = [...count].sort((a, b) => b[1] - a[1])[0] ?? ['', 0];
+    if (n < 5 || n < coldCat.entries.length * 0.1) break;
+    const least = coldCat.entries.filter((e) => coldWinner.get(e.id)!.team === team).reduce((a, b) => (coldWinner.get(b.id)!.worth < coldWinner.get(a.id)!.worth ? b : a));
+    coldCat.entries.splice(coldCat.entries.indexOf(least), 1);
   }
 
   // ---- Show Me the Money ---------------------------------------------------

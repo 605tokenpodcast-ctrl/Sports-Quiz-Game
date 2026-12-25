@@ -494,12 +494,6 @@ export class Grader {
     return g === 'QB' ? qb : !g || g === 'RB' || g === 'WR' || g === 'TE' ? skill : rest;
   }
 
-  /** "Rams 20, Bears 17": the winner of a cold-game clue is named first. */
-  private winnerIn(clue: string): string {
-    const m = clue.match(new RegExp(`: (${NICK}) \\d+, ${NICK} \\d+`));
-    return m ? m[1] : '';
-  }
-
   /** When a coach's time with a team ended: "from 2006 to 2013", "through 2003", or still going. */
   private stintEnd(c: Ctx): number {
     const m = c.in.clue.match(/\b(?:to|through|last of them in) ((?:19|20)\d\d)\b/);
@@ -600,6 +594,7 @@ export class Grader {
     { re: /^teamlead_/, name: "a team's leader so far", grade: (c) => this.who(c, { base: this.byPosition(c, 1, 1.3, 1.6) + 0.25 * (this.fameOf(c.in.answer) ?? UNKNOWN), team: this.teamIn(c.in.clue), year: this.now.season, current: true }) },
 
     // Under Center and the stat leaders: "who was the Vikings' quarterback in 2004?"
+    { re: /^qbrelief_/, name: 'playoff backup', grade: (c) => this.who(c, { base: 1.4, year: this.yearOf(c), team: this.teamIn(c.in.clue), group: 'QB' }) },
     { re: /^qb_\d+_/, name: 'playoff quarterback', grade: (c) => this.who(c, { base: 1.1, year: this.yearOf(c), team: this.teamIn(c.in.clue), group: 'QB' }) },
     { re: /^lead_\d+_/, name: 'stat leader', final: true, grade: (c) => this.who(c, { base: this.byPosition(c, 1.1, 1.3) + (/_yards$/.test(c.in.key) ? 0 : 0.2), year: this.yearOf(c), team: this.teamIn(c.in.clue) }) },
 
@@ -638,7 +633,7 @@ export class Grader {
     { re: /^turkeyloss_/, name: 'Thanksgiving loser', grade: (c) => this.team(c, { base: /Lions|Cowboys/.test(c.in.answer) ? 2.3 : 3.1, year: this.yearOf(c), help: 0.6, helpers: [] }) },
     { re: /^turkeyhero_/, name: 'Thanksgiving star', grade: (c) => this.who(c, { base: this.byPosition(c, 1.1, 1.4), year: this.yearOf(c), team: this.teamIn(c.in.clue) }) },
     { re: /^cold_/, name: 'cold-game winner', grade: (c) => this.team(c, { base: 3 - this.stage(c.in.clue) * 0.4, year: this.yearOf(c), help: 0.6 }) },
-    { re: /^coldqb_/, name: 'cold-game quarterback', grade: (c) => this.who(c, { base: 1.1, year: this.yearOf(c), team: this.winnerIn(c.in.clue), group: 'QB' }) },
+    { re: /^coldqb_/, name: 'cold-game quarterback', grade: (c) => this.who(c, { base: 1.4, year: this.yearOf(c), group: 'QB' }) },
 
     // The draft. A first pick is remembered as a first pick, even a bust.
     { re: /^no1_\d+$/, name: 'first pick', final: true, grade: (c) => this.who(c, { base: 1.1, year: this.yearOf(c), ageWeight: 0.8, maxFame: 2 }) },

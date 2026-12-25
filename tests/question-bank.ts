@@ -22,7 +22,7 @@ if (bank.questionCount < 2500) fail(`only ${bank.questionCount} questions`);
 // This list turns that into a failed weekly refresh instead of a published bank.
 // A new builder column must be added here, or the check below fails.
 const REQUIRED_COLUMNS: Record<string, number> = {
-  nfl_super_bowl: 40, nfl_super_bowl_details: 80, nfl_conference_title: 80, nfl_records: 200, nfl_playoff_qbs: 230,
+  nfl_super_bowl: 40, nfl_super_bowl_details: 80, nfl_conference_title: 80, nfl_records: 200, nfl_playoff_qbs: 95,
   nfl_passing_leaders: 30, nfl_rushing_leaders: 30, nfl_receiving_leaders: 45,
   nfl_prime_time: 90, nfl_highlight_reel: 260, nfl_comeback_kings: 130, nfl_playoff_heroes: 90, nfl_monster_games: 65,
   nfl_thanksgiving: 50, nfl_number_one_picks: 65, nfl_who_am_i: 160,
@@ -315,6 +315,29 @@ if (byId.get('nfl_who_am_i')?.entries.some((e) => /^I /.test(e.clue))) {
   for (const c of lookups) if (/drafted_by|colleges/.test(c.id) && c.entries.length > 220) fail(`${c.title} has ${c.entries.length} questions, 200 or so at most`);
   // Pro Bowls are a career's: "8 Pro Bowls with the Falcons" was wrong for Deion Sanders.
   for (const c of lookups) for (const e of c.entries) if (/Pro Bowls with the/.test(e.clue)) fail(`${c.title}: Pro Bowls credited to one team: ${e.clue}`);
+}
+
+// Frozen Tundra and Under Center must not give their answers away or lean on one name.
+{
+  const cold = (byId.get('nfl_frozen_tundra')?.entries ?? []) as { clue: string; answer: string }[];
+  if (cold.some((e) => /this quarterback/.test(e.clue))) {
+    const answers = new Map<string, number>();
+    for (const e of cold) {
+      answers.set(e.answer, (answers.get(e.answer) ?? 0) + 1);
+      if (/\b1 degrees/.test(e.clue)) fail(`Frozen Tundra: wrong plural: ${e.clue}`);
+      // One man is named at most, the loser: "beat Peyton Manning and the Colts".
+      if (/[A-Z][\w.'-]+ and this team/.test(e.clue)) fail(`Frozen Tundra: the clue names the winner's quarterback: ${e.clue}`);
+      if (/this quarterback/.test(e.clue) && /: [\w ]+ \d+, [\w ]+ \d+/.test(e.clue)) fail(`Frozen Tundra: the clue names the winner: ${e.clue}`);
+    }
+    for (const [who, n] of answers) if (n > cold.length * 0.1) fail(`Frozen Tundra: ${who} is ${n} of ${cold.length} answers`);
+  }
+  const center = byId.get('nfl_playoff_qbs')?.entries ?? [];
+  if (center.some((e) => /under center/.test(e.clue))) {
+    for (const e of center) if (/^He started \d+ games at quarterback/.test(e.clue)) fail(`Under Center: a bare lookup: ${e.clue}`);
+    // Carson Palmer started that playoff game and was hurt on his first pass; the game rows name his backup.
+    if (center.some((e) => /2005 Bengals/.test(e.clue) && e.answer === 'Jon Kitna')) fail('Under Center: Carson Palmer started the 2005 Bengals playoff game');
+    if (!center.some((e) => /Carson Wentz/.test(e.clue) && /Super Bowl LII/.test(e.clue) && e.answer === 'Nick Foles')) fail('Under Center: the Nick Foles clue is missing');
+  }
 }
 
 // Who Am I? is told in hints, each one a different fact, and the last one says the position and the team.
