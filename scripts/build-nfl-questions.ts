@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { collegeName } from '../colleges';
 import { bigPlays, clockText, comebacks, PBP_COLUMNS, type BigPlay, type Play } from './big-plays';
+import { fillGrader, grader, handWrittenFinal, type Grade } from './grading';
 import { seasonHistory, type SeasonHistory } from './history';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -217,8 +218,10 @@ interface Entry {
   difficulty: number;
   /** Who Am I?: the clue split into hints, hardest first, shown one at a time in a game. */
   hints?: string[];
-  /** How hard it is next to the rest of its column (not written to the bank). */
-  rank?: number;
+  /** Good enough to end a game on as the Final Showdown (see grading.ts); left out when it isn't. */
+  final?: boolean;
+  /** How hard it really is and why (not written to the bank). */
+  grade?: Grade;
 }
 
 interface Category {
@@ -248,27 +251,6 @@ const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 /** "an 85-yard", "an 11-yard", "a 90-yard": numbers that start with a vowel sound take "an". */
 const fixArticles = (text: string) => text.replace(/\b([Aa]) (8\d*|11|18)(?=[- ])/g, '$1n $2');
 
-// How well known each player and coach is, from 0 (a household name) to 3 (a deep cut).
-// Filled in main() from career value, Pro Bowls, starts and seasons coached. A clue about a
-// star is an easier clue, so the cheap tiles of a column are its famous names.
-const fameByName = new Map<string, number>();
-const setFame = (name: string, fame: number) => {
-  if (name && fame < (fameByName.get(name) ?? 9)) fameByName.set(name, fame);
-};
-const fameOf = (name: string) => fameByName.get(name) ?? 2.5;
-/** The best-known person a clue names (3 when it names nobody we know). */
-function clueFame(clue: string): number {
-  let best = 3;
-  for (const run of clue.match(/[A-Z][A-Za-z.'\-]+(?: [A-Z][A-Za-z.'\-]+){1,3}/g) ?? []) {
-    const words = run.split(' ');
-    for (let i = 0; i < words.length; i++)
-      for (let j = i + 2; j <= Math.min(words.length, i + 4); j++) {
-        const f = fameByName.get(words.slice(i, j).join(' '));
-        if (f !== undefined && f < best) best = f;
-      }
-  }
-  return best;
-}
 const hashId = (key: string) => 'nfl_' + createHash('sha1').update(key).digest('hex').slice(0, 12);
 
 function shuffle<T>(items: T[], seed: string): T[] {
@@ -335,10 +317,9 @@ function add(
   // Nothing the clue names, and no Round 1 for a player who "lasted until" a later round.
   distractors = distractors.filter((d) => !namedInClue(clue, d) && !(/lasted until this round/.test(clue) && d === 'Round 1'));
   if (distractors.length < 3) return; // not enough plausible wrong answers to ask it fairly
-  // A star's name is easier to come up with than a role player's, and a clue that names a
-  // star ("Tom Brady and this team") is easier than one that names nobody.
-  const answerFame = fameByName.get(answer);
-  const rank = difficulty + (answerFame !== undefined ? (answerFame - 1.5) * 0.9 : (clueFame(clue) - 2) * 0.4);
+  // How hard it really is, on one scale for the whole bank: a star's name is easier to come up
+  // with than a role player's, last season easier than 2003, a team easier than a score.
+  const grade = grader.grade({ categoryId: cat.id, key, clue, answer, base: difficulty });
   // Tidy what the data leaves behind: "Orlando Brown Jr..", a name with a trailing space.
   clue = fixArticles(clue).replace(/\s{2,}/g, ' ').replace(/ ([.,])/g, '$1').replace(/\.\.(?!\.)/g, '.');
   answer = answer.trim();
@@ -349,7 +330,7 @@ function add(
     distractors,
     aliases: [...new Set(aliases.map((a) => a.toLowerCase()))],
     difficulty: clamp(difficulty),
-    rank,
+    grade,
   });
 }
 
@@ -536,41 +517,17 @@ async function main() {
     )
   );
 
-  // ---- Fame: who the cheap tiles should be about ---------------------------
-  for (const d of draft) {
-    const av = num(d.w_av) || 0, pb = num(d.probowls) || 0;
-    let f = d.hof === 'TRUE' || av >= 100 || pb >= 7 ? 0 : av >= 75 || pb >= 5 ? 0.5 : av >= 55 || pb >= 3 ? 1 : av >= 40 || pb >= 2 ? 1.5 : av >= 25 || pb >= 1 ? 2 : av >= 12 ? 2.5 : 3;
-    const group = posGroup(d.position);
-    if (group === 'QB' && av >= 25) f -= 0.5;
-    else if (group === 'OL') f += 1;
-    else if (!['RB', 'WR', 'TE'].includes(group)) f += 0.5;
-    if (num(d.season) < 1995) f += 0.5;
-    setFame(d.pfr_player_name, Math.max(0, Math.min(3, f)));
-  }
-  // Undrafted stars and anyone whose name is spelled differently in the draft data.
-  const careerPoints = new Map<string, number>();
-  for (const rows of seasonStats) for (const r of rows) careerPoints.set(r.player_display_name, (careerPoints.get(r.player_display_name) ?? 0) + (num(r.fantasy_points_ppr) || 0));
-  for (const [who, pts] of careerPoints) setFame(who, pts >= 3000 ? 0 : pts >= 2000 ? 0.5 : pts >= 1300 ? 1 : pts >= 800 ? 1.5 : pts >= 400 ? 2 : pts >= 150 ? 2.5 : 3);
-  // This season's stars are on everyone's mind.
-  [...(seasonStats[seasonStats.length - 1] ?? [])]
-    .sort((a, b) => (num(b.fantasy_points_ppr) || 0) - (num(a.fantasy_points_ppr) || 0))
-    .slice(0, 40)
-    .forEach((r, i) => setFame(r.player_display_name, i < 15 ? 0.5 : 1));
-  // Quarterbacks by starts, coaches by seasons on a sideline (a Super Bowl ring helps).
-  const startsBy = new Map<string, number>(), coachGames = new Map<string, number>();
-  for (const g of games.filter((g) => g.home_score !== '')) {
-    for (const side of ['home', 'away']) {
-      const qb = g[`${side}_qb_name`], coach = g[`${side}_coach`];
-      if (qb) startsBy.set(qb, (startsBy.get(qb) ?? 0) + 1);
-      if (coach) coachGames.set(coach, (coachGames.get(coach) ?? 0) + 1);
-    }
-  }
-  for (const [qb, n] of startsBy) setFame(qb, n >= 150 ? 0 : n >= 100 ? 0.5 : n >= 60 ? 1 : n >= 30 ? 1.5 : n >= 12 ? 2 : 2.5);
-  const ringCoaches = new Set(games.filter((g) => g.game_type === 'SB' && g.home_score !== '').map((g) => (num(g.home_score) > num(g.away_score) ? g.home_coach : g.away_coach)));
-  for (const [coach, n] of coachGames) {
-    const f = n >= 240 ? 0 : n >= 160 ? 0.5 : n >= 100 ? 1 : n >= 64 ? 1.5 : n >= 32 ? 2 : 2.5;
-    setFame(coach, ringCoaches.has(coach) ? Math.max(0, f - 0.5) : f);
-  }
+  // ---- Fame: how well known every player and coach is (see grading.ts) ------
+  fillGrader(grader, {
+    draft,
+    games,
+    rosters: new Map([...pastRosters.map((rows, i) => [ROSTER_FROM + i, rows] as [number, Row[]]), [currentSeason, rosters]]),
+    stats: statsBySeason,
+    teamName,
+    season: currentSeason,
+    lastComplete,
+    week: latestFullWeek,
+  });
 
   const name = (g: Row, side: 'home' | 'away') => teamName(g[`${side}_team`], num(g.season));
   const stadiumGames = new Map<string, number>();
@@ -2121,7 +2078,7 @@ async function main() {
   }
 
   // ---- Hand-written columns (scripts/data/legends.json) ----------------------
-  // Their levels are set by hand, so they skip the curve below.
+  // Their levels are set by hand, so they skip the grading below.
   const handWritten = new Set<string>();
   const legends = JSON.parse(readFileSync(join(ROOT, 'scripts', 'data', 'legends.json'), 'utf8')) as {
     categories: { id: string; title: string; description: string; clues: { clue: string; answer: string; wrong: string[]; level: number; also?: string[] }[] }[];
@@ -2133,23 +2090,31 @@ async function main() {
       // The id follows the answer and the start of the clue, so fixing a typo later keeps it.
       add(cat, `hand_${lc.id}_${c.answer}_${c.clue.slice(0, 24)}`, c.clue, c.answer, c.wrong, c.level, [c.answer, ...(c.also ?? [])]);
     }
-    for (const e of cat.entries) delete e.rank;
+    for (const e of cat.entries) {
+      delete e.grade;
+      if (handWrittenFinal(e.difficulty, e.answer)) e.final = true;
+    }
   }
 
   // ---- Write ---------------------------------------------------------------
   const out = [...categories.values()].filter((c) => c.entries.length >= 5);
   // Drop accidental duplicates (same id from two templates).
   for (const c of out) c.entries = c.entries.filter((e, i, a) => a.findIndex((x) => x.id === e.id) === i);
-  // Grade each column on a curve: its easiest fifth are the cheap tiles and its hardest fifth
-  // the expensive ones, so every column can fill a board row by row at the right level.
+  // One scale for the whole bank (see grading.ts): a level means the same in every column, so
+  // a column of gimmes has no expensive tiles and a column of deep cuts has no cheap ones.
+  const graded: object[] = [];
   for (const c of out) {
     if (handWritten.has(c.id)) continue;
-    const ranked = [...c.entries].sort((a, b) => (a.rank ?? a.difficulty) - (b.rank ?? b.difficulty) || a.id.localeCompare(b.id));
-    ranked.forEach((e, i) => {
-      e.difficulty = 1 + Math.floor((i * 5) / ranked.length);
-      delete e.rank;
-    });
+    for (const e of c.entries) {
+      const g = e.grade!;
+      e.difficulty = g.level;
+      if (g.final) e.final = true;
+      graded.push({ id: e.id, column: c.title, clue: e.clue, answer: e.answer, ...g });
+      delete e.grade;
+    }
   }
+  // For scripts/level-report.ts: every clue's score and the reasons for it.
+  if (process.env.GRADES_OUT) writeFileSync(process.env.GRADES_OUT, JSON.stringify(graded));
   const total = out.reduce((n, c) => n + c.entries.length, 0);
   mkdirSync(dirname(OUT), { recursive: true });
   writeFileSync(OUT, JSON.stringify({
@@ -2157,6 +2122,8 @@ async function main() {
     dataThrough: currentSeason !== lastComplete ? `${currentSeason} season, Week ${latestFullWeek}` : `${lastComplete} season`,
     source: 'nflverse (https://github.com/nflverse), CC BY 4.0',
     questionCount: total,
+    // Levels mean the same in every column, and Finals are marked (tests/question-bank.ts checks a bank that says so).
+    levels: 'absolute',
     pickem: pickemData(games, new Date()),
     categories: out,
   }));
