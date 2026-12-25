@@ -118,6 +118,7 @@ export interface AISettings {
   coachAcc: number; // chance of a right answer
   analystAcc: number;
   eagerness: number; // how often it goes for the buzzer (see aiBuzzChance)
+  finalAcc: number; // chance of a right answer in the Final, whose clues are the hardest in the game
 }
 
 /**
@@ -128,14 +129,14 @@ export interface AISettings {
 export function aiSettings(difficulty: AIDifficulty): AISettings {
   switch (difficulty) {
     case 'EASY':
-      return {coachSpeed: 3.6, analystSpeed: 3.8, coachAcc: 0.67, analystAcc: 0.67, eagerness: 0.4};
+      return {coachSpeed: 3.7, analystSpeed: 3.9, coachAcc: 0.67, analystAcc: 0.67, eagerness: 0.4, finalAcc: 0.1};
     case 'HARD':
-      return {coachSpeed: 1.4, analystSpeed: 1.4, coachAcc: 0.78, analystAcc: 0.76, eagerness: 0.88};
+      return {coachSpeed: 1.4, analystSpeed: 1.4, coachAcc: 0.77, analystAcc: 0.75, eagerness: 0.85, finalAcc: 0.42};
     case 'EXPERT':
-      return {coachSpeed: 0.75, analystSpeed: 0.8, coachAcc: 0.79, analystAcc: 0.77, eagerness: 0.7};
+      return {coachSpeed: 0.75, analystSpeed: 0.8, coachAcc: 0.8, analystAcc: 0.78, eagerness: 0.67, finalAcc: 0.55};
     case 'MEDIUM':
     default:
-      return {coachSpeed: 2.3, analystSpeed: 2.2, coachAcc: 0.72, analystAcc: 0.71, eagerness: 0.82};
+      return {coachSpeed: 2.3, analystSpeed: 2.2, coachAcc: 0.72, analystAcc: 0.71, eagerness: 0.8, finalAcc: 0.28};
   }
 }
 
@@ -179,7 +180,7 @@ export const defaultDailyDoubleWager = (topClue: number, score: number) =>
 /** Better AI players bet bigger. */
 export function aiDailyDoubleWager(accuracy: number, topClue: number, score: number): number {
   const max = maxDailyDoubleWager(topClue, score);
-  const bet = accuracy > 0.8 ? max * 0.9 : accuracy > 0.6 ? max * 0.65 : Math.max(topClue, max * 0.4);
+  const bet = accuracy >= 0.78 ? max * 0.9 : accuracy > 0.7 ? max * 0.65 : Math.max(topClue, max * 0.4);
   return Math.max(5, Math.min(max, Math.round(Math.floor(bet) / 50) * 50));
 }
 

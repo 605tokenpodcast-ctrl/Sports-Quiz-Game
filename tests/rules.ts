@@ -26,6 +26,7 @@ import {
   aiCorrectChance,
   aiBuzzChance,
   aiSettings,
+  aiDailyDoubleWager,
   updateStreaks,
   isOnFire,
   remoteBuzzTime,
@@ -293,6 +294,7 @@ check('AI levels climb: each one is quicker and reaches more clues than the last
   for (let i = 1; i < levels.length; i++) {
     assert.ok(levels[i].coachSpeed < levels[i - 1].coachSpeed && levels[i].analystSpeed < levels[i - 1].analystSpeed);
     assert.ok(levels[i].coachAcc >= levels[i - 1].coachAcc && levels[i].analystAcc >= levels[i - 1].analystAcc);
+    assert.ok(levels[i].finalAcc > levels[i - 1].finalAcc && aiDailyDoubleWager(levels[i].coachAcc, 1000, 9000) >= aiDailyDoubleWager(levels[i - 1].coachAcc, 1000, 9000));
   }
   assert.ok(takes[0] < takes[1] && takes[1] < takes[2], `takes ${takes}`);
   const easy = levels[0];

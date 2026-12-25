@@ -2736,11 +2736,11 @@ export function useGameController() {
       analyst: player3Human
         ? {correct: isRight(finalPlayer3Input), answer: finalPlayer3Input || '(No Answer)'}
         : (() => {
-            const correct = Math.random() < aiCorrectChance(aiConfig.analystAcc, 'analyst', finalClue.difficulty, finalClue.categoryId);
+            const correct = Math.random() < aiConfig.finalAcc;
             return {correct, answer: aiAnswer(correct, 1)};
           })(),
       coach: (() => {
-        const correct = Math.random() < aiCorrectChance(aiConfig.coachAcc, 'coach', finalClue.difficulty, finalClue.categoryId);
+        const correct = Math.random() < aiConfig.finalAcc;
         return {correct, answer: aiAnswer(correct, 0)};
       })(),
     };

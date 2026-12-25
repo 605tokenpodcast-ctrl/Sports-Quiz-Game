@@ -199,7 +199,7 @@ export default function Stage() {
                   <p className="text-xs sm:text-sm text-slate-300 max-w-md">
                     {nobodyPlays
                       ? 'Nobody has money in the bank, so nobody can play the Final Showdown. The scores stand.'
-                      : 'Lock in your cash wager based on your confidence in this championship category. Players at $0 or below sit this one out.'}
+                      : 'Lock in your cash wager based on your confidence in this championship category.' + (hailMaryLeader === undefined ? ' Players at $0 or below sit this one out.' : '')}
                   </p>
                   {/* The wager clock: when it runs out, every wager still open locks as entered ($0 for an empty box). */}
                   <div className="flex items-center gap-2 text-amber-300 text-sm sm:text-base font-black bg-slate-950/80 px-4 py-1 rounded-full border border-amber-600/60">
