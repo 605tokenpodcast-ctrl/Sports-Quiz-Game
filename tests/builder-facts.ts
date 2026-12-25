@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { download, DownloadError } from '../scripts/download';
-import { fixArticles, takesAn } from '../scripts/wording';
+import { fixArticles, roughSacks, roughYards, takesAn } from '../scripts/wording';
 
 // ---- Downloads ---------------------------------------------------------------
 {
@@ -107,6 +107,39 @@ import { fixArticles, takesAn } from '../scripts/wording';
   for (const w of ['Eagles', 'Oilers', 'Ohio', '85-yard', '8', '11-5', '18th', 'LSU', 'N.C.', 'interception']) assert.equal(takesAn(w), true, w);
   // The last three start with U: those are left as the template wrote them.
   for (const w of ['one-yard', 'once', '110-yard', '118', '1,800', 'Ouachita', 'Lions', '49ers', 'NCState', 'SMUT', 'USC', 'Utah', 'undrafted']) assert.equal(takesAn(w), false, w);
+}
+
+
+// ---- Season totals that stay true when the source is a little off ---------------------
+// The totals are added up from play-by-play and can miss the official figure by a few yards or half a sack.
+{
+  // Arian Foster, 2010: 1,614 here, 1,616 officially. Both are "more than 1,600".
+  assert.equal(roughYards(1614), 'more than 1,600');
+  assert.equal(roughYards(1616), 'more than 1,600');
+  // Mike Anderson, 2000: 1,500 here, 1,487 officially. Neither is "more than 1,500".
+  assert.equal(roughYards(1500), 'about 1,500');
+  assert.equal(roughYards(1509), 'about 1,500');
+  assert.equal(roughYards(1491), 'about 1,500');
+  assert.equal(roughYards(1510), 'more than 1,500');
+  assert.equal(roughYards(1574), 'more than 1,500');
+  assert.equal(roughYards(1575), 'nearly 1,600');
+  assert.equal(roughYards(1590), 'nearly 1,600');
+  assert.equal(roughYards(2105), 'about 2,100');
+  assert.equal(roughYards(5477), 'nearly 5,500');
+  assert.equal(roughYards(842), 'more than 800');
+  assert.equal(roughYards(999), 'about 1,000');
+  assert.equal(roughYards(64), 'about 60');
+  // A figure ten yards off in either direction never turns a true clue false.
+  for (let y = 300; y <= 5600; y++) for (const off of [-9, 9]) {
+    const [, word, n] = roughYards(y).match(/^(more than|nearly|about) ([\d,]+)$/)!;
+    const said = Number(n.replace(/,/g, '')), real = y + off;
+    assert.ok(word === 'more than' ? real > said : word === 'nearly' ? real < said && real >= said - 40 : Math.abs(real - said) < 20, `${y} said as "${roughYards(y)}" when it is really ${real}`);
+  }
+  // Elvis Dumervil, 2009: 16.5 here, 17 officially.
+  assert.equal(roughSacks(16.5), 'more than 16');
+  assert.equal(roughSacks(17), 'more than 16');
+  assert.equal(roughSacks(22.5), 'more than 22');
+  assert.equal(roughSacks(8), 'more than 7');
 }
 
 console.log('builder facts: ok');

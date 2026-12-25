@@ -185,6 +185,27 @@ for (const c of cats) {
   }
 }
 
+// Season totals. They are added up from play-by-play and can be a few yards or half a sack off the
+// record book (Arian Foster's 2010: 1,614 here, 1,616 officially), so yardage and sacks are said as
+// "more than 1,600", "nearly 1,700" or "about 1,500", never as a bare exact figure.
+for (const id of ['nfl_passing_leaders', 'nfl_rushing_leaders', 'nfl_receiving_leaders', 'nfl_rookie_report', 'nfl_fantasy_studs', 'nfl_defense_wins', 'nfl_this_season']) {
+  for (const e of byId.get(id)?.entries ?? []) {
+    if (/(?<!more than |nearly |about )(?<![\d,])\d[\d,]{2,} (?:(?:passing|rushing|receiving) )?yards\b/.test(e.clue) || /finished with \d,\d{3}\./.test(e.clue)) fail(`${byId.get(id)!.title}: an exact season yardage: ${e.clue}`);
+    if (/(?<!more than )(?<![\d.])\d+(?:\.5)? sacks\b/.test(e.clue)) fail(`${byId.get(id)!.title}: an exact season sack total: ${e.clue}`);
+  }
+}
+// Three games of 1999 and 2000 are missing from the stats, so no total is quoted for those six teams:
+// Kurt Warner's 1999 came out as 38 touchdown passes and 4,044 yards (he threw 41 for 4,353).
+for (const c of cats) {
+  for (const e of c.entries) {
+    if (e.answer === 'Kurt Warner' && /\b1999\b/.test(e.clue) && /\b38 touchdown passes|4,044|39 total touchdowns|more than 4,000 passing/.test(e.clue)) fail(`${c.title}: Kurt Warner's 1999 is a game short: ${e.clue}`);
+    // The row of that game spelled him "Kurt Waner", which cost him a start.
+    const starts = e.answer === 'Kurt Warner' && /\b1999\b/.test(e.clue) ? e.clue.match(/start(?:ed|ing) (\d+) games/) : null;
+    if (starts && starts[1] !== '16') fail(`${c.title}: Kurt Warner started all 16 games in 1999: ${e.clue}`);
+    if (/Kurt Waner|Justin Herbery|Jay Rosburg/.test(`${e.clue} ${e.answer} ${(e as any).distractors?.join(' ') ?? ''}`)) fail(`${c.title}: a misspelled name from the game rows: ${e.clue}`);
+  }
+}
+
 // Finals come from the big-game categories, never draft rounds, colleges or jersey numbers.
 for (let i = 0; i < 300; i++) {
   const f = getFreshFinalShowdownClue(new Set(), new Set());

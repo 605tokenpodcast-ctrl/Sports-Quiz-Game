@@ -29,3 +29,23 @@ export const fixArticles = (text: string) =>
     const isArticle = a === 'a' ? /(?:^|[\s("“‘])$/.test(before) : /(?:^|[.:!?]["”’)]*\s)$/.test(before);
     return isArticle && takesAn(word) ? `${a}n ` : all;
   });
+
+/**
+ * A season's yardage, said so that the clue stays true when the source is a few yards off. The totals
+ * are added up from play-by-play and can miss the official figure by a little: Arian Foster's 2010 is
+ * 1,614 here and 1,616 in the record book, Mike Anderson's 2000 is 1,500 here and 1,487 there.
+ * "more than 1,600" when it clears the hundred by 10 or more, "nearly 1,700" from 25 to 10 under it,
+ * "about 1,500" within 10 either side.
+ */
+export function roughYards(yards: number): string {
+  const say = (n: number) => n.toLocaleString('en-US');
+  const near = Math.round(yards / 100) * 100;
+  if (yards < 100 || Math.abs(yards - near) < 10) return `about ${say(yards < 100 ? Math.round(yards / 10) * 10 : near)}`;
+  return yards % 100 >= 75 ? `nearly ${say(near)}` : `more than ${say(Math.floor(yards / 100) * 100)}`;
+}
+
+/**
+ * A season's sacks, said so that half a sack either way keeps the clue true (Elvis Dumervil's 2009
+ * is 16.5 here and 17 in the record book): "more than 16" for 16.5 and for 17.
+ */
+export const roughSacks = (sacks: number): string => `more than ${Math.ceil(sacks) - 1}`;
