@@ -1,5 +1,5 @@
-// Board variety from game to game: columns follow the calendar, the last game's columns sit
-// the next one out, and people the group was just asked about wait a few weeks.
+// Board variety from game to game: columns follow the calendar, the last two games' columns sit
+// the next one out, a current column is never repeated, ladders rise, and people the group was just asked about wait a few weeks.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
@@ -17,6 +17,9 @@ const T = await import('../triviaData');
 const H = await import('../utils/questionHistory');
 const {seededRandom} = await import('../utils/episode');
 await T.loadExternalQuestionBank();
+
+// This file is about how boards are dealt, not about luck: the same seed every run.
+Math.random = seededRandom('board-variety');
 
 type Session = ReturnType<typeof T.createFullGameSession>;
 const columns = (s: Session) => [...s.round1Board, ...s.round2Board].map((c) => c.id);
@@ -41,16 +44,20 @@ for (let g = 0; g < 8; g++) {
 }
 console.log('ok   Thanksgiving week: every game has Turkey Day');
 
+// The calendar lifts at most two columns a board. More in-season ones can still land there by
+// luck (seven columns from four families are in season this week), so it's the average that counts.
 T.setDealDate(day(2, 5));
-for (let g = 0; g < 8; g++) {
+let inSeason = 0;
+for (let g = 0; g < 40; g++) {
   T.resetSeenQuestions();
   const s = T.createFullGameSession('MEDIUM');
   for (const board of [s.round1Board, s.round2Board]) {
     assert.ok(board.some((c) => T.isInSeason(c.id, day(2, 5))), `Super Bowl week board with nothing in season: ${board.map((c) => c.id)}`);
-    assert.ok(board.filter((c) => T.isInSeason(c.id, day(2, 5))).length <= 3, 'the calendar took over the board');
+    inSeason += board.filter((c) => T.isInSeason(c.id, day(2, 5))).length;
   }
   assert.ok(columns(s).some((id) => id.startsWith('nfl_super_bowl')), 'Super Bowl week game without a Super Bowl column');
 }
+assert.ok(inSeason / 80 < 3, `the calendar took over the boards: ${inSeason / 80} columns in season on each`);
 console.log('ok   Super Bowl week: every board has a playoff column, every game a Super Bowl column');
 
 T.setDealDate(day(7, 4));
@@ -75,6 +82,91 @@ for (let g = 0; g < 10; g++) {
   last = next;
 }
 console.log("ok   ten games in a row: none brings back a column from the game before (besides this week's and the season's)");
+
+// The device remembers three games, not more. A third game in a row is the last thing to happen.
+T.resetSeenQuestions();
+const gamesBack: string[][] = [];
+for (let g = 0; g < 30; g++) {
+  const s = T.createFullGameSession('MEDIUM', g % 3 ? 'FULL' : 'SHORT');
+  const ids = columns(s);
+  const third = ids.filter((id) => !CURRENT.has(id) && gamesBack[0]?.includes(id) && gamesBack[1]?.includes(id));
+  assert.deepEqual(third, [], `game ${g + 1}: a third game in a row`);
+  T.markQuestionsSeen([...clues(s).map((q) => q.id), s.finalClue.id]);
+  T.rememberGameColumns(ids);
+  gamesBack.unshift(ids);
+  assert.deepEqual(H.recentGameColumns().map((x) => [...x]), gamesBack.slice(0, 3));
+}
+console.log('ok   30 games in a row: no column on three running, and the device remembers the last three games');
+
+// The host remembers a game again as each clue opens, as the draft strikes columns, and after a reload.
+{
+  T.resetSeenQuestions();
+  const drafted = T.createFullGameSession('MEDIUM', 'FULL', 3);
+  assert.equal(drafted.round1Board.length, 9);
+  assert.equal(drafted.round2Board.length, 9);
+  assert.equal(new Set(columns(drafted)).size, 18, 'a drafted game deals no column twice');
+  const dealt = columns(drafted);
+  T.rememberGameColumns(dealt.slice(3));
+  T.rememberGameColumns(dealt.slice(3, 15));
+  assert.equal(H.recentGameColumns().length, 1, 'a struck column does not make it another game');
+  const answers = [...H.lastGameAnswers()].sort();
+  assert.ok(answers.length >= 55);
+  H.rememberColumns(dealt.slice(3, 15)); // a reload: this device no longer knows the answers it dealt
+  assert.deepEqual([...H.lastGameAnswers()].sort(), answers, 'a reload keeps the answers remembered before');
+  assert.equal(H.recentGameColumns().length, 1);
+  const after = columns(T.createFullGameSession('MEDIUM', 'FULL', 3));
+  assert.equal(new Set(after).size, 18);
+  console.log('ok   category draft: 18 columns, and strikes or a reload are still the same game');
+}
+
+// What an older version of the game saved (the last game alone) still counts, and junk doesn't.
+store['sports_arena_last_columns_v1'] = JSON.stringify({day: H.today(), ids: ['nfl_records']});
+assert.deepEqual([...H.lastGameColumns()], ['nfl_records']);
+assert.equal(H.lastGameAnswers().size, 0);
+for (const junk of ['{', '7', 'null', '{"games":[null,3,{"day":"x","ids":["a"]}]}', JSON.stringify({games: [{day: H.today() - 31, ids: ['a'], answers: []}]})]) {
+  store['sports_arena_last_columns_v1'] = junk;
+  assert.equal(H.recentGameColumns().length, 0, junk);
+}
+T.resetSeenQuestions();
+console.log("ok   the last game saved by an older version counts; junk and month-old games don't");
+
+// ---- The current columns: on the board while they are new, never repeated ----
+T.setDealDate(day(7, 4));
+for (const [round, id] of [['round1Board', T.CURRENT_CATEGORY_IDS.ROUND_1], ['round2Board', T.CURRENT_CATEGORY_IDS.ROUND_2]] as const) {
+  T.resetSeenQuestions();
+  const seen = new Set<string>();
+  let on = 0;
+  let off = 0;
+  for (let g = 0; g < 30; g++) {
+    const s = T.createFullGameSession('MEDIUM');
+    const col = s[round].find((c) => c.id === id);
+    assert.equal(columns(s).filter((c) => c === id).length, col ? 1 : 0, `${id} in the wrong round`);
+    assert.equal(s[round].length, 6, 'another column takes the slot');
+    if (col) on++;
+    else off++;
+    if (!g) assert.ok(col, `${id} is not on the first board`);
+    for (const q of col?.clues ?? []) {
+      assert.ok(!seen.has(q.id), `${id} repeated ${q.id}`);
+      seen.add(q.id);
+      T.markQuestionsSeen([q.id]);
+    }
+  }
+  assert.ok(on >= 5 && off > 0, `${id}: on ${on} boards, off ${off}`);
+  // The Tuesday refresh: with new clues it is back. (Here: the same clues, never seen.)
+  T.resetSeenQuestions();
+  assert.ok(columns(T.createFullGameSession('MEDIUM')).includes(id));
+  console.log(`ok   ${id}: on ${on} boards without repeating a clue, then left off until there are new ones`);
+}
+
+// ---- Round 1 only keeps clear of what Round 2's current column really asks ----
+{
+  T.resetSeenQuestions();
+  const week = T.getActiveCategories().find((c) => c.id === T.CURRENT_CATEGORY_IDS.ROUND_1)!;
+  const never = new Set(week.clues.map((q) => q.id));
+  for (let g = 0; g < 400 && never.size; g++) for (const q of clues(T.createFullGameSession('MEDIUM'))) never.delete(q.id);
+  assert.deepEqual([...never], [], 'This Week clues that can never be dealt');
+  console.log(`ok   every one of the ${week.clues.length} This Week clues can be dealt`);
+}
 
 // ---- An episode code ignores the calendar and the last game ----------------
 const deal = () => T.dealWith(seededRandom('TEST-CODE'), () => T.createFullGameSession('MEDIUM'));
@@ -240,4 +332,79 @@ type Clue = ReturnType<typeof clues>[number];
   }
   assert.ok(by('ts1').people!.includes(T.personKey('Zed Zimmerly')), 'the people in a school clue are still tagged');
   console.log("ok   tags: a name before 's, a name without its Jr., a named game; a school is not a person");
+}
+
+// ---- Columns that lack whole levels --------------------------------------------------------------
+// (The clue levels are on one scale for the whole bank, so a column can be all easy or all hard.)
+{
+  const LEVELS: Record<string, number[]> = {easy: [1, 2], hard: [4, 5], middle: [3], ends: [1, 5], gap: [1, 2, 5], all: [1, 2, 3, 4, 5]};
+  const kinds = Object.keys(LEVELS);
+  const load = async (perColumn: number, copies: number) => {
+    const categories = kinds.flatMap((kind) =>
+      Array.from({length: copies}, (_, n) => ({
+        id: `nfl_made_${kind}_${n}`, title: `${kind} ${n}`, sport: 'NFL', description: '',
+        entries: Array.from({length: perColumn}, (_, i) => ({
+          id: `${kind}_${n}_${i}`, clue: `Made-up clue ${i} of ${kind} ${n}.`, answer: `${kind}${n}answer${i}x`, distractors: ['aa', 'bb', 'cc'], difficulty: LEVELS[kind][i % LEVELS[kind].length],
+        })),
+      }))
+    );
+    (globalThis as any).fetch = async () => ({ok: true, json: async () => ({questionCount: 1, dataThrough: 'test', categories})});
+    await T.loadExternalQuestionBank();
+  };
+  // A column's best ladder: each tile the nearest level the column has.
+  const nearest = (kind: string, row: number) => Math.min(...LEVELS[kind].map((l) => Math.abs(l - row)));
+  const made = (s: Session) => [...s.round1Board, ...s.round2Board].filter((c) => c.id.startsWith('nfl_made_'));
+  const kindOfColumn = (id: string) => id.split('_')[2];
+
+  await load(30, 5);
+  for (const length of ['FULL', 'SHORT'] as const) {
+    const {categories, difficulties} = T.BOARD_LAYOUTS[length];
+    const met = new Set<string>();
+    T.resetSeenQuestions();
+    for (let g = 0; g < 40; g++) {
+      const code = g % 2 ? seededRandom(`levels-${g}`) : null;
+      if (!code) T.resetSeenQuestions();
+      const s = T.dealWith(code, () => T.createFullGameSession('MEDIUM', length));
+      assert.equal(s.round1Board.length, categories);
+      assert.equal(s.round2Board.length, categories);
+      for (const c of made(s)) {
+        const levels = c.clues.map((q) => q.difficulty);
+        met.add(kindOfColumn(c.id));
+        assert.equal(levels.length, difficulties.length);
+        assert.deepEqual(levels, [...levels].sort((a, b) => a - b), `${c.id}: ${levels} does not rise`);
+        levels.forEach((level, row) => assert.equal(Math.abs(level - difficulties[row]), nearest(kindOfColumn(c.id), difficulties[row]), `${c.id} ${length}: ${levels}`));
+      }
+    }
+    assert.deepEqual([...met].sort(), [...kinds].sort(), 'every kind of column was dealt');
+  }
+  console.log('ok   columns that lack whole levels: full and short ladders fill, rise, and take the nearest level there is');
+
+  // One level nearly used up: the ladder takes the next one, never one two off while a closer clue is left.
+  // And a column with exactly one ladder of clues left still gives it, however its levels fall.
+  await load(30, 5);
+  T.resetSeenQuestions();
+  const everything = T.getActiveCategories().filter((c) => c.id.startsWith('nfl_made_all_'));
+  T.markQuestionsSeen(everything.flatMap((c) => c.clues.filter((q) => q.difficulty === 3).map((q) => q.id)));
+  for (let g = 0; g < 20; g++) {
+    for (const c of made(T.createFullGameSession('MEDIUM')).filter((c) => kindOfColumn(c.id) === 'all')) {
+      const levels = c.clues.map((q) => q.difficulty);
+      assert.ok(!levels.includes(3), 'a clue seen today came back while others were fresh');
+      levels.forEach((level, row) => assert.ok(Math.abs(level - (row + 1)) <= 1, `${c.id}: ${levels}`));
+    }
+  }
+  await load(5, 3);
+  for (let g = 0; g < 20; g++) {
+    T.resetSeenQuestions();
+    const s = T.createFullGameSession('MEDIUM');
+    assert.equal(s.round1Board.length, 6);
+    assert.equal(s.round2Board.length, 6);
+    // Played through, the same few columns have to come back, and still fill.
+    T.markQuestionsSeen(clues(s).map((q) => q.id));
+    T.rememberGameColumns(columns(s));
+    const again = T.createFullGameSession('MEDIUM');
+    assert.equal(again.round1Board.length, 6);
+    assert.equal(again.round2Board.length, 6);
+    for (const c of made(again)) assert.equal(c.clues.length, 5);
+  }
+  console.log('ok   a used-up level gives way to the one next to it, and a bank of one-ladder columns still fills every board');
 }
