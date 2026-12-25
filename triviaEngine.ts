@@ -40,6 +40,8 @@ export interface QuestionClue {
    * Finals) gets the engine's best guess, see kindOfClue().
    */
   kind?: AnswerKind;
+  /** The question builder says it is big and famous enough for the Final Showdown. */
+  final?: boolean;
 }
 
 export interface TriviaCategory {
@@ -352,6 +354,7 @@ export interface CategorySpec {
     difficulty: number;
     hints?: string[];
     kind?: AnswerKind;
+    final?: boolean;
   }[];
 }
 
@@ -487,6 +490,7 @@ export function getAllCompiledCategories(): TriviaCategory[] {
         sport: spec.sport,
         difficulty: raw.difficulty,
         kind,
+        ...(raw.final === true ? {final: true} : {}),
         ...(raw.hints && raw.hints.length > 1 ? {hints: raw.hints.map(sanitizeQuestionClue)} : {}),
       });
 
@@ -1033,6 +1037,9 @@ export function getChampionshipFinalClues(): QuestionClue[] {
   const allCategories = getActiveCategories().filter((c) => FINAL_CATEGORY_IDS.has(c.id));
   const clues: QuestionClue[] = [];
   const flagged = flaggedHere();
+  // The builder marks the clues that are famous enough. A bank from before it did that has no
+  // marks at all, and there any hard clue from these columns will have to do.
+  const marked = allCategories.some((cat) => cat.clues.some((q) => q.final));
 
   allCategories.forEach((cat) => {
     cat.clues.forEach((q) => {
@@ -1040,7 +1047,7 @@ export function getChampionshipFinalClues(): QuestionClue[] {
       // Stadium names make poor Finals: hard to spell and easy to half-know.
       // Numbers and scores ("13", "24-10") make poor Finals too: a near miss is still wrong.
       const kind = answerKind(q.correctAnswer);
-      if (q.difficulty >= 4 && !/in this stadium/i.test(q.clue) && kind !== 'number' && kind !== 'score' && kind !== 'year') {
+      if ((marked ? q.final : q.difficulty >= 4) && !/in this stadium/i.test(q.clue) && kind !== 'number' && kind !== 'score' && kind !== 'year') {
         clues.push({
           ...q,
           value: 0,

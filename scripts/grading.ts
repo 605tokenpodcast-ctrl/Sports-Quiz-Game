@@ -112,12 +112,12 @@ export function careerFame(o: { proBowls: number; allPro: number; hof: boolean; 
   let fame = tier(points, [30, 20, 13, 8, 5, 3]);
   if (o.active && fame <= 1) fame = Math.max(0, fame - 0.5);
   // Pro Bowls come cheap at fullback and on special teams: a small career is never a big name.
-  if (o.av < 30) fame = Math.max(fame, 1.5);
+  if (o.av < 30) fame = Math.max(fame, 2);
   else if (o.av < 45) fame = Math.max(fame, 1);
   const legend = points >= 32;
   // Linemen are known to far fewer fans than their honours suggest, defenders to somewhat fewer.
   if (o.group === 'OL') fame = legend ? 1 : Math.max(1.5, fame + 1.5);
-  else if (o.group === 'DL' || o.group === 'LB' || o.group === 'DB') fame = legend ? 0 : fame + 0.5;
+  else if (o.group === 'DL' || o.group === 'LB' || o.group === 'DB') fame = legend ? 0.5 : fame + 0.5;
   else if (o.group === 'ST') fame += 1;
   return Math.min(3, fame);
 }
@@ -136,7 +136,7 @@ export const defenseFame = (points: number) => Math.min(3, 1 + tier(points, [500
 
 /** A head coach by seasons on a sideline and Super Bowls reached (1999 on). */
 export function coachFame(o: { seasons: number; rings: number; superBowlLosses: number; active: boolean }): number {
-  return tier(o.seasons + 6 * o.rings + 3 * o.superBowlLosses + (o.active ? 2 : 0), [16, 10, 6, 4, 2, 1]);
+  return tier(o.seasons + 6 * o.rings + 3 * o.superBowlLosses + (o.active ? 2 : 0), [20, 13, 8, 5, 3, 1]);
 }
 
 /**
@@ -159,13 +159,17 @@ export const FAME_BY_HAND: Record<string, number> = {
   // Coaches whose big years came before 1999.
   'Bill Parcells': 0, 'Jimmy Johnson': 0, 'Mike Ditka': 0, 'Joe Gibbs': 0, 'Mike Holmgren': 0.5, 'Mike Shanahan': 0,
   'Bill Cowher': 0, 'Dick Vermeil': 0.5, 'Marty Schottenheimer': 0.5, 'Dan Reeves': 1, 'Dennis Green': 1, 'George Seifert': 1,
-  'Jim Mora': 1, 'Rex Ryan': 0.5, 'Jim Harbaugh': 0, 'Tony Dungy': 0, 'Jon Gruden': 0, 'Don Shula': 0, 'Tom Landry': 0,
+  'Jim Mora': 1, 'John Fox': 0.5, 'Rex Ryan': 0.5, 'Jim Harbaugh': 0, 'Tony Dungy': 0, 'Jon Gruden': 0, 'Don Shula': 0, 'Tom Landry': 0,
   'Bill Walsh': 0, 'Chuck Noll': 0.5, 'Marv Levy': 0.5, 'Jeff Fisher': 0.5,
   // Quarterbacks: undrafted or pre-1980 stars, and names bigger than their numbers.
   'Joe Montana': 0, 'Steve Young': 0, 'Warren Moon': 0.5, 'Terry Bradshaw': 0, 'Kurt Warner': 0, 'Tony Romo': 0,
   'Michael Vick': 0, 'Donovan McNabb': 0, 'Cam Newton': 0, 'Andrew Luck': 0.5, 'Nick Foles': 0.5, 'Tim Tebow': 0.5,
   'Steve McNair': 0.5, 'Colin Kaepernick': 1, 'Robert Griffin': 1, 'Mark Sanchez': 1, 'Johnny Manziel': 1,
   'JaMarcus Russell': 1, 'Ryan Leaf': 1, 'Vince Young': 1, 'Doug Flutie': 0.5, 'Trent Dilfer': 1, 'Jeff Garcia': 1,
+  // Defenders everyone knows (the numbers alone stop half a step short of that).
+  'Lawrence Taylor': 0, 'Reggie White': 0, 'Deion Sanders': 0, 'Ray Lewis': 0, 'Ed Reed': 0, 'Troy Polamalu': 0,
+  'Aaron Donald': 0, 'Von Miller': 0, 'Myles Garrett': 0, 'T.J. Watt': 0, 'Charles Woodson': 0, 'Michael Strahan': 0,
+  'Brian Urlacher': 0, 'Darrelle Revis': 0, 'Warren Sapp': 0,
   // Others.
   'Walter Payton': 0, 'Bo Jackson': 0.5, 'J.J. Watt': 0, 'Jason Kelce': 0.5, 'Marshawn Lynch': 0, 'Hines Ward': 0.5,
   'Terrell Davis': 0, 'James Harrison': 0.5, 'Antonio Brown': 0, 'Julian Edelman': 0.5, 'Wes Welker': 0.5, 'Victor Cruz': 1,
@@ -194,6 +198,8 @@ export const stadiumFame = (name: string) => STADIUM_FAME.find(([re]) => re.test
 const clampLevel = (score: number) => Math.max(1, Math.min(5, Math.round(score)));
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
+/** The easiest a Final may be: a regular fan has to think about it. */
+const FINAL_FROM = 2.1;
 /** How much a fame step adds to a "name him" clue. */
 const FAME_STEP = 0.95;
 /** The fame of someone the tables have never heard of. */
@@ -206,7 +212,7 @@ type Tie = 'main' | 'stint' | 'short' | 'unknown';
 /** How much of a name's help survives when the team isn't the one he is known for. */
 const TIE_HELP: Record<Tie, number> = { main: 1, stint: 0.7, short: 0.45, unknown: 0.6 };
 /** How much harder "this Jets quarterback" is when fans know him as a Packer. */
-const TIE_AWAY: Record<Tie, number> = { main: 0, stint: 0.25, short: 0.6, unknown: 0 };
+const TIE_AWAY: Record<Tie, number> = { main: 0, stint: 0.35, short: 0.8, unknown: 0 };
 
 type Shape = 'who' | 'team' | 'other';
 type Hint = { group?: Group; team?: string };
@@ -355,7 +361,7 @@ export class Grader {
     // Quarterbacks are remembered longest; everyone fades faster the less famous he was.
     const aged = this.age(year) * ((group === 'QB' ? 0.2 : 0.4) + FADE[group] * fame) * (o.ageWeight ?? 1);
     // "This Broncos quarterback" for Peyton Manning: a second team is a small trap for a star, a big one for a journeyman.
-    const away = o.team ? TIE_AWAY[this.tie(p, o.team, o.current)] * Math.min(1, 0.4 + 0.6 * fame) : 0;
+    const away = o.team ? TIE_AWAY[this.tie(p, o.team, o.current)] * Math.min(1, 0.7 + 0.3 * fame) : 0;
     // Today's biggest stars are gimmes even from a college and a draft slot.
     const star = o.star && fame < 0.5 && (p?.last ?? 0) >= this.now.lastComplete ? o.star : 0;
     c.subject = fame;
@@ -378,7 +384,8 @@ export class Grader {
     const year = o.year ?? helpers[0]?.person.last ?? this.now.season;
     // Nobody has to remember 2005 to place Brett Favre.
     const aged = this.age(year) * (o.ageWeight ?? 1) * (1 - 0.7 * Math.min(1, (helpers[0]?.worth ?? 0) / 3));
-    c.subject = Math.min(o.event ?? 3, helpers.length ? helpers[0].person.fame : 3);
+    // A clue about a season or a game is as big as that season or game, not as the quarterback it names.
+    c.subject = o.event ?? (helpers.length ? helpers[0].person.fame : 3);
     c.shape = 'team';
     c.notes.push(`base ${round2(o.base)}`, helpers.length ? `${helpers.map((h) => `${h.name} (fame ${h.person.fame}, ${h.tie})`).join(', ')} -${round2(o.help * worth)}` : 'nobody named', `age(${year}) +${round2(aged)}`);
     return Math.max(0.7, o.base + aged - o.help * worth);
@@ -448,15 +455,26 @@ export class Grader {
     return 0;
   }
 
+  /** For Finals, how big a team's season was: 0 for 16-0 or 0-16, 1 for 15-1 or a trip to the Super Bowl, else 2. */
+  private seasonFame(clue: string): number {
+    return Math.max(0, 2 - this.recordFame(clue) - (this.stage(clue) === 2 ? 1 : 0));
+  }
+
   /** A playoff game is remembered better than a Week 7 one, a Super Bowl best of all. */
   private stage(clue: string): number {
-    return /Super Bowl/.test(clue) ? 2 : /Championship Game|Divisional round|Wild Card round/.test(clue) ? 1 : 0;
+    return /Super Bowl/.test(clue) && !/short of the Super Bowl/.test(clue) ? 2 : /short of the Super Bowl|Championship Game|Divisional round|Wild Card round/.test(clue) ? 1 : 0;
   }
 
   /** The best-known person a clue names (someone unknown when it names nobody the tables know). */
   private named(c: Ctx): Person {
     const names = this.namesIn(c.in.clue);
     return names.length ? names.reduce((a, b) => (b.person.fame < a.person.fame ? b : a)).person : { fame: UNKNOWN, teams: new Map() };
+  }
+
+  /** For Finals: a regular-season comeback or a plain 13-3 isn't big enough, whoever led it. Adds nothing to the score. */
+  private onlyBig(c: Ctx, big: boolean): number {
+    if (!big) c.subject = 3;
+    return 0;
   }
 
   private weeksAgo(c: Ctx): number {
@@ -545,14 +563,14 @@ export class Grader {
     { re: /^sb_\d+_score$/, name: 'Super Bowl score', grade: (c) => this.other(c, 4.4 + this.age(this.yearOf(c)) * 0.5, 'an exact score') },
 
     // Conference title games.
-    { re: /^con_\d+_\w+_w$/, name: 'conference champion', final: true, grade: (c) => this.team(c, { base: 1.9, year: this.yearOf(c), help: 0.45, ageWeight: 1.5, event: 0.5 }) },
-    { re: /^con_\d+_\w+_l$/, name: 'conference title loser', final: true, grade: (c) => this.team(c, { base: 2.3, year: this.yearOf(c), help: 0.45, ageWeight: 1.5, helpers: [], event: 0.5 }) },
+    { re: /^con_\d+_\w+_w$/, name: 'conference champion', grade: (c) => this.team(c, { base: 1.9, year: this.yearOf(c), help: 0.45, ageWeight: 1.5, event: 0.5 }) },
+    { re: /^con_\d+_\w+_l$/, name: 'conference title loser', grade: (c) => this.team(c, { base: 2.3, year: this.yearOf(c), help: 0.45, ageWeight: 1.5, helpers: [], event: 0.5 }) },
 
     // Feast or Famine. 16-0 and 0-16 are famous by themselves.
-    { re: /^best_\d+$/, name: 'best record', final: true, grade: (c) => this.team(c, { base: 2.6, year: this.yearOf(c), help: 0.5, event: 2 - this.recordFame(c.in.clue) * 0.75 }) - this.recordFame(c.in.clue) * 0.6 },
-    { re: /^worst_\d+$/, name: 'worst record', final: true, grade: (c) => this.team(c, { base: 3, year: this.yearOf(c), help: 0.5, event: 2 - this.recordFame(c.in.clue) * 0.75 }) - this.recordFame(c.in.clue) * 0.75 },
-    { re: /^ffteam_/, name: 'great or awful season', final: true, grade: (c) => this.team(c, { base: 3.2, year: this.yearOf(c), help: 0.65, event: 2 - this.recordFame(c.in.clue) * 0.75 }) - this.recordFame(c.in.clue) * 0.5 },
-    { re: /^ffcoach_/, name: 'coach of a great or awful season', final: true, grade: (c) => this.who(c, { base: 1.5, year: this.yearOf(c), team: this.teamIn(c.in.clue), group: 'COACH' }) - this.recordFame(c.in.clue) * 0.5 },
+    { re: /^best_\d+$/, name: 'best record', final: true, grade: (c) => this.team(c, { base: 2.6, year: this.yearOf(c), help: 0.5, event: this.seasonFame(c.in.clue) }) - this.recordFame(c.in.clue) * 0.6 },
+    { re: /^worst_\d+$/, name: 'worst record', final: true, grade: (c) => this.team(c, { base: 3, year: this.yearOf(c), help: 0.5, event: this.seasonFame(c.in.clue) }) - this.recordFame(c.in.clue) * 0.75 },
+    { re: /^ffteam_/, name: 'great or awful season', final: true, grade: (c) => this.team(c, { base: 3.2, year: this.yearOf(c), help: 0.65, event: this.seasonFame(c.in.clue) }) - this.recordFame(c.in.clue) * 0.5 },
+    { re: /^ffcoach_/, name: 'coach of a great or awful season', final: true, grade: (c) => this.who(c, { base: 1.5, year: this.yearOf(c), team: this.teamIn(c.in.clue), group: 'COACH' }) - this.recordFame(c.in.clue) * 0.5 + this.onlyBig(c, this.seasonFame(c.in.clue) <= 1) },
     { re: /^wins_/, name: 'win total', grade: (c) => this.wins(c) },
 
     // The Season So Far: this year's facts are fresh, so only fame matters.
@@ -588,7 +606,7 @@ export class Grader {
     { re: /^monster_/, name: 'biggest game of a season', final: true, grade: (c) => this.who(c, { base: this.byPosition(c, 1.1, 1.4), year: this.yearOf(c), team: this.teamIn(c.in.clue) }) },
     { re: /^reel_/, name: 'big play', grade: (c) => this.who(c, { base: this.byPosition(c, 1.3, 1.6) - this.stage(c.in.clue) * 0.3, year: this.yearOf(c), team: this.teamIn(c.in.clue) }) },
     { re: /^comeback_/, name: 'comeback', final: true, grade: (c) => this.team(c, { base: 3 - this.stage(c.in.clue) * 0.4, year: this.yearOf(c), help: 0.6, event: 2 - this.stage(c.in.clue) }) },
-    { re: /^comebackqb_/, name: 'comeback quarterback', final: true, grade: (c) => this.who(c, { base: 1.2, year: this.yearOf(c), team: this.teamIn(c.in.clue), group: 'QB' }) },
+    { re: /^comebackqb_/, name: 'comeback quarterback', final: true, grade: (c) => this.who(c, { base: 1.2, year: this.yearOf(c), team: this.teamIn(c.in.clue), group: 'QB' }) + this.onlyBig(c, this.stage(c.in.clue) > 0) },
     // Detroit and Dallas host every Thanksgiving, so "at home" all but names them.
     { re: /^turkey_/, name: 'Thanksgiving winner', grade: (c) => this.team(c, { base: /at home/.test(c.in.clue) && /Lions|Cowboys/.test(c.in.answer) ? 2 : 2.9, year: this.yearOf(c), help: 0.6 }) },
     { re: /^cold_/, name: 'cold-game winner', grade: (c) => this.team(c, { base: 3 - this.stage(c.in.clue) * 0.4, year: this.yearOf(c), help: 0.6 }) },
@@ -601,7 +619,7 @@ export class Grader {
     { re: /^who_/, name: 'Who Am I?', final: true, grade: (c) => this.who(c, { base: this.byPosition(c, 1.35, 1.7), star: 0.3 }) },
     { re: /^steal_/, name: 'draft steal', grade: (c) => this.who(c, { base: this.byPosition(c, 1.45, 1.8), star: 0.3 }) },
     { re: /^draftround_/, name: 'draft round', grade: (c) => this.other(c, 3.2 + 0.45 * this.named(c).fame + this.age(this.yearOf(c)) * 0.5, `a round, fame ${this.named(c).fame}`) },
-    { re: /^draftteam_/, name: 'drafted by', grade: (c) => this.playerTeam(c, { base: 4.4, help: 1.1, ageWeight: 0.5 }) },
+    { re: /^draftteam_/, name: 'drafted by', grade: (c) => this.playerTeam(c, { base: 4.4, help: 1.1, year: this.yearIn(c), ageWeight: 0.7 }) },
     { re: /^college_/, name: 'college', grade: (c) => this.college(c) },
     // The fastest ever (4.24 and under) made headlines; most years' fastest man did not.
     { re: /^forty_/, name: 'fastest 40', grade: (c) => this.who(c, { base: 2 - (Number(c.in.clue.match(/\b4\.\d\d\b/)?.[0] ?? 9) <= 4.24 ? 0.5 : 0), year: this.yearOf(c), ageWeight: 0.7 }) },
@@ -613,7 +631,7 @@ export class Grader {
     { re: /^stintteam_/, name: "a coach's team", grade: (c) => this.playerTeam(c, { base: 4, help: 0.9, year: this.stintEnd(c), ageWeight: 0.8, group: 'COACH' }) },
     { re: /^hired_/, name: 'coach hired', grade: (c) => this.who(c, { base: 1.8, year: this.yearOf(c), team: this.teamIn(c.in.clue), group: 'COACH' }) },
     { re: /^deflead_/, name: 'defensive leader', final: true, grade: (c) => this.who(c, { base: 1.4 + (/def_sacks$/.test(c.in.key) ? 0 : /interceptions$/.test(c.in.key) ? 0.2 : 0.5), year: this.yearOf(c), team: this.teamIn(c.in.clue) }) },
-    { re: /^stingy_/, name: 'stingiest defense', final: true, grade: (c) => this.team(c, { base: 3.2 - (this.stage(c.in.clue) === 2 ? 0.6 : 0), year: this.yearOf(c), help: 0.5, event: 1.5 }) },
+    { re: /^stingy_/, name: 'stingiest defense', final: true, grade: (c) => this.team(c, { base: 3.2 - (this.stage(c.in.clue) === 2 ? 0.6 : 0), year: this.yearOf(c), help: 0.5, event: this.seasonFame(c.in.clue) }) },
     { re: /^rookie_/, name: 'rookie season', grade: (c) => this.who(c, { base: 1.2, year: this.yearOf(c), team: this.teamIn(c.in.clue) }) },
     { re: /^fantasy_\d+_\w+_1$/, name: 'top fantasy season', grade: (c) => this.who(c, { base: 1.2, year: this.yearOf(c), team: this.teamIn(c.in.clue) }) },
     { re: /^fantasy_\d+_\w+_2$/, name: 'second-best fantasy season', grade: (c) => this.who(c, { base: 1.5, year: this.yearOf(c), team: this.teamIn(c.in.clue) }) },
@@ -624,7 +642,7 @@ export class Grader {
 
     // Common Thread.
     { re: /^thread_school_/, name: 'three players, one school', grade: (c) => this.trio(c, 2, 0.8) },
-    { re: /^thread_team_/, name: 'three picks, one team', grade: (c) => this.playerTeam(c, { base: 4.2, help: 0.9, year: this.yearIn(c), ageWeight: 0.6 }) },
+    { re: /^thread_team_/, name: 'three picks, one team', grade: (c) => this.playerTeam(c, { base: 4.4, help: 0.85, year: this.yearIn(c), ageWeight: 0.9 }) },
     { re: /^thread_class_/, name: 'three players, one draft year', grade: (c) => this.trio(c, 3.1, 0.6) + this.age(this.yearOf(c)) * 0.4 },
   ];
 
@@ -645,9 +663,14 @@ export class Grader {
       c.notes.push('no score: kept the template level');
     }
     const level = clampLevel(score);
-    // A Final is a famous fact that is still worth a wager: no gimmes, no deep cuts.
-    const household = input.key.startsWith('who_') ? c.subject <= 0.25 && this.find(input.answer)?.group !== 'OL' : c.subject <= 1;
-    const final = Boolean(template?.final) && c.shape !== 'other' && level >= 2 && level <= 4 && household;
+    // A Final is a famous fact that is still worth a wager: no gimmes, no deep cuts. "Who Am I?" is
+    // a draft resume, so only for household names; a game or a season's leader needs a star; a
+    // Super Bowl, a first pick or a great team is big enough by itself for a lesser name.
+    const group = c.shape === 'who' ? this.find(input.answer, { group: this.groupIn(input.clue) })?.group : undefined;
+    const limit = input.key.startsWith('who_') ? 0.25 : c.shape === 'team' || /^(sb|no1)_/.test(input.key) ? 1 : 0.5;
+    // Catches and forced fumbles are counted, not remembered: nobody wagers on who had 103 of them.
+    const dull = /^(lead|deflead)_\d+_(receptions|def_fumbles_forced)$/.test(input.key);
+    const final = Boolean(template?.final) && !dull && c.shape !== 'other' && score >= FINAL_FROM && level <= 4 && c.subject <= limit && group !== 'OL';
     return { key: input.key, score: round2(score), level, final, why: `${template?.name ?? '?'}: ${c.notes.join('; ')}` };
   }
 }
@@ -803,7 +826,9 @@ export function fillGrader(g: Grader, d: FameData): void {
     const s = starters.get(id);
     // A quarterback's Super Bowl starts, and a starting job right now, make him a bigger name than his Pro Bowls say.
     const bonus = group === 'QB' && s ? 4 * s.superBowls + (s.recent >= 8 ? 6 : 0) : 0;
-    known(p, careerFame({ proBowls: n(row.probowls), allPro: n(row.allpro), hof: row.hof === 'TRUE', av: n(row.w_av), group, bonus, active }));
+    // A star defender of the 1980s and 1990s is a name for older fans.
+    const faded = ['DL', 'LB', 'DB'].includes(group ?? '') && p.last <= d.season - 25 ? 0.5 : 0;
+    known(p, faded + careerFame({ proBowls: n(row.probowls), allPro: n(row.allpro), hof: row.hof === 'TRUE', av: n(row.w_av), group, bonus, active }));
   }
 
   // The best known first, so a famous name means the famous man.

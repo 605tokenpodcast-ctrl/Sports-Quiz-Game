@@ -289,6 +289,9 @@ export function goForTwoClue(clue: QuestionClue, avoid: QuestionClue[], random: 
   return {...q, isBonusWager: false};
 }
 
+/** How often the Final is a hand-written one while the group has some it hasn't seen lately. */
+const HAND_WRITTEN_FINAL_SHARE = 0.65;
+
 /**
  * Pick a fresh Final Showdown clue that hasn't been used in the current session or recently seen,
  * and whose answer has NOT been used anywhere in this game session.
@@ -297,7 +300,7 @@ export function getFreshFinalShowdownClue(
   usedQuestionIds: Set<string>,
   usedAnswers: Set<string>
 ): QuestionClue {
-  // Hand-written finals plus every hard clue in the current pool (including runtime banks).
+  // Hand-written finals plus the bank clues that are fit for one (see getChampionshipFinalClues).
   const byId = new Map<string, QuestionClue>();
   for (const q of [...FINAL_SHOWDOWN_QUESTIONS, ...getChampionshipFinalClues()]) {
     if (q.sport !== 'NFL') continue;
@@ -311,14 +314,17 @@ export function getFreshFinalShowdownClue(
   // Everything recently seen: take the one the group saw longest ago.
   const fallbackCandidates = freshFirst(finalPool.filter((q) => !usedQuestionIds.has(q.id) && !clueOverlaps(q, usedAnswers))).slice(0, 1);
 
-  // The hand-written Finals are the best ones, so they come up about a third of the time
+  // The hand-written Finals are the best ones, so they come up about two times in three
   // while the group still has some it hasn't seen recently.
+  const freshHandWritten = candidates.filter((q) => q.id.startsWith('final_'));
   // A Final about someone the group met in the last few weeks waits, while another one fits.
   const aboutNewPeople = candidates.filter((q) => !isAboutRecentPerson(q));
   if (aboutNewPeople.length > 0) candidates.splice(0, candidates.length, ...aboutNewPeople);
-  const handWritten = candidates.filter((q) => q.id.startsWith('final_'));
+  // That goes for the hand-written ones too, but they still come first when all of them have to wait.
+  const handWrittenNewPeople = freshHandWritten.filter((q) => !isAboutRecentPerson(q));
+  const handWritten = handWrittenNewPeople.length > 0 ? handWrittenNewPeople : freshHandWritten;
   const pool =
-    handWritten.length > 0 && gameRandom() < 0.35
+    handWritten.length > 0 && gameRandom() < HAND_WRITTEN_FINAL_SHARE
       ? handWritten
       : candidates.length > 0
       ? candidates
