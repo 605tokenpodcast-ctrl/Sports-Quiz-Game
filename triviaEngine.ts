@@ -774,6 +774,8 @@ export const STORY_CATEGORY_IDS = new Set([
   'nfl_records',
   'nfl_legends_lore',
   'nfl_greatest_hits',
+  'nfl_said_it',
+  'nfl_nickname_game',
   'nfl_playoff_heroes',
   'nfl_monster_games',
   'nfl_prime_time',
