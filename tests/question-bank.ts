@@ -22,12 +22,12 @@ if (bank.questionCount < 2500) fail(`only ${bank.questionCount} questions`);
 // This list turns that into a failed weekly refresh instead of a published bank.
 // A new builder column must be added here, or the check below fails.
 const REQUIRED_COLUMNS: Record<string, number> = {
-  nfl_super_bowl: 40, nfl_super_bowl_details: 80, nfl_conference_title: 80, nfl_records: 200, nfl_playoff_qbs: 230,
+  nfl_super_bowl: 40, nfl_super_bowl_details: 80, nfl_conference_title: 80, nfl_records: 200, nfl_playoff_qbs: 95,
   nfl_passing_leaders: 30, nfl_rushing_leaders: 30, nfl_receiving_leaders: 45,
   nfl_prime_time: 90, nfl_highlight_reel: 260, nfl_comeback_kings: 130, nfl_playoff_heroes: 90, nfl_monster_games: 65,
-  nfl_thanksgiving: 50, nfl_number_one_picks: 65, nfl_who_am_i: 420,
-  nfl_drafted_by_1980s: 100, nfl_drafted_by_1990s: 100, nfl_drafted_by_2000s: 100, nfl_drafted_by_2010s: 120, nfl_drafted_by_2020s: 25,
-  nfl_colleges_classic: 250, nfl_colleges_modern: 200, nfl_draft_steals: 120, nfl_combine: 15,
+  nfl_thanksgiving: 50, nfl_number_one_picks: 65, nfl_who_am_i: 160,
+  nfl_drafted_by_1980s: 50, nfl_drafted_by_1990s: 65, nfl_drafted_by_2000s: 40, nfl_drafted_by_2010s: 60, nfl_drafted_by_2020s: 25,
+  nfl_colleges_classic: 85, nfl_colleges_modern: 95, nfl_draft_steals: 80, nfl_combine: 15,
   nfl_blockbuster_trades: 90, nfl_division_champs: 115, nfl_coaching_carousel: 250, nfl_defense_wins: 55,
   nfl_rookie_report: 120, nfl_fantasy_studs: 130, nfl_suitcase_club: 120, nfl_common_thread: 210, nfl_frozen_tundra: 80,
   nfl_show_me_the_money: 180,
@@ -305,6 +305,57 @@ if (bank.levels === 'absolute') {
   if (finals.length < 100) fail(`only ${finals.length} bank clues are fit for a Final, expected at least 100`);
   if (split.size < 6) fail(`Finals come from only ${split.size} columns`);
   console.log(`Finals from the bank: ${finals.length} (${[...split].map(([title, n]) => `${title.toLowerCase()} ${n}`).join(', ')})`);
+}
+
+// Draft and college lookups were 41% of the bank once: they may not creep back over a quarter of it.
+if (byId.get('nfl_who_am_i')?.entries.some((e) => /^I /.test(e.clue))) {
+  const lookups = cats.filter((c) => /^nfl_(drafted_by_|colleges_|draft_steals$|number_one_picks$|common_thread$)/.test(c.id));
+  const share = lookups.reduce((n, c) => n + c.entries.length, 0) / bank.questionCount;
+  if (share > 0.25) fail(`draft and college clues are ${(100 * share).toFixed(0)}% of the bank, a quarter at most`);
+  for (const c of lookups) if (/drafted_by|colleges/.test(c.id) && c.entries.length > 220) fail(`${c.title} has ${c.entries.length} questions, 200 or so at most`);
+  // Pro Bowls are a career's: "8 Pro Bowls with the Falcons" was wrong for Deion Sanders.
+  for (const c of lookups) for (const e of c.entries) if (/Pro Bowls with the/.test(e.clue)) fail(`${c.title}: Pro Bowls credited to one team: ${e.clue}`);
+}
+
+// Frozen Tundra and Under Center must not give their answers away or lean on one name.
+{
+  const cold = (byId.get('nfl_frozen_tundra')?.entries ?? []) as { clue: string; answer: string }[];
+  if (cold.some((e) => /this quarterback/.test(e.clue))) {
+    const answers = new Map<string, number>();
+    for (const e of cold) {
+      answers.set(e.answer, (answers.get(e.answer) ?? 0) + 1);
+      if (/\b1 degrees/.test(e.clue)) fail(`Frozen Tundra: wrong plural: ${e.clue}`);
+      // One man is named at most, the loser: "beat Peyton Manning and the Colts".
+      if (/[A-Z][\w.'-]+ and this team/.test(e.clue)) fail(`Frozen Tundra: the clue names the winner's quarterback: ${e.clue}`);
+      if (/this quarterback/.test(e.clue) && /: [\w ]+ \d+, [\w ]+ \d+/.test(e.clue)) fail(`Frozen Tundra: the clue names the winner: ${e.clue}`);
+    }
+    for (const [who, n] of answers) if (n > cold.length * 0.1) fail(`Frozen Tundra: ${who} is ${n} of ${cold.length} answers`);
+  }
+  const center = byId.get('nfl_playoff_qbs')?.entries ?? [];
+  if (center.some((e) => /under center/.test(e.clue))) {
+    for (const e of center) if (/^He started \d+ games at quarterback/.test(e.clue)) fail(`Under Center: a bare lookup: ${e.clue}`);
+    // Carson Palmer started that playoff game and was hurt on his first pass; the game rows name his backup.
+    if (center.some((e) => /2005 Bengals/.test(e.clue) && e.answer === 'Jon Kitna')) fail('Under Center: Carson Palmer started the 2005 Bengals playoff game');
+    if (!center.some((e) => /Carson Wentz/.test(e.clue) && /Super Bowl LII/.test(e.clue) && e.answer === 'Nick Foles')) fail('Under Center: the Nick Foles clue is missing');
+  }
+}
+
+// Who Am I? is told in hints, each one a different fact, and the last one says the position and the team.
+// Only names a table can come up with: no deep cuts to speak of.
+{
+  const who = (byId.get('nfl_who_am_i')?.entries ?? []) as { clue: string; answer: string; hints?: string[]; difficulty: number }[];
+  if (who.some((e) => /^I /.test(e.clue))) {
+    for (const e of who) {
+      const h = e.hints ?? [];
+      if (h.length < 3 || h.length > 5 || new Set(h).size !== h.length) fail(`Who Am I?: ${h.length} hints: ${e.clue}`);
+      if (h.join(' ') !== e.clue) fail(`Who Am I?: the hints don't add up to the clue: ${e.clue}`);
+      if (h.slice(0, -1).some((x) => x.length > 130)) fail(`Who Am I?: a hint too long to read in time: ${e.clue}`);
+      const last = e.answer.replace(/ (Jr\.|Sr\.|I{2,3}|IV)$/, '').split(' ').pop()!;
+      if (new RegExp(`\\b${last}\\b`).test(e.clue)) fail(`Who Am I?: the clue says his name: ${e.clue} => ${e.answer}`);
+    }
+    const deep = who.filter((e) => e.difficulty === 5).length;
+    if (deep > who.length * 0.05) fail(`Who Am I? has ${deep} deep cuts`);
+  }
 }
 
 // The hand-written Finals are the best: at least 60% of the time while there are unseen ones.

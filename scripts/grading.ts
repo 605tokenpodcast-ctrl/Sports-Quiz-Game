@@ -172,6 +172,7 @@ export const FAME_BY_HAND: Record<string, number> = {
   'Brian Urlacher': 0, 'Darrelle Revis': 0, 'Warren Sapp': 0,
   // Others.
   'Walter Payton': 0, 'Bo Jackson': 0.5, 'J.J. Watt': 0, 'Jason Kelce': 0.5, 'Marshawn Lynch': 0, 'Hines Ward': 0.5,
+  'John Randle': 1, 'Willie Parker': 1.5, 'Wayne Chrebet': 1.5,
   'Terrell Davis': 0, 'James Harrison': 0.5, 'Antonio Brown': 0, 'Julian Edelman': 0.5, 'Wes Welker': 0.5, 'Victor Cruz': 1,
   'Adam Vinatieri': 0.5, 'Antonio Gates': 0.5, 'Malcolm Butler': 1, 'Priest Holmes': 0.5, 'Arian Foster': 1, 'Rod Smith': 1,
 };
@@ -403,9 +404,14 @@ export class Grader {
     return out;
   }
 
-  /** "Which team did he ...": every name in the clue is the subject, so none is a rival. */
+  /** Is this somebody other teams took: "Eli Manning and Philip Rivers were off the board", "With Joey Bosa still on the board"? */
+  private takenElsewhere(clue: string, n: Named): boolean {
+    return /^(?: and [A-Z][\w.' -]+?)? (?:was|were) off the board|^ still on the board/.test(clue.slice(n.at + n.name.length));
+  }
+
+  /** "Which team did he ...": every name in the clue is the subject, apart from players other teams drafted. */
   private playerTeam(c: Ctx, o: { base: number; help: number; year?: number; ageWeight?: number; current?: boolean; group?: Group }): number {
-    return this.team(c, { ...o, helpers: this.namesIn(c.in.clue, { team: c.in.answer, group: o.group }) });
+    return this.team(c, { ...o, helpers: this.namesIn(c.in.clue, { team: c.in.answer, group: o.group }).filter((n) => !this.takenElsewhere(c.in.clue, n)) });
   }
 
   /** A clue whose answer is neither a person nor a team: the note says what. */
@@ -486,12 +492,6 @@ export class Grader {
   private byPosition(c: Ctx, qb: number, skill: number, rest = skill): number {
     const g = this.groupIn(c.in.clue);
     return g === 'QB' ? qb : !g || g === 'RB' || g === 'WR' || g === 'TE' ? skill : rest;
-  }
-
-  /** "Rams 20, Bears 17": the winner of a cold-game clue is named first. */
-  private winnerIn(clue: string): string {
-    const m = clue.match(new RegExp(`: (${NICK}) \\d+, ${NICK} \\d+`));
-    return m ? m[1] : '';
   }
 
   /** When a coach's time with a team ended: "from 2006 to 2013", "through 2003", or still going. */
@@ -594,6 +594,7 @@ export class Grader {
     { re: /^teamlead_/, name: "a team's leader so far", grade: (c) => this.who(c, { base: this.byPosition(c, 1, 1.3, 1.6) + 0.25 * (this.fameOf(c.in.answer) ?? UNKNOWN), team: this.teamIn(c.in.clue), year: this.now.season, current: true }) },
 
     // Under Center and the stat leaders: "who was the Vikings' quarterback in 2004?"
+    { re: /^qbrelief_/, name: 'playoff backup', grade: (c) => this.who(c, { base: 1.4, year: this.yearOf(c), team: this.teamIn(c.in.clue), group: 'QB' }) },
     { re: /^qb_\d+_/, name: 'playoff quarterback', grade: (c) => this.who(c, { base: 1.1, year: this.yearOf(c), team: this.teamIn(c.in.clue), group: 'QB' }) },
     { re: /^lead_\d+_/, name: 'stat leader', final: true, grade: (c) => this.who(c, { base: this.byPosition(c, 1.1, 1.3) + (/_yards$/.test(c.in.key) ? 0 : 0.2), year: this.yearOf(c), team: this.teamIn(c.in.clue) }) },
 
@@ -632,7 +633,7 @@ export class Grader {
     { re: /^turkeyloss_/, name: 'Thanksgiving loser', grade: (c) => this.team(c, { base: /Lions|Cowboys/.test(c.in.answer) ? 2.3 : 3.1, year: this.yearOf(c), help: 0.6, helpers: [] }) },
     { re: /^turkeyhero_/, name: 'Thanksgiving star', grade: (c) => this.who(c, { base: this.byPosition(c, 1.1, 1.4), year: this.yearOf(c), team: this.teamIn(c.in.clue) }) },
     { re: /^cold_/, name: 'cold-game winner', grade: (c) => this.team(c, { base: 3 - this.stage(c.in.clue) * 0.4, year: this.yearOf(c), help: 0.6 }) },
-    { re: /^coldqb_/, name: 'cold-game quarterback', grade: (c) => this.who(c, { base: 1.1, year: this.yearOf(c), team: this.winnerIn(c.in.clue), group: 'QB' }) },
+    { re: /^coldqb_/, name: 'cold-game quarterback', grade: (c) => this.who(c, { base: 1.4, year: this.yearOf(c), group: 'QB' }) },
 
     // The draft. A first pick is remembered as a first pick, even a bust.
     { re: /^no1_\d+$/, name: 'first pick', final: true, grade: (c) => this.who(c, { base: 1.1, year: this.yearOf(c), ageWeight: 0.8, maxFame: 2 }) },
