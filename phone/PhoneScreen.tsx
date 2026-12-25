@@ -207,7 +207,7 @@ export default function PhoneScreen() {
         )}
 
         {/* Client Main Body: Dynamic Gamepad Controls */}
-        <main className="relative z-10 flex-1 my-3 short:my-1.5 flex flex-col justify-center items-center w-full max-w-lg mx-auto">
+        <main className="relative z-10 flex-1 my-3 short:my-1.5 flex flex-col justify-center items-center w-full max-w-lg mx-auto [@media(max-height:500px)_and_(min-width:600px)]:max-w-4xl">
           {/* 1. If Match has not started or in Start Screen */}
           {gameState.status === 'START' && (
             <div className="w-full bg-slate-900/90 border border-amber-500/50 rounded-2xl p-5 text-center flex flex-col items-center gap-3">
@@ -258,7 +258,8 @@ export default function PhoneScreen() {
 
           {/* 2. During Active Clue */}
           {gameState.status === 'PLAYING' && activeClue && (
-            <div className="w-full flex flex-col items-center gap-3">
+            // Sideways, the clue and the buzzer (or the answers) sit side by side: stacked, the buzzer is off the screen.
+            <div className="w-full flex flex-col items-center gap-3 [@media(max-height:500px)_and_(min-width:600px)]:flex-row [@media(max-height:500px)_and_(min-width:600px)]:items-start">
               {/* Clue Header & Prompt Card */}
               <div key={activeClue.clue.id} className="anim-clue-in w-full bg-slate-900/95 border-2 border-blue-600 rounded-2xl p-4 shadow-xl text-center">
                 <div className="flex items-center justify-between border-b border-blue-800 pb-2 mb-2">
@@ -471,7 +472,7 @@ export default function PhoneScreen() {
                           }
                         }}
                         autoFocus
-                        className="flex-1 bg-slate-950 border-2 border-amber-400 px-3 py-2 text-white font-bold rounded-lg"
+                        className="flex-1 min-w-0 bg-slate-950 border-2 border-amber-400 px-3 py-2 text-white font-bold rounded-lg"
                       />
                       <button
                         onClick={() => {
@@ -589,7 +590,7 @@ export default function PhoneScreen() {
             return (
             <div className="w-full bg-slate-900 border-2 border-amber-400 rounded-2xl p-4 short:p-2 text-center flex flex-col items-center gap-3 short:gap-1.5">
               <Flame className="w-8 h-8 text-amber-400 animate-pulse short:hidden" />
-              <h2 className="text-base font-black text-amber-400 uppercase">FINAL SHOWDOWN</h2>
+              <h2 className={`text-base font-black text-amber-400 uppercase ${finalShowdownPhase === 'CLUE' ? 'short:hidden' : ''}`}>FINAL SHOWDOWN</h2>
               <div className="text-xs text-blue-200">
                 CATEGORY: <strong className="text-white">{finalClue?.category}</strong>
               </div>
@@ -627,7 +628,7 @@ export default function PhoneScreen() {
                         Time left: <span data-final-clock className="font-mono font-bold text-amber-300"><TimeLeft c={finalTimer} format="clock" /></span>. Then your wager locks as entered.
                       </div>
                       {/* Pinned to the bottom of the screen until the end of the card is in view. */}
-                      <div data-action-bar className="sticky bottom-0 z-10 w-full bg-slate-900 py-2">
+                      <div data-action-bar className="sticky bottom-0 z-10 w-full bg-slate-900 py-2 shadow-[0_16px_0_0_#0f172a] short:shadow-[0_8px_0_0_#0f172a]">
                         <button
                           disabled={player2FinalWager === null}
                           onClick={() => {
@@ -687,7 +688,7 @@ export default function PhoneScreen() {
                           })
                         }
                       />
-                      <div data-action-bar className="sticky bottom-0 z-10 w-full bg-slate-900 py-2">
+                      <div data-action-bar className="sticky bottom-0 z-10 w-full bg-slate-900 py-2 shadow-[0_16px_0_0_#0f172a] short:shadow-[0_8px_0_0_#0f172a]">
                         <button
                           onClick={() => sendAnswer(finalPlayer2Input, true)}
                           className="w-full py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-slate-950 font-black rounded-xl text-sm shadow-lg active:scale-95">

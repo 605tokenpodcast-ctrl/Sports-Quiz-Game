@@ -124,7 +124,7 @@ export default function Stage() {
                     className={`anim-tile-in endzone bg-gradient-to-b from-blue-900 to-slate-900 border rounded-md p-1 sm:p-1.5 shadow-md flex items-center justify-center min-h-[52px] sm:min-h-[44px] short:min-h-[30px] ${
                       categoryIntro && catIdx === categoryIntro.shown - 1 ? 'border-amber-300 ring-2 ring-amber-300/70' : 'border-blue-600'
                     }`}>
-                    <span className={`${shortBoard ? 'text-[10px]' : 'text-[8px]'} sm:text-[11px] md:text-xs short:text-[10px] font-black tracking-tight text-amber-300 line-clamp-4 sm:line-clamp-2 uppercase leading-tight break-words hyphens-auto`} title={hiddenColumn(catIdx) ? '' : cat.title}>
+                    <span className={`${shortBoard ? 'text-[10px]' : 'text-[8px]'} sm:text-[11px] md:text-xs short:text-[10px] font-black tracking-tight text-amber-300 line-clamp-4 sm:line-clamp-2 short:line-clamp-3 uppercase leading-tight break-words hyphens-auto`} title={hiddenColumn(catIdx) ? '' : cat.title}>
                       {hiddenColumn(catIdx) ? '' : cat.title}
                     </span>
                   </div>
@@ -181,12 +181,13 @@ export default function Stage() {
             </div>
           ) : (
             /* FINAL SHOWDOWN ARENA SCREEN */
-            <div className="w-full max-w-2xl bg-slate-900/95 border-2 border-amber-500 rounded-2xl p-4 sm:p-6 short:p-2 shadow-2xl flex flex-col items-center text-center overflow-y-auto max-h-full">
+            // Keyed by step, so each one opens scrolled to its top.
+            <div key={finalShowdownPhase} className="w-full max-w-2xl bg-slate-900/95 border-2 border-amber-500 rounded-2xl p-4 sm:p-6 short:p-2 shadow-2xl flex flex-col items-center text-center overflow-y-auto max-h-full">
               <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-amber-500/20 border border-amber-400 flex items-center justify-center mb-2 shrink-0 short:hidden">
                 <Flame className="w-6 h-6 sm:w-7 sm:h-7 text-amber-400 animate-pulse" />
               </div>
 
-              <h2 className="text-lg sm:text-2xl short:text-base font-black text-amber-400 uppercase tracking-widest mb-1 short:mb-0">
+              <h2 className={`text-lg sm:text-2xl short:text-base font-black text-amber-400 uppercase tracking-widest mb-1 short:mb-0 ${finalShowdownPhase === 'CLUE' ? 'short:hidden' : ''}`}>
                 THE FINAL SHOWDOWN
               </h2>
               <div className="text-xs sm:text-sm text-blue-200 font-bold mb-3 short:mb-1.5">
@@ -194,8 +195,8 @@ export default function Stage() {
               </div>
 
               {finalShowdownPhase === 'WAGER' && (
-                <div className="w-full flex flex-col items-center gap-3">
-                  <p className="text-xs sm:text-sm text-slate-300 max-w-md">
+                <div className="w-full flex flex-col items-center gap-3 short:gap-1.5">
+                  <p className={`text-xs sm:text-sm text-slate-300 max-w-md ${nobodyPlays ? '' : 'short:hidden'}`}>
                     {nobodyPlays
                       ? 'Nobody has money in the bank, so nobody can play the Final Showdown. The scores stand.'
                       : 'Lock in your cash wager based on your confidence in this championship category. Players at $0 or below sit this one out.'}
@@ -260,7 +261,7 @@ export default function Stage() {
                   ))}
 
                   {/* Pinned to the bottom of the card, so it is in view while the rest scrolls. */}
-                  <div data-action-bar className="sticky bottom-0 z-10 w-full flex justify-center bg-slate-900 py-2">
+                  <div data-action-bar className="sticky bottom-0 z-10 w-full flex justify-center bg-slate-900 py-2 short:py-1 shadow-[0_16px_0_0_#0f172a] short:shadow-[0_8px_0_0_#0f172a]">
                   {nobodyPlays ? (
                   <button
                     onClick={finalizeFinalShowdown}
@@ -282,13 +283,13 @@ export default function Stage() {
               )}
 
               {finalShowdownPhase === 'CLUE' && (
-                <div className="w-full flex flex-col items-center gap-3">
-                  <div className="flex items-center gap-2 text-rose-400 text-base sm:text-lg font-black bg-rose-950/60 px-4 py-1.5 rounded-full border border-rose-700 animate-pulse">
+                <div className="w-full flex flex-col items-center gap-3 short:gap-1.5">
+                  <div className="flex items-center gap-2 text-rose-400 text-base sm:text-lg short:text-sm font-black bg-rose-950/60 px-4 py-1.5 short:py-0.5 rounded-full border border-rose-700 animate-pulse">
                     <Clock className="w-5 h-5" />
                     <span><TimeLeft c={finalTimer} format="clock" /></span>
                   </div>
 
-                  <div className="w-full bg-slate-950/90 border border-blue-800 rounded-xl p-3 sm:p-4 text-xs sm:text-base text-slate-100 font-medium leading-relaxed">
+                  <div className="w-full bg-slate-950/90 border border-blue-800 rounded-xl p-3 sm:p-4 short:p-2 text-xs sm:text-base short:text-sm text-slate-100 font-medium leading-relaxed short:leading-snug">
                     {finalClue?.clue}
                   </div>
 
@@ -350,7 +351,7 @@ export default function Stage() {
                     {onlineRemoteSeats.length > 0 ? (
                       <>
                         {hostPlays && !sitsOut('player') && (
-                        <div data-action-bar className="sticky bottom-0 z-10 w-full bg-slate-900 py-2">
+                        <div data-action-bar className="sticky bottom-0 z-10 w-full bg-slate-900 py-2 shadow-[0_16px_0_0_#0f172a] short:shadow-[0_8px_0_0_#0f172a]">
                         <button
                           onClick={() => setFinalLocks((l) => ({...l, answer: {...l.answer, player: true}}))}
                           disabled={Boolean(finalLocks.answer.player)}
@@ -369,7 +370,7 @@ export default function Stage() {
                         </div>
                       </>
                     ) : (
-                      <div data-action-bar className="sticky bottom-0 z-10 w-full bg-slate-900 py-2">
+                      <div data-action-bar className="sticky bottom-0 z-10 w-full bg-slate-900 py-2 shadow-[0_16px_0_0_#0f172a] short:shadow-[0_8px_0_0_#0f172a]">
                       <button
                         onClick={finalizeFinalShowdown}
                         className="min-w-[48px] min-h-[48px] w-full py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-black rounded-lg shadow-lg transition-transform active:scale-95 flex items-center justify-center gap-2 text-sm sm:text-base">

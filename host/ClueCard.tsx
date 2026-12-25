@@ -408,7 +408,7 @@ export default function ClueCard() {
                             }
                           }}
                           autoFocus
-                          className="flex-1 bg-slate-950 border-2 border-amber-400 text-white font-bold px-4 py-2.5 rounded-lg text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-amber-300"
+                          className="flex-1 min-w-0 bg-slate-950 border-2 border-amber-400 text-white font-bold px-4 py-2.5 rounded-lg text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-amber-300"
                         />
                         <button
                           onClick={() =>
