@@ -22,6 +22,9 @@ export const isOpenAnswerMode = (mode: AnswerMode) => mode === 'EXPERT' || mode 
 // names of who it is about (which would give the answer away).
 export const hideAnswer = (clue: QuestionClue): QuestionClue => ({...clue, correctAnswer: '', aliases: [], distractors: [], subjects: undefined, people: undefined, kind: undefined});
 
+/** The Final before the wagers lock: only its category may leave the host (the id would find the clue in the question file). */
+export const finalCategoryOnly = (clue: QuestionClue): QuestionClue => ({...hideAnswer(clue), id: 'final', clue: '', hints: undefined});
+
 export interface Contestant {
   id: ContestantId;
   name: string;
@@ -88,9 +91,9 @@ export interface ActiveClueState extends Countdown {
   /** What the clue is worth to the player who buzzed in, fixed when they buzzed (it drops as hints appear). */
   stakeAtBuzz?: number;
   /**
-   * Go for two: after a right answer on a top-dollar tile the player may take a harder follow-up
+   * Go for two: after a right answer on a top-dollar tile the player may take a follow-up
    * ('offer' while they decide). The follow-up is played like a Daily Double for the tile's value
-   * ('playing'): right doubles the tile, wrong gives it back.
+   * ('playing'): right doubles the tile, wrong costs half of it.
    */
   goForTwo?: {who: ContestantId; stage: 'offer' | 'playing'};
   /** A right answer here paid the pick-six bonus. */

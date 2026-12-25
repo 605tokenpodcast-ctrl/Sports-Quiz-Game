@@ -25,7 +25,7 @@ const REQUIRED_COLUMNS: Record<string, number> = {
   nfl_super_bowl: 40, nfl_super_bowl_details: 80, nfl_conference_title: 80, nfl_records: 200, nfl_playoff_qbs: 230,
   nfl_passing_leaders: 30, nfl_rushing_leaders: 30, nfl_receiving_leaders: 45,
   nfl_prime_time: 90, nfl_highlight_reel: 260, nfl_comeback_kings: 130, nfl_playoff_heroes: 90, nfl_monster_games: 65,
-  nfl_thanksgiving: 50, nfl_number_one_picks: 65, nfl_mr_irrelevant: 30, nfl_who_am_i: 420,
+  nfl_thanksgiving: 50, nfl_number_one_picks: 65, nfl_who_am_i: 420,
   nfl_drafted_by_1980s: 100, nfl_drafted_by_1990s: 100, nfl_drafted_by_2000s: 100, nfl_drafted_by_2010s: 120, nfl_drafted_by_2020s: 25,
   nfl_colleges_classic: 250, nfl_colleges_modern: 200, nfl_draft_steals: 120, nfl_combine: 15,
   nfl_blockbuster_trades: 90, nfl_division_champs: 115, nfl_coaching_carousel: 250, nfl_defense_wins: 55,
@@ -41,8 +41,9 @@ const LIVE_COLUMNS: Record<string, { fromWeek: number; min: number }> = {
   nfl_stars_now: { fromWeek: 1, min: 60 },
   nfl_this_season: { fromWeek: 4, min: 30 },
 };
-// Waiver Wire comes from Sleeper, which can't always be reached: the one column that may be missing.
-const OPTIONAL_COLUMNS = new Set(['nfl_waiver_wire']);
+// Two columns the builder no longer makes (December 2026: neither could fill a ladder, so Mr. Irrelevant's
+// few known names went to Draft Steals and Waiver Wire's best to This Week). Older banks still have them.
+const OPTIONAL_COLUMNS = new Set(['nfl_waiver_wire', 'nfl_mr_irrelevant']);
 // The hand-written columns must keep nearly every clue that is in their file.
 const handWritten: { id: string; title: string; clues: unknown[] }[] =
   JSON.parse(readFileSync(new URL('../scripts/data/legends.json', import.meta.url), 'utf8')).categories;
@@ -65,6 +66,29 @@ for (const c of cats) {
     // Raw data leaking into clues: "Wyoming; Reedley", "NA", "undefined".
     if (/;|\bNA\b|undefined|NaN/.test(e.clue)) fail(`${c.title}: raw data in clue: ${e.clue}`);
     if (!e.answer.trim()) fail(`${c.title}: empty answer: ${e.clue}`);
+  }
+}
+
+// ---- Every column a board uses has tiles to put on it --------------------------------
+// A board column is a ladder from level 1 to 5. A column may run short at one end of it (nobody's
+// first guess is a coach hired in 2003), but not at both, and not in the middle: levels 1 to 4 or 2 to 5.
+if (bank.ladders) {
+  const FEWEST = 4;
+  // Columns that change with the season being played: a quiet week must not stop the weekly refresh.
+  const loose = new Set([...Object.keys(LIVE_COLUMNS), ...OPTIONAL_COLUMNS, 'nfl_drafted_by_2020s']);
+  for (const c of cats) {
+    if (loose.has(c.id)) continue;
+    const at = [1, 2, 3, 4, 5].map((l) => (c.entries as any[]).filter((e) => e.difficulty === l).length);
+    const full = (levels: number[]) => levels.every((l) => at[l - 1] >= FEWEST);
+    if (!full([1, 2, 3, 4]) && !full([2, 3, 4, 5])) fail(`${c.title} has clues for only part of the ladder (levels 1 to 5: ${at.join('/')})`);
+  }
+  // Turkey Day once offered the Las Vegas Raiders as an answer to 2018.
+  const firstSeason: [string, number][] = [['Las Vegas Raiders', 2020], ['Los Angeles Chargers', 2017], ['Los Angeles Rams', 2016], ['Washington Football Team', 2020], ['Washington Commanders', 2022]];
+  const lastSeason: [string, number][] = [['Oakland Raiders', 2019], ['San Diego Chargers', 2016], ['St. Louis Rams', 2015], ['Washington Redskins', 2019], ['Washington Football Team', 2021]];
+  for (const e of (byId.get('nfl_thanksgiving')?.entries ?? []) as any[]) {
+    const year = Number(e.clue.match(/Thanksgiving (\d{4})/)?.[1]);
+    if (!year) fail(`Turkey Day: no year: ${e.clue}`);
+    for (const t of [e.answer, ...e.distractors]) if (firstSeason.some(([n, y]) => n === t && year < y) || lastSeason.some(([n, y]) => n === t && year > y)) fail(`Turkey Day: the ${t} in ${year}: ${e.clue}`);
   }
 }
 

@@ -3,7 +3,7 @@ import type React from 'react';
 import {Zap, CheckCircle2, Clock, Flame, Star, Edit3} from 'lucide-react';
 import TimeLeft from '../utils/TimeLeft';
 import FinalWagerBox from '../ui/FinalWagerBox';
-import {maxFinalWager} from '../game/rules';
+import {recapMoney} from '../game/recap';
 import VoiceAnswerButton from '../utils/VoiceAnswerButton';
 import {FinalChoices} from '../ui/shared';
 import {useGame} from '../game/GameContext';
@@ -54,10 +54,11 @@ export default function Stage() {
     skipCategoryIntro,
     finalReveal,
     finalShownFor,
+    hailMaryLeader,
   } = useGame();
   // During the category reveal, columns not yet revealed show a blank header.
   const hiddenColumn = (catIdx: number) => Boolean(categoryIntro && catIdx >= categoryIntro.shown);
-  // Players at $0 or below sit out the Final Showdown.
+  // Players at $0 or below sit out the Final Showdown (not with the Hail Mary rule on).
   const sitsOut = (id: 'player' | 'player2' | 'analyst' | 'coach') => Boolean(contestants[id].sitsOutFinal);
   const nobodyPlays = activeContestantsList.every(sitsOut);
   // The host's lock button stays off until every wager box on this device has an amount.
@@ -87,7 +88,7 @@ export default function Stage() {
 
                 <div className="text-slate-300">
                   {categoryIntro ? (
-                    <button onClick={skipCategoryIntro} className="text-amber-300 font-black underline underline-offset-2">
+                    <button onClick={skipCategoryIntro} className="relative z-10 -my-4 -mr-2 py-4 px-2 text-amber-300 font-black underline underline-offset-2">
                       Revealing the categories... Skip
                     </button>
                   ) : aiThinkingStatus ? (
@@ -124,7 +125,7 @@ export default function Stage() {
                     className={`anim-tile-in endzone bg-gradient-to-b from-blue-900 to-slate-900 border rounded-md p-1 sm:p-1.5 shadow-md flex items-center justify-center min-h-[52px] sm:min-h-[44px] short:min-h-[30px] ${
                       categoryIntro && catIdx === categoryIntro.shown - 1 ? 'border-amber-300 ring-2 ring-amber-300/70' : 'border-blue-600'
                     }`}>
-                    <span className={`${shortBoard ? 'text-[10px]' : 'text-[8px]'} sm:text-[11px] md:text-xs short:text-[10px] font-black tracking-tight text-amber-300 line-clamp-4 sm:line-clamp-2 uppercase leading-tight break-words hyphens-auto`} title={hiddenColumn(catIdx) ? '' : cat.title}>
+                    <span className={`${shortBoard ? 'text-[10px]' : 'text-[8px]'} sm:text-[11px] md:text-xs short:text-[10px] font-black tracking-tight text-amber-300 line-clamp-4 sm:line-clamp-2 short:line-clamp-3 uppercase leading-tight break-words hyphens-auto`} title={hiddenColumn(catIdx) ? '' : cat.title}>
                       {hiddenColumn(catIdx) ? '' : cat.title}
                     </span>
                   </div>
@@ -181,24 +182,25 @@ export default function Stage() {
             </div>
           ) : (
             /* FINAL SHOWDOWN ARENA SCREEN */
-            <div className="w-full max-w-2xl bg-slate-900/95 border-2 border-amber-500 rounded-2xl p-4 sm:p-6 shadow-2xl flex flex-col items-center text-center overflow-y-auto max-h-[85vh]">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-amber-500/20 border border-amber-400 flex items-center justify-center mb-2">
+            // Keyed by step, so each one opens scrolled to its top.
+            <div key={finalShowdownPhase} className="w-full max-w-2xl bg-slate-900/95 border-2 border-amber-500 rounded-2xl p-4 sm:p-6 short:p-2 shadow-2xl flex flex-col items-center text-center overflow-y-auto max-h-full">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-amber-500/20 border border-amber-400 flex items-center justify-center mb-2 shrink-0 short:hidden">
                 <Flame className="w-6 h-6 sm:w-7 sm:h-7 text-amber-400 animate-pulse" />
               </div>
 
-              <h2 className="text-lg sm:text-2xl font-black text-amber-400 uppercase tracking-widest mb-1">
+              <h2 className={`text-lg sm:text-2xl short:text-base font-black text-amber-400 uppercase tracking-widest mb-1 short:mb-0 ${finalShowdownPhase === 'CLUE' ? 'short:hidden' : ''}`}>
                 THE FINAL SHOWDOWN
               </h2>
-              <div className="text-xs sm:text-sm text-blue-200 font-bold mb-3">
+              <div className="text-xs sm:text-sm text-blue-200 font-bold mb-3 short:mb-1.5">
                 CATEGORY: <span className="text-white bg-blue-900/80 px-2 py-0.5 rounded">{finalClue?.category}</span>
               </div>
 
               {finalShowdownPhase === 'WAGER' && (
-                <div className="w-full flex flex-col items-center gap-3">
-                  <p className="text-xs sm:text-sm text-slate-300 max-w-md">
+                <div className="w-full flex flex-col items-center gap-3 short:gap-1.5">
+                  <p className={`text-xs sm:text-sm text-slate-300 max-w-md ${nobodyPlays ? '' : 'short:hidden'}`}>
                     {nobodyPlays
                       ? 'Nobody has money in the bank, so nobody can play the Final Showdown. The scores stand.'
-                      : 'Lock in your cash wager based on your confidence in this championship category. Players at $0 or below sit this one out.'}
+                      : 'Lock in your cash wager based on your confidence in this championship category.' + (hailMaryLeader === undefined ? ' Players at $0 or below sit this one out.' : '')}
                   </p>
                   {/* The wager clock: when it runs out, every wager still open locks as entered ($0 for an empty box). */}
                   <div className="flex items-center gap-2 text-amber-300 text-sm sm:text-base font-black bg-slate-950/80 px-4 py-1 rounded-full border border-amber-600/60">
@@ -213,11 +215,12 @@ export default function Stage() {
                     ) : (
                     <div className="bg-slate-950 p-2.5 rounded-xl border border-amber-500/50">
                       <div className="text-xs font-bold text-amber-300 mb-1">
-                        {contestants.player.name} (Bank: ${contestants.player.score.toLocaleString()}):
+                        {contestants.player.name} (Bank: {recapMoney(contestants.player.score)}):
                       </div>
                       <FinalWagerBox
                         label="Player 1 Final Showdown wager in dollars"
-                        max={maxFinalWager(contestants.player.score)}
+                        score={contestants.player.score}
+                        leaderScore={hailMaryLeader}
                         value={playerFinalWager}
                         onChange={setPlayerFinalWager}
                       />
@@ -243,11 +246,12 @@ export default function Stage() {
                     {isTwoPlayerMode && !isClientConnected && !sitsOut('player2') && (
                       <div className="bg-slate-950 p-2.5 rounded-xl border border-amber-500/50">
                         <div className="text-xs font-bold text-amber-300 mb-1">
-                          {contestants.player2.name} (Bank: ${contestants.player2.score.toLocaleString()}):
+                          {contestants.player2.name} (Bank: {recapMoney(contestants.player2.score)}):
                         </div>
                         <FinalWagerBox
                           label="Player 2 Final Showdown wager in dollars"
-                          max={maxFinalWager(contestants.player2.score)}
+                          score={contestants.player2.score}
+                          leaderScore={hailMaryLeader}
                           value={player2FinalWager}
                           onChange={setPlayer2FinalWager}
                         />
@@ -259,10 +263,12 @@ export default function Stage() {
                     <div key={id} className="text-[11px] text-slate-400">{contestants[id].name} sits out (no money in the bank).</div>
                   ))}
 
+                  {/* Pinned to the bottom of the card, so it is in view while the rest scrolls. */}
+                  <div data-action-bar className="sticky bottom-0 z-10 w-full flex justify-center bg-slate-900 py-2 short:py-1 shadow-[0_16px_0_0_#0f172a] short:shadow-[0_8px_0_0_#0f172a]">
                   {nobodyPlays ? (
                   <button
                     onClick={finalizeFinalShowdown}
-                    className="min-w-[48px] min-h-[48px] mt-2 px-6 sm:px-8 py-3 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-sm sm:text-base shadow-lg transition-transform active:scale-95 flex items-center gap-2">
+                    className="min-w-[48px] min-h-[48px] px-6 sm:px-8 py-3 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-sm sm:text-base shadow-lg transition-transform active:scale-95 flex items-center gap-2">
                     <Zap className="w-5 h-5" />
                     SEE FINAL RESULTS
                   </button>
@@ -270,22 +276,23 @@ export default function Stage() {
                   <button
                     onClick={confirmFinalWagers}
                     disabled={!allRemoteWagersLocked || !hostWagersEntered}
-                    className="min-w-[48px] min-h-[48px] mt-2 px-6 sm:px-8 py-3 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-sm sm:text-base shadow-lg transition-transform active:scale-95 flex items-center gap-2 disabled:opacity-50 disabled:cursor-wait">
+                    className="min-w-[48px] min-h-[48px] px-6 sm:px-8 py-3 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-sm sm:text-base shadow-lg transition-transform active:scale-95 flex items-center gap-2 disabled:opacity-50 disabled:cursor-wait">
                     <Zap className="w-5 h-5" />
                     {allRemoteWagersLocked ? 'LOCK IN WAGER & REVEAL CLUE' : 'WAITING FOR WAGERS...'}
                   </button>
                   )}
+                  </div>
                 </div>
               )}
 
               {finalShowdownPhase === 'CLUE' && (
-                <div className="w-full flex flex-col items-center gap-3">
-                  <div className="flex items-center gap-2 text-rose-400 text-base sm:text-lg font-black bg-rose-950/60 px-4 py-1.5 rounded-full border border-rose-700 animate-pulse">
+                <div className="w-full flex flex-col items-center gap-3 short:gap-1.5">
+                  <div className="flex items-center gap-2 text-rose-400 text-base sm:text-lg short:text-sm font-black bg-rose-950/60 px-4 py-1.5 short:py-0.5 rounded-full border border-rose-700 animate-pulse">
                     <Clock className="w-5 h-5" />
                     <span><TimeLeft c={finalTimer} format="clock" /></span>
                   </div>
 
-                  <div className="w-full bg-slate-950/90 border border-blue-800 rounded-xl p-3 sm:p-4 text-xs sm:text-base text-slate-100 font-medium leading-relaxed">
+                  <div className="w-full bg-slate-950/90 border border-blue-800 rounded-xl p-3 sm:p-4 short:p-2 text-xs sm:text-base short:text-sm text-slate-100 font-medium leading-relaxed short:leading-snug">
                     {finalClue?.clue}
                   </div>
 
@@ -347,6 +354,7 @@ export default function Stage() {
                     {onlineRemoteSeats.length > 0 ? (
                       <>
                         {hostPlays && !sitsOut('player') && (
+                        <div data-action-bar className="sticky bottom-0 z-10 w-full bg-slate-900 py-2 shadow-[0_16px_0_0_#0f172a] short:shadow-[0_8px_0_0_#0f172a]">
                         <button
                           onClick={() => setFinalLocks((l) => ({...l, answer: {...l.answer, player: true}}))}
                           disabled={Boolean(finalLocks.answer.player)}
@@ -354,6 +362,7 @@ export default function Stage() {
                           <CheckCircle2 className="w-5 h-5" />
                           {finalLocks.answer.player ? 'ANSWER LOCKED' : 'LOCK IN MY ANSWER'}
                         </button>
+                        </div>
                         )}
                         <div className="text-[11px] text-slate-300 flex flex-wrap justify-center gap-x-3">
                           {onlineRemoteSeats.map((seat) => (
@@ -364,12 +373,14 @@ export default function Stage() {
                         </div>
                       </>
                     ) : (
+                      <div data-action-bar className="sticky bottom-0 z-10 w-full bg-slate-900 py-2 shadow-[0_16px_0_0_#0f172a] short:shadow-[0_8px_0_0_#0f172a]">
                       <button
                         onClick={finalizeFinalShowdown}
                         className="min-w-[48px] min-h-[48px] w-full py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-black rounded-lg shadow-lg transition-transform active:scale-95 flex items-center justify-center gap-2 text-sm sm:text-base">
                         <CheckCircle2 className="w-5 h-5" />
                         {sitsOut('player') && !(isTwoPlayerMode && !sitsOut('player2')) ? 'SHOW RESULTS' : 'SUBMIT FINAL ANSWER'}
                       </button>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -433,8 +444,8 @@ export default function Stage() {
         </div>
 
         {/* LOWER ARENA: Sleek Modern TV Game-Show Stage Podiums (Clean Nameplates + Digital LED Scores + Buzz Lightbars) */}
-        {/* On an upright phone the top bar already shows every score, so the podiums give the board their room. */}
-        <div className="relative z-10 w-full shrink-0 pt-1 pb-1 short:pt-0.5 short:pb-0 flex items-end justify-center gap-2 sm:gap-4 md:gap-8 max-w-4xl mx-auto [@media(max-width:639px)_and_(min-height:501px)]:hidden" data-podiums>
+        {/* On a phone the top bar already shows every score, so the podiums give the board their room. */}
+        <div className="relative z-10 w-full shrink-0 pt-1 pb-1 flex items-end justify-center gap-2 sm:gap-4 md:gap-8 max-w-4xl mx-auto [@media(max-width:639px)_and_(min-height:501px)]:hidden short:hidden" data-podiums>
           {activeContestantsList.map((cid) => {
             const c = contestants[cid];
             const isPlayer = cid === 'player';

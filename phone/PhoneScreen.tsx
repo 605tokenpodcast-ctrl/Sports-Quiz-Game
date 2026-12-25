@@ -4,11 +4,12 @@ import {Trophy, Zap, Clock, Flame, Star, Smartphone, Wifi, Gamepad2, ArrowLeft, 
 import TimeLeft from '../utils/TimeLeft';
 import FinalWagerBox from '../ui/FinalWagerBox';
 import {ContestantId, isOpenAnswerMode, seatLabel} from '../game/types';
-import {maxDailyDoubleWager, maxFinalWager, EARLY_BUZZ_LOCKOUT_MS, shownClueText, currentWorth, hintCount} from '../game/rules';
+import {maxDailyDoubleWager, maxFinalWager, EARLY_BUZZ_LOCKOUT_MS, shownClueText, currentWorth, hintCount, isRuledOut} from '../game/rules';
 import VoiceAnswerButton, {isVoiceSupported} from '../utils/VoiceAnswerButton';
 import {FinalChoices} from '../ui/shared';
 import {REACTION_EMOJI} from '../utils/reactions';
 import {useGame} from '../game/GameContext';
+import {recapMoney as money, resultHeadline} from '../game/recap';
 import GoForTwoOffer from '../ui/GoForTwoOffer';
 import CategoryDraft from '../ui/CategoryDraft';
 import {PickemCard, PickemPayoutBanner} from '../ui/Pickem';
@@ -16,10 +17,59 @@ import {draftTurn} from '../game/types';
 import {AnimatedMoney, AnswerReveal, Confetti, ScoreFx, Splash, TalkBubble, TimerBar, TimerRing, seatColors, useSplash} from '../ui/fx';
 import TeamPicker from '../ui/TeamPicker';
 import HalftimeCard from '../ui/Halftime';
+import {cleanPhoneName, PHONE_NAME_MAX} from '../game/names';
+
+/**
+ * Asks this phone's player for their name, once, in the lobby. The phone already has its seat, so
+ * nobody loses a place while typing. A name still being typed when the game starts is sent then.
+ */
+function NameForm({initial, onSave}: {initial: string; onSave: (name: string) => void}) {
+  const [text, setText] = React.useState(initial);
+  const name = cleanPhoneName(text);
+  const unsent = React.useRef({name, onSave});
+  unsent.current = {name: name === initial ? '' : name, onSave};
+  React.useEffect(() => () => {
+    if (unsent.current.name) unsent.current.onSave(unsent.current.name);
+  }, []);
+  return (
+    <form
+      data-name-form
+      className="w-full flex flex-col gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!name) return;
+        unsent.current.name = '';
+        onSave(name);
+      }}>
+      <label className="flex flex-col gap-1 text-sm font-black text-amber-300">
+        Your name
+        <input
+          type="text"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          maxLength={PHONE_NAME_MAX}
+          autoComplete="nickname"
+          autoCapitalize="words"
+          enterKeyHint="done"
+          placeholder="What friends call you"
+          className="w-full min-h-[48px] px-3 rounded-lg bg-slate-950 border-2 border-amber-400 text-white text-base font-bold text-center placeholder:text-slate-500 select-text"
+        />
+      </label>
+      <button
+        type="submit"
+        disabled={!name}
+        className="w-full min-h-[48px] px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-slate-950 font-black text-sm shadow-lg active:scale-95 disabled:opacity-50 truncate">
+        {name ? `JOIN AS ${name}` : 'JOIN'}
+      </button>
+    </form>
+  );
+}
 
 export default function PhoneScreen() {
   // Shows "Too early!" for a moment after a buzz before the light.
   const [tooEarly, setTooEarly] = React.useState(false);
+  // The name question is open until it is answered, and again after a tap on Change.
+  const [askName, setAskName] = React.useState(true);
   const {
     setDeviceRole,
     roomCode,
@@ -51,6 +101,7 @@ export default function PhoneScreen() {
     mySeat,
     joinWaiting,
     finalLocks,
+    hailMaryLeader,
     showToast,
     answerByVoice,
     finalAnswerByVoice,
@@ -67,6 +118,8 @@ export default function PhoneScreen() {
     setPickemPick,
     myTeam,
     setMyTeam,
+    playerName,
+    setPhoneName,
     talk,
     halftime,
   } = useGame();
@@ -78,10 +131,17 @@ export default function PhoneScreen() {
     const isDailyDoubleForMe = Boolean(activeClue?.isBonusWager && activeClue.bonusSelectingPlayerId === mySeat);
     const myLabel = seatLabel(mySeat);
     const board = currentRound === 'ROUND_1' ? round1Board : round2Board;
+    const result = resultHeadline(activeContestantsList.map((id) => contestants[id]), mySeat);
+    // Each new screen opens at its top: the page keeps its scroll position otherwise, and the
+    // winner (or the next clue) would be out of sight on a phone scrolled down to a button.
+    const pageRef = React.useRef<HTMLDivElement>(null);
+    React.useLayoutEffect(() => {
+      if (pageRef.current) pageRef.current.scrollTop = 0;
+    }, [gameState.status, currentRound, finalShowdownPhase, activeClue?.clue.id]);
     const isClueObscured = Boolean(activeClue?.isBonusWager && !activeClue.bonusWagerLocked);
 
     return (
-      <div className="fixed inset-0 overflow-y-auto bg-slate-950 text-white font-sans flex flex-col justify-between p-3 sm:p-4 short:p-2 select-none touch-manipulation">
+      <div ref={pageRef} className="fixed inset-0 overflow-y-auto bg-slate-950 text-white font-sans flex flex-col justify-between p-3 sm:p-4 short:p-2 select-none touch-manipulation">
         <PickemPayoutBanner result={pickemResult} />
         {/* Background Atmosphere */}
         <div className="absolute inset-0 z-0 bg-gradient-to-t from-slate-950 via-slate-900 to-blue-950 opacity-90 pointer-events-none" />
@@ -120,7 +180,7 @@ export default function PhoneScreen() {
                 setDeviceRole('HOST');
                 showToast('Switched to Host Arena mode');
               }}
-              className="p-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300"
               title="Switch to Host Arena View">
               <ArrowLeft className="w-4 h-4" />
             </button>
@@ -139,7 +199,7 @@ export default function PhoneScreen() {
             ) : (
               <span className="flex items-center justify-center gap-2">
                 {p2pDetail || 'Lost connection to the host.'}
-                <button onClick={() => window.location.reload()} className="px-2 py-1 rounded bg-rose-600 text-white">
+                <button onClick={() => window.location.reload()} className="min-w-[44px] min-h-[44px] px-3 rounded bg-rose-600 text-white">
                   Rejoin
                 </button>
               </span>
@@ -148,7 +208,7 @@ export default function PhoneScreen() {
         )}
 
         {/* Client Main Body: Dynamic Gamepad Controls */}
-        <main className="relative z-10 flex-1 my-3 short:my-1.5 flex flex-col justify-center items-center w-full max-w-lg mx-auto">
+        <main className="relative z-10 flex-1 my-3 short:my-1.5 flex flex-col justify-center items-center w-full max-w-lg mx-auto [@media(max-height:500px)_and_(min-width:600px)]:max-w-4xl">
           {/* 1. If Match has not started or in Start Screen */}
           {gameState.status === 'START' && (
             <div className="w-full bg-slate-900/90 border border-amber-500/50 rounded-2xl p-5 text-center flex flex-col items-center gap-3">
@@ -163,8 +223,32 @@ export default function PhoneScreen() {
                   ? p2pDetail
                   : joinWaiting
                     ? 'This game has already started. Waiting for the host to let you in.'
-                    : 'You are locked in for the match! Waiting for the host to pick the settings and start the game.'}
+                    : p2pStatus !== 'connected'
+                      ? 'Looking for the game...'
+                      : askName
+                        ? 'You have a seat. Tell the others who you are.'
+                        : 'You are in! Waiting for the host to pick the settings and start the game.'}
               </p>
+              {p2pStatus !== 'error' &&
+                (askName ? (
+                  <NameForm
+                    initial={playerName === 'Champion' ? '' : cleanPhoneName(playerName)}
+                    onSave={(name) => {
+                      setPhoneName(name);
+                      setAskName(false);
+                    }}
+                  />
+                ) : (
+                  <div className="w-full flex items-center justify-between gap-2 rounded-xl border border-amber-500/50 bg-slate-950/80 pl-3">
+                    <span className="min-w-0 truncate text-sm text-slate-300">
+                      {/* The host's version of the name, which has a number added when two players share one. */}
+                      Playing as <strong data-my-name className="text-white">{p2pStatus === 'connected' && !joinWaiting ? contestants[mySeat].name : playerName}</strong>
+                    </span>
+                    <button onClick={() => setAskName(true)} className="shrink-0 min-h-[44px] min-w-[44px] px-3 text-xs font-black text-amber-300 underline">
+                      Change
+                    </button>
+                  </div>
+                ))}
               <div className="text-[11px] text-emerald-400 font-bold bg-emerald-950/80 px-3 py-1.5 rounded-full border border-emerald-700 flex items-center gap-1.5">
                 <Wifi className="w-3.5 h-3.5" />
                 <span>Ready for Buzzer Battles</span>
@@ -175,7 +259,8 @@ export default function PhoneScreen() {
 
           {/* 2. During Active Clue */}
           {gameState.status === 'PLAYING' && activeClue && (
-            <div className="w-full flex flex-col items-center gap-3">
+            // Sideways, the clue and the buzzer (or the answers) sit side by side: stacked, the buzzer is off the screen.
+            <div className="w-full flex flex-col items-center gap-3 [@media(max-height:500px)_and_(min-width:600px)]:flex-row [@media(max-height:500px)_and_(min-width:600px)]:items-start">
               {/* Clue Header & Prompt Card */}
               <div key={activeClue.clue.id} className="anim-clue-in w-full bg-slate-900/95 border-2 border-blue-600 rounded-2xl p-4 shadow-xl text-center">
                 <div className="flex items-center justify-between border-b border-blue-800 pb-2 mb-2">
@@ -290,7 +375,7 @@ export default function PhoneScreen() {
                   </div>
 
                   <div className="text-[11px] text-slate-300">
-                    Bankroll: <strong className="text-amber-400">${contestants[mySeat].score.toLocaleString()}</strong> | Min: $5 | Max: $
+                    Bankroll: <strong className="text-amber-400">{money(contestants[mySeat].score)}</strong> | Min: $5 | Max: $
                     {maxVal.toLocaleString()}
                   </div>
 
@@ -311,13 +396,13 @@ export default function PhoneScreen() {
                   <div className="grid grid-cols-2 gap-2 w-full">
                     <button
                       onClick={() => setClientWager(String(maxVal))}
-                      className="py-2 px-2 bg-blue-950 border border-blue-700 text-blue-200 rounded-lg text-xs font-bold">
+                      className="min-h-[44px] py-2 px-2 bg-blue-950 border border-blue-700 text-blue-200 rounded-lg text-xs font-bold">
                       TRUE DAILY DOUBLE (MAX)
                     </button>
 
                     <button
                       onClick={() => setClientWager(String(Math.max(50, Math.floor(maxVal / 2))))}
-                      className="py-2 px-2 bg-blue-950 border border-blue-700 text-blue-200 rounded-lg text-xs font-bold">
+                      className="min-h-[44px] py-2 px-2 bg-blue-950 border border-blue-700 text-blue-200 rounded-lg text-xs font-bold">
                       HALF BANK
                     </button>
                   </div>
@@ -356,11 +441,12 @@ export default function PhoneScreen() {
                   ) : (
                   <>
                   {!isOpenAnswerMode(answerMode) ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div className={`grid gap-2 ${activeClue.options.length > 4 ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-2'}`}>
                       {activeClue.options.map((opt, idx) => (
                         <button
                           key={`${opt}-${idx}`}
                           aria-label={`Answer: ${opt}`}
+                          disabled={isRuledOut(opt, activeClue)}
                           onClick={() => {
                             p2pRef.current?.send({
                               type: 'CLIENT_ANSWER',
@@ -368,7 +454,7 @@ export default function PhoneScreen() {
                               answer: opt,
                             });
                           }}
-                          className="min-h-[52px] p-3 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm border-2 border-amber-400 shadow-md active:scale-95 text-center">
+                          className="min-h-[52px] p-3 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm border-2 border-amber-400 shadow-md active:scale-95 text-center disabled:bg-slate-900 disabled:border-slate-700 disabled:text-slate-500 disabled:line-through disabled:active:scale-100">
                           {opt}
                         </button>
                       ))}
@@ -387,7 +473,7 @@ export default function PhoneScreen() {
                           }
                         }}
                         autoFocus
-                        className="flex-1 bg-slate-950 border-2 border-amber-400 px-3 py-2 text-white font-bold rounded-lg"
+                        className="flex-1 min-w-0 bg-slate-950 border-2 border-amber-400 px-3 py-2 text-white font-bold rounded-lg"
                       />
                       <button
                         onClick={() => {
@@ -397,7 +483,7 @@ export default function PhoneScreen() {
                             answer: clientTypedInput,
                           });
                         }}
-                        className="px-5 bg-amber-500 text-slate-950 font-black rounded-lg text-sm">
+                        className="min-h-[48px] px-5 bg-amber-500 text-slate-950 font-black rounded-lg text-sm">
                         SUBMIT
                       </button>
                     </div>
@@ -447,9 +533,9 @@ export default function PhoneScreen() {
                   {/* One row per category, so the names have room to be read and the tiles are big enough to tap */}
                   <div className="flex flex-col gap-1.5">
                     {board.map((cat, cIdx) => (
-                      <div key={cat.title} className="flex items-stretch gap-1.5">
+                      <div key={cat.title} className={`flex gap-1.5 ${cat.clues.length > 3 ? 'flex-col gap-0.5 sm:flex-row sm:gap-1.5' : ''}`}>
                         <div
-                          className="w-[30%] shrink-0 flex items-center px-1.5 py-1 bg-blue-950 rounded-lg border border-blue-800 text-left text-[11px] sm:text-xs font-black text-amber-300 uppercase leading-tight line-clamp-3 break-words"
+                          className={`${cat.clues.length > 3 ? 'w-full sm:w-[30%] py-0.5 sm:py-1' : 'w-[30%] py-1'} shrink-0 flex items-center px-1.5 bg-blue-950 rounded-lg border border-blue-800 text-left text-[11px] sm:text-xs font-black text-amber-300 uppercase leading-tight line-clamp-3 break-words`}
                           title={cat.title}>
                           {cat.title}
                         </div>
@@ -496,16 +582,16 @@ export default function PhoneScreen() {
 
           {/* 4. Final Showdown for this phone's player: lock a wager, then lock an answer */}
           {gameState.status === 'PLAYING' && currentRound === 'FINAL_SHOWDOWN' && (() => {
-            const maxWager = maxFinalWager(contestants[mySeat].score);
+            const maxWager = maxFinalWager(contestants[mySeat].score, hailMaryLeader);
             const wagerLocked = Boolean(finalLocks.wager[mySeat]);
             const answerLocked = Boolean(finalLocks.answer[mySeat]);
             const sitOut = Boolean(contestants[mySeat].sitsOutFinal);
             const sendAnswer = (answer: string, lockIn = false) =>
               p2pRef.current?.send({type: 'CLIENT_FINAL_ANSWER', contestantId: mySeat, answer, lockIn});
             return (
-            <div className="w-full bg-slate-900 border-2 border-amber-400 rounded-2xl p-4 text-center flex flex-col items-center gap-3">
-              <Flame className="w-8 h-8 text-amber-400 animate-pulse" />
-              <h2 className="text-base font-black text-amber-400 uppercase">FINAL SHOWDOWN</h2>
+            <div className="w-full bg-slate-900 border-2 border-amber-400 rounded-2xl p-4 short:p-2 text-center flex flex-col items-center gap-3 short:gap-1.5">
+              <Flame className="w-8 h-8 text-amber-400 animate-pulse short:hidden" />
+              <h2 className={`text-base font-black text-amber-400 uppercase ${finalShowdownPhase === 'CLUE' ? 'short:hidden' : ''}`}>FINAL SHOWDOWN</h2>
               <div className="text-xs text-blue-200">
                 CATEGORY: <strong className="text-white">{finalClue?.category}</strong>
               </div>
@@ -514,7 +600,7 @@ export default function PhoneScreen() {
                 <div className="text-xs font-bold text-slate-300">
                   {activeContestantsList.every((id) => contestants[id].sitsOutFinal)
                     ? 'Nobody has money in the bank, so there is no Final Showdown this time. The scores stand.'
-                    : contestants[mySeat].score > 0
+                    : contestants[mySeat].score > 0 || hailMaryLeader !== undefined
                     ? 'Your phone was away when the wagers locked, so you sit out the Final Showdown. Your score stands.'
                     : 'You have no money in the bank, so you sit out the Final Showdown. Your score stands. Watch the others!'}
                 </div>
@@ -531,7 +617,8 @@ export default function PhoneScreen() {
                       <div className="text-xs text-slate-300">Enter your final cash wager (up to ${maxWager.toLocaleString()}):</div>
                       <FinalWagerBox
                         label="Final Showdown wager in dollars"
-                        max={maxWager}
+                        score={contestants[mySeat].score}
+                        leaderScore={hailMaryLeader}
                         value={player2FinalWager}
                         onChange={(wager) => {
                           setPlayer2FinalWager(wager);
@@ -539,17 +626,20 @@ export default function PhoneScreen() {
                           p2pRef.current?.send({type: 'CLIENT_FINAL_WAGER', contestantId: mySeat, wager: wager ?? 0});
                         }}
                       />
-                      <button
-                        disabled={player2FinalWager === null}
-                        onClick={() => {
-                          if (player2FinalWager === null) return;
-                          p2pRef.current?.send({type: 'CLIENT_FINAL_WAGER', contestantId: mySeat, wager: player2FinalWager, lockIn: true});
-                        }}
-                        className="w-full py-3 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-black rounded-xl text-sm shadow-lg active:scale-95 disabled:opacity-50">
-                        LOCK WAGER
-                      </button>
                       <div className="text-[11px] text-slate-400">
                         Time left: <span data-final-clock className="font-mono font-bold text-amber-300"><TimeLeft c={finalTimer} format="clock" /></span>. Then your wager locks as entered.
+                      </div>
+                      {/* Pinned to the bottom of the screen until the end of the card is in view. */}
+                      <div data-action-bar className="sticky bottom-0 z-10 w-full bg-slate-900 py-2 shadow-[0_16px_0_0_#0f172a] short:shadow-[0_8px_0_0_#0f172a]">
+                        <button
+                          disabled={player2FinalWager === null}
+                          onClick={() => {
+                            if (player2FinalWager === null) return;
+                            p2pRef.current?.send({type: 'CLIENT_FINAL_WAGER', contestantId: mySeat, wager: player2FinalWager, lockIn: true});
+                          }}
+                          className="w-full py-3 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-black rounded-xl text-sm shadow-lg active:scale-95 disabled:opacity-50">
+                          LOCK WAGER
+                        </button>
                       </div>
                     </>
                   )}
@@ -600,11 +690,13 @@ export default function PhoneScreen() {
                           })
                         }
                       />
-                      <button
-                        onClick={() => sendAnswer(finalPlayer2Input, true)}
-                        className="w-full py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-slate-950 font-black rounded-xl text-sm shadow-lg active:scale-95">
-                        LOCK IN ANSWER
-                      </button>
+                      <div data-action-bar className="sticky bottom-0 z-10 w-full bg-slate-900 py-2 shadow-[0_16px_0_0_#0f172a] short:shadow-[0_8px_0_0_#0f172a]">
+                        <button
+                          onClick={() => sendAnswer(finalPlayer2Input, true)}
+                          className="w-full py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-slate-950 font-black rounded-xl text-sm shadow-lg active:scale-95">
+                          LOCK IN ANSWER
+                        </button>
+                      </div>
                     </>
                   )}
                 </div>
@@ -616,9 +708,10 @@ export default function PhoneScreen() {
           {/* 5. Post Game Standings */}
           {(gameState.status === 'VICTORY' || gameState.status === 'GAME_OVER') && (
             <div className="w-full bg-slate-900 border-2 border-amber-400 rounded-2xl p-5 text-center flex flex-col items-center gap-3">
-              {activeContestantsList.every((id) => contestants[id].score <= contestants[mySeat].score) && <Confetti />}
+              {result.won && <Confetti />}
               <Trophy className="anim-trophy-drop w-10 h-10 text-amber-400" />
-              <h2 className="text-lg font-black text-amber-400 uppercase">MATCH COMPLETE</h2>
+              <h2 data-result-title className="w-full text-xl font-black text-amber-400 uppercase break-words">{result.title}</h2>
+              <p data-result-line className="text-sm text-slate-200">{result.line}</p>
               <div className="w-full bg-slate-950 p-3 rounded-xl border border-slate-800 flex flex-col gap-1.5">
                 {activeContestantsList
                   .map((id) => contestants[id])
@@ -626,7 +719,7 @@ export default function PhoneScreen() {
                   .map((c, idx) => (
                     <div key={c.id} className="flex justify-between text-xs font-bold">
                       <span className="text-slate-300">#{idx + 1} {c.name}</span>
-                      <span className={c.score >= 0 ? 'text-amber-400' : 'text-rose-400'}>${c.score.toLocaleString()}</span>
+                      <span className={c.score >= 0 ? 'text-amber-400' : 'text-rose-400'}>{money(c.score)}</span>
                     </div>
                   ))}
               </div>
@@ -660,7 +753,7 @@ export default function PhoneScreen() {
                 key={e}
                 onClick={() => sendReaction(e)}
                 aria-label={`React ${e}`}
-                className="min-w-[44px] min-h-[38px] rounded-full bg-slate-900/80 border border-slate-800 text-xl active:scale-90 transition-transform">
+                className="min-w-[44px] min-h-[44px] rounded-full bg-slate-900/80 border border-slate-800 text-xl active:scale-90 transition-transform">
                 {e}
               </button>
             ))}

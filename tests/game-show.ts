@@ -7,6 +7,7 @@ import type {ActiveClueState, Contestant, ContestantId} from '../game/types';
 import {pickTalk, newAiLeader} from '../game/trashTalk';
 import {buildHalftime, HALFTIME_MS} from '../game/halftime';
 import {TEAMS, teamByCode, brightColor} from '../game/teams';
+import {resultHeadline} from '../game/recap';
 
 let failed = 0;
 const check = (name: string, fn: () => void) => {
@@ -20,6 +21,20 @@ const check = (name: string, fn: () => void) => {
 };
 
 const now = 1_000_000;
+
+check('the results screen says who won, to everyone', () => {
+  const lineup = (scores: Record<string, number>) => Object.entries(scores).map(([id, score]) => ({id, name: id.toUpperCase(), score}) as Contestant);
+  const three = lineup({player: -5000, coach: 7200, analyst: 0});
+  assert.deepEqual(resultHeadline(three, 'player'), {title: 'COACH wins!', line: 'COACH finished with $7,200. You finished 3rd with -$5,000.', won: false});
+  assert.deepEqual(resultHeadline(three, 'coach'), {title: 'You win!', line: 'You finished with $7,200, $7,200 ahead of ANALYST.', won: true});
+  assert.equal(resultHeadline(three, null).line, 'COACH finished with $7,200.', 'a laptop that only hosts is not "you"');
+  const tie = lineup({player: 500, player2: 500, analyst: 500});
+  assert.deepEqual(resultHeadline(tie, null), {title: "It's a tie!", line: 'PLAYER, PLAYER2 and ANALYST finished level on $500.', won: false});
+  assert.equal(resultHeadline(tie, 'player2').won, true);
+  assert.equal(resultHeadline(lineup({player: 100, player2: 900, analyst: 900}), 'player').line, 'PLAYER2 and ANALYST finished level on $900. You finished 3rd with $100.');
+  assert.equal(resultHeadline(lineup({player: -100, player2: -300}), 'player').line, 'You finished with -$100, $200 ahead of PLAYER2.');
+  assert.equal(resultHeadline([], 'player').won, false);
+});
 const seats: ContestantId[] = ['player', 'coach', 'analyst'];
 const clue = (over: Partial<ActiveClueState> = {}): ActiveClueState => ({
   clue: {id: 'q1', category: 'TEST', value: 400, clue: 'Who?', correctAnswer: 'Tom Brady', aliases: [], distractors: ['A', 'B', 'C'], sport: 'NFL', difficulty: 2},

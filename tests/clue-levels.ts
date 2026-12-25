@@ -86,6 +86,21 @@ const ANCHORS: [string, string, string, number, number][] = [
   ['nfl_fantasy_studs', 'Wesley Walls', '1999', 4, 5],
   ['nfl_common_thread', '1984', 'Wilber Marshall', 4, 5],
 ];
+// Kinds of clue the builder writes since every column got a full ladder.
+const LADDER_ANCHORS: [string, string, string, number, number][] = !bank.ladders ? [] : [
+  ['nfl_suitcase_club', 'Brett Favre', 'Vikings', 1, 2],
+  ['nfl_suitcase_club', 'Emmitt Smith', 'Cardinals', 1, 2],
+  ['nfl_colleges_modern', 'Texas Tech', 'Red Raiders', 1, 1],
+  ['nfl_super_bowl', 'Cam Newton', 'losing side', 1, 2],
+  ['nfl_super_bowl', 'Rex Grossman', '', 4, 5],
+  ['nfl_super_bowl', 'Dominic Rhodes', '', 5, 5],
+  ['nfl_passing_leaders', 'Brett Favre', '29 ', 1, 2],
+  ['nfl_passing_leaders', 'David Carr', '76 times', 4, 5],
+  ['nfl_division_champs', 'Jacksonville Jaguars', '12-4 in 2005', 4, 5],
+  ['nfl_thanksgiving', 'Randy Moss', '2000', 1, 2],
+  ['nfl_combine', 'Myles Garrett', '4.64', 1, 2],
+  ['nfl_draft_steals', 'San Francisco 49ers', 'Brock Purdy', 1, 2],
+];
 // These columns are about the season being played: their clues come and go, and so may the ones here.
 const LIVE: [string, string, string, number, number][] = [
   ['nfl_head_coaches', 'Kansas City Chiefs', 'Andy Reid', 1, 1],
@@ -95,7 +110,7 @@ const LIVE: [string, string, string, number, number][] = [
 
 const wrong: string[] = [];
 let checked = 0;
-for (const [list, mustExist] of [[ANCHORS, true], [LIVE, false]] as const)
+for (const [list, mustExist] of [[ANCHORS, true], [LADDER_ANCHORS, true], [LIVE, false]] as const)
   for (const [column, answer, words, low, high] of list) {
     // The stadium column is one of the live ones: it is only there during a season.
     const hits = (columns.get(column) ?? []).filter((e) => e.answer === answer && e.clue.includes(words));
@@ -109,4 +124,4 @@ for (const [list, mustExist] of [[ANCHORS, true], [LIVE, false]] as const)
 const purdy = /Purdy/;
 for (const e of columns.get('nfl_mr_irrelevant') ?? []) if (!purdy.test(e.clue) && e.difficulty < 4) wrong.push(`Mr. Irrelevant at level ${e.difficulty}: ${e.clue}`);
 assert.deepEqual(wrong, []);
-console.log(`ok   ${ANCHORS.length + LIVE.length} anchors (${checked} clues in ${new Set([...ANCHORS, ...LIVE].map((a) => a[0])).size} columns) sit at the level a fan would give them`);
+console.log(`ok   ${ANCHORS.length + LADDER_ANCHORS.length + LIVE.length} anchors (${checked} clues in ${new Set([...ANCHORS, ...LIVE].map((a) => a[0])).size} columns) sit at the level a fan would give them`);

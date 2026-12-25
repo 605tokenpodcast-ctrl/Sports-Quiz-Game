@@ -1,5 +1,8 @@
 // Opens the host's board (short and full game) at phone sizes, upright and sideways, and checks
 // that nothing spills off screen, the podiums don't cover any tile, and tiles aren't towers.
+// Then, at each size: the Final on a phone that hosts (its action button is in view without
+// scrolling) and its results screen (opens at the top, Enter doesn't start a new game), and every
+// screen a player's phone shows. Every button on those screens is at least 44 by 44 pixels.
 // Usage: npm run test:phone-fit   (needs Chromium for Playwright; pass a folder to save screenshots)
 import {createRequire} from 'node:module';
 import {createServer} from 'vite';
@@ -18,7 +21,187 @@ const sizes = [
   {name: 'android-small', width: 360, height: 740},
   {name: 'iphone-landscape', width: 852, height: 393},
   {name: 'android-landscape', width: 740, height: 360},
+  {name: 'android-360x640', width: 360, height: 640},
+  {name: 'android-640x360', width: 640, height: 360},
 ];
+const report = (label, problems) => {
+  console.log(`${problems.length ? 'FAIL' : 'ok  '} ${label}${problems.length ? '\n     ' + problems.slice(0, 8).join('\n     ') : ''}`);
+  if (problems.length) failed = true;
+};
+/** Buttons under 44 by 44 pixels (a laid-out button counts even when it has to be scrolled to). */
+const smallButtons = (page) =>
+  page.evaluate(() =>
+    [...new Set([...document.querySelectorAll('button')].flatMap((el) => {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height || getComputedStyle(el).visibility === 'hidden') return [];
+      // Cut off at the side, where there is no scrolling to it (tables and carousels don't hold buttons here).
+      if (r.right > innerWidth + 1 || r.left < -1) return [`cut off at the side: "${(el.getAttribute('aria-label') || el.textContent).trim().slice(0, 30)}"`];
+      // A phone that hosts sideways fits five rows of tiles in what the bar leaves: wide, but only this tall.
+      if (el.dataset.tile && innerHeight <= 500 && el.offsetHeight >= 34 && el.offsetWidth >= 44) return [];
+      // offsetWidth ignores entrance animations that scale a button up from nothing.
+      return el.offsetWidth < 44 || el.offsetHeight < 44 ? [`small button (${el.offsetWidth}x${el.offsetHeight}): "${(el.getAttribute('aria-label') || el.textContent).trim().slice(0, 30)}"`] : [];
+    }))]
+  );
+/** Why this button can't be tapped without scrolling, if it can't. */
+const outOfView = (page, text) =>
+  page.evaluate((t) => {
+    const el = [...document.querySelectorAll('button')].find((b) => b.textContent.includes(t));
+    if (!el) return [`no "${t}" button`];
+    const r = el.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth) return [`"${t}" is out of view (${Math.round(r.top)} to ${Math.round(r.bottom)} of ${innerHeight})`];
+    const covered = [r.top + 3, r.bottom - 3].some((y) => !el.contains(document.elementFromPoint(r.left + r.width / 2, y)));
+    return covered ? [`"${t}" is covered`] : [];
+  }, text);
+const sideways = (page) => page.evaluate(() => (document.documentElement.scrollWidth > innerWidth + 1 ? ['the page scrolls sideways'] : []));
+const LONG_CLUE = 'This quarterback threw for more than 300 yards in the conference championship and again two weeks later, then watched from the sideline as his defense held on fourth and goal with under a minute left to win it all.';
+const CHOICES = ['Tom Brady', 'Joe Montana', 'Patrick Mahomes', 'Ben Roethlisberger', 'Aaron Rodgers', 'Peyton Manning', 'Drew Brees', 'Russell Wilson'];
+let saved = null; // a saved Full Game, the starting point for the screens below
+
+/** A phone that hosts, in the Final: both steps, then the results. */
+async function hostFinal(size, answerMode) {
+  const page = await browser.newPage({viewport: {width: size.width, height: size.height}, isMobile: size.width < size.height, hasTouch: true});
+  const label = `${size.name} host ${answerMode}`;
+  await page.addInitScript((game) => {
+    if (!sessionStorage.getItem('put')) localStorage.setItem('sportsarena_saved_game', JSON.stringify(game));
+    sessionStorage.setItem('put', '1');
+  }, {
+    ...saved,
+    savedAt: Date.now(),
+    answerMode,
+    currentRound: 'FINAL_SHOWDOWN',
+    finalClue: {...saved.finalClue, clue: LONG_CLUE},
+    contestants: Object.fromEntries(Object.entries(saved.contestants).map(([id, c]) => [id, {...c, score: id === 'player' ? 2000 : 9000}])),
+  });
+  await page.goto('http://127.0.0.1:5198/');
+  await page.getByRole('button', {name: /resume/i}).first().click({timeout: 15000});
+  await page.waitForSelector('[data-final-wager]', {timeout: 10000});
+  await page.waitForTimeout(500);
+  if (outDir) await page.screenshot({path: `${outDir}/${size.name}-host-${answerMode}-wager.png`});
+  // Sideways the podiums are hidden, so the top bar has to show every name and score by itself.
+  const crowded = await page.evaluate(() => {
+    const money = [...document.querySelectorAll('header .font-mono')].map((el) => el.getBoundingClientRect());
+    return money.some((r, i) => i > 0 && r.left < money[i - 1].right) ? ['scores overlap in the top bar'] : [];
+  });
+  report(`${label}: Final wager`, [...crowded, ...(await outOfView(page, 'LOCK IN WAGER')), ...(await smallButtons(page)), ...(await sideways(page))]);
+  await page.click('text=ALL IN');
+  await page.click('text=LOCK IN WAGER');
+  await page.waitForSelector('text=SUBMIT FINAL ANSWER');
+  await page.waitForTimeout(500);
+  if (outDir) await page.screenshot({path: `${outDir}/${size.name}-host-${answerMode}-clue.png`});
+  report(`${label}: Final answer`, [...(await outOfView(page, 'SUBMIT FINAL ANSWER')), ...(await smallButtons(page)), ...(await sideways(page))]);
+  if (answerMode === 'STANDARD') {
+    // No answer given, so the player loses the whole bank and an AI wins.
+    await page.click('text=SUBMIT FINAL ANSWER');
+    await page.waitForSelector('text=PLAY AGAIN', {timeout: 40000});
+    await page.waitForTimeout(1200);
+    if (outDir) await page.screenshot({path: `${outDir}/${size.name}-host-results.png`});
+    const problems = await page.evaluate(() => {
+      const out = [];
+      const title = document.querySelector('[data-result-title]');
+      const r = title.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > innerHeight) out.push(`the winner is out of view (${Math.round(r.top)})`);
+      if (!/(wins!|tie!)/i.test(title.textContent)) out.push(`the title doesn't name a winner: "${title.textContent}"`);
+      if (!/You finished 3rd with \$0\./.test(document.querySelector('[data-result-line]').textContent)) out.push(`wrong line: "${document.querySelector('[data-result-line]').textContent}"`);
+      if (/best score|on the leaderboard!/i.test(document.body.innerText)) out.push('a losing score is called a record');
+      if (document.activeElement?.tagName === 'BUTTON') out.push(`"${document.activeElement.textContent.trim()}" has focus`);
+      return out;
+    });
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(400);
+    if (!(await page.locator('text=PLAY AGAIN').count())) problems.push('Enter started a new game');
+    report(`${label}: results`, [...problems, ...(await smallButtons(page)), ...(await sideways(page))]);
+  }
+  await page.close();
+}
+
+/** Every screen a player's own phone shows, fed to it as the host would send them. */
+async function playerPhone(size) {
+  const {startCountdown, countdownForSync} = await server.ssrLoadModule('/game/rules.ts');
+  const page = await browser.newPage({viewport: {width: size.width, height: size.height}, isMobile: size.width < size.height, hasTouch: true});
+  await page.goto('http://127.0.0.1:5198/?room=TEST-1234&role=join');
+  await page.waitForFunction(() => window.__p2p, null, {timeout: 15000});
+  // No host: the test speaks for it.
+  await page.evaluate(() => {
+    const p = window.__p2p;
+    p.destroy();
+    window.__host = (payload) => p.callbacks.onMessage({type: 'STATE_SYNC', payload}, 'host');
+    p.callbacks.onStatus('connected');
+  });
+  const clock = () => countdownForSync(startCountdown(60, Date.now()), Date.now());
+  const people = Object.fromEntries(Object.entries(saved.contestants).map(([id, c]) => [id, {...c, score: {player: 7200, player2: 2000, analyst: -5000, coach: 0}[id], name: {player: 'Bartholomew T. (P1)', player2: 'Ann', analyst: 'Maximilian Jones', coach: 'Coach Dave'}[id]}]));
+  const base = {
+    contestants: people,
+    lineup: ['player', 'player2', 'analyst'],
+    round1Board: saved.round1Board,
+    round2Board: saved.round2Board,
+    answeredClueIds: [],
+    activeSelector: 'player2',
+    currentRound: 'ROUND_1',
+    activeClue: null,
+    categoryIntro: null,
+    answerMode: 'STANDARD',
+    finalLocks: {wager: {}, answer: {}},
+  };
+  const tile = saved.round1Board[0].clues[4];
+  const open = (over) => ({
+    ...clock(),
+    clue: {...tile, clue: LONG_CLUE, hints: undefined},
+    options: CHOICES.slice(0, 4),
+    phase: 'ANSWERING',
+    buzzedContestantId: 'player2',
+    buzzerLockout: {player: false, player2: false, analyst: false, coach: false},
+    isBonusWager: false,
+    bonusWagerLocked: false,
+    bonusSelectingPlayerId: 'player2',
+    bonusWagerInput: 5,
+    feedbackText: 'Ann buzzed in!',
+    typedInput: '',
+    ...over,
+  });
+  const final = {currentRound: 'FINAL_SHOWDOWN', finalTimer: clock(), finalClue: {...saved.finalClue, clue: LONG_CLUE}};
+  const wagered = {...base.contestants, player2: {...people.player2, wager: 1500}};
+  const show = async (name, payload, {button, status = 'PLAYING', extra = async () => []} = {}) => {
+    await page.evaluate((p) => window.__host(p), {...base, ...payload, gameState: {...{status, score: 0, level: 1}}});
+    await page.waitForTimeout(400);
+    if (outDir) await page.screenshot({path: `${outDir}/${size.name}-phone-${name.replace(/\W+/g, '-')}.png`});
+    report(`${size.name} phone: ${name}`, [...(button ? await outOfView(page, button) : []), ...(await smallButtons(page)), ...(await sideways(page)), ...(await extra())]);
+  };
+  await page.waitForSelector('[data-name-form]');
+  await page.getByLabel('Your name').fill('Ann');
+  report(`${size.name} phone: name`, await outOfView(page, 'JOIN AS Ann'));
+  await show('pick a tile, Full Game', {});
+  await show('pick a tile, Short Game', {round1Board: saved.round1Board.slice(0, 5).map((c) => ({...c, clues: c.clues.slice(0, 3)}))});
+  await show('buzzer', {activeClue: open({phase: 'BUZZER_OPEN', buzzedContestantId: null})}, {button: 'TAP TO BUZZ IN!'});
+  await show('Daily Double wager', {activeClue: open({isBonusWager: true, phase: 'READING', buzzedContestantId: null})});
+  await show('go for two', {activeClue: open({phase: 'REVEALED', goForTwo: {stage: 'offer', who: 'player2', stake: 1000}})});
+  await show('4 choices, one ruled out', {activeClue: open({wrongPicks: ['joe montana']})}, {
+    extra: () => page.evaluate(() => {
+      const off = [...document.querySelectorAll('button[aria-label^="Answer: "]')].filter((b) => b.disabled).map((b) => b.textContent);
+      return off.join() === 'Joe Montana' ? [] : [`greyed out: "${off}"`];
+    }),
+  });
+  await show('8 choices', {answerMode: 'HARD', activeClue: open({options: CHOICES})});
+  await show('typed answer', {answerMode: 'EXPERT', activeClue: open({options: []})});
+  await show('Final wager', {...final, finalShowdownPhase: 'WAGER', finalOptions: []}, {button: 'LOCK WAGER'});
+  await show('Final, 4 choices', {...final, contestants: wagered, finalShowdownPhase: 'CLUE', finalOptions: CHOICES.slice(0, 4)}, {button: 'LOCK IN ANSWER'});
+  await show('Final, 8 choices', {...final, contestants: wagered, finalShowdownPhase: 'CLUE', finalOptions: CHOICES}, {button: 'LOCK IN ANSWER'});
+  // Scrolled down when the game ends: the results still open at the top.
+  await page.evaluate(() => document.querySelector('.fixed.inset-0.overflow-y-auto').scrollTo(0, 9999));
+  await show('results', {...final, finalShowdownPhase: 'RESULTS'}, {
+    status: 'VICTORY',
+    extra: () => page.evaluate(() => {
+      const title = document.querySelector('[data-result-title]');
+      const r = title.getBoundingClientRect();
+      const out = [];
+      if (r.top < 0 || r.bottom > innerHeight) out.push(`the winner is out of view (${Math.round(r.top)})`);
+      if (title.textContent !== 'Bartholomew T. (P1) wins!') out.push(`wrong title: "${title.textContent}"`);
+      if (!document.body.innerText.includes('-$5,000') || document.body.innerText.includes('$-')) out.push('negative money is not written -$5,000');
+      return out;
+    }),
+  });
+  await page.close();
+}
+
 try {
   for (const size of sizes) {
     for (const mode of ['SHORT', 'FULL']) {
@@ -55,8 +238,13 @@ try {
       });
       console.log(`${problems.length ? 'FAIL' : 'ok  '} ${size.name} ${mode}${problems.length ? '\n     ' + problems.slice(0, 8).join('\n     ') : ''}`);
       if (problems.length) failed = true;
+      report(`${size.name} ${mode} buttons`, await smallButtons(page));
+      if (mode === 'FULL') saved ??= await page.evaluate(() => JSON.parse(localStorage.getItem('sportsarena_saved_game')));
       await page.close();
     }
+    await hostFinal(size, 'STANDARD');
+    await hostFinal(size, 'HARD');
+    await playerPhone(size);
   }
 } finally {
   await browser.close();

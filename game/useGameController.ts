@@ -29,11 +29,12 @@ import {
 } from '../triviaData';
 import {aiPicks, clearSavedPicks, loadSavedPicks, pickemPayouts, PICKEM_BONUS, savePicks, type PickemPayout, type SavedPicks} from '../utils/pickem';
 import {useWakeLock} from '../utils/wakeLock';
-import {readSetting, SETTING_KEYS, writeOnOff, writeSetting} from '../utils/deviceSettings';
+import {readSetting, SETTING_KEYS, readOnOff, writeOnOff, writeSetting} from '../utils/deviceSettings';
 import {isVoiceSupported} from '../utils/VoiceAnswerButton';
 import {pickTalk, newAiLeader, TALK_GAP_MS, type Talk, type TalkEvent} from './trashTalk';
 import {buildHalftime, type Halftime} from './halftime';
 import {savedTeam, saveTeam, teamByCode} from './teams';
+import {cleanPhoneName, isUnnamed, seatName} from './names';
 import {newRoomCode, normalizeRoomCode} from '../utils/roomCode';
 import {categoryIntroLines, finalRevealLine, partsText, spokenClue, spokenFinal} from './narration';
 import {draftDailyDoubles, needsDraft, openColumns, startDraft, strikeColumn} from './draft';
@@ -70,6 +71,7 @@ import {
   DeviceRole,
   FinalLocks,
   FinalPhase,
+  finalCategoryOnly,
   hideAnswer,
   isOpenAnswerMode,
   MatchStats,
@@ -91,6 +93,8 @@ import {
   clampDailyDoubleWager,
   clampFinalWager,
   clueStake,
+  goForTwoMissCost,
+  missCost,
   earnsGoForTwo,
   placeDailyDoubles,
   pickSixPayout,
@@ -122,7 +126,7 @@ import {
   shownClueText,
   currentWorth,
 } from './rules';
-import {earliestBuzz, emptySeatsAtStart, finalWagerAtLock, isAwaySeat, isEmptySeat, mayAnswer, peopleWhoPlayed, pendingWagerStep, seatsInPlay} from './rules';
+import {earliestBuzz, emptySeatsAtStart, isRuledOut, finalWagerAtLock, isAwaySeat, isEmptySeat, mayAnswer, peopleWhoPlayed, pendingWagerStep, seatsInPlay} from './rules';
 import {
   AnswerFormat,
   GameLength,
@@ -130,6 +134,7 @@ import {
   getLastPlayerName,
   OpponentMode,
   recordLeaderboardEntry,
+  scoreToCelebrate,
   setLastPlayerName,
   TriviaTier,
 } from '../utils/leaderboard';
@@ -239,6 +244,8 @@ export function useGameController() {
     rank: number;
     isHighScore: boolean;
     score: number;
+    /** Whose score it is. */
+    name: string;
     opponent: OpponentMode;
     tier: TriviaTier;
     format: AnswerFormat;
@@ -300,7 +307,7 @@ export function useGameController() {
   }, []);
 
   // Football scoring: pick-six (1.5x for a right answer after someone else's miss) and go for two
-  // (a harder follow-up after a right answer on a top-dollar tile). On unless the host turns it off.
+  // (a follow-up after a right answer on a top-dollar tile). On unless the host turns it off.
   const [footballRules, setFootballRulesState] = useState(() => readSetting(SETTING_KEYS.footballRules) !== 'off');
   const footballRulesRef = useRef(footballRules);
   footballRulesRef.current = footballRules;
@@ -308,6 +315,15 @@ export function useGameController() {
     setFootballRulesState(on);
     writeOnOff(SETTING_KEYS.footballRules, on);
   }, []);
+  // Hail Mary, part of football scoring: a bigger Final wager for players who can't catch the leader
+  // otherwise (see hailMaryWager). On unless the host turns it off.
+  const [hailMary, setHailMaryState] = useState(() => readOnOff(SETTING_KEYS.hailMary, true));
+  const setHailMary = useCallback((on: boolean) => {
+    setHailMaryState(on);
+    writeOnOff(SETTING_KEYS.hailMary, on);
+  }, []);
+  // Phones and the stream screen: whether the host's game has it on.
+  const [syncedHailMary, setSyncedHailMary] = useState(false);
   // Category draft: each round deals a few extra columns and the players take turns striking
   // them until a normal board is left. Off unless the host turns it on.
   const [categoryDraft, setCategoryDraftState] = useState(() => readSetting(SETTING_KEYS.categoryDraft) === 'on');
@@ -627,6 +643,10 @@ export function useGameController() {
     }
     return ['coach', 'player', 'analyst'] as ContestantId[];
   }, [deviceRole, syncedLineup, isTwoPlayerMode, isClientConnected, awaySeats]);
+
+  /** Hail Mary: the best score in the game, or undefined while the rule is off. The Final's wager limits need it. */
+  const hailMaryOn = deviceRole === 'HOST' ? footballRules && hailMary : syncedHailMary;
+  const hailMaryLeader = hailMaryOn ? Math.max(...activeContestantsList.map((id) => contestants[id].score)) : undefined;
 
   // Final Showdown: which players have locked their wager and their answer.
   const [finalLocks, setFinalLocks] = useState<FinalLocks>(NO_FINAL_LOCKS);
@@ -1279,7 +1299,7 @@ export function useGameController() {
     if (!prev || prev.phase !== 'ANSWERING' || prev.buzzedContestantId !== who) return;
     const stake = clueStake(prev);
     const pickSix = correct && footballRulesRef.current ? pickSixPayout(prev, stake) : null;
-    const payout = pickSix ?? stake;
+    const payout = pickSix ?? (correct ? stake : missCost(prev));
     // A go-for-two follow-up is played like a Daily Double but doesn't count as one.
     const dailyDouble = prev.isBonusWager && !prev.goForTwo;
 
@@ -1330,7 +1350,7 @@ export function useGameController() {
           ...next,
           ...startCountdown(TIMES.goForTwoOffer, Date.now()),
           goForTwo: {who, stage: 'offer'},
-          feedbackText: `${next.feedbackText} GO FOR TWO? A harder follow-up for $${stake.toLocaleString()}: right doubles it, wrong gives it back.`,
+          feedbackText: `${next.feedbackText} GO FOR TWO? One more like it: right pays $${stake.toLocaleString()} more, wrong costs $${goForTwoMissCost(stake).toLocaleString()}.`,
         };
       }
     }
@@ -1381,7 +1401,7 @@ export function useGameController() {
       stakeAtBuzz: undefined,
       pickSix: undefined,
       goForTwo: {who: seat, stage: 'playing'},
-      feedbackText: `🏈 GOING FOR TWO! ${name} plays a harder follow-up for $${offer.stake.toLocaleString()}.`,
+      feedbackText: `🏈 GOING FOR TWO! ${name} plays a follow-up for $${offer.stake.toLocaleString()}.`,
     });
   };
   const decideGoForTwoRef = useRef(decideGoForTwo);
@@ -1401,6 +1421,18 @@ export function useGameController() {
       ? checkTypedAnswer(answer, current.clue, threshold)
       : isRightChoice(answer, current.clue);
     applyAnswer(answeringId, isCorrect, {kind: 'player', answer, byVoice: spokenGuesses !== undefined});
+  };
+
+  // Host: the name for a phone's seat, told apart from everyone else in the lineup. A seat whose
+  // phone left the lobby still carries its old name, which is free to use again.
+  const nameForSeat = (wanted: string, seat: RemoteSeat) => {
+    const taken = Object.values(remoteSeatsRef.current);
+    const others = (Object.keys(contestantsRef.current) as ContestantId[]).filter(
+      (id) =>
+        id !== seat &&
+        (taken.includes(id as RemoteSeat) || Boolean(awaySeatsRef.current[id as RemoteSeat]) || id === 'coach' || id === 'analyst' || (id === 'player' && hostPlaysRef.current))
+    );
+    return seatName(wanted, seatLabel(seat).slice(1), others.map((id) => contestantsRef.current[id].name));
   };
 
   // P2P Message Dispatcher for Host & Client
@@ -1443,7 +1475,7 @@ export function useGameController() {
             }
             p2pRef.current?.hold(fromPeerId);
             pendingJoinsRef.current = {...pending, [fromPeerId]: msg};
-            setPendingJoins((list) => [...list, {peerId: fromPeerId, name: (msg.playerName || 'A phone').slice(0, 24)}]);
+            setPendingJoins((list) => [...list, {peerId: fromPeerId, name: cleanPhoneName(msg.playerName) || 'A phone'}]);
             p2pRef.current?.send({type: 'JOIN_WAITING'}, fromPeerId);
             gameAudio.playConfirmSelect();
             return;
@@ -1495,12 +1527,11 @@ export function useGameController() {
           // A seat nobody sat in (marked '') is taken like any free seat: only a dropped friend is "back".
           const rejoined = Boolean(away[seat]);
           // A phone coming back keeps the name it had (including a " 2" added to tell two Friends apart).
-          const wanted = (rejoined && away[seat]) || msg.playerName || `Friend (${label})`;
+          const wanted = (rejoined && away[seat]) || cleanPhoneName(msg.playerName) || `Friend (${label})`;
           // Two phones with the same name get their seat added, so the scoreboard tells them apart.
-          const nameTaken = (Object.keys(contestantsRef.current) as (keyof typeof contestantsRef.current)[]).some(
-            (id) => id !== seat && contestantsRef.current[id].name === wanted
-          );
-          const name = nameTaken && !rejoined ? `${wanted} ${label.slice(1)}` : wanted;
+          const name = rejoined ? wanted : nameForSeat(wanted, seat);
+          // Two phones can join before the next render: the second has to see the first one's name.
+          contestantsRef.current = {...contestantsRef.current, [seat]: {...contestantsRef.current[seat], name}};
           if (away[seat] !== undefined) {
             const nextAway = {...away};
             delete nextAway[seat];
@@ -1513,6 +1544,16 @@ export function useGameController() {
             ...prev,
             [seat]: {...prev[seat], name, shortName: label, title: 'Online Challenger', team: teamByCode(msg.team)?.code},
           }));
+          return;
+        }
+
+        // A phone waiting to be let in typed its name: show it to the host, and seat it under it.
+        const waiting = pendingJoinsRef.current[fromPeerId];
+        if (msg.type === 'CLIENT_NAME' && waiting) {
+          const name = cleanPhoneName(msg.playerName);
+          if (!name) return;
+          pendingJoinsRef.current = {...pendingJoinsRef.current, [fromPeerId]: {...waiting, playerName: name}};
+          setPendingJoins((list) => list.map((j) => (j.peerId === fromPeerId ? {...j, name} : j)));
           return;
         }
 
@@ -1532,6 +1573,19 @@ export function useGameController() {
           case 'CLIENT_TEAM': {
             const team = teamByCode(String(msg.team || ''))?.code;
             setContestants((c) => ({...c, [seat]: {...c[seat], team}}));
+            break;
+          }
+
+          case 'CLIENT_NAME': {
+            const old = contestantsRef.current[seat].name;
+            const wanted = cleanPhoneName(msg.playerName);
+            // Names are fixed once the game starts, except for a player who never got to give one.
+            if (!wanted || (gameStatusRef.current !== 'START' && !isUnnamed(old))) break;
+            const name = nameForSeat(wanted, seat);
+            if (name === old) break;
+            contestantsRef.current = {...contestantsRef.current, [seat]: {...contestantsRef.current[seat], name}};
+            setContestants((c) => ({...c, [seat]: {...c[seat], name}}));
+            showToast(`${seatLabel(seat)} is now ${name}`);
             break;
           }
 
@@ -1592,7 +1646,7 @@ export function useGameController() {
 
           case 'CLIENT_FINAL_WAGER': {
             if (finalShowdownPhase !== 'WAGER' || finalLocks.wager[seat]) break;
-            const wager = clampFinalWager(msg.wager, contestants[seat]?.score || 0);
+            const wager = clampFinalWager(msg.wager, contestants[seat]?.score || 0, hailMaryLeader);
             if (seat === 'player') setPlayerFinalWager(wager);
             else if (seat === 'player2') setPlayer2FinalWager(wager);
             else setPlayer3FinalWager(wager);
@@ -1673,6 +1727,7 @@ export function useGameController() {
           if (s.finalShowdownPhase) setFinalShowdownPhase(s.finalShowdownPhase);
           if (s.finalTimer) setFinalTimer(countdownFromSync(s.finalTimer, Date.now()));
           if (s.finalLocks) setFinalLocks(s.finalLocks);
+          setSyncedHailMary(Boolean(s.hailMary));
           if (s.finalOptions) setFinalOptions(s.finalOptions);
           if (s.readAloud !== undefined) setReadAloudState(s.readAloud);
           if (s.voiceSpeed) {
@@ -1695,7 +1750,7 @@ export function useGameController() {
         }
       }
     },
-    [deviceRole, handleContestantBuzz, handleContestantSubmitAnswer, activeSelector, selectClue, showToast, contestants, currentRound, roundMaxClue, finalShowdownPhase, finalLocks]
+    [deviceRole, handleContestantBuzz, handleContestantSubmitAnswer, activeSelector, selectClue, showToast, contestants, currentRound, roundMaxClue, finalShowdownPhase, finalLocks, hailMaryLeader]
   );
 
   // The connection lives as long as the room. It reads the latest handler through a ref
@@ -1804,6 +1859,7 @@ export function useGameController() {
     };
   }, [roomCode, deviceRole, showToast]);
 
+  const finalClueOut = currentRound === 'FINAL_SHOWDOWN' && finalShowdownPhase !== 'WAGER';
   // Host sends STATE_SYNC broadcasts to joined friends in two parts. The boards and settings
   // (most of the data) only go out when they change or someone joins. The live part goes out on
   // whenever play moves on. Clocks aren't sent each tick: phones get how long is left and count down themselves.
@@ -1820,8 +1876,9 @@ export function useGameController() {
         difficulty,
         answerMode,
         // The Final's answer goes out once every player's result has been revealed.
-        finalClue: finalClue && (finalShowdownPhase === 'RESULTS' && !finalReveal ? finalClue : hideAnswer(finalClue)),
-        finalOptions,
+        // Its text and choices go out once the wagers are locked: until then phones only know the category.
+        finalClue: finalClue && (!finalClueOut ? finalCategoryOnly(finalClue) : finalShowdownPhase === 'RESULTS' && !finalReveal ? finalClue : hideAnswer(finalClue)),
+        finalOptions: finalClueOut ? finalOptions : [],
         seats: remoteSeats,
         readAloud,
         voiceSpeed,
@@ -1829,7 +1886,7 @@ export function useGameController() {
         season: seasonRows.slice(0, 8),
       },
     });
-  }, [deviceRole, round1Board, round2Board, difficulty, answerMode, finalClue, finalOptions, finalShowdownPhase === 'RESULTS' && !finalReveal, remoteSeats, readAloud, voiceSpeed, gameLength, screenCount, stripCount, seasonRows, resync]);
+  }, [deviceRole, round1Board, round2Board, difficulty, answerMode, finalClue, finalOptions, finalClueOut, finalShowdownPhase === 'RESULTS' && !finalReveal, remoteSeats, readAloud, voiceSpeed, gameLength, screenCount, stripCount, seasonRows, resync]);
 
   useEffect(() => {
     if (deviceRole !== 'HOST' || !p2pRef.current) return;
@@ -1847,6 +1904,7 @@ export function useGameController() {
         finalShowdownPhase,
         finalTimer: countdownForSync(finalTimer, Date.now()),
         finalLocks,
+        hailMary: hailMaryOn,
         lineup: activeContestantsList,
         bigPlay,
         aiPickingTile,
@@ -1877,6 +1935,7 @@ export function useGameController() {
     finalShowdownPhase,
     finalTimer,
     finalLocks,
+    hailMaryOn,
     remoteSeats,
     screenCount,
     activeContestantsList,
@@ -2120,6 +2179,18 @@ export function useGameController() {
     else setContestants((c) => ({...c, player: {...c.player, team}}));
   };
 
+  /** Phone: the name this player typed. Kept on this phone for next time and sent to the host. */
+  const setPhoneName = (raw: string) => {
+    const name = cleanPhoneName(raw);
+    if (!name) return;
+    setPlayerName(name);
+    setLastPlayerName(name);
+    localStorage.setItem('contestant_name', name);
+    localStorage.setItem('player_tag', name);
+    p2pRef.current?.setPlayerName(name);
+    p2pRef.current?.send({type: 'CLIENT_NAME', playerName: name});
+  };
+
   // Host: when the open clue's clock runs out, move it to the next phase.
   const onClueTimeUp = () => {
     const prev = activeClueRef.current;
@@ -2253,7 +2324,7 @@ export function useGameController() {
     // and harder clues outside its specialty make that less likely.
     const {clue} = activeClue;
     const chance = (who: 'coach' | 'analyst') => aiCorrectChance(who === 'coach' ? aiConfig.coachAcc : aiConfig.analystAcc, who, clue.difficulty, clue.categoryId);
-    const knows = (who: 'coach' | 'analyst') => Math.random() < aiBuzzChance(chance(who));
+    const knows = (who: 'coach' | 'analyst') => Math.random() < aiBuzzChance(chance(who), aiConfig.eagerness);
     const coachCanBuzz = !isTwoPlayerMode && !isClientConnected && !activeClue.buzzerLockout.coach && knows('coach');
     const analystCanBuzz = !player3Human && !activeClue.buzzerLockout.analyst && knows('analyst');
 
@@ -2436,6 +2507,7 @@ export function useGameController() {
 
         if (chosenIdx >= 0 && chosenIdx < activeClue.options.length) {
           const selectedAnswer = activeClue.options[chosenIdx];
+          if (isRuledOut(selectedAnswer, activeClue)) return;
           if (deviceRole === 'CLIENT' && activeClue.buzzedContestantId === mySeat) {
             e.preventDefault();
             p2pRef.current?.send({
@@ -2512,8 +2584,8 @@ export function useGameController() {
       setPlayer3FinalWager(null);
       pausedFinalRef.current = clocksPaused;
       setFinalTimer(clocksPaused ? frozenCountdown(TIMES.finalWager) : startCountdown(TIMES.finalWager, Date.now()));
-      // Players with no money sit the Final out: their wager and answer count as locked from the start.
-      const sitters = (Object.keys(contestants) as ContestantId[]).filter((id) => !playsFinal(contestants[id].score));
+      // Players with no money sit the Final out (unless the Hail Mary rule lets them in): their wager and answer count as locked from the start.
+      const sitters = (Object.keys(contestants) as ContestantId[]).filter((id) => !playsFinal(contestants[id].score, hailMaryOn && activeContestantsList.includes(id)));
       setContestants((c) => {
         const next = {...c};
         for (const id of Object.keys(c) as ContestantId[]) next[id] = {...c[id], sitsOutFinal: sitters.includes(id)};
@@ -2523,7 +2595,7 @@ export function useGameController() {
       setFinalLocks({wager: {...locked}, answer: {...locked}});
       setFinalOptions(finalClue ? generateOptions(finalClue, answerMode) : []);
     }
-  }, [deviceRole, activeClue, currentRound, round1Board, round2Board, answeredClueIds, contestants, buzzerSeats, finalClue, answerMode, generateOptions]);
+  }, [deviceRole, activeClue, currentRound, round1Board, round2Board, answeredClueIds, contestants, buzzerSeats, finalClue, answerMode, generateOptions, hailMaryOn, activeContestantsList]);
 
   // Host: keep a copy of the game between clues, so a reload doesn't end it. A clue that was
   // open when the page reloaded goes back on the board, and a Final starts over at the wagers.
@@ -2626,7 +2698,9 @@ export function useGameController() {
         sitsOut: contestants[id].sitsOutFinal,
         away: isAwaySeat(awaySeats, id),
         locked: finalLocks.wager[id],
-      });
+      }, hailMaryLeader);
+    const rivals = (id: ContestantId) =>
+      hailMaryOn ? activeContestantsList.filter((other) => other !== id).map((other) => contestants[other].score) : undefined;
     const people = {
       player: person('player', playerFinalWager),
       player2: person('player2', player2FinalWager),
@@ -2637,11 +2711,11 @@ export function useGameController() {
       ...c,
       coach: {
         ...c.coach,
-        wager: aiFinalWager(c.coach.score, c.coach.score === maxScore),
+        wager: c.coach.sitsOutFinal ? 0 : aiFinalWager(c.coach.score, c.coach.score === maxScore, Math.random(), rivals('coach')),
       },
       analyst: player3Human
         ? {...c.analyst, wager: people.analyst.wager, sitsOutFinal: people.analyst.sitsOut}
-        : {...c.analyst, wager: c.analyst.sitsOutFinal ? 0 : aiFinalWager(c.analyst.score, c.analyst.score === maxScore)},
+        : {...c.analyst, wager: c.analyst.sitsOutFinal ? 0 : aiFinalWager(c.analyst.score, c.analyst.score === maxScore, Math.random(), rivals('analyst'))},
       player: {...c.player, wager: people.player.wager, sitsOutFinal: people.player.sitsOut},
       player2: {...c.player2, wager: people.player2.wager, sitsOutFinal: people.player2.sitsOut},
     }));
@@ -2652,11 +2726,11 @@ export function useGameController() {
     setFinalShowdownPhase('CLUE');
     const reading = readAloud && finalClue ? readingSeconds(partsText(spokenFinal(finalClue)), 0, speechRate()) : 0;
     setFinalTimer(startCountdown(TIMES.final + reading, Date.now()));
-  }, [contestants, playerFinalWager, player2FinalWager, player3FinalWager, player3Human, awaySeats, finalLocks, finalShowdownPhase, isTwoPlayerMode, isClientConnected, readAloud, finalClue]);
+  }, [contestants, playerFinalWager, player2FinalWager, player3FinalWager, player3Human, awaySeats, finalLocks, finalShowdownPhase, isTwoPlayerMode, isClientConnected, readAloud, finalClue, hailMaryOn, hailMaryLeader, activeContestantsList]);
   const confirmFinalWagersRef = useRef(confirmFinalWagers);
   confirmFinalWagersRef.current = confirmFinalWagers;
 
-  // Record every human player's result on this device's leaderboard. The celebration is for Player 1.
+  // Record every human player's result on this device's leaderboard. The banner is for the best of them.
   const saveMatchToLeaderboard = useCallback(
     (finalScores: Record<ContestantId, number>) => {
       const opp = currentOpponentMode;
@@ -2665,10 +2739,12 @@ export function useGameController() {
       // Everyone who played, but not a seat nobody sat in.
       const humans = peopleWhoPlayed(activeContestantsList, player3Human, awaySeats);
 
+      const earlier = getLeaderboard(opp, tier, format, gameLength).map((e) => e.score);
+
       for (const id of humans) {
         const c = contestants[id];
         const attempts = c.correctCount + c.wrongCount;
-        const result = recordLeaderboardEntry(
+        recordLeaderboardEntry(
           opp,
           tier,
           format,
@@ -2681,10 +2757,12 @@ export function useGameController() {
           },
           gameLength
         );
-        if (id === 'player' && result.isTop10) {
-          setHighScoreCelebration({rank: result.rank, isHighScore: result.isHighScore, score: finalScores[id], opponent: opp, tier, format, length: gameLength});
-          if (result.isHighScore) gameAudio.playVictoryFanfare();
-        }
+      }
+      const best = [...humans].sort((a, b) => finalScores[b] - finalScores[a])[0];
+      const banner = best && scoreToCelebrate(finalScores[best], earlier);
+      if (banner) {
+        setHighScoreCelebration({...banner, score: finalScores[best], name: contestants[best].name, opponent: opp, tier, format, length: gameLength});
+        if (banner.isHighScore) gameAudio.playVictoryFanfare();
       }
       setLeaderboardRefreshCounter((c) => c + 1);
     },
@@ -2716,11 +2794,11 @@ export function useGameController() {
       analyst: player3Human
         ? {correct: isRight(finalPlayer3Input), answer: finalPlayer3Input || '(No Answer)'}
         : (() => {
-            const correct = Math.random() < aiConfig.analystAcc;
+            const correct = Math.random() < aiConfig.finalAcc;
             return {correct, answer: aiAnswer(correct, 1)};
           })(),
       coach: (() => {
-        const correct = Math.random() < aiConfig.coachAcc;
+        const correct = Math.random() < aiConfig.finalAcc;
         return {correct, answer: aiAnswer(correct, 0)};
       })(),
     };
@@ -3214,6 +3292,7 @@ export function useGameController() {
     skipHalftime,
     myTeam,
     setMyTeam,
+    setPhoneName,
     finalReveal,
     finalShownFor,
     seasonRows,
@@ -3226,6 +3305,9 @@ export function useGameController() {
     exportShowNotes,
     footballRules,
     setFootballRules,
+    hailMary,
+    setHailMary,
+    hailMaryLeader,
     decideGoForTwo,
     categoryDraft,
     setCategoryDraft,
