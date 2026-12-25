@@ -165,6 +165,28 @@ async function playingHostEmptySeat() {
     const card = await startRound2(host);
     check(/Cal picks first in Round 2/.test(card), `playing host, P2 left in the lobby: halftime gives the first pick of Round 2 to a player who is there ("${(card.match(/[^|]*picks first[^|]*/) || [card.slice(-80)])[0].trim()}")`);
     check(await until(() => visible(cal.page, 'text=YOU HAVE BOARD CONTROL'), 15000), 'Round 2 starts with that player picking a tile');
+
+    // The Final with everyone there: Cal answers Round 2's clue right, so the host and Cal both have money.
+    await cal.page.locator('button:has-text("$400")').first().click();
+    if (!(await until(() => tap(cal.page, 'button:has-text("TAP TO BUZZ IN!")'), 40000))) throw new Error('the phone never got to buzz in Round 2');
+    await phoneAnswersRight(cal, answerTo);
+    const wagerBox = 'input[aria-label="Final Showdown wager in dollars"]';
+    const atFinal = await until(async () => {
+      await tap(cal.page, '[data-go-for-two] button:has-text("Take the points")');
+      return visible(cal.page, wagerBox);
+    }, 40000);
+    if (!atFinal) throw new Error('the Final wager box never showed on the phone');
+    const waiting = host.locator('button:has-text("WAITING FOR WAGERS...")');
+    check((await waiting.count()) > 0 && (await waiting.isDisabled()), 'playing host: the reveal button waits while the phone has not locked a wager');
+    await cal.page.locator('[data-final-wager] button', {hasText: /^HALF$/}).click();
+    await cal.page.locator('button:has-text("LOCK WAGER")').click();
+    check(await until(() => visible(cal.page, 'text=/Wager locked at \\$200\\./'), 10000), 'phone: HALF then LOCK WAGER locks half of the $400 bank');
+    const reveal = host.locator('button:has-text("LOCK IN WAGER & REVEAL CLUE")');
+    check(await until(async () => (await reveal.count()) > 0 && (await reveal.isDisabled()), 10000), 'playing host: with the phone locked, the reveal button still waits for the host\'s own wager');
+    await host.locator('[data-final-wager] button', {hasText: /^ALL IN$/}).click();
+    await reveal.click({timeout: 5000});
+    check(await until(() => visible(cal.page, 'button:has-text("LOCK IN ANSWER")'), 15000), 'the Final clue shows once the host has locked too, well before the wager clock runs out');
+    check((await text(cal.page, 'main')).includes('Your wager: $200'), 'the phone plays for the $200 it locked');
   } finally {
     await cal.ctx.close().catch(() => {});
     await ctx.close();
@@ -263,8 +285,13 @@ async function finalWithIdleAndAwayPhones() {
     const quick = await cal.page.locator('[data-final-wager] button').allInnerTexts();
     check(['$0', 'HALF', 'ALL IN'].every((label) => quick.includes(label)), `phone: quick buttons for $0, half and all in (${quick.join(', ') || 'none'})`);
     for (const [who, page] of [['host', host], ['phone', cal.page], ['stream screen', screen]]) {
-      const clock = (await text(page, '[data-final-clock]')).trim();
-      check(/^[01]:\d\d$/.test(clock), `${who}: the Final wager clock is showing (${clock || 'no clock'})`);
+      // A device can be a moment behind the host: give its screen a few seconds to show the Final.
+      const clock = await until(async () => {
+        const shown = (await page.locator('[data-final-clock]').first().innerText({timeout: 1000})).trim();
+        return /^[01]:\d\d$/.test(shown) ? shown : false;
+      }, 10000);
+      const instead = clock ? '' : `no clock; the screen shows "${(await text(page)).replace(/\s+/g, ' ').slice(0, 160)}"`;
+      check(Boolean(clock), `${who}: the Final wager clock is showing (${clock || instead})`);
     }
     // Ava types a wager and her phone drops. Cal types one and then does nothing.
     await ava.page.locator(wagerBox).fill('150').catch(() => {});

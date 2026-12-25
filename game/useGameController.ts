@@ -122,7 +122,7 @@ import {
   shownClueText,
   currentWorth,
 } from './rules';
-import {emptySeatsAtStart, finalWagerAtLock, isAwaySeat, isEmptySeat, mayAnswer, peopleWhoPlayed, pendingWagerStep, seatsInPlay} from './rules';
+import {earliestBuzz, emptySeatsAtStart, finalWagerAtLock, isAwaySeat, isEmptySeat, mayAnswer, peopleWhoPlayed, pendingWagerStep, seatsInPlay} from './rules';
 import {
   AnswerFormat,
   GameLength,
@@ -607,6 +607,8 @@ export function useGameController() {
   // Host: phones that asked to join after the game started, waiting for the host's OK.
   const pendingJoinsRef = useRef<Record<string, Extract<P2PMessage, {type: 'CLIENT_JOIN'}>>>({});
   const [pendingJoins, setPendingJoins] = useState<{peerId: string; name: string}[]>([]);
+  // Host: bumped to send the whole game state again (a seated phone asked to join again).
+  const [resync, setResync] = useState(0);
   // Phone: the room is locked and the host has been asked to let this phone in.
   const [joinWaiting, setJoinWaiting] = useState(false);
 
@@ -1420,7 +1422,12 @@ export function useGameController() {
         }
         if (msg.type === 'CLIENT_JOIN') {
           let seats = remoteSeatsRef.current;
-          if (seats[fromPeerId]) return;
+          if (seats[fromPeerId]) {
+            // A seated phone asking again reconnected before the host noticed the drop. It keeps
+            // its seat and is sent everything again, so it can't sit on an old screen (missing its pick, say).
+            setResync((n) => n + 1);
+            return;
+          }
           // Once the game is on, the room is locked. A phone that was in it (same device)
           // walks back in; any other phone waits for the host to let it in or turn it away.
           const known = msg.deviceId ? Object.values(seatDevicesRef.current).includes(msg.deviceId) : false;
@@ -1822,7 +1829,7 @@ export function useGameController() {
         season: seasonRows.slice(0, 8),
       },
     });
-  }, [deviceRole, round1Board, round2Board, difficulty, answerMode, finalClue, finalOptions, finalShowdownPhase === 'RESULTS' && !finalReveal, remoteSeats, readAloud, voiceSpeed, gameLength, screenCount, stripCount, seasonRows]);
+  }, [deviceRole, round1Board, round2Board, difficulty, answerMode, finalClue, finalOptions, finalShowdownPhase === 'RESULTS' && !finalReveal, remoteSeats, readAloud, voiceSpeed, gameLength, screenCount, stripCount, seasonRows, resync]);
 
   useEffect(() => {
     if (deviceRole !== 'HOST' || !p2pRef.current) return;
@@ -1854,6 +1861,7 @@ export function useGameController() {
       },
     });
   }, [
+    resync,
     talk,
     halftime,
     draft,
@@ -2116,6 +2124,16 @@ export function useGameController() {
   const onClueTimeUp = () => {
     const prev = activeClueRef.current;
     if (!prev || prev.endsAt === null) return;
+    // With phones, buzzes are collected for a moment before one wins. A buzz pressed in the
+    // buzzers' last moments is still waiting there: it takes the clue instead of being lost to the clock.
+    const waiting = prev.phase === 'BUZZER_OPEN' ? earliestBuzz(pendingBuzzesRef.current, prev.clue.id) : null;
+    if (waiting) {
+      if (buzzWindowRef.current) clearTimeout(buzzWindowRef.current);
+      buzzWindowRef.current = null;
+      pendingBuzzesRef.current = [];
+      awardBuzzRef.current(waiting.id, waiting.clueId, waiting.at);
+      return;
+    }
     const step = clueTimeUp(prev, SETTINGS.questionTimeLimit, Date.now(), hintGaps(prev.clue.hints, readAloudRef.current, speechRate()));
     if (step.kind === 'buzzers-open') {
       gameAudio.playHoverMicroTone();
