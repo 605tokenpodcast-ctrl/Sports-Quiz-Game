@@ -68,6 +68,32 @@ for (const c of cats) {
   }
 }
 
+// ---- Grammar the templates have got wrong before ------------------------------------
+for (const c of cats) {
+  for (const e of c.entries) {
+    // "in the Super Bowl XLII": a numbered Super Bowl takes no "the" unless it describes something
+    // ("the Super Bowl XLIX interception").
+    if (/\b[Tt]he Super Bowl (?:[IVXLC]+|50)(?:$|[.,:;!?]| (?:against|over|after|when|with|and|but|as|at|in|on|to|for|by|while)\b)/.test(e.clue)) fail(`${c.title}: "the" before a numbered Super Bowl: ${e.clue}`);
+    // "a Alabama product", "a Eagles mainstay", "a 85-yard", "a LSU product".
+    if (/(?:^|[\s("“])a (?:[AEIOaeio](?!ne\b|nce\b|u|w|uachita)|8|11\b|18\b|LSU|SMU|NFL|NFC|MVP|N\.C\.)/.test(e.clue)) fail(`${c.title}: "a" before a vowel sound: ${e.clue}`);
+    if (/(?:^|[.:!?] )A (?:[AEIOaeio](?!ne\b|nce\b|u|w|uachita)|8|11\b|18\b)/.test(e.clue)) fail(`${c.title}: "A" before a vowel sound: ${e.clue}`);
+    // "With 1 seconds left", "With 0 seconds left".
+    if (/(?<![\d,.:\-])\b[01] (?:seconds|yards|points|catches|touchdowns|games|seasons|wins|sacks)\b/.test(e.clue)) fail(`${c.title}: wrong plural: ${e.clue}`);
+    // "The Colts made this quarterback the first pick of the 1983 draft, then reached the Hall of Fame":
+    // the team did not reach the Hall of Fame.
+    if (/^The [\w ]+ made this .* draft, then /.test(e.clue)) fail(`${c.title}: dangling subject: ${e.clue}`);
+    // Super Bowls have been played in February since the 2003 season.
+    if (/January football.*Super Bowl/.test(e.clue)) fail(`${c.title}: a Super Bowl called January football: ${e.clue}`);
+    // A clue must not say one of its own accepted answers out loud ("Night Train intercepted 14 passes"
+    // accepted "Night Train"). Longer names only: a shared surname or city is not a giveaway by itself.
+    const said = ` ${e.clue.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
+    for (const a of e.aliases ?? []) {
+      const alias = a.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      if (alias.includes(' ') && said.includes(` ${alias} `)) fail(`${c.title}: the clue gives away an accepted answer ("${a}"): ${e.clue}`);
+    }
+  }
+}
+
 // A player can't beat or lose to his own team ("this Rams quarterback ... in a 49-37 loss to the Rams"):
 // that means a moved team's old home game was read as a road game.
 for (const c of cats) {

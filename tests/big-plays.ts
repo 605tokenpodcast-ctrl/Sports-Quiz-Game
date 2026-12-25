@@ -73,6 +73,12 @@ const ret = bigPlays([
 assert.deepEqual(ret.map((b) => [b.kind, b.playerId, b.yards, b.team]), [['kickReturnTd', 'kr1', 95, 'DEN'], ['puntReturnTd', 'pr1', 71, 'KC']]);
 
 assert.equal(clockText(45), '45 seconds');
+// "With 1 second left" and "With no time left" (a score on an untimed down), never "1 seconds" or "0 seconds".
+assert.equal(clockText(1), '1 second');
+assert.equal(clockText(0), 'no time');
+assert.equal(clockText(2), '2 seconds');
+assert.equal(clockText(59), '59 seconds');
+assert.equal(clockText(60), '1:00');
 assert.equal(clockText(70), '1:10');
 assert.equal(clockText(120), '2:00');
 

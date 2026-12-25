@@ -23,6 +23,7 @@ import { collegeName } from '../colleges';
 import { bigPlays, clockText, comebacks, PBP_COLUMNS, type BigPlay, type Play } from './big-plays';
 import { download, DownloadError } from './download';
 import { seasonHistory, type SeasonHistory } from './history';
+import { fixArticles } from './wording';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = join(ROOT, '.cache', 'nflverse');
@@ -232,8 +233,6 @@ const clamp = (d: number) => Math.max(1, Math.min(5, Math.round(d)));
 /** One of a few phrasings, the same one on every rebuild, so a column's clues don't all sound alike. */
 const pick = <T,>(key: string, options: T[]): T => options[parseInt(createHash('sha1').update(key).digest('hex').slice(0, 6), 16) % options.length];
 const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-/** "an 85-yard", "an 11-yard", "a 90-yard": numbers that start with a vowel sound take "an". */
-const fixArticles = (text: string) => text.replace(/\b([Aa]) (8\d*|11|18)(?=[- ])/g, '$1n $2');
 
 // How well known each player and coach is, from 0 (a household name) to 3 (a deep cut).
 // Filled in main() from career value, Pro Bowls, starts and seasons coached. A clue about a
@@ -1286,6 +1285,8 @@ async function main() {
     if (g.game_type === 'DIV') return `Divisional round after the ${s} season`;
     return `Wild Card round after the ${s} season`;
   };
+  /** The round as it sits in a sentence: "in Super Bowl XLII", but "in the Divisional round after the 2007 season". */
+  const theRound = (g: Row) => (g.game_type === 'SB' ? roundName(g) : `the ${roundName(g)}`);
   const sideResult = (g: Row, team: string) => {
     // By franchise, so a moved team's old home games (STL, SD, OAK) aren't read as road games.
     const side = franchise(g.home_team) === franchise(team) ? 'home' : 'away';
@@ -1352,10 +1353,13 @@ async function main() {
       const g = gameById.get(r.game_id)!;
       const { res } = sideResult(g, r.team);
       const who = `${nickname(teamOf(r))} ${posWord(r.position)}`;
+      // "January football" only for a game played in January: Super Bowls are played in February now,
+      // and the Wild Card round of the 2000 season was played in December.
+      const opener = g.game_type === 'SB' ? 'On the biggest stage of all, this' : g.gameday.slice(5, 7) === '01' ? 'January football brings out the best: this' : 'This';
       const clue = pick(`hero${r.game_id}${r.player_id}`, [
-        `In the ${roundName(g)}, this ${who} ${line} ${res}.`,
-        `This ${who} ${line} ${res} in the ${roundName(g)}.`,
-        `January football brings out the best: this ${who} ${line} ${res} in the ${roundName(g)}.`,
+        `In ${theRound(g)}, this ${who} ${line} ${res}.`,
+        `This ${who} ${line} ${res} in ${theRound(g)}.`,
+        `${opener} ${who} ${line} ${res} in ${theRound(g)}.`,
       ]);
       const peers = postByGroup(r.position).filter((n) => n !== r.player_display_name);
       const before = heroCat.entries.length;
@@ -1445,7 +1449,7 @@ async function main() {
       }
     }
     const sideOfCode = (g: Row, code: string) => (franchise(g.home_team) === franchise(code) ? 'home' : 'away') as 'home' | 'away';
-    const whenOfGame = (g: Row) => (g.game_type === 'REG' ? `Week ${num(g.week)} of ${s}` : `the ${roundName(g)}`);
+    const whenOfGame = (g: Row) => (g.game_type === 'REG' ? `Week ${num(g.week)} of ${s}` : theRound(g));
     const longestTd = Math.max(0, ...(hist?.plays ?? []).filter((b) => b.kind === 'longTd').map((b) => b.yards));
     for (const b of hist?.plays ?? []) {
       const g = gameById.get(b.gameId);
@@ -1573,7 +1577,8 @@ async function main() {
     const player = top.pfr_player_name, team = teamName(top.team, y);
     const from = top.college ? ` out of ${top.college}` : '';
     const feats = careerFeats(top);
-    const later = feats.length ? `, then ${joinAnd(feats)}` : '';
+    // A sentence of its own: "The Colts made this quarterback the first pick, then reached the Hall of Fame" says the Colts did.
+    const later = feats.length ? `. He ${joinAnd(feats)}` : '';
     const samePos = firsts.filter((d) => d.position === top.position && d !== top).map((d) => d.pfr_player_name);
     add(no1Cat, `no1_${y}`, pick(`no1${y}`, [
       `The ${nickname(team)} made this ${posWord(top.position)}${from} the first pick of the ${y} draft${later}.`,
@@ -2058,7 +2063,7 @@ async function main() {
     const winner = name(g, w), loser = name(g, l);
     const hi = num(g[`${w}_score`]), lo = num(g[`${l}_score`]);
     const qb = g[`${w}_qb_name`];
-    const when = g.game_type === 'REG' ? `Week ${num(g.week)} of ${s}` : `the ${roundName(g)}`;
+    const when = g.game_type === 'REG' ? `Week ${num(g.week)} of ${s}` : theRound(g);
     const chilly = [...new Set(games.filter((x) => num(x.season) === s).map((x) => x.home_team))].filter((c) => COLD_TOWNS.has(c)).map((c) => teamName(c, s)).filter((n) => n !== loser);
     const big = g.game_type !== 'REG';
     add(coldCat, `cold_${g.game_id}`, pick(`cold${g.game_id}`, [

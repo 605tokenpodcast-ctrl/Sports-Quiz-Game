@@ -153,6 +153,7 @@ export function bigPlays(plays: Play[]): BigPlay[] {
 /** "45 seconds", "1:10", or "2:00", for "with ... left". */
 export function clockText(seconds: number): string {
   const s = Math.max(0, Math.round(seconds));
-  if (s < 60) return `${s} seconds`;
+  // "With no time left" (a score on an untimed down) and "1 second", not "0 seconds" and "1 seconds".
+  if (s < 60) return s === 0 ? 'no time' : s === 1 ? '1 second' : `${s} seconds`;
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }

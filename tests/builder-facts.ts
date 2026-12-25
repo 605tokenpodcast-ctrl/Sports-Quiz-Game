@@ -5,6 +5,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { download, DownloadError } from '../scripts/download';
+import { fixArticles, takesAn } from '../scripts/wording';
 
 // ---- Downloads ---------------------------------------------------------------
 {
@@ -73,6 +74,39 @@ import { download, DownloadError } from '../scripts/download';
   // Whatever happened above, only whole files are in the cache.
   assert.deepEqual(readdirSync(cache).sort(), ['draft.csv', 'games.csv', 'trades.csv']);
   globalThis.fetch = realFetch;
+}
+
+// ---- "a" or "an" ---------------------------------------------------------------
+{
+  const cases: [string, string][] = [
+    // Numbers said with a vowel first: eight, eighty-five, eleven, eighteen.
+    ['broke loose for a 85-yard touchdown', 'broke loose for an 85-yard touchdown'],
+    ['a 8-8 finish, a 11-5 season and a 18-point deficit', 'an 8-8 finish, an 11-5 season and an 18-point deficit'],
+    ['won a 8-below-zero deep freeze', 'won an 8-below-zero deep freeze'],
+    ['a 8th-round pick with a 8.5-sack season', 'an 8th-round pick with an 8.5-sack season'],
+    ['A 85-yard punt return. A 11-play drive.', 'An 85-yard punt return. An 11-play drive.'],
+    // Numbers that are not: one, one hundred ten, one eighty, seven, ninety.
+    ['a 1-yard run, a 110-yard game, a 180-yard game, a 7-9 team, a 90-yard return, a 4.22-second dash', 'a 1-yard run, a 110-yard game, a 180-yard game, a 7-9 team, a 90-yard return, a 4.22-second dash'],
+    // Schools and teams filled into a template.
+    ['Cowboys receiver CeeDee Lamb, a Oklahoma product, plays', 'Cowboys receiver CeeDee Lamb, an Oklahoma product, plays'],
+    ['a Alabama product, a Iowa product, a Ohio State product, a Ole Miss product, a East Carolina product', 'an Alabama product, an Iowa product, an Ohio State product, an Ole Miss product, an East Carolina product'],
+    ['a LSU product, a SMU product, a N.C. State product', 'an LSU product, an SMU product, an N.C. State product'],
+    ['a Eagles mainstay for 9 seasons, a Oilers mainstay', 'an Eagles mainstay for 9 seasons, an Oilers mainstay'],
+    ['jumped a Eagles pass', 'jumped an Eagles pass'],
+    // A consonant sound behind a vowel letter, or a spelled-out U: these stay.
+    ['a USC product, a Utah product, a UCLA product, a UNLV product, a BYU product, a TCU product', 'a USC product, a Utah product, a UCLA product, a UNLV product, a BYU product, a TCU product'],
+    ['a one-handed catch, a once-in-a-lifetime play, a Ouachita Baptist product, a European tour', 'a one-handed catch, a once-in-a-lifetime play, a Ouachita Baptist product, a European tour'],
+    ['a 49ers pass, a Lions mainstay, a Notre Dame product', 'a 49ers pass, a Lions mainstay, a Notre Dame product'],
+    // What is already right is left alone, and a capital A inside a sentence is not the article.
+    ['an upset, an 85-yard run, an hour later, an All-Pro', 'an upset, an 85-yard run, an hour later, an All-Pro'],
+    ['Texas A&M, a Texas A&M product, and Plan A if it rains', 'Texas A&M, a Texas A&M product, and Plan A if it rains'],
+    ['He ran for 1,000 yards: A Eagles record.', 'He ran for 1,000 yards: An Eagles record.'],
+    ['a All-Pro and a NFL record', 'an All-Pro and an NFL record'],
+  ];
+  for (const [from, to] of cases) assert.equal(fixArticles(from), to);
+  for (const w of ['Eagles', 'Oilers', 'Ohio', '85-yard', '8', '11-5', '18th', 'LSU', 'N.C.', 'interception']) assert.equal(takesAn(w), true, w);
+  // The last three start with U: those are left as the template wrote them.
+  for (const w of ['one-yard', 'once', '110-yard', '118', '1,800', 'Ouachita', 'Lions', '49ers', 'NCState', 'SMUT', 'USC', 'Utah', 'undrafted']) assert.equal(takesAn(w), false, w);
 }
 
 console.log('builder facts: ok');
