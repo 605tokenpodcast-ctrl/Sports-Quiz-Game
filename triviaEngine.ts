@@ -649,7 +649,13 @@ const plainWords = (text: string): string[] => text.toLowerCase().replace(/[^a-z
  * nicknames it names that are another clue's answer ("Ice Bowl").
  */
 function tagSubjects(categories: TriviaCategory[], others: QuestionClue[] = []): void {
-  const all = [...categories.flatMap((cat) => cat.clues), ...others];
+  const isHosts = (q: QuestionClue) => customColumnId !== null && q.categoryId === customColumnId;
+  const bank = categories.flatMap((cat) => cat.clues);
+  const all = [...bank.filter((q) => !isHosts(q)), ...others, ...bank.filter(isHosts)];
+  // People and stadiums only the host's own column asks for (tag -> answer). A bank clue that names
+  // one keeps clear of that column (a mention), but its subjects stay what they are on every
+  // other device, or an episode code and the Daily Drive would deal this device other clues.
+  const hostsOnly = new Map<string, string>();
   // A school is not a person, though it can look like a name ("Notre Dame"), and schools are
   // answers outside the college columns too (Common Thread).
   const schools = new Set(categories.filter((c) => c.id.startsWith('nfl_colleges_')).flatMap((c) => c.clues.map((q) => normalizeAnswer(q.correctAnswer))));
@@ -669,9 +675,13 @@ function tagSubjects(categories: TriviaCategory[], others: QuestionClue[] = []):
       const key = personKey(answer);
       if (personKeys.has(key)) continue;
       personKeys.add(key);
+      if (isHosts(q)) hostsOnly.set(key, normalizeAnswer(answer));
       bySuffixless.set(suffixless(answer), [...(bySuffixless.get(suffixless(answer)) ?? []), key]);
-    } else if (answerKind(answer) === 'other' && VENUE_ANSWER.test(answer)) venues.set(answer.toLowerCase(), normalizeAnswer(answer));
-    else if (answerKind(answer) === 'other' && !schools.has(normalizeAnswer(answer)) && !/^Round \d+$/.test(answer)) {
+    } else if (answerKind(answer) === 'other' && VENUE_ANSWER.test(answer)) {
+      const norm = normalizeAnswer(answer);
+      if (isHosts(q) && ![...venues.values()].includes(norm)) hostsOnly.set(norm, norm);
+      venues.set(answer.toLowerCase(), norm);
+    } else if (answerKind(answer) === 'other' && !schools.has(normalizeAnswer(answer)) && !/^Round \d+$/.test(answer)) {
       const words = plainWords(answer.replace(/^(the|a|an)\s+/i, ''));
       const norm = normalizeAnswer(answer);
       if (norm.length < 3 || !words.length) continue;
@@ -700,10 +710,11 @@ function tagSubjects(categories: TriviaCategory[], others: QuestionClue[] = []):
     // The Super Bowl it's about, so two clues about Super Bowl LII don't share a game.
     for (const m of q.clue.matchAll(/\bSuper Bowl ([IVXLC]+)\b/g)) found.add(`superbowl${m[1].toLowerCase()}`);
     if (/^Super Bowl [IVXLC]+$/.test(q.correctAnswer)) found.add(`superbowl${q.correctAnswer.slice(11).toLowerCase()}`);
+    const mentions = new Set<string>();
+    if (!isHosts(q)) for (const [tag, answer] of hostsOnly) if (found.delete(tag)) mentions.add(answer);
     q.subjects = [...found];
     q.people = q.subjects.filter((s) => personKeys.has(s));
     // Plays, games and nicknames that are another clue's answer: "won the Freezer Bowl" names the answer "Freezer Bowl".
-    const mentions = new Set<string>();
     const own = normalizeAnswer(q.correctAnswer);
     const clueWords = plainWords(q.clue);
     clueWords.forEach((word, at) => {
@@ -977,12 +988,16 @@ export const BOARD_LAYOUTS: Record<
 const LEVEL_SLACK = 1;
 /** What a soft rule costs a ladder: more than a clue one level off its tile, less than two. */
 const WAIT_COST = 3;
-/** Columns in season that are dealt first on a board. */
-const SEASONAL_PER_BOARD = 1;
-/** How a column's chances grow with the good ladders it has left: 1 is in step with them, 0 the same for every column. */
-const LADDER_WEIGHT_POWER = Number((globalThis as any).process?.env?.VAR_POWER ?? 1);
+/** Columns in season that are dealt first on a board, at most. */
+const SEASONAL_PER_BOARD = 2;
+/**
+ * A column's chances grow with the good ladders it has left, between these two. Past the top one
+ * a big column would be back every third game; under the bottom one a small one hardly ever.
+ */
+const FEWEST_LADDERS = 12;
+const MOST_LADDERS = 20;
 /** A column that was on the third-last game is drawn this much less often. */
-const THIRD_GAME_WEIGHT = Number((globalThis as any).process?.env?.VAR_THIRD ?? 0.5);
+const THIRD_GAME_WEIGHT = 0.5;
 
 /** The level each tile of a column should hold: its row's level, or the nearest level the column has at all. */
 function fairLevels(cat: TriviaCategory, rows: number[]): number[] {
@@ -1037,10 +1052,11 @@ function freshLadders(cat: TriviaCategory, rows: number[], flagged: Set<string>)
 
 /**
  * The ladder a column is asked for. `clean`: only clues the group hasn't seen lately, each within
- * a level of its row, none with an answer that rests. `good`: the same, with as few resting
- * answers as the column allows. `any`: whatever the column can still give.
+ * a level of its row, none with an answer that rests. `good`: the same, but a team (or anything
+ * else that isn't a person) from the game before may come back. `loose`: people who rest may too,
+ * as few as the column allows. `any`: whatever the column can still give.
  */
-type LadderKind = 'clean' | 'good' | 'any';
+type LadderKind = 'clean' | 'good' | 'loose' | 'any';
 
 /**
  * Picks a column's ladder, one clue per row, in rising order of level, or null when the column
@@ -1067,7 +1083,7 @@ function buildLadder(cat: TriviaCategory, rows: number[], usedQuestionIds: Set<s
 
   // The clues the ladder may use, by level, the ones that need not wait first.
   const byLevel = new Map<number, QuestionClue[]>();
-  for (const q of eligible) if (!isRecentlySeen(q.id) && !(kind === 'clean' && resting.has(q))) byLevel.set(q.difficulty, [...(byLevel.get(q.difficulty) ?? []), q]);
+  for (const q of eligible) if (!isRecentlySeen(q.id) && !(kind === 'clean' && resting.has(q)) && !(kind === 'good' && isAnswerResting(q))) byLevel.set(q.difficulty, [...(byLevel.get(q.difficulty) ?? []), q]);
   for (const [level, list] of byLevel) byLevel.set(level, [...list].sort((a, b) => waits.get(a)! - waits.get(b)!));
   // Every way to give each row its own level or one next to it: keep the cheapest.
   // (Waiting costs more than a level off.)
@@ -1156,7 +1172,17 @@ export function dealColumnAhead(
   const cat = getActiveCategories().find((c) => c.id === categoryId);
   if (!cat || usedCategoryIds.has(cat.id)) return null;
   const deal = (kind: LadderKind) => dealLadder(cat, round, gameLength, usedCategoryIds, usedQuestionIds, usedAnswers, kind, whatToAvoid());
-  return deal('good') ?? (useHistory() ? null : deal('any'));
+  return deal('good') ?? deal('loose') ?? (useHistory() ? null : deal('any'));
+}
+
+/**
+ * Deals the host's own column for Round 1 before anything else, so a short Google Sheet never
+ * loses its place to a clue with the same answer elsewhere. Null when there is none, and with an
+ * episode code (other devices don't have it).
+ */
+export function dealHostColumn(usedCategoryIds: Set<string>, usedQuestionIds: Set<string>, usedAnswers: Set<string>, gameLength: GameLength = 'FULL'): TriviaCategory | null {
+  const own = useHistory() ? getActiveCategories().find((c) => c.id === customColumnId) : undefined;
+  return own ? dealLadder(own, 'ROUND_1', gameLength, usedCategoryIds, usedQuestionIds, usedAnswers, 'any', whatToAvoid()) : null;
 }
 
 export function generateBoardForRound(
@@ -1215,14 +1241,15 @@ export function generateBoardForRound(
   // The current column comes next, while it has a good ladder the group hasn't seen lately.
   // When it hasn't, it is left off rather than repeated, until the weekly refresh brings new clues.
   const featured = allCategories.find((c) => c.id === featuredCategoryId);
-  if (featured && !place(featured, 'good') && !history) place(featured, 'any');
+  if (featured && !place(featured, 'good') && !place(featured, 'loose') && !history) place(featured, 'any');
 
   const keptForLast = new Set([customColumnId, featuredCategoryId, ...(options.lastResort ?? [])]);
   const open = allCategories.filter((c) => !keptForLast.has(c.id) && !usedCategoryIds.has(c.id) && !usedTypes.has(categoryType(c.id)));
   let line: TriviaCategory[];
   // Columns with no good ladder of fresh clues left, and columns from the last two games.
   const dry = new Set<string>();
-  const late = new Set<string>();
+  // How recent a column is: 0 not on the last two games, 1 on the one before last, 2 on the last, 3 on both.
+  const lateness = new Map<string, number>();
   if (!history) {
     // An episode code has to deal the same board on every device, on any day: no history, no calendar.
     line = fisherYatesShuffle(open);
@@ -1234,16 +1261,17 @@ export function generateBoardForRound(
     // columns nobody has seen come up more often than small ones nearly used up.
     const draw = new Map<string, number>();
     for (const c of open) {
+      lateness.set(c.id, (games[0]?.has(c.id) ? 2 : 0) + (games[1]?.has(c.id) ? 1 : 0));
       const {unseen, fresh} = freshLadders(c, rows, avoid.flagged);
       if (!fresh) dry.add(c.id);
       if (!unseen) seenThrough.add(c.id);
-      const weight = Math.pow(unseen || fresh || 1, LADDER_WEIGHT_POWER) * (games[2]?.has(c.id) ? THIRD_GAME_WEIGHT : 1);
+      const weight = Math.min(MOST_LADDERS, Math.max(FEWEST_LADDERS, unseen || fresh)) * (games[2]?.has(c.id) ? THIRD_GAME_WEIGHT : 1);
       draw.set(c.id, -Math.log(1 - gameRandom()) / weight);
     }
     // The back of the line, from the front: columns the group has seen through, columns from the
-    // game before last, columns from the last game, and behind them all the ones that have run dry.
-    const back = (c: TriviaCategory) => (dry.has(c.id) ? 8 : 0) + (games[0]?.has(c.id) ? 4 : games[1]?.has(c.id) ? 2 : 0) + (seenThrough.has(c.id) ? 1 : 0);
-    for (const c of open) if (games[0]?.has(c.id) || games[1]?.has(c.id)) late.add(c.id);
+    // game before last, columns from the last game, columns from both (a third game in a row),
+    // and behind them all the ones that have run dry.
+    const back = (c: TriviaCategory) => (dry.has(c.id) ? 8 : 0) + 2 * lateness.get(c.id)! + (seenThrough.has(c.id) ? 1 : 0);
     line = [...open].sort((a, b) => back(a) - back(b) || draw.get(a.id)! - draw.get(b.id)!);
     // A column in season is dealt first, if it was not on the last two games. Shortest window
     // first: Super Bowl week's Super Bowl column beats the playoffs-long ones.
@@ -1255,13 +1283,19 @@ export function generateBoardForRound(
     line = [...seasonal, ...line.filter((c) => !seasonal.includes(c))];
   }
 
-  // Good ladders first, from columns that were not on the last two games, and among those the
-  // ones that leave resting answers alone. Then from the last two games' columns. Then, so the
-  // board always fills, whatever the columns can still give, and last the columns kept back
+  // Good ladders first, from the columns the group met longest ago, and among those the ones that
+  // leave resting answers alone. A column from the last game comes after a player who was an
+  // answer lately, and one that was on both of the last two games after everything else that is
+  // fresh. Then, so the board always fills, whatever the columns can still give, and last the columns kept back
   // (a current column the group has seen through).
   const fresh = line.filter((c) => !dry.has(c.id));
-  fill(fresh.filter((c) => !late.has(c.id)), ['clean', 'good']);
-  fill(fresh, ['clean', 'good']);
+  const freshAt = (late: number) => fresh.filter((c) => (lateness.get(c.id) ?? 0) === late);
+  fill(freshAt(0), ['clean', 'good']);
+  fill(freshAt(1), ['clean', 'good']);
+  fill(freshAt(0), ['loose']);
+  fill(freshAt(2), ['clean', 'good']);
+  fill([...freshAt(1), ...freshAt(2)], ['loose']);
+  fill(freshAt(3), ['clean', 'good', 'loose']);
   fill(line, ['any']);
   fill(allCategories.filter((c) => c.id !== customColumnId && keptForLast.has(c.id)), ['any']);
 

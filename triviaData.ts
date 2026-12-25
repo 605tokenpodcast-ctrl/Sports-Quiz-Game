@@ -11,6 +11,7 @@ import {
   GameLength,
   generateBoardForRound,
   dealColumnAhead,
+  dealHostColumn,
   generateSmartDistractors,
   getActiveCategories,
   getChampionshipFinalClues,
@@ -203,38 +204,11 @@ export const FINAL_SHOWDOWN_QUESTIONS: QuestionClue[] = RAW_FINAL_SHOWDOWN_QUEST
 tagWithBank(FINAL_SHOWDOWN_QUESTIONS);
 
 /**
- * Every board gets one current column, so each episode has fresh talking points after the
- * Tuesday question refresh: this week's games in Round 1, the season so far in Round 2.
+ * Each board gets one current column, so an episode has fresh talking points after the Tuesday
+ * question refresh: this week's games in Round 1, the season so far in Round 2. It sits out while
+ * the group has seen too much of it lately (see generateBoardForRound).
  */
 export const CURRENT_CATEGORY_IDS = {ROUND_1: 'nfl_this_week', ROUND_2: 'nfl_this_season'} as const;
-
-/**
- * Dynamic getter for category boards with strict session-wide deduplication:
- * 1. usedCategoryIds
- * 2. usedQuestionIds
- * 3. usedAnswers (normalized)
- */
-export function getCategoriesForRound(
-  round: 'ROUND_1' | 'ROUND_2',
-  difficulty: 'EASY' | 'MEDIUM' | 'HARD' | 'EXPERT' = 'MEDIUM',
-  categoryCount = 6,
-  usedCategoryIds: Set<string>,
-  usedQuestionIds: Set<string>,
-  usedAnswers: Set<string>,
-  gameLength: GameLength = 'FULL'
-): TriviaCategory[] {
-  // The board doesn't depend on the AI difficulty: tile values set each clue's difficulty.
-  void difficulty;
-  return generateBoardForRound(
-    round,
-    categoryCount,
-    usedCategoryIds,
-    usedQuestionIds,
-    usedAnswers,
-    gameLength,
-    CURRENT_CATEGORY_IDS[round]
-  );
-}
 
 /**
  * The Daily Drive's five clues for a day: one each at levels 1 to 5, from five different
@@ -366,6 +340,9 @@ export function createFullGameSession(
   // The board doesn't depend on the AI difficulty: tile values set each clue's difficulty.
   void difficulty;
 
+  // The host's own column always makes Round 1, so it is dealt before anything can use up its answers.
+  const hostColumn = dealHostColumn(usedCategoryIds, usedQuestionIds, usedAnswers, gameLength);
+
   // Round 2's current column (the season so far) is small and about the same stars as the rest
   // of the game, so its ladder is dealt first. Round 1 then keeps clear of those answers and
   // people, and of no others.
@@ -373,6 +350,7 @@ export function createFullGameSession(
 
   // Round 1
   const round1Board = generateBoardForRound('ROUND_1', categoryCount, usedCategoryIds, usedQuestionIds, usedAnswers, gameLength, CURRENT_CATEGORY_IDS.ROUND_1, {
+    dealtFirst: hostColumn ? [hostColumn] : [],
     lastResort: [CURRENT_CATEGORY_IDS.ROUND_2],
   });
 
