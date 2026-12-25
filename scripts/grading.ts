@@ -531,6 +531,18 @@ export class Grader {
     return 2.3 + 1.1 * p.fame + aged + spot;
   }
 
+  /**
+   * A college clue that says what the school's teams are called: a Buckeye can only be from Ohio State,
+   * a Tiger from half a dozen places. The template's level says which kind of name it is (1 or 2).
+   */
+  private mascot(c: Ctx): number {
+    const p = this.named(c);
+    c.shape = 'other';
+    c.subject = p.fame;
+    c.notes.push(`base ${c.in.base === 1 ? 1.1 : 1.6}`, `fame ${p.fame} +${round2(0.5 * p.fame)}`);
+    return (c.in.base === 1 ? 1.1 : 1.6) + 0.5 * p.fame;
+  }
+
   /** Three names with one thing in common: knowing one star well is most of the way there. */
   private trio(c: Ctx, base: number, step: number): number {
     const people = this.namesIn(c.in.clue).map((n) => n.person).sort((a, b) => a.fame - b.fame);
@@ -586,7 +598,8 @@ export class Grader {
     { re: /^lead_\d+_/, name: 'stat leader', final: true, grade: (c) => this.who(c, { base: this.byPosition(c, 1.1, 1.3) + (/_yards$/.test(c.in.key) ? 0 : 0.2), year: this.yearOf(c), team: this.teamIn(c.in.clue) }) },
 
     // Air It Out, the ones who didn't win the title: second place, the most interceptions, the most sacks taken.
-    { re: /^second_\d+_/, name: 'second in the league', grade: (c) => this.who(c, { base: 1.6, year: this.yearOf(c), team: this.teamIn(c.in.clue), group: 'QB' }) },
+    { re: /^second_\d+_/, name: 'second in the league', grade: (c) => this.who(c, { base: this.byPosition(c, 1.6, 1.8), year: this.yearOf(c), team: this.teamIn(c.in.clue) }) },
+    { re: /^catch(TE|RB)_/, name: "a position's best receiver", grade: (c) => this.who(c, { base: /^catchTE/.test(c.in.key) ? 1.3 : 1.7, year: this.yearOf(c), team: this.teamIn(c.in.clue) }) },
     { re: /^(intlead|sacked)_\d+$/, name: 'most interceptions thrown or sacks taken', grade: (c) => this.who(c, { base: 1.8, year: this.yearOf(c), team: this.teamIn(c.in.clue), group: 'QB' }) },
 
     // This Week in the NFL: last week is fresh, two weeks back a little less so.
@@ -629,9 +642,12 @@ export class Grader {
     { re: /^steal_/, name: 'draft steal', grade: (c) => this.who(c, { base: this.byPosition(c, 1.45, 1.8), star: 0.3 }) },
     { re: /^draftround_/, name: 'draft round', grade: (c) => this.other(c, 3.2 + 0.45 * this.named(c).fame + this.age(this.yearOf(c)) * 0.5, `a round, fame ${this.named(c).fame}`) },
     { re: /^draftteam_/, name: 'drafted by', grade: (c) => this.playerTeam(c, { base: 4.4, help: 1.1, year: this.yearIn(c), ageWeight: 0.7 }) },
+    { re: /^draftwho_/, name: 'whom they drafted', grade: (c) => this.who(c, { base: this.byPosition(c, 1.6, 1.9), star: 0.5 }) },
+    { re: /^mascot_/, name: 'college, by its mascot', grade: (c) => this.mascot(c) },
     { re: /^college_/, name: 'college', grade: (c) => this.college(c) },
     // The fastest ever (4.24 and under) made headlines; most years' fastest man did not.
     { re: /^forty_/, name: 'fastest 40', grade: (c) => this.who(c, { base: 2 - (Number(c.in.clue.match(/\b4\.\d\d\b/)?.[0] ?? 9) <= 4.24 ? 0.5 : 0), year: this.yearOf(c), ageWeight: 0.7 }) },
+    { re: /^fast_/, name: 'a star and his 40 time', grade: (c) => this.who(c, { base: this.byPosition(c, 1.35, 1.6), star: 0.3 }) },
     { re: /^trade_/, name: 'traded to', grade: (c) => this.playerTeam(c, { base: 4.3, help: 0.9, year: this.yearIn(c), ageWeight: 0.8 }) },
 
     // Seasons and careers.
@@ -649,6 +665,7 @@ export class Grader {
     { re: /^fantasy_\d+_\w+_1$/, name: 'top fantasy season', grade: (c) => this.who(c, { base: 1.2, year: this.yearOf(c), team: this.teamIn(c.in.clue) }) },
     { re: /^fantasy_\d+_\w+_2$/, name: 'second-best fantasy season', grade: (c) => this.who(c, { base: 1.5, year: this.yearOf(c), team: this.teamIn(c.in.clue) }) },
     { re: /^suitcase_/, name: 'journeyman', grade: (c) => this.who(c, { base: 2.4 }) },
+    { re: /^wrongshirt_/, name: 'a great in the wrong uniform', grade: (c) => this.who(c, { base: this.byPosition(c, 1.25, 1.5, 1.7) }) },
     { re: /^laststop_/, name: 'last uniform', grade: (c) => this.playerTeam(c, { base: 4.5, help: 1, year: this.yearIn(c), ageWeight: 0.6 }) },
     // Show Me the Money: the template's level is the size of the deal (2 for $100 million and up, to 4).
     { re: /^deal_/, name: 'big contract', grade: (c) => this.who(c, { base: this.byPosition(c, 1.3, 1.7) + (c.in.base - 3) * 0.3, year: this.yearOf(c), team: this.teamIn(c.in.clue) }) },
