@@ -162,6 +162,29 @@ for (const e of carousel) {
   if (span && era && (Number(span[2]) < era[0] || Number(span[3]) > era[1])) fail(`Coaching Carousel: the team was not called that for the whole stint: ${e.clue}`);
 }
 
+// Suitcase Club. A star's final season is the last one he played in, with the team he played for: a
+// roster alone lists men who signed and never played (Ronnie Lott's 1995 Chiefs, Kyle Long's 2021
+// Chiefs, Anthony Munoz's 1993 Buccaneers) and one-day retirement contracts (Ryan Kerrigan, 2022).
+const lastStops = (byId.get('nfl_suitcase_club')?.entries ?? []).filter((e) => /played his final season|finished his career/.test(e.clue));
+for (const [who, team, what] of [
+  ['Ryan Kerrigan', 'Philadelphia Eagles', /\b2021\b/], ['Ronnie Lott', 'New York Jets', /\b1994\b/], ['Chris Spielman', 'Buffalo Bills', /\b1997\b/],
+  ['Ryan Kalil', 'New York Jets', /\b2019\b/], ['Kevin Williams', 'New Orleans Saints', /\b2015\b/],
+  // Every season with the team counts, not only those since 1999 or outside 2002-2015.
+  ['Isaac Bruce', 'San Francisco 49ers', /\b14 seasons\b/],
+] as [string, string, RegExp][]) {
+  const e = lastStops.find((x) => x.clue.includes(who));
+  if (lastStops.length && (!e || e.answer !== team || !what.test(e.clue))) fail(`Suitcase Club: ${who} should finish with the ${team} (${what}), got: ${e ? `${e.clue} -> ${e.answer}` : 'no clue'}`);
+}
+for (const e of lastStops) if (/Anthony Munoz|Kyle Long/.test(e.clue)) fail(`Suitcase Club: he never played for another team: ${e.clue}`);
+for (const c of cats) {
+  for (const e of c.entries) {
+    // "Made his name with" must be somewhere else, not the team that drafted him under an older name,
+    // and it counts his whole career (Tyrann Mathieu's five Cardinals seasons were once skipped).
+    if (/of the Oilers in \d{4},? but made his name with the Titans|of the Redskins in \d{4},? but made his name with the (?:Football Team|Commanders)/.test(e.clue)) fail(`${c.title}: made his name with the team that drafted him: ${e.clue}`);
+    if (/Tyrann Mathieu/.test(e.answer) && /made his name with the Saints/.test(e.clue)) fail(`${c.title}: Tyrann Mathieu made his name before New Orleans: ${e.clue}`);
+  }
+}
+
 // Finals come from the big-game categories, never draft rounds, colleges or jersey numbers.
 for (let i = 0; i < 300; i++) {
   const f = getFreshFinalShowdownClue(new Set(), new Set());

@@ -151,6 +151,8 @@ const FIXED_TEAMS: Record<string, string> = {
   LAC: 'Los Angeles Chargers', SD: 'San Diego Chargers', SDG: 'San Diego Chargers',
   LA: 'Los Angeles Rams', LAR: 'Los Angeles Rams', RAM: 'Los Angeles Rams',
   LV: 'Las Vegas Raiders', LVR: 'Las Vegas Raiders', RAI: 'Los Angeles Raiders', PHO: 'Phoenix Cardinals',
+  // The season rosters of 2002 to 2015 use these five codes.
+  ARZ: 'Arizona Cardinals', BLT: 'Baltimore Ravens', CLV: 'Cleveland Browns', HST: 'Houston Texans', SL: 'St. Louis Rams',
 };
 
 /** Team name for an nflverse or Pro Football Reference code in a given season. */
@@ -182,6 +184,9 @@ const franchise = (code: string) => FRANCHISE[code] ?? code;
 
 const nickname = (full: string) =>
   full === 'Washington Football Team' ? 'Football Team' : full.split(' ').slice(-1)[0];
+/** One key per franchise for a team name: its nickname, except for the two franchises that changed theirs. */
+const franchiseOfName = (full: string) =>
+  ({ Oilers: 'Titans', Redskins: 'Washington', 'Football Team': 'Washington', Commanders: 'Washington' } as Record<string, string>)[nickname(full)] ?? nickname(full);
 
 /**
  * Head coaches the game rows get wrong. Nine coaches fired during a season are left on the sideline to
@@ -1658,29 +1663,44 @@ async function main() {
   const teamsByYear = (y: number) => [...new Set(picksBy(y).map((d) => teamName(d.team, y)))];
 
   // The team each player spent the most seasons with, from season rosters since 1980, for
-  // "made his name with the Saints" hints. A season on two teams counts for both.
-  const seasonsWith = new Map<string, Map<string, number>>();
+  // "made his name with the Saints" hints. A season on two teams counts for both, and a franchise
+  // counts once whatever it was called (Oilers and Titans, the three names of Washington).
+  // The last season each drafted player appeared in a game (Pro Football Reference's "To").
+  const lastPlayed = new Map<string, number>();
+  for (const d of draft) if (d.gsis_id && num(d.to)) lastPlayed.set(d.gsis_id, num(d.to));
+  const seasonsWith = new Map<string, Map<string, { n: number; worn: Map<string, number> }>>();
   const rosterSeen = new Set<string>();
   pastRosters.forEach((rows, i) => {
     const s = ROSTER_FROM + i;
     for (const r of rows) {
       if (!r.gsis_id || !r.team) continue;
-      let team = '';
-      try { team = nickname(teamName(r.team, s)); } catch { continue; }
-      const key = `${r.gsis_id}|${s}|${team}`;
+      // A roster row after his last game is a signing that never played (Ronnie Lott's 1995 Chiefs)
+      // or a one-day contract to retire with his old team (Ryan Kerrigan's 2022 Commanders).
+      if (s > (lastPlayed.get(r.gsis_id) ?? s)) continue;
+      // An unknown team code stops the build. Five of them used to be skipped here without a word,
+      // which lost every Cardinals, Ravens, Browns, Texans and Rams season from 2002 to 2015.
+      const full = teamName(r.team, s), key = `${r.gsis_id}|${s}|${franchiseOfName(full)}`;
       if (rosterSeen.has(key)) continue;
       rosterSeen.add(key);
-      const m = seasonsWith.get(r.gsis_id) ?? new Map<string, number>();
-      m.set(team, (m.get(team) ?? 0) + 1);
+      const m = seasonsWith.get(r.gsis_id) ?? new Map<string, { n: number; worn: Map<string, number> }>();
+      const at = m.get(franchiseOfName(full)) ?? { n: 0, worn: new Map<string, number>() };
+      at.n++;
+      at.worn.set(nickname(full), (at.worn.get(nickname(full)) ?? 0) + 1);
+      m.set(franchiseOfName(full), at);
       seasonsWith.set(r.gsis_id, m);
     }
   });
+  /** The nickname he wore most with a franchise ("Titans" for 4 Oilers seasons and 7 Titans seasons). */
+  const wornMost = (at: { worn: Map<string, number> }) => [...at.worn.entries()].sort((a, b) => b[1] - a[1])[0][0];
   const mainTeam = (d: Row) => {
     const m = d.gsis_id ? seasonsWith.get(d.gsis_id) : undefined;
-    const ranked = m ? [...m.entries()].sort((a, b) => b[1] - a[1]) : [];
+    const ranked = m ? [...m.entries()].sort((a, b) => b[1].n - a[1].n) : [];
     const best = ranked[0];
     // Only name a team he clearly made his name with: 4+ seasons and more than any other team.
-    return best && best[1] >= 4 && (!ranked[1] || best[1] > ranked[1][1]) ? best[0] : '';
+    if (!best || best[1].n < 4 || (ranked[1] && best[1].n <= ranked[1][1].n)) return '';
+    // The franchise that drafted him under an older name is not somewhere else (Steve McNair, Oilers then Titans).
+    const drafted = teamName(d.team, num(d.season));
+    return franchiseOfName(drafted) === best[0] ? nickname(drafted) : wornMost(best[1]);
   };
 
   const whoCat = category('who_am_i', 'Who Am I?', 'Guess the star from the clues: college, draft slot and what he did in the NFL.');
@@ -2062,34 +2082,44 @@ async function main() {
     ]), t.name, pickDistractors(t.name, shuffle(peers, `suit${t.name}`).slice(0, 7), [], `suit${t.name}`), 3, nameAliases(t.name));
   }
   // (b) Strange uniforms: a longtime star's final season, spent somewhere else.
-  const lastSeasonOf = new Map<string, { s: number; teams: Set<string> }>();
-  pastRosters.forEach((rows, i) => {
-    const s = ROSTER_FROM + i;
-    for (const r of rows) {
-      if (!r.gsis_id || !r.team) continue;
-      const cur = lastSeasonOf.get(r.gsis_id);
-      if (!cur || cur.s < s) lastSeasonOf.set(r.gsis_id, { s, teams: new Set([r.team]) });
-      else if (cur.s === s) cur.teams.add(r.team);
-    }
-  });
+  // The year is the last season he played a game, and the team the one he played it for. A roster alone
+  // proves neither: Ronnie Lott (Chiefs, 1995) and Kyle Long (Chiefs, 2021) signed and never played.
+  const codesIn = new Map<number, string[]>();
+  for (const g of regGames) codesIn.set(num(g.season), [...new Set([...(codesIn.get(num(g.season)) ?? []), g.home_team, g.away_team])]);
   const stillActive = new Set(rosters.map((r) => r.gsis_id));
   for (const d of notable) {
-    const last = d.gsis_id ? lastSeasonOf.get(d.gsis_id) : undefined;
     const m = d.gsis_id ? seasonsWith.get(d.gsis_id) : undefined;
-    if (!last || !m || last.teams.size !== 1 || last.s >= lastComplete || stillActive.has(d.gsis_id)) continue;
-    const ranked = [...m.entries()].sort((a, b) => b[1] - a[1]);
-    const [home, seasons] = ranked[0];
-    let finalTeam = '';
-    try { finalTeam = teamName([...last.teams][0], last.s); } catch { continue; }
-    if (seasons < 7 || nickname(finalTeam) === home || (ranked[1] && ranked[1][1] >= seasons - 2)) continue;
-    const spent = m.get(nickname(finalTeam)) ?? 0;
-    if (spent > 2) continue; // a short last stop is the surprise
+    const lastS = num(d.to);
+    if (!m || !lastS || lastS < ROSTER_FROM || lastS >= lastComplete || stillActive.has(d.gsis_id)) continue;
+    // Season stats name the team he last played for (1999 on, and not for most linemen). Without them,
+    // that season's roster does, when it lists him with one team only.
+    const statCode = statsBySeason.get(lastS)?.find((r) => r.player_id === d.gsis_id)?.recent_team;
+    const listed = [...new Set(pastRosters[lastS - ROSTER_FROM].filter((r) => r.gsis_id === d.gsis_id && r.team).map((r) => r.team))];
+    // Stats call a moved team by today's code in every season; the game rows know what it was then.
+    const code = statCode ? codesIn.get(lastS)?.find((c) => franchise(c) === franchise(statCode)) ?? statCode : listed.length === 1 ? listed[0] : '';
+    if (!code) continue;
+    const finalTeam = teamName(code, lastS);
+    const ranked = [...m.entries()].sort((a, b) => b[1].n - a[1].n);
+    const [homeKey, home] = ranked[0];
+    const seasons = home.n;
+    if (seasons < 7 || franchiseOfName(finalTeam) === homeKey || (ranked[1] && ranked[1][1].n >= seasons - 2)) continue;
+    const spent = m.get(franchiseOfName(finalTeam))?.n ?? 0;
+    if (spent < 1 || spent > 2) continue; // a short last stop is the surprise, and the rosters must know of it
+    // "The Rams", or what stayed the same when the name changed during his stay ("Washington", "the Oilers and Titans").
+    const worn = [...home.worn.keys()];
+    const homeNames = worn.length === 1 ? worn[0] : homeKey === 'Washington' ? 'Washington' : joinAnd(worn);
+    const theHome = homeNames === 'Washington' ? homeNames : `the ${homeNames}`;
+    // The count is only said when the rosters cover his whole career, give or take a season out of the game.
+    const covered = new Set([...rosterSeen].filter((k) => k.startsWith(`${d.gsis_id}|`)).map((k) => k.split('|')[1])).size >= lastS - num(d.season);
     const player = d.pfr_player_name, pos = posWord(d.position);
     const label = d.hof === 'TRUE' ? `Hall of Fame ${pos}` : num(d.probowls) === 1 ? `Pro Bowl ${pos}` : `${times(num(d.probowls), 'Pro Bowl')} ${pos}`;
-    add(suitCat, `laststop_${d.pfr_player_id || player}`, pick(`laststop${player}`, [
-      `After ${seasons} seasons with the ${home}, ${label} ${player} played his final season, ${last.s}, in this team's uniform.`,
-      `It still looks strange: ${label} ${player}, a ${home} mainstay for ${seasons} seasons, finished his career in ${last.s} with this team.`,
-    ]), finalTeam, pickDistractors(finalTeam, [], teamsInSeason(Math.max(1999, last.s), games), `laststop${player}`), 3, teamAliases(finalTeam));
+    add(suitCat, `laststop_${d.pfr_player_id || player}`, pick(`laststop${player}`, covered ? [
+      `After ${seasons} seasons with ${theHome}, ${label} ${player} played his final season, ${lastS}, in this team's uniform.`,
+      `It still looks strange: ${label} ${player}, a ${homeNames} mainstay for ${seasons} seasons, finished his career in ${lastS} with this team.`,
+    ] : [
+      `After making his name with ${theHome}, ${label} ${player} played his final season, ${lastS}, in this team's uniform.`,
+      `It still looks strange: ${label} ${player}, a longtime ${homeNames} mainstay, finished his career in ${lastS} with this team.`,
+    ]), finalTeam, pickDistractors(finalTeam, [], teamsInSeason(Math.max(1999, lastS), games), `laststop${player}`), 3, teamAliases(finalTeam));
   }
 
   // ---- Common Thread -------------------------------------------------------
