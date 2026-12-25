@@ -68,6 +68,31 @@ for (const c of cats) {
   }
 }
 
+// ---- Every column a board uses has tiles to put on it --------------------------------
+// A board column is a ladder from level 1 to 5. A column may run short at one end of it (nobody's
+// first guess is a coach hired in 2003), but not at both, and not in the middle: levels 1 to 4 or 2 to 5.
+if (bank.ladders) {
+  const FEWEST = 5;
+  // Columns that follow the news: a quiet week may leave a level short.
+  const loose = new Set(['nfl_this_week', 'nfl_stadiums', 'nfl_head_coaches']);
+  // Known to have few easy or few hard clues, by the facts they are about.
+  const short = new Map<string, string>([]);
+  for (const c of cats) {
+    if (loose.has(c.id) || short.has(c.id)) continue;
+    const at = [1, 2, 3, 4, 5].map((l) => (c.entries as any[]).filter((e) => e.difficulty === l).length);
+    const full = (levels: number[]) => levels.every((l) => at[l - 1] >= FEWEST);
+    if (!full([1, 2, 3, 4]) && !full([2, 3, 4, 5])) fail(`${c.title} has clues for only part of the ladder (levels 1 to 5: ${at.join('/')})`);
+  }
+  // Turkey Day once offered the Las Vegas Raiders as an answer to 2018.
+  const firstSeason: [string, number][] = [['Las Vegas Raiders', 2020], ['Los Angeles Chargers', 2017], ['Los Angeles Rams', 2016], ['Washington Football Team', 2020], ['Washington Commanders', 2022]];
+  const lastSeason: [string, number][] = [['Oakland Raiders', 2019], ['San Diego Chargers', 2016], ['St. Louis Rams', 2015], ['Washington Redskins', 2019], ['Washington Football Team', 2021]];
+  for (const e of (byId.get('nfl_thanksgiving')?.entries ?? []) as any[]) {
+    const year = Number(e.clue.match(/Thanksgiving (\d{4})/)?.[1]);
+    if (!year) fail(`Turkey Day: no year: ${e.clue}`);
+    for (const t of [e.answer, ...e.distractors]) if (firstSeason.some(([n, y]) => n === t && year < y) || lastSeason.some(([n, y]) => n === t && year > y)) fail(`Turkey Day: the ${t} in ${year}: ${e.clue}`);
+  }
+}
+
 // ---- Grammar the templates have got wrong before ------------------------------------
 for (const c of cats) {
   for (const e of c.entries) {

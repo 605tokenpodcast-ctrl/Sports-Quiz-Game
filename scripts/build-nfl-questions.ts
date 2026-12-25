@@ -593,6 +593,8 @@ async function main() {
   pastRosters.forEach((rows, i) => listRoster(rows, ROSTER_FROM + i));
   listRoster(rosters, currentSeason);
   const posIn = (r: Row, s: number) => listedPos.get(`${r.player_id || r.gsis_id}|${s}`) ?? r.position;
+  /** For a clue about interceptions: Travis Hunter leads his team in them, and the roster calls him a receiver. */
+  const defenderWord = (r: Row, s: number) => (['DL', 'LB', 'DB'].includes(posGroup(posIn(r, s))) ? posWord(posIn(r, s)) : 'two-way player');
   /** For a clue about sacks: an edge rusher listed at linebacker is a "pass rusher", not a "linebacker". */
   const rusherWord = (r: Row, s: number) => (posGroup(posIn(r, s)) === 'LB' ? 'pass rusher' : posWord(posIn(r, s)));
 
@@ -659,6 +661,14 @@ async function main() {
       `${sb} belonged to this quarterback, who led the ${nickname(winner)} past the ${nickname(loser)}, ${ws}-${ls}.`,
     ]), winQb,
       pickDistractors(winQb, [], qbs.filter((q) => q !== loseQb), key + 'q'), ageDifficulty(season, lastComplete, 2), nameAliases(winQb));
+
+    // The man on the other side is remembered by far fewer fans: Joe Burrow, but also Rex Grossman.
+    if (loseQb && winQb) add(sbCat, `sbloser_${season}_qb`, pick(`${key}lq`, [
+      `He got the ${nickname(loser)} to ${sb}, but this quarterback watched ${winQb} and the ${nickname(winner)} celebrate.`,
+      `${winQb} hoisted the trophy after ${sb}. This ${nickname(loser)} quarterback was the starter on the losing side.`,
+      `One win short: this quarterback started ${sb} for the ${nickname(loser)} and lost to the ${nickname(winner)}, ${ws}-${ls}.`,
+    ]), loseQb,
+      pickDistractors(loseQb, [], qbs.filter((q) => q !== winQb), key + 'lq'), ageDifficulty(season, lastComplete, 3), nameAliases(loseQb));
 
     const coaches = [...new Set(played.filter((x) => num(x.season) === season).flatMap((x) => [x.home_coach, x.away_coach]).filter(Boolean))];
     const winCoach = g[`${w}_coach`];
@@ -901,6 +911,41 @@ async function main() {
           ]), leader,
           pickDistractors(leader, others, [], `l${s}${d.col}`), ageDifficulty(s, lastComplete, d.base), nameAliases(leader));
       }
+    }
+  }
+
+  // Air It Out, beyond the champions of the air (Brady, Brees and Manning are half of them): who came
+  // second, who threw the most to the other team, and who was sacked the most.
+  const airCat = category('passing_leaders', 'Air It Out', '');
+  for (const [s, rows] of statsBySeason) {
+    if (!rows.length || s > lastComplete) continue;
+    const passers = rows.filter((r) => r.player_display_name && r.position === 'QB');
+    for (const d of statDefs.filter((d) => d.cat === 'passing_leaders')) {
+      const top = leaders(passers, (r) => num(r[d.col]), d.gap);
+      if (!top || num(top[1][d.col]) - num(top[2][d.col]) < d.gap || top.slice(0, 6).some((r) => isShort(r, s))) continue;
+      const [first, second] = top.map((r) => r.player_display_name);
+      const value = num(top[1][d.col]);
+      add(airCat, `second_${s}_${d.col}`, pick(`second${s}${d.col}`, [
+        `Only ${first} finished ${s} with more ${d.label} than this ${whoTag(top[1], s)}, who had ${d.col.endsWith('_yards') ? roughYards(value) : value}.`,
+        `${first} led the league in ${d.label} in ${s}, and this ${whoTag(top[1], s)} was the runner-up.`,
+      ]), second, pickDistractors(second, top.slice(2, 9).map((r) => r.player_display_name), [], `second${s}${d.col}`), ageDifficulty(s, lastComplete, d.base + 1), nameAliases(second));
+    }
+    for (const d of [
+      { key: 'intlead', col: 'passing_interceptions', near: 6, clues: (who: string, n: number) => [
+        `Defenses loved seeing this ${who} in ${s}: his ${n} interceptions were the most thrown by anyone.`,
+        `This ${who} threw ${n} passes to the wrong team in ${s}, the most in the NFL.`,
+      ] },
+      { key: 'sacked', col: 'sacks_suffered', near: 9, clues: (who: string, n: number) => [
+        `No passer hit the turf more often in ${s} than this ${who}, sacked ${n} times.`,
+        `This ${who} spent ${s} running for his life: he was sacked ${n} times, the most in the NFL.`,
+      ] },
+    ]) {
+      const top = leaders(passers, (r) => num(r[d.col]), 1);
+      // A rival whose team is missing a game might really be ahead.
+      if (!top || isShort(top[0], s) || top.slice(1, 8).some((r) => isShort(r, s) && num(top[0][d.col]) - num(r[d.col]) <= d.near)) continue;
+      const player = top[0].player_display_name;
+      add(airCat, `${d.key}_${s}`, pick(`${d.key}${s}`, d.clues(whoTag(top[0], s), num(top[0][d.col]))), player,
+        pickDistractors(player, top.slice(1, 8).map((r) => r.player_display_name), [], `${d.key}${s}`), ageDifficulty(s, lastComplete, 3), nameAliases(player));
     }
   }
 
@@ -1219,6 +1264,8 @@ async function main() {
         { col: 'passing_yards', label: 'passing yards', min: 600 },
         { col: 'rushing_yards', label: 'rushing yards', min: 250 },
         { col: 'receiving_yards', label: 'receiving yards', min: 250 },
+        { col: 'def_sacks', label: 'sacks', min: 4 },
+        { col: 'def_interceptions', label: 'interceptions', min: 3 },
       ];
       for (const code of new Set(seasonSoFar.map((r) => r.recent_team).filter(Boolean))) {
         let team = '';
@@ -1226,11 +1273,12 @@ async function main() {
         const teamRows = seasonSoFar.filter((r) => r.recent_team === code);
         for (const d of teamLeaderDefs) {
           const top = leaders(teamRows, (r) => num(r[d.col]), 1);
+          const sacks = d.col === 'def_sacks';
           if (!top || num(top[0][d.col]) < d.min) continue;
           const p = top[0];
           const pool = leaders(seasonSoFar, (r) => num(r[d.col]), 0) ?? [];
           add(thisCat, `teamlead_${cs}_${code}_${d.col}_now_${p.player_id}`,
-            `Through Week ${latestFullWeek}, this ${posWord(posIn(p, cs))} leads the ${team} with ${d.col.endsWith('_yards') ? roughYards(num(p[d.col])) : fmt(num(p[d.col]))} ${d.label}.`, p.player_display_name,
+            `Through Week ${latestFullWeek}, this ${sacks ? rusherWord(p, cs) : d.col === 'def_interceptions' ? defenderWord(p, cs) : posWord(posIn(p, cs))} leads the ${team} with ${d.col.endsWith('_yards') ? roughYards(num(p[d.col])) : sacks ? roughSacks(num(p[d.col])) : fmt(num(p[d.col]))} ${d.label}.`, p.player_display_name,
             pickDistractors(
               p.player_display_name,
               top.slice(1, 3).filter((r) => posGroup(r.position) === posGroup(p.position)).map((r) => r.player_display_name),
@@ -1327,6 +1375,24 @@ async function main() {
         pickDistractors(team, [], allTeamsNow, `pt${p.player_id}`), rank < 20 ? 1 : rank < 45 ? 2 : rank < 70 ? 3 : 4, teamAliases(team));
     }
 
+    // The defense: the season's top pass rushers and ball hawks. Fewer fans can place them.
+    const defenders = new Map<string, { p: Row; doing: string[] }>();
+    for (const d of [
+      { col: 'def_sacks', take: 28, min: 5, doing: (n: number, w: string) => [`${w} {name}, who has ${roughSacks(n)} sacks through Week ${latestFullWeek}, wears this team's uniform in ${cs}.`, `Quarterbacks facing this team in ${cs} have to find ${w} {name}, who has ${roughSacks(n)} sacks through Week ${latestFullWeek}.`] },
+      { col: 'def_interceptions', take: 14, min: 3, doing: (n: number, w: string) => [`${w} {name}, who has picked off ${n} passes through Week ${latestFullWeek}, plays for this team in ${cs}.`, `Throw at your own risk: ${w} {name} has ${n} interceptions for this team through Week ${latestFullWeek} of ${cs}.`] },
+    ]) {
+      for (const p of [...seasonRows].filter((r) => num(r[d.col]) >= d.min).sort((a, b) => num(b[d.col]) - num(a[d.col])).slice(0, d.take)) {
+        if (!defenders.has(p.player_id)) defenders.set(p.player_id, { p, doing: d.doing(num(p[d.col]), d.col === 'def_sacks' ? rusherWord(p, cs) : defenderWord(p, cs)) });
+      }
+    }
+    for (const [id, { p, doing }] of defenders) {
+      const r = rosterNow.get(id);
+      if (!r || !r.team || franchise(r.team) !== franchise(p.recent_team)) continue; // his numbers may be from another team
+      const team = teamName(r.team, cs);
+      add(playersCat, `stardef_${cs}_${id}_${r.team}`, cap(pick(`sd${id}`, doing).replace('{name}', p.player_display_name)), team,
+        pickDistractors(team, [], allTeamsNow, `sd${id}`), 3, teamAliases(team));
+    }
+
     // Waiver Wire: the players fantasy managers are adding this week, from Sleeper.
     const trending = await loadSleeperTrending();
     const bySleeperId = new Map([...rosterNow.values()].filter((r) => r.sleeper_id && r.sleeper_id !== 'NA').map((r) => [r.sleeper_id, r]));
@@ -1396,6 +1462,9 @@ async function main() {
     for (const h of JSON.parse(readFileSync(HISTORY_FILE, 'utf8')).seasons as SeasonHistory[]) historyBySeason.set(h.season, h);
   }
   let historyChanged = false;
+  // Thanksgiving games are always on a Thursday from November 22 to 28.
+  const isTurkey = (g: Row) => g.game_type === 'REG' && g.weekday === 'Thursday' && /^\d{4}-11-(2[2-8])$/.test(g.gameday);
+  const turkeyCat = category('thanksgiving', 'Turkey Day', 'Thanksgiving Day football, from Detroit and Dallas to the night game.');
   /** "Monday Night Football" for a regular-season game under the lights ('' for an afternoon game). */
   const primeShow = (g: Row) => {
     if (g.game_type !== 'REG') return '';
@@ -1409,6 +1478,8 @@ async function main() {
   const comebackCat = category('comeback_kings', 'Comeback Kings', 'The biggest holes teams have climbed out of.');
   const heroCat = category('playoff_heroes', 'Playoff Heroes', 'Big postseason performances, from the Wild Card round to the Super Bowl.');
   const monsterCat = category('monster_games', 'Monster Games', 'The biggest single-game performances of each regular season.');
+  // "game|player" for every performance a column has told, so no other column tells it again.
+  const toldGames = new Set<string>();
   for (let s = 1999; s <= lastComplete; s++) {
     // One season at a time, keeping only the columns used here, so memory stays small.
     const week = (await loadCsv(`stats_player_week_${s}.csv`, `${RELEASES}/stats_player/stats_player_week_${s}.csv`)).filter((r) => r.team && gameById.has(r.game_id));
@@ -1447,7 +1518,31 @@ async function main() {
       add(heroCat, `hero_${r.game_id}_${r.player_id}`, clue, r.player_display_name,
         pickDistractors(r.player_display_name, peers.slice(0, 4), peers.slice(4, 30), `h${r.game_id}${r.player_id}`),
         ageDifficulty(s, lastComplete, g.game_type === 'SB' ? 2 : 3), nameAliases(r.player_display_name));
-      if (heroCat.entries.length > before) { usedGames.add(r.game_id); kept++; }
+      if (heroCat.entries.length > before) { usedGames.add(r.game_id); toldGames.add(`${r.game_id}|${r.player_id}`); kept++; }
+    }
+
+    // Super Bowl Sunday: who led everybody in rushing and receiving, star or not. The game Playoff
+    // Heroes already tells about a player is left to that column.
+    for (const g of [...gameById.values()].filter((x) => x.game_type === 'SB' && num(x.season) === s)) {
+      const rows = post.filter((r) => r.game_id === g.game_id && teamOf(r));
+      for (const d of [
+        { col: 'rushing_yards', min: 40, say: (who: string, n: number, res: string) => [
+          `Nobody ran for more yards in ${roundName(g)} than this ${who}, who had ${n} ${res}.`,
+          `This ${who} was the leading rusher of ${roundName(g)}: ${n} yards on the ground ${res}.`,
+        ] },
+        { col: 'receiving_yards', min: 60, say: (who: string, n: number, res: string) => [
+          `Nobody had more receiving yards in ${roundName(g)} than this ${who}, who caught passes for ${n} ${res}.`,
+          `${roundName(g)} had stars all over the field, but this ${who} led them all in receiving, with ${n} yards ${res}.`,
+        ] },
+      ]) {
+        const top = leaders(rows, (r) => z(r[d.col]), 1);
+        if (!top || z(top[0][d.col]) < d.min || toldGames.has(`${g.game_id}|${top[0].player_id}`)) continue;
+        const r = top[0], player = r.player_display_name;
+        const peers = postByGroup(r.position).filter((n) => n !== player);
+        add(sbCat, `sbtop_${s}_${d.col}`, pick(`sbtop${s}${d.col}`, d.say(`${nickname(teamOf(r))} ${posWord(posIn(r, s))}`, z(r[d.col]), sideResult(g, r.team).res)), player,
+          pickDistractors(player, top.slice(1, 4).filter((x) => posGroup(x.position) === posGroup(r.position)).map((x) => x.player_display_name), peers.slice(0, 30), `sbtop${s}${d.col}`),
+          ageDifficulty(s, lastComplete, 3), nameAliases(player));
+      }
     }
 
     // Monster games: the season's single biggest passing, rushing, receiving and sack games.
@@ -1516,7 +1611,25 @@ async function main() {
         `A national TV audience watched this ${who} put on a show on ${show} in Week ${num(r.week)} of ${s}: he ${line} ${res}.`,
       ]), r.player_display_name, pickDistractors(r.player_display_name, peers.slice(0, 5), peers.slice(5, 30), `prime${r.game_id}`),
         ageDifficulty(s, lastComplete, 2), nameAliases(r.player_display_name));
-      if (primeCat.entries.length > before) nightGames.add(r.game_id);
+      if (primeCat.entries.length > before) { nightGames.add(r.game_id); toldGames.add(`${r.game_id}|${r.player_id}`); }
+    }
+
+    // Turkey Day: the best performance of each Thanksgiving game.
+    for (const g of [...gameById.values()].filter((x) => isTurkey(x) && num(x.season) === s)) {
+      const best = reg.filter((r) => r.game_id === g.game_id && teamOf(r))
+        .map((r) => ({ r, ...statLine(r) })).map((x) => ({ ...x, score: x.score * (sideResult(g, x.r.team).won ? 1.3 : 1) }))
+        .filter((x) => x.score > 0).sort((a, b) => b.score - a.score)[0];
+      if (!best || toldGames.has(`${g.game_id}|${best.r.player_id}`)) continue;
+      const { r, line } = best;
+      const { res } = sideResult(g, r.team);
+      const who = `${nickname(teamOf(r))} ${posWord(posIn(r, s))}`;
+      const peers = seasonPeers(r.position, r.player_display_name);
+      add(turkeyCat, `turkeyhero_${g.game_id}_${r.player_id}`, pick(`turkeyhero${g.game_id}`, [
+        `He earned his drumstick: this ${who} ${line} ${res} on Thanksgiving ${s}.`,
+        `While America ate, this ${who} ${line} ${res} on Thanksgiving ${s}.`,
+        `On Thanksgiving ${s}, this ${who} ${line} ${res}.`,
+      ]), r.player_display_name, pickDistractors(r.player_display_name, peers.slice(0, 5), peers.slice(5, 30), `turkeyhero${g.game_id}`),
+        ageDifficulty(s, lastComplete, 2), nameAliases(r.player_display_name));
     }
 
     // Highlight Reel and Comeback Kings, from the season's play-by-play (kept in history.json).
@@ -1632,8 +1745,13 @@ async function main() {
   }
 
   // Thanksgiving: every game played on the fourth Thursday of November.
-  const turkeyCat = category('thanksgiving', 'Turkey Day', 'Thanksgiving Day football, from Detroit and Dallas to the night game.');
-  const turkeyGames = regGames.filter((g) => g.weekday === 'Thursday' && /^\d{4}-11-(2[2-8])$/.test(g.gameday));
+  const turkeyGames = regGames.filter(isTurkey);
+  /** What a franchise was called in a season ('' when it had no team): the Raiders of 2022 were Oakland in 2018. */
+  const nameThen = (code: string, s: number) => {
+    const then = regGames.find((g) => num(g.season) === s && [g.home_team, g.away_team].some((c) => franchise(c) === franchise(code)));
+    return then ? teamName([then.home_team, then.away_team].find((c) => franchise(c) === franchise(code))!, s) : '';
+  };
+  const holidayTeams = (s: number) => [...new Set(turkeyGames.filter((x) => Math.abs(num(x.season) - s) <= 4).flatMap((x) => [nameThen(x.home_team, s), nameThen(x.away_team, s)]))].filter(Boolean);
   for (const g of turkeyGames.filter((g) => g.home_score !== g.away_score)) {
     const s = num(g.season);
     const homeWon = num(g.home_score) > num(g.away_score);
@@ -1648,8 +1766,17 @@ async function main() {
         `The turkey tasted better for this team on Thanksgiving ${g.gameday.slice(0, 4)}: a ${hi}-${lo} win over the ${loser} ${where}${qb ? `, with ${qb} at quarterback` : ''}.`,
       ]), winner,
       // Wrong answers: other teams that played on Thanksgiving within a few years.
-      pickDistractors(winner, [], [...new Set(turkeyGames.filter((x) => Math.abs(num(x.season) - s) <= 4).flatMap((x) => [name(x, 'home'), name(x, 'away')]))].filter((t) => t !== loser), `tg${g.game_id}`),
+      pickDistractors(winner, [], holidayTeams(s).filter((t) => t !== loser), `tg${g.game_id}`),
       ageDifficulty(s, currentSeason, 2), teamAliases(winner));
+    // The other side of a rout.
+    if (hi - lo >= 17) add(turkeyCat, `turkeyloss_${g.game_id}`,
+      pick(`turkeyloss${g.game_id}`, [
+        `This team got carved up on Thanksgiving ${s}, losing ${hi}-${lo} to the ${winner}.`,
+        `The ${winner} feasted on this team on Thanksgiving ${s}, ${hi}-${lo}.`,
+        `Thanksgiving ${s} was one to forget for this team: a ${hi}-${lo} loss to the ${winner}.`,
+      ]), loser,
+      pickDistractors(loser, [], holidayTeams(s).filter((t) => t !== winner), `tl${g.game_id}`),
+      ageDifficulty(s, currentSeason, 3), teamAliases(loser));
   }
 
   // ---- Draft ---------------------------------------------------------------
@@ -1929,6 +2056,34 @@ async function main() {
       const fate = playoffFate(s, champ.code);
       const rivals = table.slice(1).map((r) => teamName(r.code, s));
       const conf = rows.filter((r) => conference(r.code, s) === conference(champ.code, s)).map((r) => teamName(r.code, s));
+      // The stories a standings page tells. Each has one answer, and names nobody.
+      const last = table[table.length - 1], clearLast = last.pct < table[table.length - 2].pct;
+      const before = s > 2002 ? seasonTeamRows(s - 1).filter((r) => codes.includes(franchise(r.code))).sort((a, b) => b.pct - a.pct) : [];
+      const wasLast = before.length === 4 && before[3].pct < before[2].pct ? before[3] : null;
+      const wasFirst = before.length === 4 && before[0].pct > before[1].pct ? before[0] : null;
+      if (clearLast && wasFirst && franchise(wasFirst.code) === franchise(last.code)) {
+        const fallen = teamName(last.code, s);
+        add(divCat, `divfall_${s}_${div}`, pick(`divfall${s}${div}`, [
+          `From the penthouse to the cellar: this team won the ${s - 1} ${div}, then finished last in it at ${recordText(last)} in ${s}.`,
+          `The ${div} champions of ${s - 1} hit the floor in ${s}. This team went ${recordText(last)} and finished last in the division.`,
+        ]), fallen, pickDistractors(fallen, table.slice(0, -1).map((r) => teamName(r.code, s)), conf, `divfall${s}${div}`), ageDifficulty(s, lastComplete, 3), teamAliases(fallen));
+      }
+      const next = table[1];
+      if (next.pct > table[2].pct && next.w >= 10) {
+        const second = teamName(next.code, s), end = playoffFate(s, next.code), out = end === 'but missed the playoffs';
+        if (out || next.w >= 12) add(divCat, `divsecond_${s}_${div}`, out
+          ? `${next.w === 10 ? 'Ten' : next.w === 11 ? 'Eleven' : next.w} wins weren't enough for this team in ${s}: at ${recordText(next)} it finished second in the ${div} and missed the playoffs.`
+          : `This team went ${recordText(next)} in ${s} and still had to settle for second place in the ${div}.`,
+          second, pickDistractors(second, table.filter((r) => r !== next).map((r) => teamName(r.code, s)), conf, `divsecond${s}${div}`), ageDifficulty(s, lastComplete, 3), teamAliases(second));
+      }
+      // Worst to first is the better story, so it takes the place of that season's plain clue.
+      if (wasLast && franchise(wasLast.code) === franchise(champ.code)) {
+        add(divCat, `divrise_${s}_${div}`, pick(`divrise${s}${div}`, [
+          `Worst to first: last in the ${div} at ${recordText(wasLast)} in ${s - 1}, this team won the division at ${rec} in ${s}.`,
+          `What a difference a year makes: this team went from ${recordText(wasLast)} and last place in ${s - 1} to ${div} champions in ${s}.`,
+        ]), team, pickDistractors(team, rivals, conf, `divrise${s}${div}`), ageDifficulty(s, lastComplete, 2), teamAliases(team));
+        continue;
+      }
       add(divCat, `div_${s}_${div}`, pick(`div${s}${div}`, [
         `${qb ? `${qb} and this team` : 'This team'} went ${rec} to win the ${s} ${div}${fate ? ` ${fate}` : ''}.`,
         `The ${s} ${div} crown went to this team, ${rec}${coach ? ` under ${coach}` : ''}.`,
@@ -2395,6 +2550,8 @@ async function main() {
     questionCount: total,
     // Levels mean the same in every column, and Finals are marked (tests/question-bank.ts checks a bank that says so).
     levels: 'absolute',
+    // This builder writes clues for every tile of a column's ladder (tests/question-bank.ts checks a bank that says so).
+    ladders: true,
     pickem: pickemData(games, new Date()),
     categories: out,
   }));
