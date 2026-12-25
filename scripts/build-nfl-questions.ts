@@ -21,7 +21,8 @@ import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { collegeAliases, collegeName } from '../colleges';
 import { bigPlays, clockText, comebacks, PBP_COLUMNS, type BigPlay, type Play } from './big-plays';
-import { fillGrader, grader, handWrittenFinal, type Grade } from './grading';
+import { fillGrader, grader, handWrittenFinal, type Grade, type Group } from './grading';
+import { fairChoices, learnTeams, People, type ChoiceContext } from './choices';
 import { download, DownloadError } from './download';
 import { seasonHistory, type SeasonHistory } from './history';
 import { fixArticles, roughSacks, roughYards } from './wording';
@@ -284,7 +285,7 @@ function shuffle<T>(items: T[], seed: string): T[] {
   return out;
 }
 
-/** Picks up to 7 distractors: preferred ones first, then the rest of the pool. */
+/** Distractors to choose from, best first: preferred ones, then the rest of the pool. add() keeps 7, after dropping what the clue rules out. */
 function pickDistractors(answer: string, preferred: string[], pool: string[], key: string): string[] {
   const out: string[] = [];
   const seen = new Set([answer.toLowerCase()]);
@@ -293,10 +294,12 @@ function pickDistractors(answer: string, preferred: string[], pool: string[], ke
     if (!d || seen.has(k)) continue;
     seen.add(k);
     out.push(d);
-    if (out.length === 7) break;
+    if (out.length === 40) break;
   }
   return out;
 }
+/** Who and what makes a fair wrong answer (see choices.ts); set once the data is loaded. */
+let choiceFacts: (ChoiceContext & { season: number }) | null = null;
 
 function nameAliases(name: string): string[] {
   const parts = name.replace(/\b(Jr\.|Sr\.|II|III|IV)$/, '').trim().split(' ');
@@ -369,8 +372,12 @@ function add(
   // Tidy what the data leaves behind: "Orlando Brown Jr..", a name with a trailing space.
   clue = fixArticles(clue).replace(/\s{2,}/g, ' ').replace(/ ([.,])/g, '$1').replace(/\.\.(?!\.)/g, '.');
   answer = answer.trim();
-  if (cat.id.startsWith('nfl_colleges_')) for (const school of [answer, ...distractors]) knownColleges.add(school);
+  if (cat.id.startsWith('nfl_colleges_')) for (const school of [answer, ...distractors.slice(0, 7)]) knownColleges.add(school);
   const kind = givenKind && ANSWER_KINDS.includes(givenKind) ? (givenKind as AnswerKind) : kindOfAnswer(cat, answer, aliases.map((a) => a.trim()));
+  // The hand-written columns (scripts/data/legends.json) come with wrong answers picked by hand.
+  distractors = choiceFacts && !key.startsWith('hand_')
+    ? fairChoices(choiceFacts, { clue, categoryId: cat.id, season: choiceFacts.season }, hashId(key), answer, kind, distractors)
+    : distractors.slice(0, 7);
   cat.entries.push({
     id: hashId(key),
     clue,
@@ -623,6 +630,28 @@ async function main() {
     lastComplete,
     week: latestFullWeek,
   });
+  const contracts = await loadGzCsv('historical_contracts.csv.gz', `${RELEASES}/contracts/historical_contracts.csv.gz`);
+  const people = People.fromData({
+    draft, games, contracts, teamName, season: currentSeason, stats: statsBySeason,
+    rosters: new Map([...pastRosters.map((rows, i) => [ROSTER_FROM + i, rows] as [number, Row[]]), [currentSeason, rosters]]),
+  });
+  const codeOf = new Map<string, string>(), stadiumIds = new Map<string, string>();
+  for (const g of games) {
+    for (const code of [g.home_team, g.away_team]) codeOf.set(teamName(code, num(g.season)), code);
+    if (g.stadium) stadiumIds.set(stadiumIn(g.stadium, num(g.season)), g.stadium_id);
+  }
+  learnTeams([...codeOf.keys()]);
+  choiceFacts = {
+    people,
+    season: currentSeason,
+    fame: (who, groups) => grader.fameOf(who, { group: groups[0] as Group }) ?? 2.7,
+    conference: (team, s) => (codeOf.has(team) ? conference(codeOf.get(team)!, s) : ''),
+    stadiumId: (s) => stadiumIds.get(s) ?? '',
+    named: namedInClue,
+  };
+  // For tests/answer-options.ts, which checks the bank's wrong answers against it.
+  mkdirSync(CACHE, { recursive: true });
+  writeFileSync(join(CACHE, '..', 'choice-people.json'), JSON.stringify(people));
 
   const name = (g: Row, side: 'home' | 'away') => teamName(g[`${side}_team`], num(g.season));
   const stadiumGames = new Map<string, number>();
@@ -2561,7 +2590,6 @@ async function main() {
 
   // ---- Show Me the Money ---------------------------------------------------
   const moneyCat = category('show_me_the_money', 'Show Me the Money', 'The biggest contracts in the game, and who signed them.');
-  const contracts = await loadGzCsv('historical_contracts.csv.gz', `${RELEASES}/contracts/historical_contracts.csv.gz`);
   const OTC_POSITIONS: Record<string, string> = {
     QB: 'quarterback', RB: 'running back', FB: 'fullback', WR: 'receiver', TE: 'tight end', LT: 'tackle', RT: 'tackle', LG: 'guard', RG: 'guard', C: 'center',
     ED: 'edge rusher', IDL: 'defensive tackle', LB: 'linebacker', CB: 'cornerback', S: 'safety', K: 'kicker', P: 'punter',
@@ -2663,6 +2691,8 @@ async function main() {
     levels: 'absolute',
     // This builder writes clues for every tile of a column's ladder (tests/question-bank.ts checks a bank that says so).
     ladders: true,
+    // Wrong answers went through choices.ts (tests/answer-options.ts holds such a bank to it).
+    choices: 'fair',
     pickem: pickemData(games, new Date()),
     categories: out,
   }));
