@@ -57,14 +57,19 @@ export interface Comeback {
   /** The winner's biggest deficit in the game. */
   deficit: number;
   /**
-   * The quarterback who led the comeback: the winner's passer from the point of its biggest deficit
-   * to the end of the game. Not always the starter: Ryan Fitzpatrick came off the bench when the Rams
-   * were down 21 in Houston in 2005. '' when no one man clearly led it (see LED_SHARE).
+   * The quarterback who led the comeback: the one in the game for the winner's points from its biggest
+   * deficit to the end. Not always the starter: Ryan Fitzpatrick came off the bench when the Rams were
+   * down 21 in Houston in 2005, and Sage Rosenfels took over for the Dolphins' 21-point fourth quarter
+   * against the Bills that year. '' when no one man clearly led it (see LED_SHARE).
    */
   qbId: string;
 }
 
-/** To have led a comeback, a quarterback must have thrown this share of his team's passes during it, and there must be at least LED_PASSES of them. */
+/**
+ * To have led a comeback, a quarterback must have been in the game for this share of the points his team
+ * scored during it, and have thrown at least LED_PASSES passes during it. Five passes in the game is also
+ * what makes a passer a quarterback here, so a receiver's trick throw does not put him "in the game".
+ */
 const LED_SHARE = 0.75;
 const LED_PASSES = 5;
 
@@ -112,13 +117,25 @@ export function comebacks(plays: Play[]): Comeback[] {
       if (behind(game[i]) === deficit) start = i;
       else if (start < game.length) break;
     }
-    const passes = new Map<string, number>();
-    for (const p of game.slice(start + 1)) {
-      if (p.posteam === winner && p.play_type === 'pass' && p.passer_player_id) passes.set(p.passer_player_id, (passes.get(p.passer_player_id) ?? 0) + 1);
-    }
-    const total = [...passes.values()].reduce((a, b) => a + b, 0);
-    const [topId = '', top = 0] = [...passes].sort((a, b) => b[1] - a[1])[0] ?? [];
-    const qbId = deficit > 0 && total >= LED_PASSES && top >= total * LED_SHARE ? topId : '';
+    // Points count, not passes: Gus Frerotte threw 24 times for Miami after Buffalo went up 21-0 in 2005
+    // and got 3 points for it, and Sage Rosenfels then threw for 21 in the fourth quarter. Each score
+    // goes to the quarterback in the game at the time (the winner's last passer), a defensive score too.
+    const thrown = new Map<string, number>();
+    const isThrow = (p: Play) => p.posteam === winner && p.play_type === 'pass' && !!p.passer_player_id;
+    for (const p of game) if (isThrow(p)) thrown.set(p.passer_player_id, (thrown.get(p.passer_player_id) ?? 0) + 1);
+    const isQb = (p: Play) => isThrow(p) && (thrown.get(p.passer_player_id) ?? 0) >= LED_PASSES;
+    let inGame = game.find(isQb)?.passer_player_id ?? '';
+    const points = new Map<string, number>(), passes = new Map<string, number>();
+    game.forEach((p, i) => {
+      if (isQb(p)) inGame = p.passer_player_id;
+      if (i <= start) return;
+      if (isQb(p)) passes.set(inGame, (passes.get(inGame) ?? 0) + 1);
+      const scored = scoreOf(p, winner) - scoreOf(game[i - 1], winner);
+      if (scored > 0) points.set(inGame, (points.get(inGame) ?? 0) + scored);
+    });
+    const total = [...points.values()].reduce((a, b) => a + b, 0);
+    const [topId = '', top = 0] = [...points].sort((a, b) => b[1] - a[1])[0] ?? [];
+    const qbId = deficit > 0 && topId && top >= total * LED_SHARE && (passes.get(topId) ?? 0) >= LED_PASSES ? topId : '';
     out.push({ gameId, winner, deficit, qbId });
   }
   return out;

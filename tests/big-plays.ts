@@ -55,10 +55,11 @@ assert.equal(kind('longTd')[0].goAhead, '', 'only late winners say what put the 
 assert.deepEqual(comebacks(game), [{ gameId: '2026_08_DEN_KC', winner: 'KC', deficit: 17, qbId: '' }]);
 
 // ---- Who led a comeback ---------------------------------------------------------
-// The winner's passer from its biggest deficit to the end, who is not always the starter.
+// The quarterback in the game for the winner's points from its biggest deficit to the end, who is not
+// always the starter.
 {
   let g = 0;
-  /** A KC (home) win over DEN; each step is [who has the ball, passer or '' for a run, home score, away score]. */
+  /** A KC (home) win over DEN; each step is [who has the ball, passer or '' for a run or kick, home score, away score]. */
   const comebackOf = (steps: [string, string, number, number][]) => {
     const gameId = `cb${++g}`;
     return comebacks(steps.map(([posteam, passer, home, away]) => play({
@@ -72,20 +73,31 @@ assert.deepEqual(comebacks(game), [{ gameId: '2026_08_DEN_KC', winner: 'KC', def
   // The starter all the way.
   assert.deepEqual(comebackOf([...throws('KC', 'starter', 6, 0, 0), ['DEN', '', 0, 21], ...throws('KC', 'starter', 8, 0, 21), ['KC', '', 24, 21]]),
     { gameId: 'cb1', winner: 'KC', deficit: 21, qbId: 'starter' });
-  // The backup came off the bench at 21-0 and brought them back: the starter's passes before that don't count.
+  // The backup came off the bench at 21-0 and brought them back: what the starter did before that doesn't count.
   assert.equal(comebackOf([...throws('KC', 'starter', 12, 0, 0), ['DEN', '', 0, 21], ['KC', 'starter', 0, 21], ...throws('KC', 'backup', 9, 0, 21), ['KC', '', 24, 21]]).qbId, 'backup');
-  // The two shared it: nobody is named.
-  assert.equal(comebackOf([['DEN', '', 0, 21], ...throws('KC', 'starter', 4, 0, 21), ...throws('KC', 'backup', 5, 7, 21), ['KC', '', 24, 21]]).qbId, '');
-  // One trick-play pass by a receiver does not take it away from the quarterback.
-  assert.equal(comebackOf([['DEN', '', 0, 17], ...throws('KC', 'starter', 9, 0, 17), ['KC', 'receiver', 7, 17], ['KC', '', 20, 17]]).qbId, 'starter');
+  // Rams at Texans, 2005: the starter went out early, and the backup played from 24-3 down to the overtime win.
+  assert.equal(comebackOf([...throws('KC', 'starter', 6, 0, 0), ...throws('KC', 'backup', 5, 3, 10), ['DEN', '', 3, 24],
+    ...throws('KC', 'backup', 10, 3, 24), ['KC', '', 10, 24], ...throws('KC', 'backup', 10, 10, 27), ['KC', '', 27, 27], ['KC', 'backup', 33, 27]]).qbId, 'backup');
+  // Bills at Dolphins, 2005: the starter threw 24 passes after 21-0 for one field goal; the backup came on
+  // in the fourth quarter and threw for all 21 points of the 24-23 win. The backup led it.
+  assert.equal(comebackOf([...throws('KC', 'starter', 8, 0, 0), ['DEN', '', 0, 21], ...throws('KC', 'starter', 18, 0, 21), ['KC', '', 3, 21],
+    ...throws('KC', 'starter', 6, 3, 21), ['DEN', '', 3, 23], ...throws('KC', 'backup', 35, 3, 23), ['KC', 'backup', 10, 23], ['KC', 'backup', 17, 23], ['KC', 'backup', 24, 23]]).qbId, 'backup');
+  // The two shared it (7 points under one, 17 under the other): nobody is named.
+  assert.equal(comebackOf([['DEN', '', 0, 21], ...throws('KC', 'starter', 6, 0, 21), ['KC', '', 7, 21], ...throws('KC', 'backup', 9, 7, 21), ['KC', '', 24, 21]]).qbId, '');
+  // The starter got them level and went out; the backup only finished it. Still the starter's comeback.
+  assert.equal(comebackOf([['DEN', '', 0, 21], ...throws('KC', 'starter', 12, 0, 21), ['KC', '', 21, 21], ...throws('KC', 'backup', 5, 21, 21), ['KC', '', 24, 21]]).qbId, 'starter');
+  // One trick-play pass by a receiver, even for a touchdown, does not take it away from the quarterback.
+  assert.equal(comebackOf([['DEN', '', 0, 17], ...throws('KC', 'starter', 9, 0, 17), ['KC', 'receiver', 7, 17], ...throws('KC', 'starter', 3, 7, 17), ['KC', '', 20, 17]]).qbId, 'starter');
   // Down 21, back to 14, down 21 again at 28-7: the comeback starts at 28-7, when the backup took over.
   assert.equal(comebackOf([['DEN', '', 0, 21], ...throws('KC', 'starter', 8, 0, 21), ['KC', '', 7, 21], ['DEN', '', 7, 28], ...throws('KC', 'backup', 7, 7, 28), ['KC', '', 31, 28]]).qbId, 'backup');
   // The other team's passes are not the winner's.
   assert.equal(comebackOf([['DEN', '', 0, 17], ...throws('DEN', 'theirs', 20, 0, 17), ...throws('KC', 'starter', 5, 0, 17), ['KC', '', 20, 17]]).qbId, 'starter');
-  // Fewer than five passes: they ran their way back, and no quarterback is credited.
-  assert.equal(comebackOf([['DEN', '', 0, 17], ...throws('KC', 'starter', 4, 0, 17), ['KC', '', 20, 17]]).qbId, '');
+  // A defensive touchdown counts for the quarterback who is in the game.
+  assert.equal(comebackOf([...throws('KC', 'starter', 5, 0, 0), ['DEN', '', 0, 17], ...throws('KC', 'starter', 6, 0, 17), ['KC', '', 10, 17], ['DEN', 'theirs', 17, 17], ['KC', '', 20, 17]]).qbId, 'starter');
+  // Fewer than five passes during it: they ran their way back, and no quarterback is credited.
+  assert.equal(comebackOf([...throws('KC', 'starter', 5, 0, 0), ['DEN', '', 0, 17], ...throws('KC', 'starter', 4, 0, 17), ['KC', '', 20, 17]]).qbId, '');
   // A winner that never trailed has no comeback to lead; a tie has no winner.
-  assert.deepEqual(comebackOf([...throws('KC', 'starter', 9, 7, 0), ['KC', '', 14, 0]]), { gameId: 'cb8', winner: 'KC', deficit: 0, qbId: '' });
+  assert.deepEqual(comebackOf([...throws('KC', 'starter', 9, 7, 0), ['KC', '', 14, 0]]), { gameId: 'cb12', winner: 'KC', deficit: 0, qbId: '' });
   assert.equal(comebackOf([['DEN', '', 0, 7], ...throws('KC', 'starter', 9, 7, 7)]), undefined);
 }
 
