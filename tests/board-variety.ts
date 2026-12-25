@@ -125,3 +125,119 @@ assert.ok(!H.isPersonHeldBack(sample.people![0]));
 assert.equal(H.lastGameColumns().size, 0, 'reset forgets the last game too');
 console.log('ok   a phone remembers who a revealed clue was about; reset clears people and the last game');
 T.setDealDate(null);
+
+// ---- One clue must not give another away ----------------------------------------------------
+// (Keep this section last: it adds two test columns to the bank.)
+const overlapBothWays = (a: Clue, b: Clue) => {
+  const [afterA, afterB] = [new Set<string>(), new Set<string>()];
+  T.markClueUsed(a, afterA);
+  T.markClueUsed(b, afterB);
+  return T.clueOverlaps(b, afterA) && T.clueOverlaps(a, afterB);
+};
+type Clue = ReturnType<typeof clues>[number];
+
+// The whole bank and the hand-written Finals: wherever a clue names a person (with or without
+// "Jr."), a play or a game that is another clue's answer, the two can't share a game.
+{
+  const columns = T.getActiveCategories();
+  const everything: Clue[] = [...columns.flatMap((c) => c.clues), ...T.FINAL_SHOWDOWN_QUESTIONS];
+  const schools = new Set(columns.filter((c) => c.id.startsWith('nfl_colleges_')).flatMap((c) => c.clues.map((q) => q.correctAnswer)));
+  const plain = (text: string) => ` ${text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
+  const withoutSuffix = (name: string) => {
+    const w = name.trim().split(/\s+/);
+    while (w.length > 2 && T.isNameSuffix(w[w.length - 1])) w.pop();
+    return w.join(' ');
+  };
+  const byPhrase = new Map<string, Clue[]>();
+  for (const q of everything) {
+    const kind = T.answerKind(q.correctAnswer);
+    const isSchool = schools.has(q.correctAnswer);
+    const phrase = kind === 'person' && !isSchool ? plain(withoutSuffix(q.correctAnswer)) : kind === 'other' && !isSchool && !/^Round \d+$/.test(q.correctAnswer) && q.correctAnswer.length >= 5 ? plain(q.correctAnswer) : '';
+    if (phrase.trim().length >= 3) byPhrase.set(phrase, [...(byPhrase.get(phrase) ?? []), q]);
+  }
+  const texts = everything.map((q) => plain(q.clue));
+  let pairs = 0;
+  const missed: string[] = [];
+  for (const [phrase, answers] of byPhrase) {
+    everything.forEach((a, i) => {
+      if (!texts[i].includes(phrase)) return;
+      for (const b of answers) {
+        if (a === b) continue;
+        pairs++;
+        if (!overlapBothWays(a, b)) missed.push(`${a.id} "${a.clue}" names ${b.correctAnswer} (${b.id})`);
+      }
+    });
+  }
+  assert.ok(pairs > 20000, `only ${pairs} pairs found: is the bank loaded?`);
+  assert.deepEqual(missed.slice(0, 5), [], `${missed.length} pairs can share a game`);
+  console.log(`ok   ${pairs} pairs where one clue names another's answer (bank and hand-written Finals): none can share a game`);
+
+  const schoolKeys = new Set([...schools].map((name) => T.personKey(name)));
+  assert.equal(everything.filter((q) => (q.people ?? []).some((p) => schoolKeys.has(p))).length, 0, 'a school tagged as a person');
+  for (const q of T.FINAL_SHOWDOWN_QUESTIONS) {
+    if (T.answerKind(q.correctAnswer) === 'person') assert.ok((q.people ?? []).includes(T.personKey(q.correctAnswer)), `${q.id} has no tag for its answer`);
+  }
+  // The Final is picked after the boards: one about Tom Brady can't follow a board clue that names him.
+  const brady = T.personKey('Tom Brady');
+  const namesBrady = everything.find((q) => (q.people ?? []).includes(brady) && q.correctAnswer !== 'Tom Brady' && !q.id.startsWith('final_'))!;
+  const bradyFinals = T.FINAL_SHOWDOWN_QUESTIONS.filter((q) => q.correctAnswer === 'Tom Brady');
+  assert.ok(namesBrady && bradyFinals.length > 0);
+  for (const q of bradyFinals) assert.ok(overlapBothWays(namesBrady, q));
+  T.resetSeenQuestions();
+  for (let i = 0; i < 300; i++) {
+    const used = new Set<string>();
+    T.markClueUsed(namesBrady, used);
+    const picked = T.getFreshFinalShowdownClue(new Set([namesBrady.id]), used);
+    assert.ok(!(picked.people ?? []).includes(brady), `a Final about Tom Brady (${picked.id}) after a board clue that names him`);
+  }
+  // Showing a hand-written Final holds its people back, like any other clue.
+  T.resetSeenQuestions();
+  T.markQuestionsSeen([bradyFinals[0].id]);
+  assert.ok(H.isPersonHeldBack(brady), 'a hand-written Final about Tom Brady did not hold him back');
+  T.resetSeenQuestions();
+  console.log('ok   hand-written Finals carry the same tags: no school is a person, and a shown Final holds its people back');
+}
+
+// The rules one by one, on made-up clues.
+{
+  const entry = (id: string, answer: string, clue: string) => ({id, clue, answer, distractors: ['A B', 'C D', 'E F'], difficulty: 3});
+  (globalThis as any).fetch = async () => ({
+    ok: true,
+    json: async () => ({
+      questionCount: 10, dataThrough: 'test',
+      categories: [
+        {id: 'nfl_tag_test', title: 'Tag Test', sport: 'NFL', description: '', entries: [
+          entry('tz1', 'Zed Zimmerly', 'He coached the Tigers for ten seasons.'),
+          entry('tz2', 'Quinn Quartz', "Zed Zimmerly's 2015 Tigers rode this quarterback to the playoffs."),
+          entry('tj1', 'Otto Beckhamson Jr.', 'This receiver made a one-handed catch in 2014.'),
+          entry('tj2', 'New York Giants', 'This team drafted receiver Otto Beckhamson 12th overall.'),
+          entry('tj3', 'Otto Beckhamson', 'This running back, the father of a star receiver, played in the 1990s.'),
+          entry('tb1', 'Mud Bowl', 'The rain-soaked 1982 AFC title game in Miami goes by this name.'),
+          entry('tb2', 'Miami Dolphins', 'This team shut out the Jets in the Mud Bowl.'),
+          entry('tb3', 'New York Jets', 'The Mud Bowl ended the season of this team.'),
+          entry('ts1', 'Notre Dame', 'The common thread for Zed Zimmerly and Quinn Quartz is this school.'),
+          entry('ts2', 'San Francisco 49ers', 'This team drafted a Notre Dame quarterback in the third round of 1979.'),
+        ]},
+        {id: 'nfl_colleges_tag_test', title: 'College Tag Test', sport: 'NFL', description: '', entries: [entry('tc1', 'Notre Dame', "A Tigers receiver wore this school's colors.")]},
+      ],
+    }),
+  });
+  await T.loadExternalQuestionBank();
+  const all = T.getActiveCategories().flatMap((c) => c.clues);
+  const by = (id: string) => all.find((q) => q.id === id)!;
+  assert.ok(by('tz2').people!.includes(T.personKey('Zed Zimmerly')), "a name before 's is tagged");
+  assert.ok(overlapBothWays(by('tz1'), by('tz2')));
+  assert.ok(by('tj2').people!.includes(T.personKey('Otto Beckhamson Jr.')), 'a name without its Jr. is tagged');
+  assert.ok(overlapBothWays(by('tj1'), by('tj2')));
+  assert.ok(!overlapBothWays(by('tj1'), by('tj3')), 'father and son can still both be answers');
+  assert.deepEqual(by('tb2').mentions, ['mudbowl'], 'a clue that names a game which is another answer');
+  assert.equal(by('tb1').mentions, undefined, 'a clue does not mention its own answer');
+  assert.ok(overlapBothWays(by('tb1'), by('tb2')) && overlapBothWays(by('tb1'), by('tb3')));
+  assert.ok(!overlapBothWays(by('tb2'), by('tb3')), 'two clues that only name the same game can share a board');
+  for (const id of ['ts1', 'ts2', 'tc1']) {
+    assert.ok(!(by(id).people ?? []).includes(T.personKey('Notre Dame')), `${id}: a school is not a person`);
+    assert.ok(!(by(id).subjects ?? []).includes(T.normalizeAnswer('Notre Dame')), `${id}: a school is not a subject`);
+  }
+  assert.ok(by('ts1').people!.includes(T.personKey('Zed Zimmerly')), 'the people in a school clue are still tagged');
+  console.log("ok   tags: a name before 's, a name without its Jr., a named game; a school is not a person");
+}

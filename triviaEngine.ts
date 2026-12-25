@@ -31,6 +31,8 @@ export interface QuestionClue {
   subjects?: string[];
   /** The people among the subjects, so the group isn't asked about the same person week after week. */
   people?: string[];
+  /** Plays, games and nicknames this clue names that are another clue's answer (normalized). The two never share a game. */
+  mentions?: string[];
   /** Who Am I?: the clue as hints, hardest first, shown one at a time as the tile's value drops. */
   hints?: string[];
 }
@@ -473,7 +475,7 @@ export function getAllCompiledCategories(): TriviaCategory[] {
     });
   }
 
-  tagSubjects(result);
+  tagSubjects(result, cluesTaggedWithBank);
   COMPILED_CACHE = result;
   return result;
 }
@@ -561,60 +563,111 @@ export function answerAliases(answer: string, extra: string[], isCollege = false
 // Venue answers ("U.S. Bank Stadium", "GEHA Field at Arrowhead Stadium", "Georgia Dome").
 const VENUE_ANSWER = /\b(Stadium|Field|Dome|Superdome|Coliseum)$|\bField at /;
 
+// Clues kept outside the bank (the hand-written Finals). They are tagged together with the bank,
+// so a board clue that names a Final's answer, or a Final that names a board answer, is seen.
+let cluesTaggedWithBank: QuestionClue[] = [];
+/** Gives the engine clues from outside the bank that need the same subject tags as the bank's clues. */
+export function tagWithBank(clues: QuestionClue[]): void {
+  cluesTaggedWithBank = clues;
+  COMPILED_CACHE = null;
+}
+
+/** A name without its "Jr." or "III", the way a clue about someone else often writes it ("Odell Beckham"). */
+function withoutNameSuffix(words: string[]): string[] {
+  const out = [...words];
+  while (out.length > 2 && isNameSuffix(out[out.length - 1])) out.pop();
+  return out;
+}
+
+/** A clue's words in lower case, without punctuation: "the K-Gun offense" -> the, k, gun, offense. */
+const plainWords = (text: string): string[] => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+
 /**
  * Fills in each clue's `subjects`: what it's about besides its answer, so one clue can't give
  * another away. That's the people (from every person answer in the bank) it names, the
- * stadiums it names, and the Super Bowl it's about.
+ * stadiums it names, and the Super Bowl it's about. And its `mentions`: the plays, games and
+ * nicknames it names that are another clue's answer ("Ice Bowl").
  */
-function tagSubjects(categories: TriviaCategory[]): void {
+function tagSubjects(categories: TriviaCategory[], others: QuestionClue[] = []): void {
+  const all = [...categories.flatMap((cat) => cat.clues), ...others];
+  // A school is not a person, though it can look like a name ("Notre Dame"), and schools are
+  // answers outside the college columns too (Common Thread).
+  const schools = new Set(categories.filter((c) => c.id.startsWith('nfl_colleges_')).flatMap((c) => c.clues.map((q) => normalizeAnswer(q.correctAnswer))));
+  const isPersonAnswer = (answer: string) => answerKind(answer) === 'person' && !schools.has(normalizeAnswer(answer));
   // Who counts as a person, by identity: "Matt Stafford" and "Matthew Stafford" are one man.
   const personKeys = new Set<string>();
+  // The same people by their name without "Jr." or "III". A clue that leaves the ending off, or
+  // adds one, may mean any of them, so it is tagged with them all ("Odell Beckham" is Odell Beckham Jr.).
+  const bySuffixless = new Map<string, string[]>();
+  const suffixless = (name: string) => personKey(withoutNameSuffix(name.trim().split(/\s+/)).join(' '));
   const venues = new Map<string, string>(); // "u.s. bank stadium" -> "usbankstadium"
-  const isPersonAnswer = (cat: TriviaCategory, answer: string) =>
-    answerKind(answer) === 'person' && !cat.id.startsWith('nfl_colleges_'); // a school can look like a name ("Notre Dame")
-  for (const cat of categories) {
-    for (const q of cat.clues) {
-      if (isPersonAnswer(cat, q.correctAnswer)) personKeys.add(personKey(q.correctAnswer));
-      else if (answerKind(q.correctAnswer) === 'other' && VENUE_ANSWER.test(q.correctAnswer)) venues.set(q.correctAnswer.toLowerCase(), normalizeAnswer(q.correctAnswer));
+  // Other answers with a name of their own (a play, a game, a nickname), by their first word.
+  const named = new Map<string, {words: string[]; norm: string}[]>();
+  for (const q of all) {
+    const answer = q.correctAnswer;
+    if (isPersonAnswer(answer)) {
+      const key = personKey(answer);
+      if (personKeys.has(key)) continue;
+      personKeys.add(key);
+      bySuffixless.set(suffixless(answer), [...(bySuffixless.get(suffixless(answer)) ?? []), key]);
+    } else if (answerKind(answer) === 'other' && VENUE_ANSWER.test(answer)) venues.set(answer.toLowerCase(), normalizeAnswer(answer));
+    else if (answerKind(answer) === 'other' && !schools.has(normalizeAnswer(answer)) && !/^Round \d+$/.test(answer)) {
+      const words = plainWords(answer.replace(/^(the|a|an)\s+/i, ''));
+      const norm = normalizeAnswer(answer);
+      if (norm.length < 3 || !words.length) continue;
+      const list = named.get(words[0]) ?? [];
+      if (!list.some((n) => n.norm === norm)) named.set(words[0], [...list, {words, norm}]);
     }
   }
-  // Runs of 2 to 4 capitalized words, the shape of a name ("Patrick Mahomes", "Kenneth Walker III").
-  const nameRun = /[A-Z][A-Za-z.'\-]+(?: [A-Z][A-Za-z.'\-]+){1,3}/g;
-  for (const cat of categories) {
-    for (const q of cat.clues) {
-      const found = new Set<string>();
-      if (isPersonAnswer(cat, q.correctAnswer)) found.add(personKey(q.correctAnswer));
-      for (const run of q.clue.match(nameRun) ?? []) {
-        const words = run.split(' ');
-        // Try every 2 to 4 word stretch, since a run can include words before the name ("Georgia quarterback Matthew Stafford" has none, "Kansas City Chiefs Patrick Mahomes" does).
-        for (let i = 0; i < words.length; i++) {
-          for (let j = i + 2; j <= Math.min(words.length, i + 4); j++) {
-            const key = personKey(words.slice(i, j).join(' '));
-            if (personKeys.has(key)) found.add(key);
-          }
+  // Runs of capitalized words, the shape of a name ("Patrick Mahomes", "Kenneth Walker III").
+  const nameRun = /[A-Z][A-Za-z.'\-]+(?: [A-Z][A-Za-z.'\-]+)+/g;
+  for (const q of all) {
+    const found = new Set<string>();
+    if (isPersonAnswer(q.correctAnswer)) found.add(personKey(q.correctAnswer));
+    for (const run of q.clue.match(nameRun) ?? []) {
+      // A name before 's is a name like any other ("Mike Zimmer's 2015 Vikings").
+      const words = run.split(' ').map((w) => w.replace(/'s$/, ''));
+      // Try every 2 to 4 word stretch, since a run can include words before the name ("Georgia quarterback Matthew Stafford" has none, "Kansas City Chiefs Patrick Mahomes" does).
+      for (let i = 0; i < words.length; i++) {
+        for (let j = i + 2; j <= Math.min(words.length, i + 4); j++) {
+          for (const key of bySuffixless.get(suffixless(words.slice(i, j).join(' '))) ?? []) found.add(key);
         }
       }
-      // Stadiums named in the clue: "...in Super Bowl LII at U.S. Bank Stadium" and "The Vikings call this stadium home" can't share a game.
-      const text = q.clue.toLowerCase();
-      for (const [name, norm] of venues) if (text.includes(name)) found.add(norm);
-      // The Super Bowl it's about, so two clues about Super Bowl LII don't share a game.
-      for (const m of q.clue.matchAll(/\bSuper Bowl ([IVXLC]+)\b/g)) found.add(`superbowl${m[1].toLowerCase()}`);
-      if (/^Super Bowl [IVXLC]+$/.test(q.correctAnswer)) found.add(`superbowl${q.correctAnswer.slice(11).toLowerCase()}`);
-      q.subjects = [...found];
-      q.people = q.subjects.filter((s) => personKeys.has(s));
     }
+    // Stadiums named in the clue: "...in Super Bowl LII at U.S. Bank Stadium" and "The Vikings call this stadium home" can't share a game.
+    const text = q.clue.toLowerCase();
+    for (const [name, norm] of venues) if (text.includes(name)) found.add(norm);
+    // The Super Bowl it's about, so two clues about Super Bowl LII don't share a game.
+    for (const m of q.clue.matchAll(/\bSuper Bowl ([IVXLC]+)\b/g)) found.add(`superbowl${m[1].toLowerCase()}`);
+    if (/^Super Bowl [IVXLC]+$/.test(q.correctAnswer)) found.add(`superbowl${q.correctAnswer.slice(11).toLowerCase()}`);
+    q.subjects = [...found];
+    q.people = q.subjects.filter((s) => personKeys.has(s));
+    // Plays, games and nicknames that are another clue's answer: "won the Freezer Bowl" names the answer "Freezer Bowl".
+    const mentions = new Set<string>();
+    const own = normalizeAnswer(q.correctAnswer);
+    const clueWords = plainWords(q.clue);
+    clueWords.forEach((word, at) => {
+      for (const n of named.get(word) ?? []) if (n.norm !== own && n.words.every((w, k) => clueWords[at + k] === w)) mentions.add(n.norm);
+    });
+    if (mentions.size) q.mentions = [...mentions];
+    else delete q.mentions;
   }
 }
 
-/** True when this clue's answer or anyone it's about has already been used in this game. */
+// How a game remembers that a clue named a play, game or nickname (see `mentions`).
+const NAMED = 'named:';
+
+/** True when this clue's answer or anyone it's about has already been used in this game, or a clue in the game named its answer. */
 export function clueOverlaps(q: QuestionClue, used: Set<string>): boolean {
-  return used.has(normalizeAnswer(q.correctAnswer)) || (q.subjects ?? []).some((s) => used.has(s));
+  const answer = normalizeAnswer(q.correctAnswer);
+  return used.has(answer) || used.has(NAMED + answer) || (q.subjects ?? []).some((s) => used.has(s)) || (q.mentions ?? []).some((m) => used.has(m));
 }
 
-/** Marks this clue's answer and the people it's about as used in this game. */
+/** Marks this clue's answer, the people it's about and what it names as used in this game. */
 export function markClueUsed(q: QuestionClue, used: Set<string>): void {
   used.add(normalizeAnswer(q.correctAnswer));
   for (const s of q.subjects ?? []) used.add(s);
+  for (const m of q.mentions ?? []) used.add(NAMED + m);
 }
 
 // Board columns that are too alike to share a board: at most one of each family per round.
@@ -755,6 +808,7 @@ export function markQuestionsSeen(ids: string[]): void {
   const wanted = new Set(ids);
   const people = new Set<string>();
   for (const cat of getActiveCategories()) for (const q of cat.clues) if (wanted.has(q.id)) for (const p of q.people ?? []) people.add(p);
+  for (const q of cluesTaggedWithBank) if (wanted.has(q.id)) for (const p of q.people ?? []) people.add(p);
   if (people.size) markPeopleShown([...people]);
 }
 

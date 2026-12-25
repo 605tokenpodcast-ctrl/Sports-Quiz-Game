@@ -32,6 +32,7 @@ import {
   TriviaCategory,
   categoryFamily,
   isNameSuffix,
+  tagWithBank,
 } from './triviaEngine';
 import {seededRandom} from './utils/episode';
 
@@ -197,6 +198,8 @@ export const FINAL_SHOWDOWN_QUESTIONS: QuestionClue[] = RAW_FINAL_SHOWDOWN_QUEST
   ...q,
   clue: sanitizeQuestionClue(q.clue),
 }));
+// Tagged with the bank's clues (who and what each is about), so a Final never gives a board clue away or the other way round.
+tagWithBank(FINAL_SHOWDOWN_QUESTIONS);
 
 /**
  * Every board gets one current column, so each episode has fresh talking points after the
