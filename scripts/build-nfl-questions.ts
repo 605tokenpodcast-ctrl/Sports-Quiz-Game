@@ -562,6 +562,22 @@ async function main() {
     )
   );
 
+  // A player's listed position in a given season, from that season's roster. The stats files give
+  // every season his latest listing, which made Myles Garrett, a defensive end through 2025, "this
+  // Browns linebacker" in clues about those years.
+  const listedPos = new Map<string, string>();
+  const listRoster = (rows: Row[], s: number) => {
+    for (const r of rows) {
+      const p = POSITION_WORDS[r.depth_chart_position] ? r.depth_chart_position : r.position;
+      if (r.gsis_id && POSITION_WORDS[p]) listedPos.set(`${r.gsis_id}|${s}`, p);
+    }
+  };
+  pastRosters.forEach((rows, i) => listRoster(rows, ROSTER_FROM + i));
+  listRoster(rosters, currentSeason);
+  const posIn = (r: Row, s: number) => listedPos.get(`${r.player_id || r.gsis_id}|${s}`) ?? r.position;
+  /** For a clue about sacks: an edge rusher listed at linebacker is a "pass rusher", not a "linebacker". */
+  const rusherWord = (r: Row, s: number) => (posGroup(posIn(r, s)) === 'LB' ? 'pass rusher' : posWord(posIn(r, s)));
+
   // ---- Fame: who the cheap tiles should be about ---------------------------
   for (const d of draft) {
     const av = num(d.w_av) || 0, pb = num(d.probowls) || 0;
@@ -835,11 +851,11 @@ async function main() {
     { col: 'receiving_tds', label: 'touchdown catches', gap: 1, cat: 'receiving_leaders', title: 'Catch of the Day', base: 3 },
   ];
   /** "Broncos quarterback" from a stats row, when the team code is known. */
-  const whoTag = (r: Row, s: number) => {
+  const whoTag = (r: Row, s: number, forSacks = false) => {
     const code = r.recent_team || r.team;
     let team = '';
     try { team = code ? nickname(teamName(code, s)) : ''; } catch { team = ''; }
-    return `${team ? `${team} ` : ''}${posWord(r.position)}`;
+    return `${team ? `${team} ` : ''}${forSacks ? rusherWord(r, s) : posWord(posIn(r, s))}`;
   };
   // Team-seasons whose stats are missing a game. Three games of 1999 and 2000 are not in the source,
   // which left Kurt Warner's 1999 at 38 touchdown passes (he threw 41). Somebody on a team has a stat
@@ -1023,7 +1039,7 @@ async function main() {
         const v = (kind: string, options: string[]) => variant(`${w}${kind}${r.player_id}`, options);
         const team = nick(r.team);
         const when = whenOf(gameById.get(r.game_id)!, w);
-        const pos = posWord(r.position);
+        const pos = posWord(posIn(r, cs));
 
         const gw = num0(r.gwfg_made);
         if (gw > 0) {
@@ -1057,7 +1073,7 @@ async function main() {
 
         const sacks = num0(r.def_sacks);
         if (sacks >= 3) playerQ(r, 'sacks', 50 + sacks * 5,
-          `${when}, this ${team} ${pos} made life miserable for ${oppQb || `the ${opp} quarterback`}, racking up ${fmt(sacks)} sacks.`, defRank, 1);
+          `${when}, this ${team} ${rusherWord(r, cs)} made life miserable for ${oppQb || `the ${opp} quarterback`}, racking up ${fmt(sacks)} sacks.`, defRank, 1);
         const ints = num0(r.def_interceptions);
         if (ints >= 2) playerQ(r, 'ints', 48 + ints * 6,
           `${when}, this ${team} ${pos} picked off ${oppQb || `the ${opp} quarterback`} ${timesWord(ints)} ${res}.`, defRank, 1);
@@ -1084,7 +1100,7 @@ async function main() {
         const side = g.home_team === b.team ? 'home' : 'away';
         const us = num(g[`${side}_score`]), them = num(g[`${side === 'home' ? 'away' : 'home'}_score`]);
         const when = whenOf(g, w);
-        const pos = posWord(r.position);
+        const pos = posWord(posIn(r, cs));
         const qb = b.qbId !== b.playerId ? statRow(b.qbId)?.player_display_name ?? '' : '';
         const yds = b.yards;
         const key = `${b.gameId}_${b.playId}`;
@@ -1220,7 +1236,7 @@ async function main() {
           const p = top[0];
           const pool = leaders(seasonSoFar, (r) => num(r[d.col]), 0) ?? [];
           add(thisCat, `teamlead_${cs}_${code}_${d.col}_now_${p.player_id}`,
-            `Through Week ${latestFullWeek}, this ${posWord(p.position)} leads the ${team} with ${d.col.endsWith('_yards') ? roughYards(num(p[d.col])) : fmt(num(p[d.col]))} ${d.label}.`, p.player_display_name,
+            `Through Week ${latestFullWeek}, this ${posWord(posIn(p, cs))} leads the ${team} with ${d.col.endsWith('_yards') ? roughYards(num(p[d.col])) : fmt(num(p[d.col]))} ${d.label}.`, p.player_display_name,
             pickDistractors(
               p.player_display_name,
               top.slice(1, 3).filter((r) => posGroup(r.position) === posGroup(p.position)).map((r) => r.player_display_name),
@@ -1422,7 +1438,7 @@ async function main() {
       if (kept >= 5 || usedGames.has(r.game_id)) continue;
       const g = gameById.get(r.game_id)!;
       const { res } = sideResult(g, r.team);
-      const who = `${nickname(teamOf(r))} ${posWord(r.position)}`;
+      const who = `${nickname(teamOf(r))} ${posWord(posIn(r, s))}`;
       // "January football" only for a game played in January: Super Bowls are played in February now,
       // and the Wild Card round of the 2000 season was played in December.
       const opener = g.game_type === 'SB' ? 'On the biggest stage of all, this' : g.gameday.slice(5, 7) === '01' ? 'January football brings out the best: this' : 'This';
@@ -1457,8 +1473,8 @@ async function main() {
       const others = [...new Set(top.slice(1, 12).map((x) => x.player_display_name))].filter((n) => n !== r.player_display_name);
       add(monsterCat, `monster_${s}_${d.col}`,
         pick(`monster${s}${d.col}`, [
-          `In Week ${num(r.week)} of ${s}, this ${nickname(teamOf(r))} ${posWord(r.position)} ${d.verb(r)} ${res}, the biggest ${d.what} of that season.`,
-          `The biggest ${d.what} of ${s} came in Week ${num(r.week)}, when this ${nickname(teamOf(r))} ${posWord(r.position)} ${d.verb(r)} ${res}.`,
+          `In Week ${num(r.week)} of ${s}, this ${nickname(teamOf(r))} ${d.col === 'def_sacks' ? rusherWord(r, s) : posWord(posIn(r, s))} ${d.verb(r)} ${res}, the biggest ${d.what} of that season.`,
+          `The biggest ${d.what} of ${s} came in Week ${num(r.week)}, when this ${nickname(teamOf(r))} ${d.col === 'def_sacks' ? rusherWord(r, s) : posWord(posIn(r, s))} ${d.verb(r)} ${res}.`,
         ]),
         r.player_display_name, pickDistractors(r.player_display_name, others.slice(0, 7), [], `m${s}${d.col}`),
         ageDifficulty(s, lastComplete, 3), nameAliases(r.player_display_name));
@@ -1496,7 +1512,7 @@ async function main() {
       const g = gameById.get(r.game_id)!;
       const show = primeShow(g);
       const { res } = sideResult(g, r.team);
-      const who = `${nickname(teamOf(r))} ${posWord(r.position)}`;
+      const who = `${nickname(teamOf(r))} ${posWord(posIn(r, s))}`;
       const peers = seasonPeers(r.position, r.player_display_name);
       const before = primeCat.entries.length;
       add(primeCat, `prime_${r.game_id}_${r.player_id}`, pick(`prime${r.game_id}`, [
@@ -1529,7 +1545,7 @@ async function main() {
       const side = sideOfCode(g, b.team), other = side === 'home' ? 'away' : 'home';
       const team = nickname(name(g, side)), opp = nickname(name(g, other));
       const us = num(g[`${side}_score`]), them = num(g[`${other}_score`]);
-      const when = whenOfGame(g), pos = posWord(b.pos), yds = b.yards;
+      const when = whenOfGame(g), pos = posWord(posIn({ player_id: b.playerId, position: b.pos }, s)), yds = b.yards;
       const v = (options: string[]) => pick(`reel${b.gameId}${b.playId}`, options);
       let clue = '', base = 3;
       switch (b.kind) {
@@ -2008,7 +2024,8 @@ async function main() {
       // Half a sack either way is common between this source and the record book.
       const v = d.col === 'def_sacks' ? roughSacks(num(top[0][d.col])) : fmt(num(top[0][d.col]));
       const what = d.col === 'def_sacks' ? 'sacks' : d.col === 'def_interceptions' ? 'interceptions' : 'forced fumbles';
-      add(defCat, `deflead_${s}_${d.col}`, isShort(top[0], s) ? `This ${whoTag(top[0], s)} led the NFL in ${what} in ${s}.` : pick(`def${s}${d.col}`, d.clues(whoTag(top[0], s), v, s)), leader,
+      const who = whoTag(top[0], s, d.col === 'def_sacks');
+      add(defCat, `deflead_${s}_${d.col}`, isShort(top[0], s) ? `This ${who} led the NFL in ${what} in ${s}.` : pick(`def${s}${d.col}`, d.clues(who, v, s)), leader,
         pickDistractors(leader, top.slice(1, 8).map((r) => r.player_display_name), [], `def${s}${d.col}`), ageDifficulty(s, lastComplete, d.base), nameAliases(leader));
     }
     // The stingiest defense: fewest points allowed.
@@ -2053,8 +2070,8 @@ async function main() {
     const peers = rookieLines.filter((x) => x.d !== d && posGroup(x.d.position) === posGroup(d.position) && Math.abs(x.y - y) <= 4).map((x) => x.d.pfr_player_name);
     const classmates = picksBy(y).filter((x) => x !== d && posGroup(x.position) === posGroup(d.position) && num(x.round) <= 3).map((x) => x.pfr_player_name);
     add(rookieCat, `rookie_${y}_${def.col}_${d.pfr_player_id || player}`, pick(`rookie${y}${player}`, [
-      `${cap(slot)}${from}, this ${whoTag(r, y)} ${def.line(r)} as a rookie in ${y}.`,
-      `As a rookie in ${y}, this ${whoTag(r, y)} ${def.line(r)}. He had been ${slot}${from}.`,
+      `${cap(slot)}${from}, this ${whoTag(r, y, def.col === 'def_sacks')} ${def.line(r)} as a rookie in ${y}.`,
+      `As a rookie in ${y}, this ${whoTag(r, y, def.col === 'def_sacks')} ${def.line(r)}. He had been ${slot}${from}.`,
     ]), player, pickDistractors(player, [...new Set(peers)].slice(0, 4), classmates, `rookie${y}${player}`), ageDifficulty(y, lastComplete, 2), nameAliases(player));
   }
 

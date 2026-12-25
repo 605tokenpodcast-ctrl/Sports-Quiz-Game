@@ -206,6 +206,17 @@ for (const c of cats) {
   }
 }
 
+// Positions come from the roster of the season the clue is about. The stats files give every season a
+// player's latest listing, which called Myles Garrett, a defensive end through 2025, a linebacker.
+for (const c of cats) {
+  for (const e of c.entries) {
+    const year = Number(e.clue.match(/\b(20[12]\d)\b/)?.[1] ?? 0);
+    if (e.answer === 'Myles Garrett' && year >= 2017 && year <= 2025 && /\blinebacker\b/.test(e.clue)) fail(`${c.title}: Myles Garrett was a defensive end in ${year}: ${e.clue}`);
+    // In a clue about sacks an edge rusher listed at linebacker is a "pass rusher".
+    if (/this (?:[A-Z0-9]\w+ )?linebacker (?:led the NFL with more than \d+ sacks|racked up more than \d+ sacks|sacked the quarterback)|this (?:[A-Z0-9]\w+ )?linebacker in \d{4}: more than \d+ sacks/.test(e.clue)) fail(`${c.title}: a sack clue calls him a linebacker: ${e.clue}`);
+  }
+}
+
 // Finals come from the big-game categories, never draft rounds, colleges or jersey numbers.
 for (let i = 0; i < 300; i++) {
   const f = getFreshFinalShowdownClue(new Set(), new Set());
