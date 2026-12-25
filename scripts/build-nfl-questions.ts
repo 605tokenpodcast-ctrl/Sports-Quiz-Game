@@ -494,6 +494,10 @@ async function main() {
   for (const d of draft) d.college = collegeName(d.college);
   for (const c of combine) c.school = collegeName(c.school);
   const played = games.filter((g) => g.home_score !== '' && g.away_score !== '');
+  // Quarterbacks by player id, spelled the way the rest of the bank spells them. The play-by-play
+  // knows a passer by id, and that is how a comeback remembers who led it.
+  const qbNameById = new Map<string, string>();
+  for (const g of games) for (const side of ['home', 'away']) if (g[`${side}_qb_id`] && g[`${side}_qb_name`]) qbNameById.set(g[`${side}_qb_id`], g[`${side}_qb_name`]);
   const currentSeason = Math.max(...games.map((g) => num(g.season)));
   const lastComplete = Math.max(...played.filter((g) => g.game_type === 'SB').map((g) => num(g.season)));
   const currentWeeks = played.filter((g) => num(g.season) === currentSeason && g.game_type === 'REG').map((g) => num(g.week));
@@ -909,9 +913,11 @@ async function main() {
           clue: `${when}, ${by} pulled off ${i.dogBy === biggestUpset ? 'the upset of the week' : 'an upset'}, knocking off ${i.lQb ? `${i.lQb} and ` : ''}the ${nickname(i.loser)} ${i.hi}-${i.lo} as ${i.dogBy}-point underdogs.`,
         });
         const cb = comebackOf.get(i.g.game_id);
+        // The quarterback who led the comeback, who may have come off the bench; nobody when two shared it.
+        const cbQb = cb?.qbId ? qbNameById.get(cb.qbId) ?? weekStats.find((r) => r.player_id === cb.qbId)?.player_display_name ?? '' : '';
         if (cb && cb.winner === i.winnerCode && cb.deficit >= 14) angles.push({
           score: 50 + cb.deficit * 2, kind: 'comeback',
-          clue: `${when}, ${by} erased a ${cb.deficit}-point deficit to stun the ${i.loser}, ${i.hi}-${i.lo}.`,
+          clue: `${when}, ${cbQb ? `${cbQb} and this team` : 'this team'} erased a ${cb.deficit}-point deficit to stun the ${i.loser}, ${i.hi}-${i.lo}.`,
         });
         if (i.ot) angles.push({ score: 62, kind: 'ot', clue: `${when}, it took overtime, but ${by} finally outlasted the ${i.loser}, ${i.hi}-${i.lo}.` });
         if (i.lo === 0) angles.push({ score: 58, kind: 'shutout', clue: `${when}, this team's defense pitched a shutout, blanking ${i.lQb ? `${i.lQb} and ` : ''}the ${nickname(i.loser)} ${i.hi}-0.` });
@@ -1094,7 +1100,9 @@ async function main() {
             } else {
               score = 78 + b.trailedBy;
               const spot = b.trailedBy ? `trailed by ${b.trailedBy}` : 'were tied';
-              clue = `${when}, the ${team} ${spot} with ${clockText(b.secondsLeft)} left until this ${pos} ${how}. They held on to beat the ${opp} ${us}-${them}.`;
+              // Down 6 or 7, the touchdown alone did not put them ahead.
+              const andThen = b.goAhead === 'kick' ? ', and the extra point put them ahead' : b.goAhead === 'two' ? ', and the two-point try put them ahead' : '';
+              clue = `${when}, the ${team} ${spot} with ${clockText(b.secondsLeft)} left until this ${pos} ${how}${andThen}. They held on to beat the ${opp} ${us}-${them}.`;
             }
             break;
           }
@@ -1440,6 +1448,8 @@ async function main() {
 
     // Highlight Reel and Comeback Kings, from the season's play-by-play (kept in history.json).
     let hist = historyBySeason.get(s);
+    // An entry written before comebacks named their quarterback is read again from the play-by-play.
+    if (hist && hist.comebacks.some((c) => c.qbId === undefined)) hist = undefined;
     if (!hist) {
       const seasonPlays = await loadPlayByPlay(s, true);
       if (seasonPlays.length) {
@@ -1501,9 +1511,13 @@ async function main() {
           const how = b.via === 'pass'
             ? `caught a ${yds}-yard touchdown${b.qb ? ` from ${b.qb}` : ''}`
             : yds <= 2 ? `punched it in from ${yds === 1 ? 'a yard' : '2 yards'} out` : `ran in a ${yds}-yard touchdown`;
+          // Down 6, the touchdown tied the game and the extra point won it; down 7, it took a two-point try.
+          const lead = b.goAhead === 'kick' ? ` to tie the game, and the extra point put the ${team} ahead for good`
+            : b.goAhead === 'two' ? `, and the two-point try put the ${team} ahead for good`
+            : ` to put the ${team} ahead for good`;
           clue = b.qtr >= 5
             ? `In overtime of ${when}, this ${team} ${pos} ${how} to beat the ${opp} ${us}-${them}.`
-            : `With ${clockText(b.secondsLeft)} left in ${when}, this ${team} ${pos} ${how} to put the ${team} ahead for good. They beat the ${opp} ${us}-${them}.`;
+            : `With ${clockText(b.secondsLeft)} left in ${when}, this ${team} ${pos} ${how}${lead}. They beat the ${opp} ${us}-${them}.`;
           base = b.playoff ? 2 : 3;
           break;
         }
@@ -1519,7 +1533,9 @@ async function main() {
       const side = sideOfCode(g, c.winner), other = side === 'home' ? 'away' : 'home';
       const winner = name(g, side), loser = name(g, other);
       const hi = num(g[`${side}_score`]), lo = num(g[`${other}_score`]);
-      const qb = g[`${side}_qb_name`];
+      // The quarterback who led the comeback, not the one who started the game: Ryan Fitzpatrick, off
+      // the bench, brought the Rams back in Houston in 2005. Nobody is named when two shared it.
+      const qb = c.qbId ? qbNameById.get(c.qbId) ?? c.qb : '';
       const when = whenOfGame(g);
       const seasonTeams = teamsInSeason(s, games).filter((t) => t !== loser);
       // The bigger the hole and the bigger the game, the better it is remembered.
@@ -1532,7 +1548,7 @@ async function main() {
         const qbs = [...new Set(regGames.filter((x) => num(x.season) === s).flatMap((x) => [x.home_qb_name, x.away_qb_name]).filter(Boolean))];
         add(comebackCat, `comebackqb_${c.gameId}`,
           `He was at quarterback when the ${nickname(winner)} erased a ${c.deficit}-point deficit to beat the ${nickname(loser)} ${hi}-${lo} in ${when}.`, qb,
-          pickDistractors(qb, [], qbs.filter((q) => q !== g[`${other}_qb_name`]), `cbq${c.gameId}`), ageDifficulty(s, lastComplete, base + 1), nameAliases(qb));
+          pickDistractors(qb, [], qbs.filter((q) => q !== g[`${other}_qb_name`] && q !== g[`${side}_qb_name`]), `cbq${c.gameId}`), ageDifficulty(s, lastComplete, base + 1), nameAliases(qb));
       }
     }
   }
