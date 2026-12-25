@@ -6,9 +6,9 @@
 // Usage: npx tsx tests/hand-written.ts  (add --list to print every clue by column and level)
 import {readFileSync} from 'node:fs';
 import {FINAL_SHOWDOWN_QUESTIONS, buildQuestionOptions, checkTypedAnswer} from '../triviaData';
-import {answerAliases, answerKind, generateSmartDistractors, normalizeAnswer, sanitizeAnswerChoice, QuestionClue, TEAM_NICKNAMES_FOR_TESTS} from '../triviaEngine';
+import {answerAliases, answerKind, generateSmartDistractors, normalizeAnswer, sanitizeAnswerChoice, AnswerKind, QuestionClue, TEAM_NICKNAMES_FOR_TESTS} from '../triviaEngine';
 
-interface HandClue {clue: string; answer: string; wrong: string[]; level: number; also?: string[]}
+interface HandClue {clue: string; answer: string; wrong: string[]; level: number; also?: string[]; kind?: AnswerKind}
 interface HandColumn {id: string; title: string; description: string; clues: HandClue[]}
 
 const file = JSON.parse(readFileSync(new URL('../scripts/data/legends.json', import.meta.url), 'utf8')) as {categories: HandColumn[]};
@@ -29,8 +29,8 @@ const namedIn = (clue: string, option: string) => {
   return (option.length > 3 && words(clue).includes(words(option))) || Boolean(nick && words(clue).includes(words(nick)));
 };
 /** The part of an answer a clue must not give away: a person's last name, a team's nickname, or all of it. */
-const giveaway = (answer: string): string => {
-  const kind = answerKind(answer);
+const giveaway = (answer: string, given?: AnswerKind): string => {
+  const kind = given ?? answerKind(answer);
   if (kind === 'team') return TEAM_NICKNAMES_FOR_TESTS.find((n) => answer === n || answer.endsWith(` ${n}`)) ?? answer;
   // Two or three capitalized words read as a person's name, but "Tuck Rule" and "Doomsday Defense" are not people:
   // a clue may say "this rule" or "this defense".
@@ -39,12 +39,12 @@ const giveaway = (answer: string): string => {
   return answer.replace(/^The /, '');
 };
 
-function checkClue(where: string, clue: string, answer: string, wrong: string[], aliases: string[]) {
+function checkClue(where: string, clue: string, answer: string, wrong: string[], aliases: string[], kind?: AnswerKind) {
   if (!clue.trim() || !answer.trim()) return fail(where, 'empty clue or answer');
   if (clue.length > MAX_CLUE_LENGTH) fail(where, `clue is ${clue.length} characters (limit ${MAX_CLUE_LENGTH})`);
   if (!/[.!?]["']?$/.test(clue)) fail(where, 'clue does not end with a full stop');
   if (/\s{2,}|\s[.,]/.test(clue)) fail(where, 'stray spacing in the clue');
-  if (words(clue).includes(words(giveaway(answer))) && !KNOWN_GIVEAWAYS.has(answer)) fail(where, `the clue gives away "${giveaway(answer)}"`);
+  if (words(clue).includes(words(giveaway(answer, kind))) && !KNOWN_GIVEAWAYS.has(answer)) fail(where, `the clue gives away "${giveaway(answer, kind)}"`);
   if (wrong.length !== 7) return fail(where, `${wrong.length} wrong answers (want 7)`);
   const seen = new Set<string>([normalizeAnswer(answer), ...aliases.map(normalizeAnswer)]);
   for (const w of wrong) {
@@ -56,12 +56,12 @@ function checkClue(where: string, clue: string, answer: string, wrong: string[],
     if (namedIn(clue, w)) fail(where, `wrong answer "${w}" is named in the clue`);
   }
   // What the game will really offer: nothing dropped for being the wrong kind of answer (a team among people).
-  const offered = generateSmartDistractors(answer, 'NFL', '', wrong, clue);
+  const offered = generateSmartDistractors(answer, 'NFL', '', wrong, clue, kind);
   if (offered.length !== wrong.length || offered.some((o, i) => o !== wrong[i])) {
     fail(where, `the game would drop ${wrong.filter((w) => !offered.includes(w)).join(', ') || 'or reorder a wrong answer'}`);
   }
   // In typed and spoken modes a wrong answer must not be close enough to count as right.
-  const asClue: QuestionClue = {id: where, category: '', value: 0, clue, correctAnswer: answer, distractors: wrong, aliases, sport: 'NFL', difficulty: 3};
+  const asClue: QuestionClue = {id: where, category: '', value: 0, clue, correctAnswer: answer, distractors: wrong, aliases, sport: 'NFL', difficulty: 3, kind};
   for (const w of wrong) if (checkTypedAnswer(w, asClue) && !KNOWN_CLOSE_CALLS.has(`${answer}|${w}`)) fail(where, `typing the wrong answer "${w}" would count as right`);
   for (const mode of ['STANDARD', 'HARD'] as const) {
     const options = buildQuestionOptions(asClue, mode);
@@ -93,7 +93,7 @@ for (const col of file.categories) {
     if (texts.has(c.clue)) fail(where, 'the same clue twice');
     texts.add(c.clue);
     for (const a of c.also ?? []) if (a !== a.toLowerCase().trim()) fail(where, `also "${a}" should be lower case`);
-    checkClue(where, c.clue, c.answer, c.wrong, answerAliases(sanitizeAnswerChoice(c.answer), [c.answer, ...(c.also ?? [])]));
+    checkClue(where, c.clue, c.answer, c.wrong, answerAliases(sanitizeAnswerChoice(c.answer), [c.answer, ...(c.also ?? [])]), c.kind);
   }
   levels.forEach((n, i) => {
     if (n < MIN_PER_LEVEL) fail(col.title, `only ${n} clues at level ${i + 1} (want at least ${MIN_PER_LEVEL})`);
@@ -124,8 +124,8 @@ for (const q of FINAL_SHOWDOWN_QUESTIONS) {
   if (q.value !== 0 || q.sport !== 'NFL' || q.difficulty !== 5) fail(where, 'a Final has value 0, sport NFL and difficulty 5');
   if (q.aliases.some((a) => a !== a.toLowerCase().trim())) fail(where, 'aliases must be lower case');
   if (!q.aliases.map(normalizeAnswer).includes(normalizeAnswer(q.correctAnswer))) fail(where, 'aliases must include the full answer');
-  if (!q.aliases.map(normalizeAnswer).includes(normalizeAnswer(giveaway(q.correctAnswer)))) fail(where, `aliases must include "${giveaway(q.correctAnswer).toLowerCase()}"`);
-  checkClue(where, q.clue, q.correctAnswer, q.distractors, q.aliases);
+  if (!q.aliases.map(normalizeAnswer).includes(normalizeAnswer(giveaway(q.correctAnswer, q.kind)))) fail(where, `aliases must include "${giveaway(q.correctAnswer, q.kind).toLowerCase()}"`);
+  checkClue(where, q.clue, q.correctAnswer, q.distractors, q.aliases, q.kind);
 }
 const finalAnswers = new Map<string, number>();
 for (const q of FINAL_SHOWDOWN_QUESTIONS) finalAnswers.set(q.correctAnswer, (finalAnswers.get(q.correctAnswer) ?? 0) + 1);
