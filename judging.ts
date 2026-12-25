@@ -57,6 +57,8 @@ function romanNumber(word: string): number {
  * reads "niners", "4th" reads "4". Brackets are read like any punctuation: "Miami (Ohio)"
  * reads "miami ohio". (A name shown on a card has had its bracketed note taken off already.)
  */
+const I_VERBS = new Set(['think', 'guess', 'believe', 'say', 'said', 'would', 'am', 'know', 'dont', 'mean']);
+
 export function judgeWords(raw: string): string[] {
   const text = (raw || '')
     .toLowerCase()
@@ -93,7 +95,8 @@ export function judgeWords(raw: string): string[] {
     }
     // "Super Bowl XLII" is Super Bowl 42, so the number has to be the right one.
     if (prev === 'bowl' && out[out.length - 2] === 'super' && romanNumber(w)) w = String(romanNumber(w));
-    const letter = /^[a-z]$/.test(w);
+    // A letter said on its own ("t j"), but not the "I" of "I think".
+    const letter = /^[a-z]$/.test(w) && !(w === 'i' && I_VERBS.has(words[i + 1]));
     if (letter && spelling) {
       out[out.length - 1] += w;
       continue;
@@ -550,7 +553,7 @@ function sameBuilding(a: string[], b: string[]): boolean {
   return short.every((w) => w === 'at' || long.includes(w));
 }
 
-function stadiumOf(name: string, aliases: string[], sharedParts: Map<string, string[][]>): Stadium {
+function stadiumOf(name: string, aliases: string[], sharedParts: Map<string, string[][]>, rivals: string[][]): Stadium {
   const phrases = uniquePhrases([name, ...aliases]);
   const own = phrases[0] ?? [];
   const parts: string[][] = [];
@@ -559,7 +562,9 @@ function stadiumOf(name: string, aliases: string[], sharedParts: Map<string, str
       const text = part.join('');
       // "Mercedes-Benz" could be the stadium or the Superdome, so there the whole name is needed.
       // A longer name of the same building ("GEHA Field at Arrowhead Stadium") is not another stadium.
-      if ((sharedParts.get(text) ?? []).some((other) => !sameBuilding(other, p))) continue;
+      // The clue's own wrong choices count as well as the stadiums the bank knows.
+      const others = [...(sharedParts.get(text) ?? []), ...rivals.filter((r) => stadiumParts(r).some((x) => x.join('') === text))];
+      if (others.some((other) => !sameBuilding(other, p))) continue;
       // An older name of the building lends its part too ("reliant"), but a nickname the bank
       // lists ("LA Coliseum", "Memorial Coliseum") doesn't make "la" or "memorial" enough.
       if (i > 0 && (text.length < 3 || part.every((w) => own.includes(w)))) continue;
@@ -599,10 +604,10 @@ function uniquePhrases(names: string[]): string[][] {
   return out;
 }
 
-function thingOf(kind: AnswerKind, name: string, aliases: string[], known: KnownNames): Thing {
+function thingOf(kind: AnswerKind, name: string, aliases: string[], known: KnownNames, rivals: string[] = []): Thing {
   if (kind === 'person') return personOf(name, aliases);
   if (kind === 'team') return teamOf(name, aliases);
-  if (kind === 'stadium') return stadiumOf(name, aliases, known.stadiumParts);
+  if (kind === 'stadium') return stadiumOf(name, aliases, known.stadiumParts, rivals.map((r) => judgeWords(r)));
   if (kind === 'college') return {is: 'phrase', phrases: uniquePhrases([name, ...aliases, ...collegeAliases(name)])};
   return {is: 'phrase', phrases: uniquePhrases([name, ...aliases])};
 }
@@ -794,7 +799,7 @@ function targetFor(clue: QuestionClue): Target {
   const shown = sanitizeAnswerChoice(clue.correctAnswer);
   const words = judgeWords(shown);
   const named = kind === 'person' || kind === 'team' || kind === 'college' || kind === 'stadium';
-  const answer = thingOf(kind, shown, clue.aliases || [], names);
+  const answer = thingOf(kind, shown, clue.aliases || [], names, (clue.distractors || []).map(sanitizeAnswerChoice));
   const target: Target = {
     kind,
     numbers: !named && numbersAsDigits(words).some(isDigits) ? words : null,
