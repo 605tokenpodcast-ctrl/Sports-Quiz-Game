@@ -153,6 +153,19 @@ const madeCases: [Made, [string, boolean][]][] = [
   [{answer: 'New York Giants', kind: 'team', wrong: ['New York Jets']}, [['new york', false], ['jets', false], ['new york jets', false], ['giants', true], ['ny giants', true]]],
   [{answer: 'San Francisco 49ers', kind: 'team'},
     [['forty niners', true], ['the forty-niners', true], ['49ers', true], ['niners', true], ['san francisco forty niners', true], ['sf 49ers', true], ['forty', false]]],
+  // A team that moved counts under its old name, but its old city alone is somebody else's now.
+  [{answer: 'Indianapolis Colts', kind: 'team'}, [['baltimore', false], ['Baltimore Ravens', false], ['Baltimore Colts', true], ['colts', true], ['indianapolis', true]]],
+  [{answer: 'Tennessee Titans', kind: 'team', wrong: ['Houston Texans', 'Indianapolis Colts']},
+    [['houston', false], ['Houston Texans', false], ['texans', false], ['Houston Oilers', true], ['oilers', true], ['titans', true], ['tennessee', true]]],
+  [{answer: 'Washington Football Team', kind: 'team'},
+    [['team', false], ['football', false], ['football team', true], ['washington', true], ['commanders', true], ['Washington Redskins', true]]],
+  [{answer: 'Washington Football Team'}, [['team', false], ['football team', true], ['washington', true]]], // no kind
+  // Nothing typed, or only filler, is never right.
+  [{answer: 'Tom Brady', kind: 'person'}, [['', false], ['   ', false], ['the', false], ['tom', false], ['brady brady', false], ['jr', false]]],
+  [{answer: 'Tom Brady', kind: 'person'}, [['constructor', false], ['tom constructor', false], ['toString brady', false], ['__proto__', false], ['brady constructor', false]]],
+  [{answer: 'Kansas City Chiefs', kind: 'team'}, [['constructor', false], ['valueOf chiefs', false], ['hasOwnProperty', false]]],
+  [{answer: '7', kind: 'number'}, [['constructor', false], ['7 constructor', false], ['toString', false]]],
+  [{answer: '7', kind: 'number'}, [['7.', true], ['#7', true], ['07', true], ['seven?', true], ['7 or 8', false], ['7 8', false], ['17', false], ['', false]]],
   // Stadiums go by the part that isn't "Stadium" or "Field", unless two stadiums share it.
   [{answer: 'Lambeau Field', kind: 'stadium'}, [['lambeau', true], ['lambeau field', true], ['field', false], ['stadium', false]]],
   [{answer: 'GEHA Field at Arrowhead Stadium', kind: 'stadium', wrong: ['Arrowhead Pond', 'Soldier Field']},

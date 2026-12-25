@@ -38,6 +38,9 @@ import {
 // WORDS: how an answer and a reply are read before they are compared
 // ===========================================================================
 
+/** A lookup table with nothing inherited, so a typed "constructor" or "toString" finds nothing in it. */
+const table = <T>(entries: Record<string, T>): Record<string, T> => Object.assign(Object.create(null), entries);
+
 /** "XLII" -> 42, for Super Bowl numbers (0 when it isn't a Roman numeral). */
 function romanNumber(word: string): number {
   if (!/^(xc|xl|l?x{0,3})(ix|iv|v?i{0,3})$/.test(word) || !word) return 0;
@@ -332,10 +335,10 @@ const sameFirstName = (a: string, b: string) => a === b || SAME_FIRST_NAMES.some
 
 const LAST_NAME_PARTICLES = new Set(['saint', 'de', 'del', 'di', 'da', 'la', 'le', 'van', 'von', 'der']);
 // What a reply may end a name with, and the suffix it stands for.
-const SUFFIX_SAID: Record<string, string> = {
+const SUFFIX_SAID: Record<string, string> = table({
   jr: 'jr', junior: 'jr', sr: 'sr', senior: 'sr', ii: 'ii', second: 'ii', '2': 'ii', iii: 'iii', third: 'iii', '3': 'iii',
   iv: 'iv', fourth: 'iv', '4': 'iv', v: 'v',
-};
+});
 
 function personOf(name: string, aliases: string[]): Person | Phrase {
   const spoken = sanitizeAnswerChoice(name).trim().split(/\s+/);
@@ -446,7 +449,7 @@ function matchPerson(input: string[], p: Person, threshold: number, firstNames: 
 
 // ---- Teams ----------------------------------------------------------------------------
 
-const NICKNAME_WORDS = TEAM_NICKNAMES.map((n) => judgeWords(n));
+const NICKNAME_WORDS = [...TEAM_NICKNAMES, 'Football Team'].map((n) => judgeWords(n));
 const SHARED_CITIES = new Set([...SHARED_TEAM_CITIES].map(squeeze));
 
 function teamNameOf(name: string): TeamName | null {
@@ -487,10 +490,10 @@ function abbreviates(typed: string, city: string[], nick: string): boolean {
 }
 
 // What fans call them. Read as the nickname, for the answer and for the wrong choices alike.
-const TEAM_SLANG: Record<string, string> = {
+const TEAM_SLANG: Record<string, string> = table({
   pats: 'patriots', bucs: 'buccaneers', buccs: 'buccaneers', jags: 'jaguars', cards: 'cardinals', vikes: 'vikings', fins: 'dolphins',
   phins: 'dolphins', hawks: 'seahawks', pack: 'packers', skins: 'redskins', bolts: 'chargers', gmen: 'giants',
-};
+});
 
 function matchTeam(said: string[], team: Team, threshold: number): Hit | null {
   const input = said.map((w) => TEAM_SLANG[w] ?? w);
@@ -502,8 +505,9 @@ function matchTeam(said: string[], team: Team, threshold: number): Hit | null {
     // The nickname alone.
     const alone = wordScore(typed, n.nick, threshold);
     best = better(best, alone === 1 ? SHORT : SLIP * alone, `nick:${n.nick}`);
-    // The city alone, unless two teams share it.
-    if (city && !SHARED_CITIES.has(city)) {
+    // The city alone, unless two teams share it. Only the city in the answer itself: "Baltimore"
+    // is not the Indianapolis Colts and "Houston" is not the Tennessee Titans.
+    if (city && n === team.names[0] && !SHARED_CITIES.has(city)) {
       const s = phraseScore(input, n.city, threshold);
       best = better(best, s === 1 ? SHORT : SLIP * s, `city:${city}`);
     }
@@ -623,16 +627,16 @@ function matchThing(input: string[], thing: Thing, threshold: number, known: Kno
 // NUMBERS: digits must match, said any way
 // ===========================================================================
 
-const ONES: Record<string, number> = {
+const ONES: Record<string, number> = table({
   zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
   eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19,
   first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10,
   eleventh: 11, twelfth: 12, thirteenth: 13, fourteenth: 14, fifteenth: 15, sixteenth: 16, seventeenth: 17, eighteenth: 18, nineteenth: 19,
-};
-const TENS: Record<string, number> = {
+});
+const TENS: Record<string, number> = table({
   twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90,
   twentieth: 20, thirtieth: 30, fortieth: 40, fiftieth: 50,
-};
+});
 
 /** Number words as digits: "twenty nine" -> 29, "three hundred five" -> 305, "two thousand ten" -> 2010, "third" -> 3. */
 function numbersAsDigits(words: string[]): string[] {
@@ -641,11 +645,11 @@ function numbersAsDigits(words: string[]): string[] {
   const small = (i: number): [number, number] | null => {
     const w = words[i];
     if (w === undefined) return null;
-    if (Object.hasOwn(TENS, w)) {
-      const unit = words[i + 1] !== undefined && Object.hasOwn(ONES, words[i + 1]) ? ONES[words[i + 1]] : 0;
+    if (w in TENS) {
+      const unit = words[i + 1] !== undefined && words[i + 1] in ONES ? ONES[words[i + 1]] : 0;
       return unit > 0 && unit < 10 ? [TENS[w] + unit, 2] : [TENS[w], 1];
     }
-    return Object.hasOwn(ONES, w) ? [ONES[w], 1] : null;
+    return w in ONES ? [ONES[w], 1] : null;
   };
   // The same, with "hundred": "three hundred five".
   const upTo999 = (i: number): [number, number] | null => {
@@ -705,8 +709,9 @@ const NUMBER_FILLER = new Set([
 function saysNumber(input: string[], answer: string[]): boolean {
   const want = numbersAsDigits(answer);
   const got = numbersAsDigits(input);
-  const wantDigits = want.filter(isDigits);
-  const gotDigits = got.filter(isDigits);
+  // "07" is 7.
+  const wantDigits = want.filter(isDigits).map((d) => String(Number(d)));
+  const gotDigits = got.filter(isDigits).map((d) => String(Number(d)));
   // "nineteen eighty five" is 1985 and "twelve thirty four" is 1,234.
   const sameDigits = gotDigits.join(' ') === wantDigits.join(' ') || (wantDigits.length === 1 && gotDigits.length === 2 && gotDigits.join('') === wantDigits[0]);
   if (!sameDigits) return false;

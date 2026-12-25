@@ -518,7 +518,7 @@ function kindFor(answer: string, given?: AnswerKind, isCollege = false): AnswerK
   if (isCollege) return 'college';
   const known = KNOWN_KINDS.get(answer);
   if (known) return known;
-  if (guess === 'team') return guess;
+  if (guess === 'team' || FRANCHISE_NAMES.some((names) => names.includes(answer))) return 'team'; // "Washington Football Team"
   if (VENUE_ANSWER.test(answer)) return 'stadium';
   return guess;
 }
