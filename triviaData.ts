@@ -10,6 +10,7 @@ import {
   BOARD_LAYOUTS,
   GameLength,
   generateBoardForRound,
+  dealColumnAhead,
   generateSmartDistractors,
   getActiveCategories,
   getChampionshipFinalClues,
@@ -362,36 +363,24 @@ export function createFullGameSession(
   const usedAnswers = new Set<string>();
 
   const categoryCount = BOARD_LAYOUTS[gameLength].categories + extraColumns;
+  // The board doesn't depend on the AI difficulty: tile values set each clue's difficulty.
+  void difficulty;
 
-  // Round 2's current column (the season so far) is small, so Round 1 leaves its answers alone.
-  const reserved = (getActiveCategories().find((c) => c.id === CURRENT_CATEGORY_IDS.ROUND_2)?.clues ?? [])
-    .map((q) => normalizeAnswer(q.correctAnswer))
-    .filter((a) => !usedAnswers.has(a));
-  reserved.forEach((a) => usedAnswers.add(a));
+  // Round 2's current column (the season so far) is small and about the same stars as the rest
+  // of the game, so its ladder is dealt first. Round 1 then keeps clear of those answers and
+  // people, and of no others.
+  const seasonColumn = dealColumnAhead('ROUND_2', CURRENT_CATEGORY_IDS.ROUND_2, usedCategoryIds, usedQuestionIds, usedAnswers, gameLength);
 
   // Round 1
-  const round1Board = getCategoriesForRound(
-    'ROUND_1',
-    difficulty,
-    categoryCount,
-    usedCategoryIds,
-    usedQuestionIds,
-    usedAnswers,
-    gameLength
-  );
+  const round1Board = generateBoardForRound('ROUND_1', categoryCount, usedCategoryIds, usedQuestionIds, usedAnswers, gameLength, CURRENT_CATEGORY_IDS.ROUND_1, {
+    lastResort: [CURRENT_CATEGORY_IDS.ROUND_2],
+  });
 
-  reserved.forEach((a) => usedAnswers.delete(a));
-
-  // Round 2 (DIFFERENT categories from Round 1)
-  const round2Board = getCategoriesForRound(
-    'ROUND_2',
-    difficulty,
-    categoryCount,
-    usedCategoryIds,
-    usedQuestionIds,
-    usedAnswers,
-    gameLength
-  );
+  // Round 2 (DIFFERENT categories from Round 1), around the column dealt first
+  const round2Board = generateBoardForRound('ROUND_2', categoryCount, usedCategoryIds, usedQuestionIds, usedAnswers, gameLength, undefined, {
+    dealtFirst: seasonColumn ? [seasonColumn] : [],
+    lastResort: Object.values(CURRENT_CATEGORY_IDS),
+  });
 
   // Final Showdown Clue (1 unique question with unique answer)
   const finalClue = getFreshFinalShowdownClue(usedQuestionIds, usedAnswers);
