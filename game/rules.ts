@@ -241,6 +241,9 @@ export const hailMaryWager = (score: number, leaderScore: number): number | null
 
 /** Only players with money in the bank play the Final Showdown (the TV rule); the rest sit it out, unless the Hail Mary rule is on. */
 export const playsFinal = (score: number, hailMary = false) => hailMary || score > 0;
+/** The seats that sit the Final out when it starts. The Hail Mary rule lets everyone in the lineup play. */
+export const finalSitters = (contestants: Record<ContestantId, Contestant>, lineup: ContestantId[], hailMary: boolean): ContestantId[] =>
+  (Object.keys(contestants) as ContestantId[]).filter((id) => !playsFinal(contestants[id].score, hailMary && lineup.includes(id)));
 /** The Final Showdown lets a player bet up to their whole score, or a Hail Mary. */
 export const maxFinalWager = (score: number, leaderScore?: number) =>
   (leaderScore === undefined ? null : hailMaryWager(score, leaderScore)) ?? Math.max(0, score);
@@ -313,6 +316,13 @@ export const seatsInPlay = (shared: boolean, away: AwaySeats): ContestantId[] =>
   shared ? (['player', 'player2', 'analyst'] as ContestantId[]).filter((id) => !isAwaySeat(away, id)) : ['player', 'coach', 'analyst'];
 
 /**
+ * The podium: against the AI players, or everyone sharing the game. A seat nobody sat in (its phone
+ * left the lobby before the start) is left out until a phone takes it.
+ */
+export const lineupOf = (shared: boolean, away: AwaySeats): ContestantId[] =>
+  shared ? (['player', 'player2', 'analyst'] as ContestantId[]).filter((id) => !isEmptySeat(away, id)) : ['coach', 'player', 'analyst'];
+
+/**
  * The people who go on the leaderboard and the season table: everyone who played, whether or
  * not their phone is there at the end, but not a seat nobody sat in.
  */
@@ -339,6 +349,10 @@ export function readingSeconds(text: string, minimum: number, rate = 1.2): numbe
  */
 /** A choice another player already got wrong on this clue: shown greyed out and can't be picked again. */
 export const isRuledOut = (option: string, clue: ActiveClueState): boolean => (clue.wrongPicks ?? []).some((w) => isSameChoice(w, option));
+
+/** What an AI player can say when it gets the clue wrong: a choice everyone else can see that nobody has tried yet. */
+export const aiWrongAnswers = (state: ActiveClueState): string[] =>
+  (state.options.length ? state.options.filter((o) => !isRightChoice(o, state.clue)) : state.clue.distractors).filter((o) => !isRuledOut(o, state));
 
 export const isRightChoice = (option: string, clue: QuestionClue): boolean => isSameChoice(option, clue.correctAnswer);
 

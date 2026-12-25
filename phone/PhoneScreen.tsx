@@ -600,6 +600,8 @@ export default function PhoneScreen() {
                 <div className="text-xs font-bold text-slate-300">
                   {activeContestantsList.every((id) => contestants[id].sitsOutFinal)
                     ? 'Nobody has money in the bank, so there is no Final Showdown this time. The scores stand.'
+                    : contestants[mySeat].joinedAtFinal
+                    ? 'You joined too late for this Final Showdown. Watch the others!'
                     : contestants[mySeat].score > 0 || hailMaryLeader !== undefined
                     ? 'Your phone was away when the wagers locked, so you sit out the Final Showdown. Your score stands.'
                     : 'You have no money in the bank, so you sit out the Final Showdown. Your score stands. Watch the others!'}

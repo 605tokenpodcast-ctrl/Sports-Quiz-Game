@@ -6,6 +6,9 @@ import {
   clampDailyDoubleWager,
   clampFinalWager,
   playsFinal,
+  finalSitters,
+  lineupOf,
+  aiWrongAnswers,
   hailMaryWager,
   maxFinalWager,
   readingSeconds,
@@ -207,6 +210,25 @@ check('Hail Mary: who gets it and how much', () => {
   assert.deepEqual(finalWagerAtLock('6001', 4000, {}, 10_000), {wager: 6001, sitsOut: false});
   assert.deepEqual(finalWagerAtLock('6001', 4000), {wager: 4000, sitsOut: false});
   assert.deepEqual(finalWagerAtLock('500', -100, {away: true}, 900), {wager: 0, sitsOut: true});
+});
+
+check('who sits the Final out follows the Hail Mary switch and the lineup', () => {
+  const at = (score: number) => ({score, sitsOutFinal: score > 0}) as any; // whatever a save says does not count
+  const c = {player: at(900), player2: at(0), analyst: at(-200), coach: at(0)};
+  const all = lineupOf(true, {});
+  assert.deepEqual(all, ['player', 'player2', 'analyst']);
+  assert.deepEqual(finalSitters(c, all, true), ['coach'], 'switched on: everyone at the table plays');
+  assert.deepEqual(finalSitters(c, all, false).sort(), ['analyst', 'coach', 'player2'], 'switched off: only money plays');
+  assert.deepEqual(finalSitters(c, lineupOf(true, {player2: ''}), true).sort(), ['coach', 'player2'], 'a seat nobody sat in stays out');
+  assert.deepEqual(lineupOf(true, {player2: 'Ann'}), all, 'a player who is away stays on the podium');
+  assert.deepEqual(lineupOf(false, {}), ['coach', 'player', 'analyst']);
+});
+
+check('an AI never repeats an answer that is already crossed out', () => {
+  const state = {options: ['Tom Brady', 'Joe Montana', 'Eli Manning', 'Kurt Warner'], wrongPicks: ['Joe Montana'], clue: {correctAnswer: 'Tom Brady', distractors: ['Joe Montana', 'Dan Marino']}} as any;
+  assert.deepEqual(aiWrongAnswers(state), ['Eli Manning', 'Kurt Warner']);
+  assert.deepEqual(aiWrongAnswers({...state, options: []}), ['Dan Marino'], 'typed games too');
+  assert.deepEqual(aiWrongAnswers({...state, wrongPicks: undefined}).length, 3);
 });
 
 check('Hail Mary: an AI covers a lead with as little as it takes, and throws deep when that is its only way', () => {

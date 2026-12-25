@@ -39,6 +39,7 @@ export interface Contestant {
   finalAnswer?: string;
   finalCorrect?: boolean;
   sitsOutFinal?: boolean; // no money in the bank when the Final Showdown started
+  joinedAtFinal?: boolean; // a phone let in once the Final Showdown was on, so it never had a wager to make
   // For the end-of-game awards
   fastBuzzMs?: number; // total buzz-in time on clues answered right
   fastBuzzes?: number; // how many of those were timed
