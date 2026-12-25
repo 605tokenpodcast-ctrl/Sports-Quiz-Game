@@ -51,9 +51,9 @@ npm run questions -- --history    # also rebuilds scripts/data/history.json (see
   touchdowns and returns, Hail Marys, last-second winners and biggest comebacks, boiled down from
   play-by-play (Highlight Reel, Comeback Kings). Finished seasons never change, so the weekly
   build only reads play-by-play for a season the file doesn't have yet.
-- **Fantasy.** Fantasy Studs comes from each season's fantasy points. Waiver Wire is the week's
-  most-added players from Sleeper's public trending list; if Sleeper can't be reached the column
-  is left out until the next build.
+- **Fantasy.** Fantasy Studs comes from each season's fantasy points. This Week in the NFL
+  includes a few of the week's most-added players from Sleeper's public trending list; if Sleeper
+  can't be reached they are left out until the next build.
 - **Show Me the Money** uses nflverse's contract history (from Over the Cap).
 - **Hand-written columns.** Legends & Lore and Greatest Hits live in `scripts/data/legends.json`
   (clue, answer, wrong answers, level 1 to 5). The builder folds them in with the levels as written.

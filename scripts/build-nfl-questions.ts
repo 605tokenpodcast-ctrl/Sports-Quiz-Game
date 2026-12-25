@@ -110,7 +110,7 @@ async function loadPlayByPlay(season: number, required: boolean): Promise<Play[]
 /**
  * The players fantasy managers added most on Sleeper over the last week, most added first
  * (Sleeper's public API, no key needed). Empty when Sleeper can't be reached, and then the
- * Waiver Wire column is left out until the next build: the one column that is allowed to be missing.
+ * fantasy pickups are left out of This Week in the NFL until the next build.
  */
 async function loadSleeperTrending(): Promise<{ player_id: string; count: number }[]> {
   try {
@@ -2431,7 +2431,8 @@ async function main() {
       .filter((x) => franchiseOfName(x.team) !== homeKey).sort((a, b) => b.s - a.s);
     if (!away.length) continue;
     const other = nickname(away[0].team), years = away.filter((x) => nickname(x.team) === other).map((x) => x.s).reverse();
-    if (years.length > 3) continue;
+    // Five seasons as a Chief is no surprise (Marcus Allen); before 1999 only the rosters can count them.
+    if (Math.max(years.length, seasonsWith.get(d.gsis_id)!.get(franchiseOfName(away[0].team))?.n ?? 0) > 3) continue;
     const when = years.length === 1 || to < 1999 ? `${years[years.length - 1]}` : joinAnd(years.map(String));
     const player = d.pfr_player_name, pos = posWord(d.position);
     const label = d.hof === 'TRUE' ? `Hall of Fame ${pos}` : `${times(num(d.probowls), 'Pro Bowl')} ${pos}`;

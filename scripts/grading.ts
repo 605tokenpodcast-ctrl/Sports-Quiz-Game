@@ -617,7 +617,7 @@ export class Grader {
     // Stars of Today: where this season's top 100 play. The template's level is how far down the list he is (1 to 4).
     { re: /^team_\d+_/, name: "a star's team now", grade: (c) => this.playerTeam(c, { base: 3.3 + (c.in.base - 1) * 0.2, help: 0.95, year: this.now.season, current: true }) },
     { re: /^stardef_/, name: "a top defender's team now", grade: (c) => this.playerTeam(c, { base: 3.8, help: 0.9, year: this.now.season, current: true }) },
-    // Waiver Wire: this week's pickups are mostly names only fantasy players know.
+    // The week's fantasy pickups (This Week in the NFL) are mostly names only fantasy players know.
     { re: /^waiver_/, name: 'waiver pickup', grade: (c) => this.who(c, { base: this.byPosition(c, 1.3, 1.5, 1.7), team: this.teamIn(c.in.clue), year: this.now.season, current: true }) },
 
     // Big games and big plays: "this Seahawks running back" in a given game.
