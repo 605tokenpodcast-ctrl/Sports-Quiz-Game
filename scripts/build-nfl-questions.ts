@@ -219,6 +219,8 @@ interface Entry {
   hints?: string[];
   /** How hard it is next to the rest of its column (not written to the bank). */
   rank?: number;
+  /** What the answer is, where the builder knows for certain (see kindOfAnswer). The game's judge reads it. */
+  kind?: AnswerKind;
 }
 
 interface Category {
@@ -321,6 +323,31 @@ function namedInClue(clue: string, d: string): boolean {
 }
 const TEAM_WORDS = new Set(['Cardinals', 'Falcons', 'Ravens', 'Bills', 'Panthers', 'Bears', 'Bengals', 'Browns', 'Cowboys', 'Broncos', 'Lions', 'Packers', 'Texans', 'Colts', 'Jaguars', 'Chiefs', 'Raiders', 'Chargers', 'Rams', 'Dolphins', 'Vikings', 'Patriots', 'Saints', 'Giants', 'Jets', 'Eagles', 'Steelers', '49ers', 'Seahawks', 'Buccaneers', 'Titans', 'Commanders', 'Redskins', 'Oilers']);
 
+type AnswerKind = 'person' | 'team' | 'college' | 'stadium' | 'number' | 'year' | 'score' | 'other';
+const ANSWER_KINDS = ['person', 'team', 'college', 'stadium', 'number', 'year', 'score', 'other'];
+const NAME_SHAPE = /^[A-Z][A-Za-z.'\-]*( [A-Z][A-Za-z.'\-]*){1,3}$/;
+// Schools seen in the college columns, so a school asked about in a later column is known too.
+const knownColleges = new Set<string>();
+
+/**
+ * What an answer is, so the game's judge knows which short forms count (a last name for a person,
+ * a nickname for a team, "Lambeau" for Lambeau Field). Only what is certain: digits, a team of any
+ * era, a school in a college column, a player or coach from the data (or a column that passes
+ * nameAliases), a stadium by its last word. Anything else gets no kind, and the game guesses.
+ */
+function kindOfAnswer(cat: Category, answer: string, aliases: string[]): AnswerKind | undefined {
+  if (/^(19|20)\d\d$/.test(answer)) return 'year';
+  if (/^\d[\d,]*$/.test(answer)) return 'number';
+  if (/^\d{1,2}\s*[-\u2013]\s*\d{1,2}$/.test(answer)) return 'score';
+  if (answer === 'Washington Football Team' || (answer.includes(' ') && TEAM_WORDS.has(answer.split(' ').slice(-1)[0]))) return 'team';
+  if (cat.id.startsWith('nfl_colleges_')) return 'college';
+  const passedAsName = aliases.length === 2 && aliases[0] === answer && aliases[1] === nameAliases(answer)[1] && NAME_SHAPE.test(answer);
+  if (fameByName.has(answer) || passedAsName) return 'person';
+  if (knownColleges.has(answer)) return 'college';
+  if (/\b(Stadium|Field|Dome|Superdome|Coliseum)$|\bField at /.test(answer)) return 'stadium';
+  return undefined;
+}
+
 function add(
   cat: Category,
   key: string,
@@ -328,7 +355,9 @@ function add(
   answer: string,
   distractors: string[],
   difficulty: number,
-  aliases: string[] = [answer]
+  aliases: string[] = [answer],
+  /** Given by hand (scripts/data/legends.json); otherwise worked out from what the builder knows. */
+  givenKind?: string
 ) {
   // Questions flagged as bad in a game (see SKIP_IDS) are left out, and so is anything the data has no answer for.
   if (SKIP_IDS.has(hashId(key)) || !answer || !answer.trim()) return;
@@ -342,6 +371,8 @@ function add(
   // Tidy what the data leaves behind: "Orlando Brown Jr..", a name with a trailing space.
   clue = fixArticles(clue).replace(/\s{2,}/g, ' ').replace(/ ([.,])/g, '$1').replace(/\.\.(?!\.)/g, '.');
   answer = answer.trim();
+  if (cat.id.startsWith('nfl_colleges_')) for (const school of [answer, ...distractors]) knownColleges.add(school);
+  const kind = givenKind && ANSWER_KINDS.includes(givenKind) ? (givenKind as AnswerKind) : kindOfAnswer(cat, answer, aliases.map((a) => a.trim()));
   cat.entries.push({
     id: hashId(key),
     clue,
@@ -350,6 +381,7 @@ function add(
     aliases: [...new Set(aliases.map((a) => a.toLowerCase()))],
     difficulty: clamp(difficulty),
     rank,
+    ...(kind ? { kind } : {}),
   });
 }
 
@@ -2124,17 +2156,28 @@ async function main() {
   // Their levels are set by hand, so they skip the curve below.
   const handWritten = new Set<string>();
   const legends = JSON.parse(readFileSync(join(ROOT, 'scripts', 'data', 'legends.json'), 'utf8')) as {
-    categories: { id: string; title: string; description: string; clues: { clue: string; answer: string; wrong: string[]; level: number; also?: string[] }[] }[];
+    // `kind` says what the answer is when the lookup can't know: "other" for a play or a nickname that reads like a name.
+    categories: { id: string; title: string; description: string; clues: { clue: string; answer: string; wrong: string[]; level: number; also?: string[]; kind?: string }[] }[];
   };
+  const guessedNames = new Set<string>();
   for (const lc of legends.categories) {
     const cat = category(lc.id, lc.title, lc.description);
     handWritten.add(cat.id);
     for (const c of lc.clues) {
       // The id follows the answer and the start of the clue, so fixing a typo later keeps it.
-      add(cat, `hand_${lc.id}_${c.answer}_${c.clue.slice(0, 24)}`, c.clue, c.answer, c.wrong, c.level, [c.answer, ...(c.also ?? [])]);
+      if (c.kind && !ANSWER_KINDS.includes(c.kind)) throw new Error(`legends.json: unknown kind "${c.kind}" for "${c.answer}"`);
+      add(cat, `hand_${lc.id}_${c.answer}_${c.clue.slice(0, 24)}`, c.clue, c.answer, c.wrong, c.level, [c.answer, ...(c.also ?? [])], c.kind);
     }
-    for (const e of cat.entries) delete e.rank;
+    for (const e of cat.entries) {
+      delete e.rank;
+      if (e.kind) continue;
+      // Nobody placed it. A legend from before the data ("Vince Lombardi") reads like a name and
+      // is left for the game to guess, so his last name still counts; anything else is a phrase.
+      if (NAME_SHAPE.test(e.answer)) guessedNames.add(e.answer);
+      else e.kind = 'other';
+    }
   }
+  if (guessedNames.size) console.log(`Hand-written answers with no kind, taken for people's names (give a play or a nickname "kind": "other" in legends.json): ${[...guessedNames].sort().join(', ')}`);
 
   // ---- Write ---------------------------------------------------------------
   const out = [...categories.values()].filter((c) => c.entries.length >= 5);
