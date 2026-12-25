@@ -2,6 +2,7 @@
 import React from 'react';
 import {Trophy, Zap, Clock, Flame, Star, Smartphone, Wifi, Gamepad2, ArrowLeft, Lock, Share2} from 'lucide-react';
 import TimeLeft from '../utils/TimeLeft';
+import FinalWagerBox from '../ui/FinalWagerBox';
 import {ContestantId, isOpenAnswerMode, seatLabel} from '../game/types';
 import {maxDailyDoubleWager, maxFinalWager, EARLY_BUZZ_LOCKOUT_MS, shownClueText, currentWorth, hintCount} from '../game/rules';
 import VoiceAnswerButton, {isVoiceSupported} from '../utils/VoiceAnswerButton';
@@ -513,6 +514,8 @@ export default function PhoneScreen() {
                 <div className="text-xs font-bold text-slate-300">
                   {activeContestantsList.every((id) => contestants[id].sitsOutFinal)
                     ? 'Nobody has money in the bank, so there is no Final Showdown this time. The scores stand.'
+                    : contestants[mySeat].score > 0
+                    ? 'Your phone was away when the wagers locked, so you sit out the Final Showdown. Your score stands.'
                     : 'You have no money in the bank, so you sit out the Final Showdown. Your score stands. Watch the others!'}
                 </div>
               )}
@@ -521,35 +524,33 @@ export default function PhoneScreen() {
                 <div className="w-full flex flex-col gap-2">
                   {wagerLocked ? (
                     <div className="text-sm font-black text-emerald-400">
-                      Wager locked at ${player2FinalWager.toLocaleString()}. Waiting for the clue...
+                      Wager locked at ${(player2FinalWager ?? 0).toLocaleString()}. Waiting for the clue... (<span data-final-clock><TimeLeft c={finalTimer} format="clock" /></span>)
                     </div>
                   ) : (
                     <>
                       <div className="text-xs text-slate-300">Enter your final cash wager (up to ${maxWager.toLocaleString()}):</div>
-                      <div className="flex justify-center items-center gap-2">
-                        <span className="text-lg font-bold text-amber-400">$</span>
-                        <input
-                          aria-label="Final Showdown wager in dollars"
-                          type="number"
-                          inputMode="numeric"
-                          min={0}
-                          max={maxWager}
-                          value={player2FinalWager}
-                          onChange={(e) => {
-                            const val = Math.max(0, Math.min(maxWager, parseInt(e.target.value) || 0));
-                            setPlayer2FinalWager(val);
-                            p2pRef.current?.send({type: 'CLIENT_FINAL_WAGER', contestantId: mySeat, wager: val});
-                          }}
-                          className="w-32 bg-slate-950 border border-amber-400 px-3 py-1.5 rounded-lg text-amber-300 font-black text-center"
-                        />
-                      </div>
+                      <FinalWagerBox
+                        label="Final Showdown wager in dollars"
+                        max={maxWager}
+                        value={player2FinalWager}
+                        onChange={(wager) => {
+                          setPlayer2FinalWager(wager);
+                          // The host is told on every change: it locks this amount if the wager clock runs out first.
+                          p2pRef.current?.send({type: 'CLIENT_FINAL_WAGER', contestantId: mySeat, wager: wager ?? 0});
+                        }}
+                      />
                       <button
-                        onClick={() =>
-                          p2pRef.current?.send({type: 'CLIENT_FINAL_WAGER', contestantId: mySeat, wager: player2FinalWager, lockIn: true})
-                        }
-                        className="w-full py-3 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-black rounded-xl text-sm shadow-lg active:scale-95">
+                        disabled={player2FinalWager === null}
+                        onClick={() => {
+                          if (player2FinalWager === null) return;
+                          p2pRef.current?.send({type: 'CLIENT_FINAL_WAGER', contestantId: mySeat, wager: player2FinalWager, lockIn: true});
+                        }}
+                        className="w-full py-3 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-black rounded-xl text-sm shadow-lg active:scale-95 disabled:opacity-50">
                         LOCK WAGER
                       </button>
+                      <div className="text-[11px] text-slate-400">
+                        Time left: <span data-final-clock className="font-mono font-bold text-amber-300"><TimeLeft c={finalTimer} format="clock" /></span>. Then your wager locks as entered.
+                      </div>
                     </>
                   )}
                 </div>
@@ -558,6 +559,7 @@ export default function PhoneScreen() {
               {finalShowdownPhase === 'CLUE' && (
                 <div className="w-full flex flex-col gap-2">
                   <div className="text-xs font-mono text-rose-400 font-bold">Time Left: <TimeLeft c={finalTimer} format="seconds" />s</div>
+                  {!sitOut && <div className="text-xs font-bold text-amber-300">Your wager: ${contestants[mySeat].wager.toLocaleString()}</div>}
                   <div className="p-3 bg-slate-950 rounded-lg text-xs font-medium text-slate-200 border border-blue-800">
                     {finalClue?.clue}
                   </div>

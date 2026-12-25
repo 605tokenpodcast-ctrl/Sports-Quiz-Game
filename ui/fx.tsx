@@ -172,7 +172,12 @@ export function useSplash(clue: ActiveClueState | null, sound = false): SplashKi
     }
     setSplash(kind);
     const t = window.setTimeout(() => setSplash(null), 1700);
-    return () => window.clearTimeout(t);
+    // A wager locked while the splash is up re-runs this effect before the timer fires. Take the
+    // splash down then: cancelling only the timer left it over the clue and the board for good.
+    return () => {
+      window.clearTimeout(t);
+      setSplash(null);
+    };
   }, [clue?.clue.id, clue?.pickSix, clue?.goForTwo?.stage, clue?.isBonusWager, clue?.bonusWagerLocked, sound]);
   return splash;
 }
