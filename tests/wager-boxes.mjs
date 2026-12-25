@@ -157,6 +157,11 @@ async function boxes(lastTry) {
       return false;
     }
 
+    // At $0 or below the human plays a Hail Mary (checked on its own), and there is no bank to go all in with.
+    if (!(await page.locator('text=/\\(Bank: \\$[1-9]/').count())) {
+      if (lastTry) check(false, 'the human reached the Final Showdown with money in the bank');
+      return false;
+    }
     const bankText = await page.locator('text=/\\(Bank: \\$[\\d,]+\\)/').first().innerText();
     const bank = Number(bankText.match(/Bank: \$([\d,]+)/)[1].replace(/,/g, ''));
     check((await finalBox.inputValue()) === '', `the Final wager box starts empty with $${bank} in the bank (it shows "${await finalBox.inputValue()}")`);
