@@ -2113,8 +2113,39 @@ async function main() {
     if (whoCat.entries.length > count) whoCat.entries[count].hints = hints;
   }
 
+  // How well known a player has to be (0 a household name ... 3 a deep cut) before a clue asks where he was
+  // drafted, where he went to college, or who the late-round star was. The last can go deeper: the
+  // clue describes him and he is the answer.
+  const DRAFT_FAME = 1, COLLEGE_FAME = 1, STEAL_FAME = 1.5;
+  // Draft-day trades: the later pick of the same draft a team gave up when it moved up to take him.
+  const movedUpFrom = (d: Row): number => {
+    const mine = (t: Row, side: string) => t[side] && franchise(t[side]) === franchise(d.team);
+    const got = trades.find((t) => t.season === d.season && t.pick_season === d.season && num(t.pick_number) === num(d.pick) && mine(t, 'received'));
+    const gave = got ? trades.filter((t) => t.trade_id === got.trade_id && t.pick_season === d.season && mine(t, 'gave') && num(t.pick_number) > num(d.pick) && num(t.pick_round) === num(d.round)) : [];
+    return gave.length ? Math.min(...gave.map((t) => num(t.pick_number))) : 0;
+  };
+  /** What was going on when the team made its pick, for the clues that ask which team it was: '' when there's nothing to tell. */
+  const draftStory = (d: Row, who: string): string => {
+    const y = num(d.season), at = num(d.pick), pos = posWord(d.position);
+    const up = movedUpFrom(d);
+    if (up) return `This team traded up from No. ${up} to No. ${at} in the ${y} draft to get ${who}.`;
+    if (num(d.round) >= 3) return pick(`story${d.pfr_player_id}${y}`, [
+      `${at - 1} players were gone in ${y} before this team took a chance on ${who}.`,
+      cap(`${who} was still there at pick No. ${at} in ${y}, and this team ended his wait.`),
+      cap(`${who} lasted until Round ${d.round} in ${y}, when this team called his name.`),
+    ]);
+    if (num(d.round) > 1) return '';
+    // The other big names at his position in that first round, before him and after him.
+    const rivals = picksBy(y).filter((x) => x !== d && num(x.round) === 1 && posGroup(x.position) === posGroup(d.position)
+      && (grader.fameOf(x.pfr_player_name, { team: nickname(teamName(x.team, y)), group: posGroup(x.position) as Group }) ?? 3) <= 1).sort((a, b) => num(a.pick) - num(b.pick));
+    const gone = rivals.filter((x) => num(x.pick) < at).slice(-2), left = rivals.filter((x) => num(x.pick) > at && num(x.pick) <= at + 15)[0];
+    if (gone.length) return `${joinAnd(gone.map((x) => x.pfr_player_name))} ${gone.length > 1 ? 'were' : 'was'} off the board when this team took ${who} ${ordinal(at)} in ${y}.`;
+    if (left) return `With ${left.pfr_player_name} still on the board, this team ${at === 1 ? `made ${who} the first pick of the ${y} draft` : `took ${who} ${ordinal(at)} in ${y}`}.`;
+    return '';
+  };
   for (const d of notable) {
     const y = num(d.season), player = d.pfr_player_name, team = teamName(d.team, y);
+    const known = grader.fameOf(player, { team: nickname(team), group: posGroup(d.position) as Group }) ?? 3;
     const fame = d.hof === 'TRUE' || num(d.probowls) >= 6 ? 0 : num(d.probowls) >= 3 || num(d.pick) <= 10 ? 1 : 2;
     const decade = `${Math.floor(y / 10) * 10}s`;
     const pos = posWord(d.position);
@@ -2131,7 +2162,9 @@ async function main() {
     // A player traded on draft day who never played for the team that picked him (Steve Wisniewski,
     // a Cowboys pick for a few hours) makes "which team drafted him" a trick question: left out.
     const careerTeams = d.gsis_id ? seasonsWith.get(d.gsis_id) : undefined;
-    if (!careerTeams || careerTeams.has(franchiseOfName(team))) add(cat, `draftteam_${pid}_${y}`, pick(`dt${pid}${y}`, [
+    // And only for players people know (a bit less so when the draft itself is a story, or a recent one): for the rest it is a 1-in-32 guess.
+    const story = draftStory(d, `${from}${pos} ${player}`);
+    if (known <= ((story && num(d.round) === 1) || y >= 2020 ? DRAFT_FAME + 0.5 : DRAFT_FAME) && (!careerTeams || careerTeams.has(franchiseOfName(team)))) add(cat, `draftteam_${pid}_${y}`, story || pick(`dt${pid}${y}`, [
       `In ${y}, this team drafted ${from}${pos} ${player} ${num(d.pick) === 1 ? 'first overall' : `with the ${ordinal(num(d.pick))} pick`}.`,
       cap(`${from}${pos} ${player} heard his name called by this team, ${nth} overall in ${y}.`),
       `This team spent the ${nth} pick of the ${y} draft on ${from}${pos} ${player}.`,
@@ -2150,7 +2183,7 @@ async function main() {
     // Draft Steals: stars who went in Round 3 or later. The player is the answer; "which round"
     // is kept only for the biggest names taken late, since most steals went in Round 2 or 3.
     const pb = num(d.probowls);
-    if (num(d.round) >= 3 && (d.hof === 'TRUE' || pb >= 3)) {
+    if (known <= STEAL_FAME && num(d.round) >= 3 && (d.hof === 'TRUE' || pb >= 3)) {
       const stealCat = category('draft_steals', 'Draft Steals', 'Stars who slipped to the third round or later.');
       const future = d.hof === 'TRUE' ? 'a future Hall of Famer' : `a future ${times(pb, 'Pro Bowler')}`;
       const pickNo = ordinal(num(d.pick));
@@ -2170,8 +2203,7 @@ async function main() {
           pickDistractors(round, [], rounds, `dr${player}${y}`), 3 + fame, [round, d.round, ordinal(num(d.round))]);
       }
     }
-    if (d.college) {
-      const career = starred || nickname(team);
+    if (d.college && known <= COLLEGE_FAME) {
       const accolade = num(d.probowls) >= 2 ? `${num(d.probowls)} Pro Bowls` : d.hof === 'TRUE' ? 'a Hall of Fame career' : num(d.probowls) === 1 ? 'a Pro Bowl nod' : 'a standout career';
       // A player who transferred wore two schools' colors (Russell Wilson: NC State, then Wisconsin).
       // The other school is never offered as a wrong answer, and when the roster agrees that the school
@@ -2179,13 +2211,21 @@ async function main() {
       const schools = (d.gsis_id && otherSchools.get(d.gsis_id)) || [];
       const earlier = schools.filter((c) => c !== d.college);
       const transferred = earlier.length > 0 && schools[0] === d.college;
-      add(category(`colleges_${y >= 2005 ? 'modern' : 'classic'}`, y >= 2005 ? 'Before They Were Pros' : 'Before They Were Pros: Classics', 'Where NFL stars played their college football.'),
-        `college_${pid}`, transferred ? cap(`${pos} ${player} transferred to this school and finished his college career there before ${accolade} with the ${career}.`) : pick(`col${pid}`, [
-          `Before ${accolade} with the ${career}, ${pos} ${player} played his college ball here.`,
-          `This school sent ${pos} ${player} to the NFL, where he earned ${accolade} with the ${career}.`,
-          cap(`${pos} ${player} wore this school's colors before ${accolade} with the ${career}.`),
+      const collegeCat = category(`colleges_${y >= 2005 ? 'modern' : 'classic'}`, y >= 2005 ? 'Before They Were Pros' : 'Before They Were Pros: Classics', 'Where NFL stars played their college football.');
+      add(collegeCat,
+        `college_${pid}`, transferred ? cap(`${pos} ${player} transferred to this school and finished his college career there before ${accolade} ${starred ? `and his years with the ${starred}` : 'in the NFL'}.`) : pick(`col${pid}`, starred ? [
+          // The Pro Bowls are his whole career's, so the clue must not say he made them all with one team.
+          `Before ${accolade} and his years with the ${starred}, ${pos} ${player} played his college ball here.`,
+          `This school sent ${pos} ${player} to the NFL, where he earned ${accolade} and starred for the ${starred}.`,
+          cap(`${pos} ${player} wore this school's colors before ${accolade} and a career with the ${starred}.`),
+        ] : [
+          `Before ${accolade} in the NFL, ${pos} ${player} played his college ball here.`,
+          `This school sent ${pos} ${player} to the NFL, where he earned ${accolade}.`,
+          cap(`${pos} ${player} wore this school's colors before ${accolade} in the NFL.`),
         ]), d.college,
         pickDistractors(d.college, [], allColleges.filter((c) => !earlier.includes(c)), `col${player}`), 3 + fame, [d.college]);
+      // Where a center of the 1980s went to college is a deep cut nobody enjoys: leave those out.
+      if (collegeCat.entries.length && (collegeCat.entries[collegeCat.entries.length - 1].grade?.level ?? 0) >= 5) collegeCat.entries.pop();
       // An easy one for the household names: what the school's teams are called is half the answer.
       const mascot = SCHOOL_TEAMS[d.college];
       if (mascot && !earlier.length && grader.fameOf(player, { team: nickname(team) }) === 0) {

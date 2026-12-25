@@ -404,9 +404,14 @@ export class Grader {
     return out;
   }
 
-  /** "Which team did he ...": every name in the clue is the subject, so none is a rival. */
+  /** Is this somebody other teams took: "Eli Manning and Philip Rivers were off the board", "With Joey Bosa still on the board"? */
+  private takenElsewhere(clue: string, n: Named): boolean {
+    return /^(?: and [A-Z][\w.' -]+?)? (?:was|were) off the board|^ still on the board/.test(clue.slice(n.at + n.name.length));
+  }
+
+  /** "Which team did he ...": every name in the clue is the subject, apart from players other teams drafted. */
   private playerTeam(c: Ctx, o: { base: number; help: number; year?: number; ageWeight?: number; current?: boolean; group?: Group }): number {
-    return this.team(c, { ...o, helpers: this.namesIn(c.in.clue, { team: c.in.answer, group: o.group }) });
+    return this.team(c, { ...o, helpers: this.namesIn(c.in.clue, { team: c.in.answer, group: o.group }).filter((n) => !this.takenElsewhere(c.in.clue, n)) });
   }
 
   /** A clue whose answer is neither a person nor a team: the note says what. */

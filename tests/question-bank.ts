@@ -26,8 +26,8 @@ const REQUIRED_COLUMNS: Record<string, number> = {
   nfl_passing_leaders: 30, nfl_rushing_leaders: 30, nfl_receiving_leaders: 45,
   nfl_prime_time: 90, nfl_highlight_reel: 260, nfl_comeback_kings: 130, nfl_playoff_heroes: 90, nfl_monster_games: 65,
   nfl_thanksgiving: 50, nfl_number_one_picks: 65, nfl_who_am_i: 160,
-  nfl_drafted_by_1980s: 100, nfl_drafted_by_1990s: 100, nfl_drafted_by_2000s: 100, nfl_drafted_by_2010s: 120, nfl_drafted_by_2020s: 25,
-  nfl_colleges_classic: 250, nfl_colleges_modern: 200, nfl_draft_steals: 120, nfl_combine: 15,
+  nfl_drafted_by_1980s: 50, nfl_drafted_by_1990s: 65, nfl_drafted_by_2000s: 40, nfl_drafted_by_2010s: 60, nfl_drafted_by_2020s: 25,
+  nfl_colleges_classic: 85, nfl_colleges_modern: 95, nfl_draft_steals: 80, nfl_combine: 15,
   nfl_blockbuster_trades: 90, nfl_division_champs: 115, nfl_coaching_carousel: 250, nfl_defense_wins: 55,
   nfl_rookie_report: 120, nfl_fantasy_studs: 130, nfl_suitcase_club: 120, nfl_common_thread: 210, nfl_frozen_tundra: 80,
   nfl_show_me_the_money: 180,
@@ -305,6 +305,16 @@ if (bank.levels === 'absolute') {
   if (finals.length < 100) fail(`only ${finals.length} bank clues are fit for a Final, expected at least 100`);
   if (split.size < 6) fail(`Finals come from only ${split.size} columns`);
   console.log(`Finals from the bank: ${finals.length} (${[...split].map(([title, n]) => `${title.toLowerCase()} ${n}`).join(', ')})`);
+}
+
+// Draft and college lookups were 41% of the bank once: they may not creep back over a quarter of it.
+if (byId.get('nfl_who_am_i')?.entries.some((e) => /^I /.test(e.clue))) {
+  const lookups = cats.filter((c) => /^nfl_(drafted_by_|colleges_|draft_steals$|number_one_picks$|common_thread$)/.test(c.id));
+  const share = lookups.reduce((n, c) => n + c.entries.length, 0) / bank.questionCount;
+  if (share > 0.25) fail(`draft and college clues are ${(100 * share).toFixed(0)}% of the bank, a quarter at most`);
+  for (const c of lookups) if (/drafted_by|colleges/.test(c.id) && c.entries.length > 220) fail(`${c.title} has ${c.entries.length} questions, 200 or so at most`);
+  // Pro Bowls are a career's: "8 Pro Bowls with the Falcons" was wrong for Deion Sanders.
+  for (const c of lookups) for (const e of c.entries) if (/Pro Bowls with the/.test(e.clue)) fail(`${c.title}: Pro Bowls credited to one team: ${e.clue}`);
 }
 
 // Who Am I? is told in hints, each one a different fact, and the last one says the position and the team.

@@ -37,7 +37,7 @@ const columns = new Map<string, Entry[]>(bank.categories.map((c: { id: string; e
 const ANCHORS: [string, string, string, number, number][] = [
   // The four tiles that were most off their price when each column was cut into fifths.
   ['nfl_stadiums', 'Lambeau Field', '', 1, 1],
-  ['nfl_colleges_modern', 'Harvard', 'Kyle Juszczyk', 4, 5],
+  ['nfl_colleges_modern', 'Boston College', 'Luke Kuechly', 3, 4],
   ['nfl_colleges_modern', 'BYU', 'Puka Nacua', 2, 3],
   ['nfl_mr_irrelevant', 'New York Giants', 'Larry Wanke', 5, 5],
   // Gimmes.
@@ -76,7 +76,6 @@ const ANCHORS: [string, string, string, number, number][] = [
   ['nfl_records', 'Cam Cameron', '1-15', 4, 5],
   ['nfl_highlight_reel', 'Pharoh Cooper', '', 5, 5],
   ['nfl_prime_time', 'Glenn Cadrez', '', 5, 5],
-  ['nfl_drafted_by_1980s', 'Seattle Seahawks', 'Bobby Joe Edmonds', 5, 5],
   ['nfl_combine', 'Yamon Figurs', '', 5, 5],
   ['nfl_monster_games', 'Antwan Odom', '', 5, 5],
   ['nfl_coaching_carousel', 'Rob Chudzinski', '', 4, 5],
