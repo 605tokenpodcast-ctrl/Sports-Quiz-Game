@@ -464,6 +464,12 @@ function FinalPanel() {
       <div className="flex items-center gap-3 text-4xl lg:text-6xl font-black text-amber-400 uppercase tracking-widest">
         <Flame className="w-12 h-12 animate-pulse" /> The Final Showdown
       </div>
+      {/* The wager clock: when it runs out, the wagers lock as entered. */}
+      {finalShowdownPhase === 'WAGER' && (
+        <div className="text-3xl lg:text-4xl font-black text-amber-300 flex items-center gap-3">
+          <Clock className="w-9 h-9" /> <span data-final-clock><TimeLeft c={finalTimer} format="clock" /></span>
+        </div>
+      )}
       <div className="text-2xl lg:text-3xl font-bold text-blue-200">
         Category: <span className="text-white">{finalClue?.category}</span>
       </div>
