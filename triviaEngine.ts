@@ -216,46 +216,76 @@ function kindsClash(a: AnswerKind, b: AnswerKind): boolean {
   return (a === 'team' && b === 'person') || (a === 'person' && b === 'team');
 }
 
-/** Same-kind number fillers close to the answer ("13" gives 12, 14, 11, 15 ...). */
-function nearbyNumbers(answer: string, kind: 'number' | 'year', taken: Set<string>, want: number): string[] {
+/** Same-kind number fillers close to the answer, on both sides of it. */
+function nearbyNumbers(answer: string, kind: 'number' | 'year', taken: Set<string>, want: number, random: () => number): string[] {
   const n = parseInt(answer.replace(/,/g, ''), 10);
   if (isNaN(n)) return [];
   const big = n >= 1000 && kind === 'number';
-  const step = big ? Math.max(1, Math.round(n * 0.04)) : 1;
-  const out: string[] = [];
-  for (let k = 1; out.length < want && k < 60; k++) {
-    for (const v of [n + k * step, n - k * step]) {
-      if (v < 0 || out.length >= want) continue;
-      if (kind === 'year' && v > new Date().getFullYear()) continue;
-      const str = big ? v.toLocaleString('en-US') : String(v);
-      const norm = normalizeAnswer(str);
-      if (taken.has(norm)) continue;
-      taken.add(norm);
-      out.push(str);
-    }
-  }
-  return out;
+  const text = (v: number) => (big ? v.toLocaleString('en-US') : String(v));
+  return numbersAround(n, want, random, {
+    step: big ? Math.max(1, Math.round(n * 0.04)) : 1,
+    max: kind === 'year' ? new Date().getFullYear() : Infinity,
+    skip: (v) => taken.has(normalizeAnswer(text(v))),
+  }).map(text);
 }
 
-/** Same-kind score fillers close to the answer ("23-16" gives 24-16, 23-17 ...), winner's score stays higher. */
-function nearbyScores(answer: string, taken: Set<string>, want: number): string[] {
-  const m = answer.match(/^(\d+)\s*[-\u2013]\s*(\d+)$/);
-  if (!m) return [];
-  const [w, l] = [parseInt(m[1], 10), parseInt(m[2], 10)];
-  const out: string[] = [];
-  const deltas = [3, -3, 7, -7, 4, -4, 6, -6, 10, -10, 1, -1, 2, -2];
-  for (const dw of deltas) {
-    for (const dl of [0, ...deltas]) {
-      if (out.length >= want) return out;
-      const a = w + dw;
-      const b = l + dl;
-      if (b < 0 || a <= b) continue;
-      const str = `${a}-${b}`;
-      const norm = normalizeAnswer(str);
-      if (taken.has(norm)) continue;
-      taken.add(norm);
-      out.push(str);
+/**
+ * One key for everything that is the same choice: a franchise under all its names, a person with a
+ * short first name or without the "Jr.". Two of those side by side can't both be wrong.
+ */
+export function choiceKey(answer: string, kind: AnswerKind): string {
+  if (kind === 'team') {
+    const names = FRANCHISE_NAMES.find((group) => group.includes(answer));
+    return normalizeAnswer(names ? names[names.length - 2] : answer);
+  }
+  return kind === 'person' ? personKey(withoutNameSuffix(answer.trim().split(/\s+/)).join(' ')) : normalizeAnswer(answer);
+}
+
+// Which clues list a name, as the answer or a wrong answer. Made when a clue first needs padding.
+interface ChoiceSet { column: string; kind: AnswerKind; year: number; names: string[] }
+let choiceSets: { sets: ChoiceSet[]; byName: Map<string, number[]> } | null = null;
+const yearIn = (text: string) => Number(text.match(/\b(?:19[2-9]|20[0-4])\d\b/)?.[0] ?? 0);
+
+function allChoiceSets() {
+  if (choiceSets) return choiceSets;
+  const sets: ChoiceSet[] = [];
+  const byName = new Map<string, number[]>();
+  for (const spec of EXTERNAL_SPECS) {
+    // Only this device has the host's own column, and an episode code has to give the same choices everywhere.
+    if (spec.id === customColumnId) continue;
+    const isCollege = spec.id.startsWith('nfl_colleges_');
+    for (const raw of spec.entries) {
+      const names = [raw.answer, ...raw.distractors].map((n) => sanitizeAnswerChoice(isCollege ? collegeName(n) : n));
+      names.forEach((n) => (byName.has(n) ? byName.get(n)!.push(sets.length) : byName.set(n, [sets.length])));
+      sets.push({ column: spec.title, kind: kindFor(names[0], raw.kind, isCollege), year: yearIn(raw.clue), names });
     }
+  }
+  return (choiceSets = { sets, byName });
+}
+
+/**
+ * Fillers for a clue, best first: names the bank puts next to this answer and its wrong answers in
+ * other clues, so of the same kind, position and era. Clues of the same column count for more, and
+ * clues about seasons more than 8 years away don't count.
+ */
+function bankFillers(names: string[], kind: AnswerKind, category: string, clueText: string, random: () => number): string[] {
+  const { sets, byName } = allChoiceSets();
+  const year = yearIn(clueText);
+  const score = new Map<string, number>();
+  const count = (set: ChoiceSet, points: number) => {
+    if (set.kind !== kind || (year && set.year && Math.abs(year - set.year) > 8)) return;
+    if (set.column.toUpperCase() === category.toUpperCase()) points *= 3;
+    for (const n of set.names) score.set(n, (score.get(n) ?? 0) + points);
+  };
+  names.forEach((n, i) => byName.get(n)?.forEach((at) => count(sets[at], i ? 1 : 2)));
+  const ranked = (list: [string, number][]) =>
+    list.map(([n, points]) => ({ n, rank: points * (0.5 + random()) })).sort((a, b) => b.rank - a.rank).map((x) => x.n);
+  const out = ranked([...score]);
+  if (kind !== 'other' && kind !== 'person') {
+    // A stadium, school or team nobody else is listed with: any of the same kind will do.
+    score.clear();
+    for (const set of sets) count(set, 1);
+    out.push(...ranked([...score]));
   }
   return out;
 }
@@ -265,7 +295,9 @@ const PERSON_BANKS = [PEER_BANKS.nfl_qb, PEER_BANKS.nfl_rb, PEER_BANKS.nfl_wr_te
 /**
  * Returns the question's wrong answers, padded up to 7 when it has fewer.
  * Padding is always the same kind as the answer. When no same-kind filler makes sense
- * (a draft round, a stadium) the question simply shows fewer options.
+ * (a draft round) the question simply shows fewer options.
+ * The same clue (`seed`, its id) gets the same padding on every device. `avoid` holds answers that
+ * must not be offered, by choiceKey: the other answers on the board.
  */
 export function generateSmartDistractors(
   correctAnswer: string,
@@ -273,13 +305,18 @@ export function generateSmartDistractors(
   category: string,
   existingDistractors: string[] = [],
   clueText = '',
-  knownKind?: AnswerKind
+  knownKind?: AnswerKind,
+  seed = `${correctAnswer}|${clueText}`,
+  avoid: ReadonlySet<string> = new Set()
 ): string[] {
   const cleanCorrect = sanitizeAnswerChoice(correctAnswer);
   const target = normalizeAnswer(cleanCorrect);
   const kind = knownKind ?? answerKind(cleanCorrect);
+  const random = seededRandom(`padding|${seed}`);
   const curated: string[] = [];
-  const taken = new Set<string>([target]);
+  const taken = new Set<string>([target, choiceKey(cleanCorrect, kind), ...avoid]);
+  const isTaken = (d: string) => taken.has(normalizeAnswer(d)) || taken.has(choiceKey(d, kind));
+  const take = (d: string) => taken.add(normalizeAnswer(d)).add(choiceKey(d, kind));
   // The same franchise under another of its names is not a wrong answer ("Los Angeles Rams" for the St. Louis Rams).
   for (const twin of franchiseAliases(cleanCorrect)) taken.add(normalizeAnswer(twin));
   // Anything the clue names is a free elimination ("beat the Tennessee Titans" offering the Titans).
@@ -300,19 +337,19 @@ export function generateSmartDistractors(
 
   existingDistractors.forEach((d) => {
     const cleanD = sanitizeAnswerChoice(d);
-    const norm = normalizeAnswer(cleanD);
-    if (!cleanD || taken.has(norm)) return;
+    if (!cleanD || isTaken(cleanD)) return;
     // Drop a wrong answer of a different kind (a name offered for a "how many" question).
     if (kindsClash(kind, answerKind(cleanD))) return;
-    taken.add(norm);
+    take(cleanD);
     curated.push(cleanD);
   });
 
   const missing = 7 - curated.length;
-  if (missing <= 0) return curated;
+  // The clue lists every round its draft had, bar the ones that can't be right.
+  if (missing <= 0 || /^Round \d+$/.test(cleanCorrect)) return curated;
 
-  if (kind === 'number' || kind === 'year') return [...curated, ...nearbyNumbers(cleanCorrect, kind, taken, missing)];
-  if (kind === 'score') return [...curated, ...nearbyScores(cleanCorrect, taken, missing)];
+  if (kind === 'number' || kind === 'year') return [...curated, ...nearbyNumbers(cleanCorrect, kind, taken, missing, random)];
+  if (kind === 'score') return [...curated, ...scoresAround(cleanCorrect, missing, random, (score) => taken.has(normalizeAnswer(score)))];
 
   let pool: string[] = [];
   if (kind === 'team') {
@@ -328,11 +365,10 @@ export function generateSmartDistractors(
   }
 
   const out = [...curated];
-  for (const peer of fisherYatesShuffle(pool)) {
+  for (const peer of [...bankFillers([cleanCorrect, ...curated], kind, category, clueText, random), ...shuffleWith(pool, random)]) {
     if (out.length >= 7) break;
-    const norm = normalizeAnswer(peer);
-    if (taken.has(norm) || namedInClue(peer)) continue;
-    taken.add(norm);
+    if (isTaken(peer) || namedInClue(peer) || kindsClash(kind, answerKind(peer))) continue;
+    take(peer);
     out.push(peer);
   }
   return out;
@@ -362,6 +398,8 @@ export interface CategorySpec {
 
 import { collegeName, collegeAliases } from './colleges';
 import { flaggedIds } from './utils/badQuestions';
+import { seededRandom } from './utils/episode';
+import { numbersAround, scoresAround } from './utils/spread';
 import {today, freshestFirst, heldBackCount, isHeldBack, markShown, resetHistory, shownCount, isPersonHeldBack, markPeopleShown, markAnswersShown, wasAnswerLately, recentGameColumns, lastGameAnswers, lastShownDay, rememberColumns} from './utils/questionHistory';
 
 /** Questions the host flagged as bad, left out of games on this device (not for episode codes, which must match everywhere). */
@@ -453,6 +491,7 @@ export function getAllCompiledCategories(): TriviaCategory[] {
   if (COMPILED_CACHE) return COMPILED_CACHE;
   const result: TriviaCategory[] = [];
 
+  choiceSets = null;
   // A clue with no kind of its own borrows it from a clue with the same answer that has one.
   KNOWN_KINDS = new Map();
   for (const spec of EXTERNAL_SPECS) {
@@ -478,7 +517,7 @@ export function getAllCompiledCategories(): TriviaCategory[] {
       const signature = `${spec.id}__${idx}__${cleanAnswer}__${raw.difficulty}`;
       const id = raw.id || `q_${createDeterministicHash(signature)}`;
       const kind = kindFor(cleanAnswer, raw.kind, isCollege);
-      const distractors = generateSmartDistractors(cleanAnswer, spec.sport, spec.title, isCollege ? raw.distractors.map(collegeName) : raw.distractors, raw.clue, kind);
+      const distractors = generateSmartDistractors(cleanAnswer, spec.sport, spec.title, isCollege ? raw.distractors.map(collegeName) : raw.distractors, raw.clue, kind, id);
 
       clues.push({
         id,
@@ -880,7 +919,7 @@ export const gameRandom = () => (gameRandomSource ? gameRandomSource() : Math.ra
 
 /** Runs `deal` with every random pick taken from `random` (an episode code's), or Math.random when null. */
 export function dealWith<T>(random: (() => number) | null, deal: () => T): T {
-  // Prepare the questions first: that shuffles wrong answers, which must not use up the code's numbers.
+  // Prepare the questions first, so that nothing done while loading them uses up the code's numbers.
   getAllCompiledCategories();
   const before = gameRandomSource;
   gameRandomSource = random;
@@ -928,12 +967,38 @@ export function getHeldBackCount(): number {
 }
 
 export function fisherYatesShuffle<T>(items: T[]): T[] {
+  return shuffleWith(items, gameRandom);
+}
+
+/** A shuffle by the random source given, so a clue's own (seeded with its id) always gives the same order. */
+export function shuffleWith<T>(items: T[], random: () => number): T[] {
   const result = [...items];
   for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(gameRandom() * (i + 1));
+    const j = Math.floor(random() * (i + 1));
     [result[i], result[j]] = [result[j], result[i]];
   }
   return result;
+}
+
+/**
+ * A wrong choice that is the answer of another clue on the same board tells the table that answer is
+ * out there, so it is swapped for another one. It depends on the clue and the board alone: an episode
+ * code gives the same choices everywhere. A draft round stays: there are only so many.
+ */
+export function keepAnswersOutOfChoices(board: TriviaCategory[]): TriviaCategory[] {
+  const answers = board.flatMap((cat) => cat.clues.map((q) => ({ id: q.id, key: choiceKey(q.correctAnswer, kindOfClue(q)) })));
+  return board.map((cat) => ({
+    ...cat,
+    clues: cat.clues.map((q) => {
+      const kind = kindOfClue(q);
+      const avoid = new Set(answers.filter((a) => a.id !== q.id).map((a) => a.key));
+      if (/^Round \d+$/.test(q.correctAnswer) || !q.distractors.some((d) => avoid.has(choiceKey(d, kind)))) return q;
+      const distractors = generateSmartDistractors(q.correctAnswer, q.sport, q.category, q.distractors, q.clue, kind, q.id, avoid);
+      // Better a wrong choice from the board than too few of them.
+      for (const d of q.distractors) if (distractors.length < q.distractors.length && !distractors.includes(d)) distractors.push(d);
+      return { ...q, distractors };
+    }),
+  }));
 }
 
 export function createDeterministicHash(str: string): string {

@@ -101,7 +101,10 @@ async function hostFinal(size, answerMode) {
       const r = title.getBoundingClientRect();
       if (r.top < 0 || r.bottom > innerHeight) out.push(`the winner is out of view (${Math.round(r.top)})`);
       if (!/(wins!|tie!)/i.test(title.textContent)) out.push(`the title doesn't name a winner: "${title.textContent}"`);
-      if (!/You finished 3rd with \$0\./.test(document.querySelector('[data-result-line]').textContent)) out.push(`wrong line: "${document.querySelector('[data-result-line]').textContent}"`);
+      // Where the player ends up depends on how the AI players' own Final wagers went: second or
+      // third behind a winner, or level with them when everybody lost everything.
+      const line = document.querySelector('[data-result-line]').textContent;
+      if (!/You finished (2nd|3rd) with \$0\.|\bChampion\b.* finished level on \$0\./.test(line)) out.push(`wrong line: "${line}"`);
       if (/best score|on the leaderboard!/i.test(document.body.innerText)) out.push('a losing score is called a record');
       if (document.activeElement?.tagName === 'BUTTON') out.push(`"${document.activeElement.textContent.trim()}" has focus`);
       return out;
