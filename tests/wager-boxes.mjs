@@ -163,6 +163,19 @@ async function boxes(lastTry) {
     const quick = (label) => page.locator('[data-final-wager] button', {hasText: new RegExp(`^${label}$`)}).first();
     await quick('ALL IN').click({timeout: 2000}).catch(() => {});
     check((await finalBox.inputValue()) === String(bank), `ALL IN fills in the whole bank (it shows "${await finalBox.inputValue()}")`);
+
+    // A host reload during the wagers: the Final starts over at the wagers, with an empty box and a fresh clock.
+    await sleep(4000);
+    const before = (await page.locator('[data-final-clock]').first().innerText().catch(() => '')).trim();
+    check(/^0:5\d$/.test(before), `the Final wager clock is counting down (${before || 'no clock'})`);
+    await page.reload();
+    await page.waitForSelector('text=RESUME GAME', {timeout: 15000});
+    await page.click('text=RESUME GAME');
+    await finalBox.waitFor({timeout: 10000});
+    check((await finalBox.inputValue()) === '', `after a host reload the Final wager box is empty again (it shows "${await finalBox.inputValue()}")`);
+    const after = (await page.locator('[data-final-clock]').first().innerText().catch(() => '')).trim();
+    check(/^(1:00|0:59)$/.test(after), `and the wager clock starts over (${after || 'no clock'})`);
+    check(await page.locator(LOCK).isDisabled(), 'and LOCK IN is off until an amount is entered again');
     await quick('\\$0').click({timeout: 2000}).catch(() => {});
     check((await finalBox.inputValue()) === '0', `$0 fills in 0 (it shows "${await finalBox.inputValue()}")`);
     check(await page.locator(LOCK).isEnabled().catch(() => false), 'LOCK IN is on with $0 entered');
