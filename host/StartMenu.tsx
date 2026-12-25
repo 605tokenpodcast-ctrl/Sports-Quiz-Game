@@ -67,7 +67,8 @@ export default function StartMenu() {
   // ?daily=1 (the link in a shared Daily Drive result) opens today's drive once the questions are in.
   const [dailyOpen, setDailyOpen] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('daily') === '1');
   const seatedPhones = Object.keys(remoteSeats).length;
-  // With the host not playing, P1 and P2 need phones before the game can start (Stats Riley can be P3).
+  // With the host not playing, two phones are needed before the game can start, in any two seats:
+  // a seat whose phone left the lobby is skipped (Stats Riley can be P3).
   const needsPhones = !hostPlays && seatedPhones < 2;
   return (
     <>

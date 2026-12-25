@@ -123,6 +123,7 @@ import {
   shownClueText,
   currentWorth,
 } from './rules';
+import {emptySeatsAtStart, isEmptySeat, peopleWhoPlayed, seatsInPlay} from './rules';
 import {
   AnswerFormat,
   GameLength,
@@ -619,14 +620,15 @@ export function useGameController() {
     [isTwoPlayerMode, isClientConnected, player2Away, player1Away]
   );
 
-  // The podium lineup. A stream screen shows whatever the host shows.
+  // The podium lineup. A stream screen and a phone show whatever the host shows.
   const activeContestantsList = useMemo(() => {
-    if (deviceRole === 'SCREEN') return syncedLineup;
+    if (deviceRole !== 'HOST') return syncedLineup;
     if (isTwoPlayerMode || isClientConnected) {
-      return ['player', 'player2', 'analyst'] as ContestantId[];
+      // A seat nobody sat in (its phone left the lobby before the start) is left out until a phone takes it.
+      return (['player', 'player2', 'analyst'] as ContestantId[]).filter((id) => !isEmptySeat(awaySeats, id));
     }
     return ['coach', 'player', 'analyst'] as ContestantId[];
-  }, [deviceRole, syncedLineup, isTwoPlayerMode, isClientConnected]);
+  }, [deviceRole, syncedLineup, isTwoPlayerMode, isClientConnected, awaySeats]);
 
   // Final Showdown: which players have locked their wager and their answer.
   const [finalLocks, setFinalLocks] = useState<FinalLocks>(NO_FINAL_LOCKS);
@@ -971,7 +973,10 @@ export function useGameController() {
     gameAudio.playConfirmSelect();
     initializeBoards();
     setCurrentRound('ROUND_1');
-    setActiveSelector('player');
+    // A phone seat with no phone in it (it joined the lobby and left) is skipped like a seat whose
+    // phone drops mid-game, so the first pick goes to someone who is there.
+    const emptySeats = emptySeatsAtStart(isClientConnected, hostPlays, Object.values(remoteSeatsRef.current));
+    setActiveSelector(seatsInPlay(isTwoPlayerMode || isClientConnected, emptySeats)[0] ?? 'player');
     setAiPickingTile(null);
     setAiThinkingStatus(null);
     setHighScoreCelebration(null);
@@ -1046,8 +1051,8 @@ export function useGameController() {
     setPlayer3FinalWager(1000);
     setFinalOptions([]);
     setFinalLocks(NO_FINAL_LOCKS);
-    awaySeatsRef.current = {};
-    setAwaySeats({});
+    awaySeatsRef.current = emptySeats;
+    setAwaySeats(emptySeats);
     introducedRoundsRef.current = new Set();
     setCategoryIntro(null);
     setDraft(null);
@@ -1462,7 +1467,7 @@ export function useGameController() {
           const seat =
             awayList.find((s) => msg.deviceId && seatDevices[s] === msg.deviceId) ||
             awayList.find((s) => msg.playerName && away[s] === msg.playerName) ||
-            remoteSeatsFor(hostPlaysRef.current).find((s) => !taken.has(s) && away[s] === undefined) ||
+            remoteSeatsFor(hostPlaysRef.current).find((s) => !taken.has(s) && !away[s]) ||
             awayList[0];
           if (!seat) {
             showToast('The room is full (3 players max).');
@@ -1481,7 +1486,8 @@ export function useGameController() {
           setIsClientConnected(true);
           setIsTwoPlayerMode(true);
           const label = seatLabel(seat);
-          const rejoined = away[seat] !== undefined;
+          // A seat nobody sat in (marked '') is taken like any free seat: only a dropped friend is "back".
+          const rejoined = Boolean(away[seat]);
           // A phone coming back keeps the name it had (including a " 2" added to tell two Friends apart).
           const wanted = (rejoined && away[seat]) || msg.playerName || `Friend (${label})`;
           // Two phones with the same name get their seat added, so the scoreboard tells them apart.
@@ -1489,7 +1495,7 @@ export function useGameController() {
             (id) => id !== seat && contestantsRef.current[id].name === wanted
           );
           const name = nameTaken && !rejoined ? `${wanted} ${label.slice(1)}` : wanted;
-          if (rejoined) {
+          if (away[seat] !== undefined) {
             const nextAway = {...away};
             delete nextAway[seat];
             awaySeatsRef.current = nextAway;
@@ -2569,9 +2575,8 @@ export function useGameController() {
       const opp = currentOpponentMode;
       const tier = difficulty as TriviaTier;
       const format = answerMode as AnswerFormat;
-      const humans: ContestantId[] = ['player'];
-      if (isTwoPlayerMode || isClientConnected) humans.push('player2');
-      if (player3Human) humans.push('analyst');
+      // Everyone who played, but not a seat nobody sat in.
+      const humans = peopleWhoPlayed(activeContestantsList, player3Human, awaySeats);
 
       for (const id of humans) {
         const c = contestants[id];
@@ -2596,7 +2601,7 @@ export function useGameController() {
       }
       setLeaderboardRefreshCounter((c) => c + 1);
     },
-    [currentOpponentMode, difficulty, answerMode, gameLength, playerName, contestants, isTwoPlayerMode, isClientConnected, player3Human, hostPlays]
+    [currentOpponentMode, difficulty, answerMode, gameLength, playerName, contestants, activeContestantsList, awaySeats, player3Human, hostPlays]
   );
 
   // Final Showdown Resolution (Host)
@@ -2717,7 +2722,7 @@ export function useGameController() {
 
     // Add the game to the podcast season: every person who played, with the top score as the win.
     const topScore = Math.max(...activeContestantsList.map((id) => finalScores[id]));
-    const people = activeContestantsList.filter((id) => id === 'player' || id === 'player2' || (id === 'analyst' && player3Human));
+    const people = peopleWhoPlayed(activeContestantsList, player3Human, awaySeats);
     setSeasonRows(
       recordSeasonGame(
         people.map((id) => ({
