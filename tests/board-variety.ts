@@ -2,6 +2,7 @@
 // the next one out, a current column is never repeated, ladders rise, and people the group was just asked about wait a few weeks.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {tsImport} from 'tsx/esm/api';
 
 const store: Record<string, string> = {};
 (globalThis as any).window = globalThis;
@@ -341,7 +342,8 @@ type Clue = ReturnType<typeof clues>[number];
   const LEVELS: Record<string, number[]> = {easy: [1, 2], hard: [4, 5], middle: [3], ends: [1, 5], gap: [1, 2, 5], all: [1, 2, 3, 4, 5], lowless: [2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5]};
   const FAIR = ['all', 'ends', 'gap']; // these can fill every row with a clue from two levels easier to one harder
   const UNFAIR = ['easy', 'hard', 'middle']; // these can't: a level 2 clue on the top tile, a level 3 or 4 on the bottom one
-  const load = async (perColumn: number, copies: number, kinds = [...FAIR, ...UNFAIR]) => {
+  // The bank loader only adds columns, so each made-up bank gets its own copy of the game.
+  const load = async (perColumn: number, copies: number, kinds = [...FAIR, ...UNFAIR], lastGame: {level: number} | null = null) => {
     const categories = kinds.flatMap((kind) =>
       Array.from({length: copies}, (_, n) => ({
         id: `nfl_made_${kind}_${n}`, title: `${kind} ${n}`, sport: 'NFL', description: '',
@@ -351,7 +353,16 @@ type Clue = ReturnType<typeof clues>[number];
       }))
     );
     (globalThis as any).fetch = async () => ({ok: true, json: async () => ({questionCount: 1, dataThrough: 'test', categories})});
-    await T.loadExternalQuestionBank();
+    // It reads the history the device saved, here empty but for the answers of the last game.
+    H.resetHistory();
+    if (lastGame) {
+      const inLastGame = categories.flatMap((c) => c.entries.filter((e) => e.difficulty === lastGame.level).map((e) => T.normalizeAnswer(e.answer)));
+      H.rememberColumns(['nfl_records'], inLastGame);
+    }
+    const own: typeof import('../triviaData') = await tsImport('../triviaData.ts', import.meta.url);
+    await own.loadExternalQuestionBank();
+    assert.deepEqual(own.getActiveCategories().map((c) => c.id).sort(), categories.map((c) => c.id).sort());
+    return own;
   };
   // A column's best ladder: each tile the nearest level the column has.
   const nearest = (kind: string, row: number) => Math.min(...LEVELS[kind].map((l) => Math.abs(l - row)));
@@ -359,7 +370,7 @@ type Clue = ReturnType<typeof clues>[number];
   const kindOfColumn = (id: string) => id.split('_')[2];
 
   for (const [kinds, wanted] of [[[...FAIR, ...UNFAIR], FAIR], [UNFAIR, UNFAIR]]) {
-    await load(30, 5, kinds);
+    const T = await load(30, 5, kinds);
     for (const length of ['FULL', 'SHORT'] as const) {
       const {categories, difficulties} = T.BOARD_LAYOUTS[length];
       const met = new Set<string>();
@@ -402,36 +413,32 @@ type Clue = ReturnType<typeof clues>[number];
 
   // A level comes before a resting answer: every level 2 answer was in the last game, and still
   // no level 3 clue lands on the bottom row.
-  await load(15, 14, ['lowless']);
-  T.resetSeenQuestions();
-  const lowless = T.getActiveCategories().filter((c) => c.id.startsWith('nfl_made_'));
-  H.rememberColumns(['nfl_records'], lowless.flatMap((c) => c.clues.filter((q) => q.difficulty === 2).map((q) => T.normalizeAnswer(q.correctAnswer))));
-  for (let g = 0; g < 20; g++) for (const c of made(T.createFullGameSession('MEDIUM'))) assert.equal(c.clues[0].difficulty, 2, `${c.id}: ${c.clues.map((q) => q.difficulty)}`);
+  const lowless = await load(15, 14, ['lowless'], {level: 2});
+  for (let g = 0; g < 20; g++) for (const c of made(lowless.createFullGameSession('MEDIUM'))) assert.equal(c.clues[0].difficulty, 2, `${c.id}: ${c.clues.map((q) => q.difficulty)}`);
   console.log('ok   a resting answer is dealt before a clue two levels off its tile');
 
   // One level nearly used up: the ladder takes the next one, never one two off while a closer clue is left.
   // And a column with exactly one ladder of clues left still gives it, however its levels fall.
-  await load(30, 5);
-  T.resetSeenQuestions();
-  const everything = T.getActiveCategories().filter((c) => c.id.startsWith('nfl_made_all_'));
-  T.markQuestionsSeen(everything.flatMap((c) => c.clues.filter((q) => q.difficulty === 3).map((q) => q.id)));
+  const usedUp = await load(30, 5);
+  const everything = usedUp.getActiveCategories().filter((c) => c.id.startsWith('nfl_made_all_'));
+  usedUp.markQuestionsSeen(everything.flatMap((c) => c.clues.filter((q) => q.difficulty === 3).map((q) => q.id)));
   for (let g = 0; g < 20; g++) {
-    for (const c of made(T.createFullGameSession('MEDIUM')).filter((c) => kindOfColumn(c.id) === 'all')) {
+    for (const c of made(usedUp.createFullGameSession('MEDIUM')).filter((c) => kindOfColumn(c.id) === 'all')) {
       const levels = c.clues.map((q) => q.difficulty);
       assert.ok(!levels.includes(3), 'a clue seen today came back while others were fresh');
       levels.forEach((level, row) => assert.ok(Math.abs(level - (row + 1)) <= 1, `${c.id}: ${levels}`));
     }
   }
-  await load(5, 3);
+  const small = await load(5, 3);
   for (let g = 0; g < 20; g++) {
-    T.resetSeenQuestions();
-    const s = T.createFullGameSession('MEDIUM');
+    small.resetSeenQuestions();
+    const s = small.createFullGameSession('MEDIUM');
     assert.equal(s.round1Board.length, 6);
     assert.equal(s.round2Board.length, 6);
     // Played through, the same few columns have to come back, and still fill.
-    T.markQuestionsSeen(clues(s).map((q) => q.id));
-    T.rememberGameColumns(columns(s));
-    const again = T.createFullGameSession('MEDIUM');
+    small.markQuestionsSeen(clues(s).map((q) => q.id));
+    small.rememberGameColumns(columns(s));
+    const again = small.createFullGameSession('MEDIUM');
     assert.equal(again.round1Board.length, 6);
     assert.equal(again.round2Board.length, 6);
     for (const c of made(again)) assert.equal(c.clues.length, 5);
