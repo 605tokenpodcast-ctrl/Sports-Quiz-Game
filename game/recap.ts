@@ -39,6 +39,30 @@ export function recapMoments(lineup: Contestant[], bigPlay: BigPlay | null, fina
 
 export const recapMoney = money;
 
+const place = (n: number) => ['1st', '2nd', '3rd'][n - 1] ?? `${n}th`;
+
+/**
+ * Who won, for the results screens. `me` is the one player this device belongs to, or null when it
+ * only hosts or is shared: then everyone is called by name.
+ */
+export function resultHeadline(lineup: Contestant[], me: string | null): {title: string; line: string; won: boolean} {
+  const ranked = [...lineup].sort((a, b) => b.score - a.score);
+  if (!ranked.length) return {title: 'Match complete', line: '', won: false};
+  const top = ranked[0].score;
+  const winners = ranked.filter((c) => c.score === top);
+  const mine = ranked.find((c) => c.id === me);
+  const won = mine?.score === top;
+  const mineLine = mine && !won ? ` You finished ${place(1 + ranked.filter((c) => c.score > mine.score).length)} with ${money(mine.score)}.` : '';
+  if (winners.length > 1) {
+    return {title: "It's a tie!", line: `${names(winners)} finished level on ${money(top)}.${mineLine}`, won};
+  }
+  if (won) {
+    const next = ranked[1];
+    return {title: 'You win!', line: `You finished with ${money(top)}${next ? `, ${money(top - next.score)} ahead of ${next.name}` : ''}.`, won};
+  }
+  return {title: `${winners[0].name} wins!`, line: `${winners[0].name} finished with ${money(top)}.${mineLine}`, won};
+}
+
 export interface RecapAward {
   emoji: string;
   title: string;

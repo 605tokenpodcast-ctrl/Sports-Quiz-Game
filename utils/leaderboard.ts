@@ -149,6 +149,16 @@ export function recordLeaderboardEntry(
 }
 
 /**
+ * Whether a score is worth a banner: it has to be above zero and beat at least one earlier score
+ * (the first game on an empty board beats nobody). `earlier` is the board before this game.
+ */
+export function scoreToCelebrate(score: number, earlier: number[]): {rank: number; isHighScore: boolean} | null {
+  if (score <= 0 || !earlier.some((s) => s < score)) return null;
+  const rank = 1 + earlier.filter((s) => s >= score).length;
+  return rank <= 10 ? {rank, isHighScore: rank === 1} : null;
+}
+
+/**
  * Clears one leaderboard combination
  */
 export function resetLeaderboardCategory(

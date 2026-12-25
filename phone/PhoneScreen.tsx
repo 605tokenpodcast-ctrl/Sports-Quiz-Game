@@ -9,6 +9,7 @@ import VoiceAnswerButton, {isVoiceSupported} from '../utils/VoiceAnswerButton';
 import {FinalChoices} from '../ui/shared';
 import {REACTION_EMOJI} from '../utils/reactions';
 import {useGame} from '../game/GameContext';
+import {recapMoney as money, resultHeadline} from '../game/recap';
 import GoForTwoOffer from '../ui/GoForTwoOffer';
 import CategoryDraft from '../ui/CategoryDraft';
 import {PickemCard, PickemPayoutBanner} from '../ui/Pickem';
@@ -129,10 +130,17 @@ export default function PhoneScreen() {
     const isDailyDoubleForMe = Boolean(activeClue?.isBonusWager && activeClue.bonusSelectingPlayerId === mySeat);
     const myLabel = seatLabel(mySeat);
     const board = currentRound === 'ROUND_1' ? round1Board : round2Board;
+    const result = resultHeadline(activeContestantsList.map((id) => contestants[id]), mySeat);
+    // Each new screen opens at its top: the page keeps its scroll position otherwise, and the
+    // winner (or the next clue) would be out of sight on a phone scrolled down to a button.
+    const pageRef = React.useRef<HTMLDivElement>(null);
+    React.useLayoutEffect(() => {
+      if (pageRef.current) pageRef.current.scrollTop = 0;
+    }, [gameState.status, currentRound, finalShowdownPhase, activeClue?.clue.id]);
     const isClueObscured = Boolean(activeClue?.isBonusWager && !activeClue.bonusWagerLocked);
 
     return (
-      <div className="fixed inset-0 overflow-y-auto bg-slate-950 text-white font-sans flex flex-col justify-between p-3 sm:p-4 short:p-2 select-none touch-manipulation">
+      <div ref={pageRef} className="fixed inset-0 overflow-y-auto bg-slate-950 text-white font-sans flex flex-col justify-between p-3 sm:p-4 short:p-2 select-none touch-manipulation">
         <PickemPayoutBanner result={pickemResult} />
         {/* Background Atmosphere */}
         <div className="absolute inset-0 z-0 bg-gradient-to-t from-slate-950 via-slate-900 to-blue-950 opacity-90 pointer-events-none" />
@@ -365,7 +373,7 @@ export default function PhoneScreen() {
                   </div>
 
                   <div className="text-[11px] text-slate-300">
-                    Bankroll: <strong className="text-amber-400">${contestants[mySeat].score.toLocaleString()}</strong> | Min: $5 | Max: $
+                    Bankroll: <strong className="text-amber-400">{money(contestants[mySeat].score)}</strong> | Min: $5 | Max: $
                     {maxVal.toLocaleString()}
                   </div>
 
@@ -691,9 +699,10 @@ export default function PhoneScreen() {
           {/* 5. Post Game Standings */}
           {(gameState.status === 'VICTORY' || gameState.status === 'GAME_OVER') && (
             <div className="w-full bg-slate-900 border-2 border-amber-400 rounded-2xl p-5 text-center flex flex-col items-center gap-3">
-              {activeContestantsList.every((id) => contestants[id].score <= contestants[mySeat].score) && <Confetti />}
+              {result.won && <Confetti />}
               <Trophy className="anim-trophy-drop w-10 h-10 text-amber-400" />
-              <h2 className="text-lg font-black text-amber-400 uppercase">MATCH COMPLETE</h2>
+              <h2 data-result-title className="w-full text-xl font-black text-amber-400 uppercase break-words">{result.title}</h2>
+              <p data-result-line className="text-sm text-slate-200">{result.line}</p>
               <div className="w-full bg-slate-950 p-3 rounded-xl border border-slate-800 flex flex-col gap-1.5">
                 {activeContestantsList
                   .map((id) => contestants[id])
@@ -701,7 +710,7 @@ export default function PhoneScreen() {
                   .map((c, idx) => (
                     <div key={c.id} className="flex justify-between text-xs font-bold">
                       <span className="text-slate-300">#{idx + 1} {c.name}</span>
-                      <span className={c.score >= 0 ? 'text-amber-400' : 'text-rose-400'}>${c.score.toLocaleString()}</span>
+                      <span className={c.score >= 0 ? 'text-amber-400' : 'text-rose-400'}>{money(c.score)}</span>
                     </div>
                   ))}
               </div>

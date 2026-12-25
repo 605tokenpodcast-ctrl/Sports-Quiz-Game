@@ -8,6 +8,7 @@ import {isOpenAnswerMode} from '../game/types';
 import {clampDailyDoubleWager, maxDailyDoubleWager, shownClueText, currentWorth, hintCount} from '../game/rules';
 import VoiceAnswerButton, {isVoiceSupported} from '../utils/VoiceAnswerButton';
 import {useGame} from '../game/GameContext';
+import {recapMoney as money} from '../game/recap';
 import GoForTwoOffer from '../ui/GoForTwoOffer';
 import {AnswerReveal, TimerBar} from '../ui/fx';
 
@@ -195,7 +196,7 @@ export default function ClueCard() {
                 </div>
 
                 <div data-wager-range className="text-[11px] sm:text-xs text-slate-300">
-                  Current Bankroll: <strong className="text-amber-400">${contestants[activeClue.bonusSelectingPlayerId]?.score.toLocaleString()}</strong> | Min: $5 | Max: $
+                  Current Bankroll: <strong className="text-amber-400">{money(contestants[activeClue.bonusSelectingPlayerId]?.score ?? 0)}</strong> | Min: $5 | Max: $
                   {maxDailyDoubleWager(roundMaxClue, contestants[activeClue.bonusSelectingPlayerId]?.score).toLocaleString()}
                 </div>
 

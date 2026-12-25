@@ -131,6 +131,7 @@ import {
   getLastPlayerName,
   OpponentMode,
   recordLeaderboardEntry,
+  scoreToCelebrate,
   setLastPlayerName,
   TriviaTier,
 } from '../utils/leaderboard';
@@ -240,6 +241,8 @@ export function useGameController() {
     rank: number;
     isHighScore: boolean;
     score: number;
+    /** Whose score it is. */
+    name: string;
     opponent: OpponentMode;
     tier: TriviaTier;
     format: AnswerFormat;
@@ -2703,7 +2706,7 @@ export function useGameController() {
   const confirmFinalWagersRef = useRef(confirmFinalWagers);
   confirmFinalWagersRef.current = confirmFinalWagers;
 
-  // Record every human player's result on this device's leaderboard. The celebration is for Player 1.
+  // Record every human player's result on this device's leaderboard. The banner is for the best of them.
   const saveMatchToLeaderboard = useCallback(
     (finalScores: Record<ContestantId, number>) => {
       const opp = currentOpponentMode;
@@ -2712,10 +2715,12 @@ export function useGameController() {
       // Everyone who played, but not a seat nobody sat in.
       const humans = peopleWhoPlayed(activeContestantsList, player3Human, awaySeats);
 
+      const earlier = getLeaderboard(opp, tier, format, gameLength).map((e) => e.score);
+
       for (const id of humans) {
         const c = contestants[id];
         const attempts = c.correctCount + c.wrongCount;
-        const result = recordLeaderboardEntry(
+        recordLeaderboardEntry(
           opp,
           tier,
           format,
@@ -2728,10 +2733,12 @@ export function useGameController() {
           },
           gameLength
         );
-        if (id === 'player' && result.isTop10) {
-          setHighScoreCelebration({rank: result.rank, isHighScore: result.isHighScore, score: finalScores[id], opponent: opp, tier, format, length: gameLength});
-          if (result.isHighScore) gameAudio.playVictoryFanfare();
-        }
+      }
+      const best = [...humans].sort((a, b) => finalScores[b] - finalScores[a])[0];
+      const banner = best && scoreToCelebrate(finalScores[best], earlier);
+      if (banner) {
+        setHighScoreCelebration({...banner, score: finalScores[best], name: contestants[best].name, opponent: opp, tier, format, length: gameLength});
+        if (banner.isHighScore) gameAudio.playVictoryFanfare();
       }
       setLeaderboardRefreshCounter((c) => c + 1);
     },
