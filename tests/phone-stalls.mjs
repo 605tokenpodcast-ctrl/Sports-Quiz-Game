@@ -207,7 +207,21 @@ async function laptopHostDailyDoubles() {
     await leftLobby(host, 'P1');
     check(await visible(host, 'button:has-text("ENTER THE ARENA")'), 'laptop host: two phones still in the lobby are enough to start');
     await host.click('text=ENTER THE ARENA', {timeout: 5000});
-    if (!check(await until(() => visible(ben.page, 'text=YOU HAVE BOARD CONTROL'), 15000), 'laptop host, P1 left in the lobby: a player who is there gets the first pick')) return;
+    // What each device shows, second by second, in case the pick goes somewhere else: printed only when the check fails.
+    const started = Date.now();
+    const seen = [];
+    const look = async () => {
+      const line = async (label, page) => `${label}[${(await text(page)).replace(/\s+/g, ' ').slice(0, 220)}]`;
+      seen.push(`     ${((Date.now() - started) / 1000).toFixed(1)}s ${await line('host', host)} ${await line('Ben', ben.page)} ${await line('Cal', cal.page)}`);
+    };
+    const watch = setInterval(() => look().catch(() => {}), 1000);
+    const benPicks = await until(() => visible(ben.page, 'text=YOU HAVE BOARD CONTROL'), 15000);
+    if (!benPicks) await sleep(15000); // keep looking a while longer, to tell "late" from "never"
+    clearInterval(watch);
+    if (!check(benPicks, 'laptop host, P1 left in the lobby: a player who is there gets the first pick')) {
+      for (const l of seen) console.log(l);
+      return;
+    }
 
     // A2, a phone that is there but slow: Ben opens the Daily Double and doesn't lock a wager.
     await ben.page.locator('button:has-text("$200")').first().click();
