@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { collegeAliases, collegeName } from '../colleges';
 import { bigPlays, clockText, comebacks, PBP_COLUMNS, type BigPlay, type Play } from './big-plays';
-import { fillGrader, grader, handWrittenFinal, type Grade } from './grading';
+import { fillGrader, grader, handWrittenFinal, type Grade, type Group } from './grading';
 import { download, DownloadError } from './download';
 import { seasonHistory, type SeasonHistory } from './history';
 import { fixArticles, roughSacks, roughYards } from './wording';
@@ -488,6 +488,33 @@ const SCHOOL_TEAMS: Record<string, { name: string; known: boolean }> = Object.fr
     ['Louisville', 'Cardinals'], ['Boston College', 'Eagles'], ['Fresno State', 'Bulldogs'], ['Utah', 'Utes'], ['TCU', 'Horned Frogs'], ['SMU', 'Mustangs'], ['Washington', 'Huskies'],
     ['Miami of Ohio', 'RedHawks'], ['Delaware', 'Blue Hens'], ['South Carolina', 'Gamecocks']].map(([s, name]) => [s, { name, known: false }]),
 ]);
+
+/**
+ * Who Am I? clues for stars the draft data doesn't have: they went undrafted, or were drafted before
+ * 1980. Name, position group, then the hints, hardest first. Finished careers only, so nothing goes stale.
+ */
+const UNDRAFTED_STARS: [string, string, ...string[]][] = [
+  ['Kurt Warner', 'QB', 'I played my college ball at Northern Iowa, and nobody drafted me.', 'I stocked grocery shelves and starred in the Arena League before my break.', 'I started Super Bowls for two different teams.', 'I was the quarterback of the Rams\' "Greatest Show on Turf."'],
+  ['Tony Romo', 'QB', 'I came out of Eastern Illinois, and nobody drafted me.', 'I took over the starting job in the middle of the 2006 season.', 'You may know my voice: I went from the field straight to the CBS booth.', 'I was a Cowboys quarterback for my whole career.'],
+  ['Warren Moon', 'QB', 'I won the Rose Bowl with Washington, but no NFL team drafted me.', 'I won five straight Grey Cups in Canada first.', 'I made nine Pro Bowls, and there is a bust of me in Canton.', 'I ran the run-and-shoot as the Oilers quarterback.'],
+  ['Jeff Garcia', 'QB', 'I played at San Jose State, and nobody drafted me.', 'I won a Grey Cup with Calgary before the NFL gave me a chance.', 'I had to follow Steve Young.', 'I made three Pro Bowls as a 49ers quarterback.'],
+  ['Jake Delhomme', 'QB', 'I am a Louisiana native, and nobody drafted me.', 'I was once Kurt Warner\'s backup in NFL Europe.', 'I threw for 323 yards in a Super Bowl and lost by a field goal.', 'I was the Panthers quarterback in the 2003 season.'],
+  ['Antonio Gates', 'TE', 'I played basketball, not football, at Kent State.', 'No NFL team drafted me in 2003.', 'I retired with 116 touchdown catches.', 'I was a Chargers tight end for my whole career.'],
+  ['James Harrison', 'LB', 'I went undrafted out of Kent State and was cut several times.', 'I was the Defensive Player of the Year in 2008.', 'I ran an interception back 100 yards in Super Bowl XLIII.', 'I made my name as a Steelers linebacker.'],
+  ['Wes Welker', 'WR', 'I went undrafted out of Texas Tech.', 'I caught more than 100 passes in a season five times.', 'I led the league in catches in 2009 and 2011.', 'I was the Patriots receiver in the slot for Tom Brady.'],
+  ['Arian Foster', 'RB', 'I went undrafted out of Tennessee.', 'I bowed after my touchdowns.', 'I led the NFL in rushing in 2010.', 'I made my name as a Texans running back.'],
+  ['Priest Holmes', 'RB', 'I backed up Ricky Williams at Texas and went undrafted.', 'I won a ring with the 2000 Ravens as a part-time player.', 'I scored 27 touchdowns in 2003.', 'I made my name as a Chiefs running back.'],
+  ['Willie Parker', 'RB', 'I hardly played as a senior at North Carolina and went undrafted.', 'My nickname was "Fast Willie."', 'I ran 75 yards for a touchdown in Super Bowl XL.', 'I made my name as a Steelers running back.'],
+  ['Rod Smith', 'WR', 'I went undrafted out of Missouri Southern.', 'My first NFL catch was a game-winning touchdown.', 'I caught an 80-yard touchdown from John Elway in a Super Bowl.', 'I was a Broncos receiver for my whole career.'],
+  ['Victor Cruz', 'WR', 'I went undrafted out of Massachusetts.', 'I once scored on a 99-yard catch against the Jets.', 'My touchdown dance was the salsa.', 'I was a Giants receiver on a Super Bowl winner.'],
+  ['Wayne Chrebet', 'WR', 'I played at Hofstra, where my future team held its training camp.', 'Nobody drafted me in 1995, and I started the summer near the bottom of the depth chart.', 'Third down was my down, and No. 80 was my number.', 'I was a Jets receiver for my whole career.'],
+  ['Malcolm Butler', 'DB', 'I went undrafted out of West Alabama.', 'I once worked at a Popeyes.', 'I made one of the most famous plays in Super Bowl history as a rookie.', 'I was the Patriots cornerback who picked off Russell Wilson at the goal line.'],
+  ['John Randle', 'DL', 'I went undrafted in 1990 out of a small Texas school.', 'I wore face paint and never stopped talking.', 'I had more than 130 sacks, and there is a bust of me in Canton.', 'I made my name as a Vikings defensive tackle.'],
+  ['Adam Vinatieri', 'ST', 'I went undrafted out of South Dakota State and started out in Europe.', 'I played until I was 46.', 'I retired as the leading scorer in NFL history.', 'I was the Patriots kicker who won the Tuck Rule game in the snow.'],
+  ['Joe Montana', 'QB', 'I won a national title at Notre Dame.', '81 players were drafted ahead of me in 1979.', 'I won all four Super Bowls I started.', 'I made my name as a 49ers quarterback.'],
+  ['Walter Payton', 'RB', 'I came out of Jackson State.', 'I ran for 275 yards in a game in 1977, with the flu.', 'My nickname was "Sweetness."', 'I was a Bears running back for my whole career.'],
+  ['Terry Bradshaw', 'QB', 'I came out of Louisiana Tech.', 'I was the first pick of the 1970 draft.', 'I won all four Super Bowls I started.', 'I was a Steelers quarterback for my whole career.'],
+];
 
 const joinAnd = (parts: string[]) => (parts.length <= 1 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`);
 
@@ -1514,12 +1541,20 @@ async function main() {
   const monsterCat = category('monster_games', 'Monster Games', 'The biggest single-game performances of each regular season.');
   // "game|player" for every performance a column has told, so no other column tells it again.
   const toldGames = new Set<string>();
+  const bestGame = new Map<string, { big: number; line: string; r: Row; g: Row }>();
   for (let s = 1999; s <= lastComplete; s++) {
     // One season at a time, keeping only the columns used here, so memory stays small.
     const week = (await loadCsv(`stats_player_week_${s}.csv`, `${RELEASES}/stats_player/stats_player_week_${s}.csv`)).filter((r) => r.team && gameById.has(r.game_id));
     for (const r of week) if (r.player_id) playedIn.add(`${r.player_id}|${s}|${franchise(r.team)}`);
     if (!week.length) continue;
     const teamOf = (r: Row) => { try { return teamName(r.team, s); } catch { return ''; } };
+    // His biggest game that his team won, for Who Am I?: a playoff game counts for more, a Super Bowl for most.
+    for (const r of week) {
+      const g = gameById.get(r.game_id)!, { line, score } = statLine(r);
+      if (!r.player_id || !score || !sideResult(g, r.team).won) continue;
+      const big = score * (g.game_type === 'SB' ? 2 : g.game_type !== 'REG' ? 1.4 : 1);
+      if (big > (bestGame.get(r.player_id)?.big ?? 0)) bestGame.set(r.player_id, { big, line, r, g });
+    }
 
     // Playoff heroes: the five biggest postseason performances, one per game.
     const post = week.filter((r) => r.season_type === 'POST');
@@ -1922,7 +1957,162 @@ async function main() {
     if (r.gsis_id && schools.length > 1) otherSchools.set(r.gsis_id, schools);
   }
 
-  const whoCat = category('who_am_i', 'Who Am I?', 'Guess the star from the clues: college, draft slot and what he did in the NFL.');
+  // ---- Who Am I? -------------------------------------------------------------
+  // The player speaks: three hints that are each a different kind of fact, hardest first, then the
+  // position and the team. Only players a table of fans can name: no deep cuts, and a lineman only
+  // when he is a legend.
+  const whoCat = category('who_am_i', 'Who Am I?', 'The stars introduce themselves, one hint at a time.');
+  /** The seasons each player led the league in something, by player id. A close or incomplete race is left out. */
+  const ledLeague = new Map<string, { label: string; years: number[] }[]>();
+  for (const [col, label, gap] of [
+    ['passing_yards', 'passing yards', 25], ['passing_tds', 'touchdown passes', 1], ['rushing_yards', 'rushing yards', 25], ['rushing_tds', 'rushing touchdowns', 1],
+    ['receiving_yards', 'receiving yards', 25], ['receptions', 'catches', 1], ['receiving_tds', 'touchdown catches', 1], ['def_sacks', 'sacks', 1], ['def_interceptions', 'interceptions', 1],
+  ] as [string, string, number][]) {
+    for (const [s, rows] of statsBySeason) {
+      if (s > lastComplete) continue;
+      const top = leaders(rows.filter((r) => r.player_id && r.position), (r) => num(r[col]), gap);
+      if (!top || shortRival(top, col, s)) continue;
+      const mine = ledLeague.get(top[0].player_id) ?? [];
+      const same = mine.find((x) => x.label === label);
+      same ? same.years.push(s) : mine.push({ label, years: [s] });
+      ledLeague.set(top[0].player_id, mine);
+    }
+  }
+  /** Super Bowl starts by quarterback id, from 1999 on. */
+  const bowlStarts = new Map<string, { starts: number; wins: number }>();
+  for (const g of played.filter((x) => x.game_type === 'SB')) for (const side of ['home', 'away']) {
+    const b = bowlStarts.get(g[`${side}_qb_id`]) ?? { starts: 0, wins: 0 };
+    b.starts++;
+    if ((num(g.home_score) > num(g.away_score)) === (side === 'home')) b.wins++;
+    bowlStarts.set(g[`${side}_qb_id`], b);
+  }
+  const currentNick = new Map(rosters.filter((r) => r.gsis_id && r.team).map((r) => [r.gsis_id, nickname(teamName(r.team, currentSeason))]));
+  // The draft lists a few stars at a position nobody knows them by.
+  const KNOWN_AS: Record<string, string> = { 'Devin Hester': 'return man', 'Cordarrelle Patterson': 'return man', 'Jahri Evans': 'guard' };
+  const currentTeam = new Map(rosters.filter((r) => r.gsis_id && r.team).map((r) => [r.gsis_id, franchiseOfName(teamName(r.team, currentSeason))]));
+  const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+  const countWord = (n: number) => COUNT_WORDS[n] ?? String(n);
+  // The jersey a player wore for his main team, when its rosters agree on it ("0" and blanks are gaps in the data).
+  const shirts = new Map<string, Map<string, number>>();
+  pastRosters.forEach((rows, i) => {
+    for (const r of rows) {
+      if (!r.gsis_id || !r.team || !num(r.jersey_number)) continue;
+      const key = `${r.gsis_id}|${franchiseOfName(teamName(r.team, ROSTER_FROM + i))}`;
+      const m = shirts.get(key) ?? new Map<string, number>();
+      m.set(String(num(r.jersey_number)), (m.get(String(num(r.jersey_number))) ?? 0) + 1);
+      shirts.set(key, m);
+    }
+  });
+  const whoFame = (d: Row) => grader.fameOf(d.pfr_player_name, { team: nickname(teamName(d.team, num(d.season))), group: posGroup(d.position) as Group }) ?? 3;
+  const whoStars = draft.filter((d) => {
+    if (!d.gsis_id || !seasonsWith.has(d.gsis_id) || ['K', 'P', 'LS'].includes(d.position)) return false;
+    const group = posGroup(d.position), fame = whoFame(d);
+    // A lineman of the 1980s is a name for historians, whatever his honours. A good season right now makes
+    // nobody a household name yet: without a Pro Bowl he has to be among the very best known.
+    if (group === 'OL') return fame <= 1 && num(d.to) >= 2005;
+    if (!num(d.probowls)) return fame <= (group === 'QB' ? 0.5 : 0.25);
+    // The runners and receivers of the 1980s and 1990s who aren't in the Hall of Fame have faded.
+    if (group !== 'QB' && d.hof !== 'TRUE' && num(d.to) < 2003) return fame <= 0.5;
+    return fame <= (['DL', 'LB', 'DB'].includes(group) ? 0.5 : 1);
+  });
+  for (const d of whoStars) {
+    const y = num(d.season), player = d.pfr_player_name, pid = d.pfr_player_id || player, pos = KNOWN_AS[player] ?? posWord(d.position), group = posGroup(d.position);
+    const stops = [...seasonsWith.get(d.gsis_id)!.entries()].sort((a, b) => b[1].n - a[1].n);
+    const now = currentTeam.get(d.gsis_id);
+    const active = !!now && num(d.to) >= lastComplete;
+    const say = (kind: string, options: string[]) => pick(`who${kind}${pid}`, options);
+    const have = active ? "I've" : 'I';
+    const hints: { kind: string; text: string }[] = [];
+
+    const schools = otherSchools.get(d.gsis_id) ?? [];
+    const mascot = SCHOOL_TEAMS[d.college];
+    if (d.college) hints.push({ kind: 'college', text: schools.some((c) => c !== d.college)
+      ? `I changed schools along the way and came into the NFL out of ${d.college}.`
+      : say('college', mascot
+        ? [`On Saturdays I played for the ${d.college} ${mascot.name}.`, `I was a ${d.college} man before I was a pro.`, `${d.college} is where I played my college ball.`]
+        : [`I came to the NFL out of ${d.college}.`, `${d.college} is where I played my college ball.`]) });
+
+    // The draft, without the team or the position: who went just before him is the best story.
+    const at = num(d.pick);
+    const before = picksBy(y).find((x) => num(x.pick) === at - 1);
+    const lead = before && at <= 45 && (grader.fameOf(before.pfr_player_name, { team: nickname(teamName(before.team, y)), group: posGroup(before.position) as Group }) ?? 3) <= 0.5 ? before.pfr_player_name : '';
+    hints.push({ kind: 'draft', text: at === 1 ? `I was the first pick of the ${y} draft.`
+      : lead ? say('draft', [`${lead} was drafted in ${y}. I was the very next pick.`, `In the ${y} draft, I went one pick after ${lead}.`])
+      : at <= 10 ? say('draft', [`Only ${countWord(at - 1)} ${at === 2 ? 'player' : 'players'} went ahead of me in the ${y} draft.`, `I was the ${ordinal(at)} pick of the ${y} draft.`])
+      : num(d.round) === 1 ? say('draft', [`I waited through ${at - 1} picks in the ${y} draft before I heard my name.`, `I went ${ordinal(at)} in the ${y} draft.`])
+      : say('draft', [`${at - 1} players were drafted ahead of me in ${y}.`, `I lasted until Round ${d.round} of the ${y} draft, pick No. ${at}.`, at >= 65 ? `Every team had a shot at me in ${y}, and I still fell to pick No. ${at}.` : `I went ${ordinal(at)} in the ${y} draft.`]) });
+
+    const shirt = [...(shirts.get(`${d.gsis_id}|${stops[0][0]}`)?.entries() ?? [])].sort((a, b) => b[1] - a[1]);
+    const shirtSeasons = shirt.reduce((n, [, k]) => n + k, 0);
+    if (shirt.length && shirt[0][1] >= 4 && shirt[0][1] >= 0.8 * shirtSeasons && (!active || num(rosters.find((r) => r.gsis_id === d.gsis_id)?.jersey_number ?? '') === num(shirt[0][0]))) hints.push({ kind: 'shirt', text: active ? `I wear No. ${shirt[0][0]}.` : say('shirt', [`My number was ${shirt[0][0]}.`, `I wore No. ${shirt[0][0]}.`]) });
+
+    const led = [...(ledLeague.get(d.gsis_id) ?? [])].sort((a, b) => b.years.length - a.years.length)[0];
+    if (led) hints.push({ kind: 'season', text: say('season', [
+      `I led the NFL in ${led.label} in ${joinAnd(led.years.slice(0, 3).map(String))}.`,
+`The league leader in ${led.label} in ${joinAnd(led.years.slice(0, 3).map(String))}? That was me.`,
+    ]) });
+
+    const best = bestGame.get(d.gsis_id);
+    // The game-by-game stats start in 1999: for an older star only a day that was big by any measure.
+    if (best && best.big >= (y >= 1999 ? 45 : 55)) {
+      // Short enough to read in the four seconds before the next hint.
+      const when = best.g.game_type === 'REG' ? `Week ${num(best.g.week)} of ${best.g.season}` : best.g.game_type === 'SB' ? theRound(best.g)
+        : best.g.game_type === 'CON' ? `the ${best.g.season} season's ${conference(best.g.home_team, num(best.g.season))} title game` : `the ${best.g.season} playoffs`;
+      const line = best.line.replace(/^caught \S+ pass(?:es)? for (\S+) yards/, 'had $1 receiving yards');
+      hints.push({ kind: 'game', text: say('game', [`In ${when}, I ${line} to beat the ${sideResult(best.g, best.r.team).opp}.`, ...(y >= 1999 ? [`My big day: ${when}, when I ${line} to beat the ${sideResult(best.g, best.r.team).opp}.`] : [])]) });
+    }
+
+    const thousands = (n: number) => fmt(Math.floor(n / 1000) * 1000);
+    const total = group === 'QB' && num(d.pass_yards) >= 20000 ? `thrown for more than ${thousands(num(d.pass_yards))} yards`
+      : group === 'RB' && num(d.rush_yards) >= 7000 ? `run for more than ${thousands(num(d.rush_yards))} yards`
+      : (group === 'WR' || group === 'TE') && num(d.rec_yards) >= 7000 ? `piled up more than ${thousands(num(d.rec_yards))} receiving yards`
+      : num(d.def_sacks) >= 81 ? `racked up more than ${Math.ceil(num(d.def_sacks) / 10 - 1) * 10} sacks`
+      : num(d.def_ints) >= 35 ? `picked off ${num(d.def_ints)} passes` : '';
+    if (total) hints.push({ kind: 'career', text: active ? `I've ${total} in my career.` : `I ${total.replace(/^thrown/, 'threw').replace(/^run/, 'ran')} in my career.` });
+
+    const pb = num(d.probowls), ap = num(d.allpro);
+    const honours = [...(pb >= 2 ? [`${active ? 'been to' : 'made'} ${countWord(pb)} Pro Bowls`] : []), ...(ap >= 2 ? [`${active ? 'made' : 'was a'} first-team All-Pro ${ap === 2 ? 'twice' : `${countWord(ap)} times`}`] : [])];
+    if (d.hof === 'TRUE' && pb >= 2) hints.push({ kind: 'honours', text: say('honours', [`I made ${countWord(pb)} Pro Bowls, and there's a bust of me in Canton.`, `${cap(countWord(pb))} Pro Bowls later, the Hall of Fame called.`]) });
+    else if (d.hof === 'TRUE') hints.push({ kind: 'honours', text: `My bust is in the Hall of Fame in Canton.` });
+    else if (honours.length) hints.push({ kind: 'honours', text: `${have} ${joinAnd(honours)}.` });
+
+    // His starts count from 1999, so only for a quarterback whose career began then or later.
+    const sb = group === 'QB' && y >= 1999 ? bowlStarts.get(d.gsis_id) : undefined;
+    if (sb) hints.push({ kind: 'bowl', text: sb.starts === 1 ? `${have} started one Super Bowl, and ${sb.wins ? 'won' : 'lost'} it.` : `${have} started ${countWord(sb.starts)} Super Bowls and won ${sb.wins === sb.starts ? (sb.wins === 2 ? 'both' : 'them all') : sb.wins ? countWord(sb.wins) : 'none'}${sb.wins && sb.wins < sb.starts ? ' of them' : ''}.` });
+
+    // Two of the good stories in the middle, the plain ones only when there aren't two.
+    const known = (kinds: string[]) => shuffle(hints.filter((h) => kinds.includes(h.kind)), `who${pid}`);
+    const opener = known(['college', 'draft']);
+    // A pick right after a famous name, or the first of a draft, is always worth telling.
+    if (lead || at === 1 || at >= 150) opener.sort((a, b) => Number(b.kind === 'draft') - Number(a.kind === 'draft'));
+    const middle = [...known(['season', 'game', 'bowl', 'honours']), ...known(['career', 'shirt']), ...opener.slice(1)];
+    if (middle.length < 2) continue;
+    const ORDER = ['college', 'draft', 'shirt', 'career', 'honours', 'bowl', 'season', 'game'];
+    const shown = [opener[0], ...middle.slice(0, 2)].sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
+
+    // The giveaway: position and team.
+    const star = mainTeam(d);
+    const only = stops.length === 1 && (!now || now === stops[0][0]);
+    const mine = only || star ? wornMost(stops[0][1]) : '';
+    const last = only ? (active ? `I've been a ${mine} ${pos} since ${y}.` : say('last', [`I spent my whole NFL career as a ${mine} ${pos}.`, `In the NFL I played ${pos} for the ${mine} and nobody else.`]))
+      : mine && active && now !== stops[0][0] ? `I made my name as a ${mine} ${pos}, and I'm with the ${currentNick.get(d.gsis_id)} now.`
+      : mine ? say('last', [`You know me best as a ${mine} ${pos}.`, `I made my name as a ${mine} ${pos}.`])
+      : `I ${active ? 'have played' : 'played'} ${pos} for the ${joinAnd(stops.slice(0, 3).map(([, x]) => wornMost(x)))}${stops.length > 3 ? ', among others' : ''}.`;
+    const peers = whoStars.filter((x) => x !== d && x.pfr_player_name !== player && posGroup(x.position) === group).sort((a, b) => Math.abs(num(a.season) - y) - Math.abs(num(b.season) - y)).slice(0, 12).map((x) => x.pfr_player_name);
+    const text = [...shown.map((h) => h.text), last].map((h) => fixArticles(h));
+    const count = whoCat.entries.length;
+    add(whoCat, `who_${pid}_${y}`, text.join(' '), player, pickDistractors(player, shuffle(peers, `whop${pid}`), [], `who${pid}`), 2, nameAliases(player));
+    if (whoCat.entries.length > count) whoCat.entries[count].hints = text;
+  }
+  // Stars the draft data doesn't have: undrafted, or drafted before 1980.
+  for (const [player, group, ...hints] of UNDRAFTED_STARS) {
+    const peers = whoStars.filter((x) => posGroup(x.position) === group).map((x) => x.pfr_player_name);
+    const near = UNDRAFTED_STARS.filter((x) => x[1] === group && x[0] !== player).map((x) => x[0]);
+    const count = whoCat.entries.length;
+    add(whoCat, `who_ud_${player}`, hints.join(' '), player, pickDistractors(player, shuffle(near, `whou${player}`).slice(0, 3), peers, `whou${player}`), 2, nameAliases(player));
+    if (whoCat.entries.length > count) whoCat.entries[count].hints = hints;
+  }
+
   for (const d of notable) {
     const y = num(d.season), player = d.pfr_player_name, team = teamName(d.team, y);
     const fame = d.hof === 'TRUE' || num(d.probowls) >= 6 ? 0 : num(d.probowls) >= 3 || num(d.pick) <= 10 ? 1 : 2;
@@ -1930,29 +2120,11 @@ async function main() {
     const pos = posWord(d.position);
     const from = d.college ? `${d.college} ` : '';
     const slot = draftSlot(num(d.round), num(d.pick));
-    const feats = careerFeats(d);
     const starred = mainTeam(d);
     const pid = d.pfr_player_id || player;
     const peers = notable
       .filter((x) => x !== d && posGroup(x.position) === posGroup(d.position) && Math.abs(num(x.season) - y) <= 6)
       .map((x) => x.pfr_player_name);
-
-    // Who Am I: two or three hints, the player is the answer.
-    if (feats.length) {
-      const where = starred && starred !== nickname(team) ? ` but made his name with the ${starred}` : '';
-      const before = whoCat.entries.length;
-      add(whoCat, `who_${pid}_${y}`,
-        `This ${from}${pos} was ${slot} of the ${nickname(team)} in ${y}${where}, then ${joinAnd(feats)}.`, player,
-        pickDistractors(player, shuffle(peers, `whop${pid}`).slice(0, 7), [], `who${pid}`), 2 + fame, nameAliases(player));
-      // Hardest first: what he did, then when he was drafted, then by whom and from where.
-      if (whoCat.entries.length > before) {
-        whoCat.entries[before].hints = [
-          `This ${pos} ${joinAnd(feats)}.`,
-          `He was ${slot} in ${y}${where ? `, and${where.replace(' but', '')}` : ''}.`,
-          `The ${nickname(team)} drafted him${d.college ? ` out of ${d.college}` : ''}.`,
-        ];
-      }
-    }
 
     const cat = category(`drafted_by_${decade}`, `Draft Day: ${decade}`, `Which team drafted the stars of the ${decade}.`);
     const nth = num(d.pick) === 1 ? 'first' : ordinal(num(d.pick));

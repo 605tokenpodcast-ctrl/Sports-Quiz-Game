@@ -25,7 +25,7 @@ const REQUIRED_COLUMNS: Record<string, number> = {
   nfl_super_bowl: 40, nfl_super_bowl_details: 80, nfl_conference_title: 80, nfl_records: 200, nfl_playoff_qbs: 230,
   nfl_passing_leaders: 30, nfl_rushing_leaders: 30, nfl_receiving_leaders: 45,
   nfl_prime_time: 90, nfl_highlight_reel: 260, nfl_comeback_kings: 130, nfl_playoff_heroes: 90, nfl_monster_games: 65,
-  nfl_thanksgiving: 50, nfl_number_one_picks: 65, nfl_who_am_i: 420,
+  nfl_thanksgiving: 50, nfl_number_one_picks: 65, nfl_who_am_i: 160,
   nfl_drafted_by_1980s: 100, nfl_drafted_by_1990s: 100, nfl_drafted_by_2000s: 100, nfl_drafted_by_2010s: 120, nfl_drafted_by_2020s: 25,
   nfl_colleges_classic: 250, nfl_colleges_modern: 200, nfl_draft_steals: 120, nfl_combine: 15,
   nfl_blockbuster_trades: 90, nfl_division_champs: 115, nfl_coaching_carousel: 250, nfl_defense_wins: 55,
@@ -305,6 +305,24 @@ if (bank.levels === 'absolute') {
   if (finals.length < 100) fail(`only ${finals.length} bank clues are fit for a Final, expected at least 100`);
   if (split.size < 6) fail(`Finals come from only ${split.size} columns`);
   console.log(`Finals from the bank: ${finals.length} (${[...split].map(([title, n]) => `${title.toLowerCase()} ${n}`).join(', ')})`);
+}
+
+// Who Am I? is told in hints, each one a different fact, and the last one says the position and the team.
+// Only names a table can come up with: no deep cuts to speak of.
+{
+  const who = (byId.get('nfl_who_am_i')?.entries ?? []) as { clue: string; answer: string; hints?: string[]; difficulty: number }[];
+  if (who.some((e) => /^I /.test(e.clue))) {
+    for (const e of who) {
+      const h = e.hints ?? [];
+      if (h.length < 3 || h.length > 5 || new Set(h).size !== h.length) fail(`Who Am I?: ${h.length} hints: ${e.clue}`);
+      if (h.join(' ') !== e.clue) fail(`Who Am I?: the hints don't add up to the clue: ${e.clue}`);
+      if (h.slice(0, -1).some((x) => x.length > 130)) fail(`Who Am I?: a hint too long to read in time: ${e.clue}`);
+      const last = e.answer.replace(/ (Jr\.|Sr\.|I{2,3}|IV)$/, '').split(' ').pop()!;
+      if (new RegExp(`\\b${last}\\b`).test(e.clue)) fail(`Who Am I?: the clue says his name: ${e.clue} => ${e.answer}`);
+    }
+    const deep = who.filter((e) => e.difficulty === 5).length;
+    if (deep > who.length * 0.05) fail(`Who Am I? has ${deep} deep cuts`);
+  }
 }
 
 // The hand-written Finals are the best: at least 60% of the time while there are unseen ones.

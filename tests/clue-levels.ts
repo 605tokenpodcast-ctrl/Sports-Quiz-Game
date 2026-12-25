@@ -59,6 +59,7 @@ const ANCHORS: [string, string, string, number, number][] = [
   ['nfl_defense_wins', 'T.J. Watt', 'sacks in 2021', 1, 2],
   ['nfl_show_me_the_money', 'Patrick Mahomes', '', 1, 1],
   // In between.
+  ['nfl_who_am_i', 'Larry Allen', '', 3, 4],
   ['nfl_mr_irrelevant', 'San Francisco 49ers', 'Brock Purdy', 1, 2],
   ['nfl_records', 'Cleveland Browns', '0-16', 1, 2],
   ['nfl_rushing_leaders', 'Adrian Peterson', '2012', 1, 2],
@@ -75,8 +76,6 @@ const ANCHORS: [string, string, string, number, number][] = [
   ['nfl_records', 'Cam Cameron', '1-15', 4, 5],
   ['nfl_highlight_reel', 'Pharoh Cooper', '', 5, 5],
   ['nfl_prime_time', 'Glenn Cadrez', '', 5, 5],
-  ['nfl_who_am_i', 'Michael Carter', 'SMU', 5, 5],
-  ['nfl_who_am_i', 'Ron Stone', '', 5, 5],
   ['nfl_drafted_by_1980s', 'Seattle Seahawks', 'Bobby Joe Edmonds', 5, 5],
   ['nfl_combine', 'Yamon Figurs', '', 5, 5],
   ['nfl_monster_games', 'Antwan Odom', '', 5, 5],

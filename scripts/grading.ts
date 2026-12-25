@@ -172,6 +172,7 @@ export const FAME_BY_HAND: Record<string, number> = {
   'Brian Urlacher': 0, 'Darrelle Revis': 0, 'Warren Sapp': 0,
   // Others.
   'Walter Payton': 0, 'Bo Jackson': 0.5, 'J.J. Watt': 0, 'Jason Kelce': 0.5, 'Marshawn Lynch': 0, 'Hines Ward': 0.5,
+  'John Randle': 1, 'Willie Parker': 1.5, 'Wayne Chrebet': 1.5,
   'Terrell Davis': 0, 'James Harrison': 0.5, 'Antonio Brown': 0, 'Julian Edelman': 0.5, 'Wes Welker': 0.5, 'Victor Cruz': 1,
   'Adam Vinatieri': 0.5, 'Antonio Gates': 0.5, 'Malcolm Butler': 1, 'Priest Holmes': 0.5, 'Arian Foster': 1, 'Rod Smith': 1,
 };
