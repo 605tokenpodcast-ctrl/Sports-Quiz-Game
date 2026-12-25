@@ -10,6 +10,8 @@ import {
   BOARD_LAYOUTS,
   GameLength,
   generateBoardForRound,
+  dealColumnAhead,
+  dealHostColumn,
   generateSmartDistractors,
   getActiveCategories,
   getChampionshipFinalClues,
@@ -31,6 +33,8 @@ import {
   QuestionClue,
   TriviaCategory,
   categoryFamily,
+  isNameSuffix,
+  tagWithBank,
 } from './triviaEngine';
 import {seededRandom} from './utils/episode';
 
@@ -196,40 +200,15 @@ export const FINAL_SHOWDOWN_QUESTIONS: QuestionClue[] = RAW_FINAL_SHOWDOWN_QUEST
   ...q,
   clue: sanitizeQuestionClue(q.clue),
 }));
+// Tagged with the bank's clues (who and what each is about), so a Final never gives a board clue away or the other way round.
+tagWithBank(FINAL_SHOWDOWN_QUESTIONS);
 
 /**
- * Every board gets one current column, so each episode has fresh talking points after the
- * Tuesday question refresh: this week's games in Round 1, the season so far in Round 2.
+ * Each board gets one current column, so an episode has fresh talking points after the Tuesday
+ * question refresh: this week's games in Round 1, the season so far in Round 2. It sits out while
+ * the group has seen too much of it lately (see generateBoardForRound).
  */
 export const CURRENT_CATEGORY_IDS = {ROUND_1: 'nfl_this_week', ROUND_2: 'nfl_this_season'} as const;
-
-/**
- * Dynamic getter for category boards with strict session-wide deduplication:
- * 1. usedCategoryIds
- * 2. usedQuestionIds
- * 3. usedAnswers (normalized)
- */
-export function getCategoriesForRound(
-  round: 'ROUND_1' | 'ROUND_2',
-  difficulty: 'EASY' | 'MEDIUM' | 'HARD' | 'EXPERT' = 'MEDIUM',
-  categoryCount = 6,
-  usedCategoryIds: Set<string>,
-  usedQuestionIds: Set<string>,
-  usedAnswers: Set<string>,
-  gameLength: GameLength = 'FULL'
-): TriviaCategory[] {
-  // The board doesn't depend on the AI difficulty: tile values set each clue's difficulty.
-  void difficulty;
-  return generateBoardForRound(
-    round,
-    categoryCount,
-    usedCategoryIds,
-    usedQuestionIds,
-    usedAnswers,
-    gameLength,
-    CURRENT_CATEGORY_IDS[round]
-  );
-}
 
 /**
  * The Daily Drive's five clues for a day: one each at levels 1 to 5, from five different
@@ -358,36 +337,28 @@ export function createFullGameSession(
   const usedAnswers = new Set<string>();
 
   const categoryCount = BOARD_LAYOUTS[gameLength].categories + extraColumns;
+  // The board doesn't depend on the AI difficulty: tile values set each clue's difficulty.
+  void difficulty;
 
-  // Round 2's current column (the season so far) is small, so Round 1 leaves its answers alone.
-  const reserved = (getActiveCategories().find((c) => c.id === CURRENT_CATEGORY_IDS.ROUND_2)?.clues ?? [])
-    .map((q) => normalizeAnswer(q.correctAnswer))
-    .filter((a) => !usedAnswers.has(a));
-  reserved.forEach((a) => usedAnswers.add(a));
+  // The host's own column always makes Round 1, so it is dealt before anything can use up its answers.
+  const hostColumn = dealHostColumn(usedCategoryIds, usedQuestionIds, usedAnswers, gameLength);
+
+  // Round 2's current column (the season so far) is small and about the same stars as the rest
+  // of the game, so its ladder is dealt first. Round 1 then keeps clear of those answers and
+  // people, and of no others.
+  const seasonColumn = dealColumnAhead('ROUND_2', CURRENT_CATEGORY_IDS.ROUND_2, usedCategoryIds, usedQuestionIds, usedAnswers, gameLength);
 
   // Round 1
-  const round1Board = getCategoriesForRound(
-    'ROUND_1',
-    difficulty,
-    categoryCount,
-    usedCategoryIds,
-    usedQuestionIds,
-    usedAnswers,
-    gameLength
-  );
+  const round1Board = generateBoardForRound('ROUND_1', categoryCount, usedCategoryIds, usedQuestionIds, usedAnswers, gameLength, CURRENT_CATEGORY_IDS.ROUND_1, {
+    dealtFirst: hostColumn ? [hostColumn] : [],
+    lastResort: [CURRENT_CATEGORY_IDS.ROUND_2],
+  });
 
-  reserved.forEach((a) => usedAnswers.delete(a));
-
-  // Round 2 (DIFFERENT categories from Round 1)
-  const round2Board = getCategoriesForRound(
-    'ROUND_2',
-    difficulty,
-    categoryCount,
-    usedCategoryIds,
-    usedQuestionIds,
-    usedAnswers,
-    gameLength
-  );
+  // Round 2 (DIFFERENT categories from Round 1), around the column dealt first
+  const round2Board = generateBoardForRound('ROUND_2', categoryCount, usedCategoryIds, usedQuestionIds, usedAnswers, gameLength, undefined, {
+    dealtFirst: seasonColumn ? [seasonColumn] : [],
+    lastResort: Object.values(CURRENT_CATEGORY_IDS),
+  });
 
   // Final Showdown Clue (1 unique question with unique answer)
   const finalClue = getFreshFinalShowdownClue(usedQuestionIds, usedAnswers);

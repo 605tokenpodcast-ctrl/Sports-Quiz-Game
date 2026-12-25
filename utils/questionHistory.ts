@@ -9,7 +9,9 @@
 //
 // The people a question was about are remembered the same way, for PEOPLE_HOLD_BACK_DAYS, so a
 // player who came up last week waits a few weeks before the group gets another clue about him.
-// And each device remembers the columns of the last game it hosted, so the next one deals others.
+// So is the person who was its answer, so the same star isn't the answer week after week.
+// And each device remembers the columns of the last three games it hosted, so the next ones deal
+// others, and the answers of the last one, so they wait a game too.
 
 const STORAGE_KEY = 'sports_arena_question_history_v1';
 // The old per-device list (no dates). Read once and folded in as seen today.
@@ -24,9 +26,20 @@ const KEEP_DAYS = 365;
 export const PEOPLE_HOLD_BACK_DAYS = 21;
 /** People are kept in the same history as questions, under this prefix ("p:tombrady"). */
 const PERSON = 'p:';
+/** And the people who were an answer, under this one ("a:tombrady"). */
+const ANSWER = 'a:';
+const isName = (id: string) => id.startsWith(PERSON) || id.startsWith(ANSWER);
 const LAST_COLUMNS_KEY = 'sports_arena_last_columns_v1';
-/** The last game's columns stop mattering after this many days. */
+/** The last games' columns stop mattering after this many days. */
 const LAST_COLUMNS_DAYS = 30;
+/** How many games' columns a device remembers. */
+const GAMES_REMEMBERED = 3;
+/** A game this device hosted: the day, its columns, and its answers (normalized). */
+interface RememberedGame {
+  day: number;
+  ids: string[];
+  answers: string[];
+}
 
 /** Day number (days since 1970, local time) a question was last shown, by question id. */
 const lastShown = new Map<string, number>();
@@ -116,7 +129,7 @@ export function exportHistory(): SharedHistory {
   const now = today();
   const out: SharedHistory = {};
   for (const [id, day] of lastShown) {
-    if (now - day > (id.startsWith(PERSON) ? PEOPLE_HOLD_BACK_DAYS : KEEP_DAYS)) continue;
+    if (now - day > (isName(id) ? PEOPLE_HOLD_BACK_DAYS : KEEP_DAYS)) continue;
     (out[day] ||= []).push(id);
   }
   return out;
@@ -133,20 +146,64 @@ export function isPersonHeldBack(name: string, now = today()): boolean {
   return day !== undefined && now - day < PEOPLE_HOLD_BACK_DAYS;
 }
 
-/** Remembers the columns of the game being played on this device. */
-export function rememberColumns(ids: string[]): void {
+/** Records that these people (normalized names) were just the answer to a clue. */
+export function markAnswersShown(names: string[], now = Date.now()): void {
+  markShown(names.map((n) => ANSWER + n), now);
+}
+
+/** True if this person was the answer to a clue the group got within PEOPLE_HOLD_BACK_DAYS. */
+export function wasAnswerLately(name: string, now = today()): boolean {
+  const day = lastShownDay(ANSWER + name);
+  return day !== undefined && now - day < PEOPLE_HOLD_BACK_DAYS;
+}
+
+/** The games this device hosted lately, newest first (none that are too long ago or in the future). */
+function rememberedGames(): RememberedGame[] {
+  const strings = (list: unknown): string[] => (Array.isArray(list) ? list.filter((x): x is string => typeof x === 'string' && x.length <= 64) : []);
   try {
-    storage()?.setItem(LAST_COLUMNS_KEY, JSON.stringify({day: today(), ids}));
+    const saved = JSON.parse(storage()?.getItem(LAST_COLUMNS_KEY) ?? 'null');
+    // Before three games were kept, this held the last game alone: {day, ids}.
+    const games: unknown[] = saved && Array.isArray(saved.games) ? saved.games : saved && Array.isArray(saved.ids) ? [saved] : [];
+    const now = today();
+    return games
+      .filter((g): g is {day: unknown; ids: unknown; answers?: unknown} => Boolean(g) && typeof g === 'object')
+      .map((g) => ({day: Number(g.day), ids: strings(g.ids), answers: strings(g.answers)}))
+      .filter((g) => Number.isFinite(g.day) && g.day <= now && now - g.day <= LAST_COLUMNS_DAYS && g.ids.length > 0)
+      .slice(0, GAMES_REMEMBERED);
   } catch {}
+  return [];
+}
+
+/**
+ * Remembers the columns (and answers) of the game being played on this device. The host calls
+ * this as each clue opens, and a category draft strikes columns on the way, so a list that only
+ * drops or adds columns to the newest game is that game again, not a new one.
+ */
+export function rememberColumns(ids: string[], answers: string[] = []): void {
+  if (!ids.length) return;
+  const games = rememberedGames();
+  const newest = games[0];
+  const sameGame = newest && (ids.every((id) => newest.ids.includes(id)) || newest.ids.every((id) => ids.includes(id)));
+  // A game picked up after a reload comes without its answers: keep the ones remembered before.
+  const game: RememberedGame = {day: today(), ids, answers: answers.length || !sameGame ? answers : newest.answers};
+  try {
+    storage()?.setItem(LAST_COLUMNS_KEY, JSON.stringify({games: [game, ...games.slice(sameGame ? 1 : 0)].slice(0, GAMES_REMEMBERED)}));
+  } catch {}
+}
+
+/** The columns of the last games this device hosted, newest first (up to three, none from long ago). */
+export function recentGameColumns(): Set<string>[] {
+  return rememberedGames().map((g) => new Set(g.ids));
 }
 
 /** The columns of the last game played on this device (empty when that was long ago). */
 export function lastGameColumns(): Set<string> {
-  try {
-    const saved = JSON.parse(storage()?.getItem(LAST_COLUMNS_KEY) ?? 'null');
-    if (saved && Array.isArray(saved.ids) && today() - Number(saved.day) <= LAST_COLUMNS_DAYS) return new Set(saved.ids.filter((id: unknown) => typeof id === 'string'));
-  } catch {}
-  return new Set();
+  return recentGameColumns()[0] ?? new Set();
+}
+
+/** The answers (normalized) of the last game played on this device (empty when that was long ago). */
+export function lastGameAnswers(): Set<string> {
+  return new Set(rememberedGames()[0]?.answers ?? []);
 }
 
 /** Adds another device's history to this one's and saves it. Returns how many questions it added or moved forward. */
@@ -174,7 +231,7 @@ export function shownCount(): number {
   hydrate();
   const now = today();
   let n = 0;
-  for (const [id, day] of lastShown) if (!id.startsWith(PERSON) && now - day <= KEEP_DAYS) n++;
+  for (const [id, day] of lastShown) if (!isName(id) && now - day <= KEEP_DAYS) n++;
   return n;
 }
 
@@ -183,7 +240,7 @@ export function heldBackCount(): number {
   hydrate();
   const now = today();
   let n = 0;
-  for (const [id, day] of lastShown) if (!id.startsWith(PERSON) && now - day < HOLD_BACK_DAYS) n++;
+  for (const [id, day] of lastShown) if (!isName(id) && now - day < HOLD_BACK_DAYS) n++;
   return n;
 }
 

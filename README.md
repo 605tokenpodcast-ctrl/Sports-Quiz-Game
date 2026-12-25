@@ -66,8 +66,9 @@ link and a title. The sheet's first row needs **Clue** and **Answer**; **Wrong 1
 again each time the game opens, and episode codes leave it out (`npm run test:custom`).
 
 The **Refresh NFL questions** GitHub Action does this every Tuesday, which keeps the
-"this week" and "this season" categories current. Every game has one current column on
-each board: **This Week in the NFL** in Round 1 and the **season so far** in Round 2.
+"this week" and "this season" categories current. Each board has one current
+column: **This Week in the NFL** in Round 1 and the **season so far** in Round 2. A group that has
+seen too much of one to fill it with new clues gets another column there until the next refresh.
 
 **Question freshness.** Every device remembers each question it was shown and the day it was
 shown (utils/questionHistory.ts). When a phone joins, it hands its history to the host and gets
@@ -79,7 +80,9 @@ Episode codes ignore history so every listener gets the same boards.
 **Variety from game to game** (`npm run test:variety`):
 - People wait too. Whoever a shown clue was about is held back for 3 weeks, while a clue about
   someone else fits, so the same star doesn't come up every game.
-- The last game's columns sit the next game out (on the device that hosted it).
+- The columns of the last two games go to the back of the line (on the device that hosted them),
+  and columns with more unseen clues left come up more often.
+- `npx tsx tests/variety-sim.ts` plays 100 games of one group and checks the numbers.
 - Columns follow the calendar. In its window a column is dealt first, up to two a board: Turkey
   Day in Thanksgiving week, playoff and Super Bowl columns in January and early February, the
   combine in late February, contracts and trades in free agency, draft columns in late April,

@@ -80,6 +80,39 @@ const coded = T.dealWith(seededRandom('CODE-1'), () => T.createFullGameSession('
 assert.ok(![...coded.round1Board, ...coded.round2Board].some((c) => c.id === C.CUSTOM_COLUMN_ID));
 console.log('ok   an episode code leaves the column out, so every device deals the same game');
 
+// Nor may the sheet change what the bank's clues are about: names only the sheet knows
+// ("Monday Night" looks like a person, and many clues say it) once changed half the coded games.
+const codes = Array.from({length: 30}, (_, i) => `${i % 3 ? 'F' : 'S'}-TAG${i}`);
+const day = '2026-12-25';
+const dealAll = () => [
+  ...codes.map((code) => {
+    const s = T.dealWith(seededRandom(code), () => T.createFullGameSession('MEDIUM', code.startsWith('S') ? 'SHORT' : 'FULL'));
+    return JSON.stringify([s.round1Board, s.round2Board].map((b) => b.map((c) => [c.id, c.clues.map((q) => q.id)])).concat([[s.finalClue.id]] as any));
+  }),
+  JSON.stringify(T.dailyDriveClues(day).map((q) => q.id)),
+];
+const entry = (answer: string, i: number) => ({id: `own_${i}`, clue: 'Our host likes this one.', answer, distractors: ['Aa', 'Bb', 'Cc'], difficulty: (i % 5) + 1});
+const own = (answers: string[]) => ({id: C.CUSTOM_COLUMN_ID, title: 'Ours', description: '', sport: 'NFL' as const, entries: answers.map(entry)});
+T.setCustomColumn(null);
+const without = dealAll();
+T.setCustomColumn(own(['Super Bowl', 'Monday Night', 'Pro Bowl', 'Hall of Fame', 'Regular Season']));
+const changed = dealAll().filter((game, i) => game !== without[i]).length;
+assert.equal(changed, 0, `${changed} coded games changed with the host's sheet`);
+console.log("ok   the host's sheet changes no episode code's boards, nor the Daily Drive");
+
+// A sheet of exactly five clues that asks for the same stars as the season's column still gets its place.
+const season = T.getActiveCategories().find((c) => c.id === T.CURRENT_CATEGORY_IDS.ROUND_2)!;
+const stars = [...new Set(season.clues.map((q) => q.correctAnswer))];
+for (let g = 0; g < 40; g++) {
+  T.setCustomColumn(own(Array.from({length: 5}, (_, i) => stars[(g * 5 + i) % stars.length])));
+  const s = T.createFullGameSession('MEDIUM', 'FULL', g % 2 ? 3 : 0);
+  const col = s.round1Board.find((c) => c.id === C.CUSTOM_COLUMN_ID);
+  assert.equal(col?.clues.length, 5, `game ${g + 1}: the host's column lost its place to a clue with the same answer`);
+  const answers = [...s.round1Board, ...s.round2Board].flatMap((c) => c.clues.map((q) => T.normalizeAnswer(q.correctAnswer)));
+  assert.equal(new Set(answers).size, answers.length, 'no answer twice');
+}
+console.log("ok   a five-clue sheet is on every Round 1 board, also when it shares answers with the season's column, and in a draft");
+
 T.setCustomColumn(null);
 assert.ok(!T.createFullGameSession('MEDIUM').round1Board.some((c) => c.id === C.CUSTOM_COLUMN_ID));
 console.log('ok   removing the column takes it off the board');
