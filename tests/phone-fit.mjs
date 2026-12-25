@@ -4,6 +4,7 @@
 // scrolling) and its results screen (opens at the top, Enter doesn't start a new game), and every
 // screen a player's phone shows. Every button on those screens is at least 44 by 44 pixels.
 // Usage: npm run test:phone-fit   (needs Chromium for Playwright; pass a folder to save screenshots)
+import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {createServer} from 'vite';
 
@@ -53,7 +54,14 @@ const outOfView = (page, text) =>
     return covered ? [`"${t}" is covered`] : [];
   }, text);
 const sideways = (page) => page.evaluate(() => (document.documentElement.scrollWidth > innerWidth + 1 ? ['the page scrolls sideways'] : []));
-const LONG_CLUE = 'This quarterback threw for more than 300 yards in the conference championship and again two weeks later, then watched from the sideline as his defense held on fourth and goal with under a minute left to win it all.';
+// The longest clue a phone can be asked to show: the longest in the question bank (a Who Am I? with
+// every hint up runs to nearly 300 characters), and never shorter than this made-up one.
+const MADE_UP_CLUE = 'This quarterback threw for more than 300 yards in the conference championship and again two weeks later, then watched from the sideline as his defense held on fourth and goal with under a minute left to win it all.';
+const bankClues = JSON.parse(readFileSync(new URL('../public/questions/nfl.json', import.meta.url), 'utf8')).categories.flatMap((c) => c.entries);
+const longest = bankClues.reduce((a, b) => (b.clue.length > a.clue.length ? b : a));
+const LONG_CLUE = longest.clue.length > MADE_UP_CLUE.length ? longest.clue : MADE_UP_CLUE;
+// The longest Who Am I?, as its hints: with all of them up the phone shows the whole clue under a "Hint 4 of 4" line.
+const LONG_HINTS = bankClues.filter((q) => q.hints?.length > 1).reduce((a, b) => (!a || b.clue.length > a.clue.length ? b : a), null)?.hints;
 const CHOICES = ['Tom Brady', 'Joe Montana', 'Patrick Mahomes', 'Ben Roethlisberger', 'Aaron Rodgers', 'Peyton Manning', 'Drew Brees', 'Russell Wilson'];
 let saved = null; // a saved Full Game, the starting point for the screens below
 
@@ -184,6 +192,11 @@ async function playerPhone(size) {
     }),
   });
   await show('8 choices', {answerMode: 'HARD', activeClue: open({options: CHOICES})});
+  if (LONG_HINTS) {
+    const whoAmI = {...tile, clue: LONG_HINTS.join(' '), hints: LONG_HINTS};
+    await show('Who Am I? buzzer, every hint up', {activeClue: open({clue: whoAmI, hintsShown: LONG_HINTS.length, phase: 'BUZZER_OPEN', buzzedContestantId: null})}, {button: 'TAP TO BUZZ IN!'});
+    await show('Who Am I? 8 choices, every hint up', {answerMode: 'HARD', activeClue: open({clue: whoAmI, hintsShown: LONG_HINTS.length, options: CHOICES})});
+  }
   await show('typed answer', {answerMode: 'EXPERT', activeClue: open({options: []})});
   await show('Final wager', {...final, finalShowdownPhase: 'WAGER', finalOptions: []}, {button: 'LOCK WAGER'});
   await show('Final, 4 choices', {...final, contestants: wagered, finalShowdownPhase: 'CLUE', finalOptions: CHOICES.slice(0, 4)}, {button: 'LOCK IN ANSWER'});

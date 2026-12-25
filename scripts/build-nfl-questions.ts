@@ -1513,8 +1513,14 @@ async function main() {
     // Star players this season: which team they play for.
     const seasonRows = statsBySeason.get(cs) ?? [];
     const stars = [...seasonRows].sort((a, b) => num(b.fantasy_points_ppr) - num(a.fantasy_points_ppr)).slice(0, 100);
-    const latestWeek = Math.max(0, ...rosters.map((r) => num(r.week)).filter((n) => !isNaN(n)));
-    const rosterNow = new Map(rosters.filter((r) => num(r.week) === latestWeek).map((r) => [r.gsis_id, r]));
+    // Who is on a roster right now: each team's own latest week (in the playoffs the teams that are out
+    // stop at Week 18 while the others go on, and a league-wide latest week would empty their rosters),
+    // without the players it has cut or who have retired.
+    const teamWeek = new Map<string, number>();
+    for (const r of rosters) teamWeek.set(r.team, Math.max(teamWeek.get(r.team) ?? 0, num(r.week) || 0));
+    const rosterNow = new Map(
+      rosters.filter((r) => (num(r.week) || 0) === teamWeek.get(r.team) && !['CUT', 'RET'].includes(r.status)).map((r) => [r.gsis_id, r]),
+    );
     const playersCat = category('stars_now', 'Stars of Today', 'Which team the league\'s top players suit up for this season.');
     for (const [rank, p] of stars.entries()) {
       const r = rosterNow.get(p.player_id);
