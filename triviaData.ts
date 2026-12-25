@@ -15,6 +15,8 @@ import {
   generateSmartDistractors,
   keepAnswersOutOfChoices,
   withoutAnswersOf,
+  choiceKey,
+  kindOfClue,
   shuffleWith,
   getActiveCategories,
   getChampionshipFinalClues,
@@ -548,11 +550,13 @@ export function goForTwoClue(clue: QuestionClue, avoid: QuestionClue[], random: 
   const game = [clue, ...avoid];
   const flagged = flaggedIds();
   const avoidIds = new Set(game.map((q) => q.id));
-  const avoidAnswers = new Set(game.map((q) => normalizeAnswer(q.correctAnswer)));
+  // By choiceKey, so a franchise under another of its names is the same answer (St. Louis Rams, Los Angeles Rams).
+  const answerKey = (q: QuestionClue) => choiceKey(q.correctAnswer, kindOfClue(q));
+  const avoidAnswers = new Set(game.map(answerKey));
   const used = new Set<string>();
   for (const q of game) markClueUsed(q, used);
   const allowed = (q: QuestionClue) =>
-    !avoidIds.has(q.id) && !flagged.has(q.id) && !q.hints?.length && !avoidAnswers.has(normalizeAnswer(q.correctAnswer)) &&
+    !avoidIds.has(q.id) && !flagged.has(q.id) && !q.hints?.length && !avoidAnswers.has(answerKey(q)) &&
     !namesAnswerOf(clue, q) && !namesAnswerOf(q, clue);
   const level = clue.difficulty;
   const near = getActiveCategories()

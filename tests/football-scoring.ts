@@ -102,6 +102,7 @@ for (let g = 0; g < 40; g++) {
       if (T.kindOfClue(q) === 'person') assert.ok(!plain(f.clue).includes(plain(q.correctAnswer)), `"${f.clue}" names ${q.correctAnswer}`);
     }
     const kind = T.kindOfClue(f);
+    assert.ok(!all.some((q: any) => T.choiceKey(q.correctAnswer, T.kindOfClue(q)) === T.choiceKey(f.correctAnswer, kind)), 'nor under another name');
     const onBoard = new Set(all.map((q: any) => T.choiceKey(q.correctAnswer, T.kindOfClue(q))));
     const options = T.buildQuestionOptions(f, 'STANDARD');
     assert.ok(options.length === 4 || /^Round/.test(f.correctAnswer), `four choices: ${options}`);
@@ -113,7 +114,7 @@ for (let g = 0; g < 40; g++) {
 }
 assert.equal(found, tiles, 'a follow-up for every top tile');
 assert.ok(sameColumn / tiles > 0.85 && sameLevel / tiles > 0.85, `${sameColumn} from the same column, ${sameLevel} at the same level, of ${tiles}`);
-assert.ok(offered / tiles < 0.02, `${offered} of ${tiles} follow-ups offer another clue's answer as a wrong choice`);
+assert.ok(offered / tiles < 0.01, `${offered} of ${tiles} follow-ups offer another clue's answer as a wrong choice`);
 console.log(`ok   a follow-up for ${found} of ${tiles} top tiles (${sameColumn} from the same column, ${sameLevel} at the same level)`);
 
 // With its column used up, the follow-up comes from another column at the same level; and a team's nickname counts as its name.
