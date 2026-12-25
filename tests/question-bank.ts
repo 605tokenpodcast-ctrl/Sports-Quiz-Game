@@ -15,6 +15,51 @@ const byId = new Map(cats.map((c) => [c.id, c]));
 
 if (bank.questionCount < 2500) fail(`only ${bank.questionCount} questions`);
 
+// ---- No column may vanish quietly ---------------------------------------------
+// Every column the builder makes, and the fewest questions it may hold: about two-thirds of what it
+// held in December 2026. When a data file changes shape, a column empties without any error (the
+// contracts file went from dollars to millions and Show Me the Money was gone for three weeks).
+// This list turns that into a failed weekly refresh instead of a published bank.
+// A new builder column must be added here, or the check below fails.
+const REQUIRED_COLUMNS: Record<string, number> = {
+  nfl_super_bowl: 40, nfl_super_bowl_details: 80, nfl_conference_title: 80, nfl_records: 200, nfl_playoff_qbs: 230,
+  nfl_passing_leaders: 30, nfl_rushing_leaders: 30, nfl_receiving_leaders: 45,
+  nfl_prime_time: 90, nfl_highlight_reel: 260, nfl_comeback_kings: 130, nfl_playoff_heroes: 90, nfl_monster_games: 65,
+  nfl_thanksgiving: 50, nfl_number_one_picks: 65, nfl_mr_irrelevant: 30, nfl_who_am_i: 420,
+  nfl_drafted_by_1980s: 100, nfl_drafted_by_1990s: 100, nfl_drafted_by_2000s: 100, nfl_drafted_by_2010s: 120, nfl_drafted_by_2020s: 25,
+  nfl_colleges_classic: 250, nfl_colleges_modern: 200, nfl_draft_steals: 120, nfl_combine: 15,
+  nfl_blockbuster_trades: 90, nfl_division_champs: 115, nfl_coaching_carousel: 250, nfl_defense_wins: 55,
+  nfl_rookie_report: 120, nfl_fantasy_studs: 130, nfl_suitcase_club: 120, nfl_common_thread: 210, nfl_frozen_tundra: 80,
+  nfl_show_me_the_money: 180,
+};
+// Columns about the season being played. They are only there once that many of its weeks are in the
+// bank ("2026 season, Week 15"), and not at all between the Super Bowl and the next Week 1 ("2026 season").
+const LIVE_COLUMNS: Record<string, { fromWeek: number; min: number }> = {
+  nfl_this_week: { fromWeek: 1, min: 12 },
+  nfl_head_coaches: { fromWeek: 1, min: 40 },
+  nfl_stadiums: { fromWeek: 1, min: 35 },
+  nfl_stars_now: { fromWeek: 1, min: 60 },
+  nfl_this_season: { fromWeek: 4, min: 30 },
+};
+// Waiver Wire comes from Sleeper, which can't always be reached: the one column that may be missing.
+const OPTIONAL_COLUMNS = new Set(['nfl_waiver_wire']);
+// The hand-written columns must keep nearly every clue that is in their file.
+const handWritten: { id: string; title: string; clues: unknown[] }[] =
+  JSON.parse(readFileSync(new URL('../scripts/data/legends.json', import.meta.url), 'utf8')).categories;
+
+const liveWeek = Number(String(bank.dataThrough).match(/^\d{4} season, Week (\d+)$/)?.[1] ?? 0);
+const sizeOf = (id: string) => byId.get(id)?.entries.length ?? 0;
+const needs = (id: string, min: number, why = '') => {
+  if (!byId.has(id)) fail(`column ${id} is missing${why}`);
+  else if (sizeOf(id) < min) fail(`column ${id} has only ${sizeOf(id)} questions, expected at least ${min}${why}`);
+};
+if (!/^\d{4} season(, Week \d+)?$/.test(String(bank.dataThrough))) fail(`can't tell which week the bank is from: "${bank.dataThrough}"`);
+for (const [id, min] of Object.entries(REQUIRED_COLUMNS)) needs(id, min);
+for (const [id, c] of Object.entries(LIVE_COLUMNS)) if (liveWeek >= c.fromWeek) needs(id, c.min, ` (the bank is from Week ${liveWeek})`);
+for (const c of handWritten) needs(`nfl_${c.id}`, Math.floor(c.clues.length * 0.9), ` (${c.clues.length} clues in legends.json)`);
+const known = new Set([...Object.keys(REQUIRED_COLUMNS), ...Object.keys(LIVE_COLUMNS), ...OPTIONAL_COLUMNS, ...handWritten.map((c) => `nfl_${c.id}`)]);
+for (const c of cats) if (!known.has(c.id)) fail(`column ${c.id} (${c.title}) is new: add it to REQUIRED_COLUMNS in tests/question-bank.ts with the fewest questions it may hold`);
+
 for (const c of cats) {
   for (const e of c.entries) {
     // Raw data leaking into clues: "Wyoming; Reedley", "NA", "undefined".

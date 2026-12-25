@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { collegeName } from '../colleges';
 import { bigPlays, clockText, comebacks, PBP_COLUMNS, type BigPlay, type Play } from './big-plays';
+import { download, DownloadError } from './download';
 import { seasonHistory, type SeasonHistory } from './history';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -51,54 +52,55 @@ type Row = Record<string, string>;
 // Data loading
 // ---------------------------------------------------------------------------
 
+/** Says it loudly: as an annotation on the weekly refresh run, and in capitals on a terminal. */
+const warn = (msg: string) => console.warn(process.env.GITHUB_ACTIONS ? `::warning::${msg}` : `WARNING: ${msg}`);
+
+/** A file's bytes from the cache, downloaded first when it is missing (or always, when not --offline). */
+const fetchFile = (file: string, url: string, waitMs?: number) => download(CACHE, file, url, OFFLINE, waitMs);
+
+const parseCsv = (bytes: Buffer): Row[] => parse(bytes, { columns: true, skip_empty_lines: true, relax_quotes: true });
+
+/** A file the bank can't be built without: a failed download stops the build, so nothing is published. */
 async function loadCsv(file: string, url: string): Promise<Row[]> {
-  const path = join(CACHE, file);
-  if (!OFFLINE || !existsSync(path)) {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`Download failed (${res.status}): ${url}`);
-    mkdirSync(CACHE, { recursive: true });
-    writeFileSync(path, Buffer.from(await res.arrayBuffer()));
-  }
-  return parse(readFileSync(path), { columns: true, skip_empty_lines: true, relax_quotes: true });
+  return parseCsv(await fetchFile(file, url));
 }
 
-/** Play-by-play comes gzipped (~10 MB a season); only the columns big-plays.ts uses are kept. */
-async function loadPlayByPlay(season: number): Promise<Play[]> {
-  const file = `pbp_${season}.csv.gz`;
-  const path = join(CACHE, file);
+/** The same for a gzipped file. */
+async function loadGzCsv(file: string, url: string): Promise<Row[]> {
+  return parseCsv(gunzipSync(await fetchFile(file, url)));
+}
+
+/**
+ * A file of the season being played, which is not there before the season starts: empty when the
+ * server says it does not exist (404). Any other failure stops the build.
+ */
+async function loadCsvIfExists(file: string, url: string): Promise<Row[]> {
   try {
-    if (!OFFLINE || !existsSync(path)) {
-      const res = await fetch(`${RELEASES}/pbp/play_by_play_${season}.csv.gz`);
-      if (!res.ok) throw new Error(`Download failed (${res.status})`);
-      mkdirSync(CACHE, { recursive: true });
-      writeFileSync(path, Buffer.from(await res.arrayBuffer()));
-    }
+    return await loadCsv(file, url);
+  } catch (e) {
+    if (!(e instanceof DownloadError) || e.status !== 404) throw e;
+    warn(`${file} is not published yet, so the columns built from it are left out`);
+    return [];
+  }
+}
+
+/**
+ * Play-by-play comes gzipped (~15 MB a season); only the columns big-plays.ts uses are kept.
+ * A finished season's file must load (its Highlight Reel and Comeback Kings clues would vanish);
+ * the current season's is a bonus, and the weekly column still gets its other storylines without it.
+ */
+async function loadPlayByPlay(season: number, required: boolean): Promise<Play[]> {
+  const file = `pbp_${season}.csv.gz`;
+  try {
     const keep = new Set<string>(PBP_COLUMNS);
-    return parse(gunzipSync(readFileSync(path)), {
+    return parse(gunzipSync(await fetchFile(file, `${RELEASES}/pbp/play_by_play_${season}.csv.gz`)), {
       columns: (header: string[]) => header.map((h) => (keep.has(h) ? h : false)),
       skip_empty_lines: true,
       relax_quotes: true,
     });
   } catch (e) {
-    // Big plays are a bonus: without play-by-play the weekly column still gets its other storylines.
-    console.warn(`No play-by-play for ${season}: ${(e as Error).message}`);
-    return [];
-  }
-}
-
-/** A gzipped CSV, or nothing when it can't be had (these feed bonus columns only). */
-async function loadGzCsvIfExists(file: string, url: string): Promise<Row[]> {
-  const path = join(CACHE, file);
-  try {
-    if (!OFFLINE || !existsSync(path)) {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`Download failed (${res.status})`);
-      mkdirSync(CACHE, { recursive: true });
-      writeFileSync(path, Buffer.from(await res.arrayBuffer()));
-    }
-    return parse(gunzipSync(readFileSync(path)), { columns: true, skip_empty_lines: true, relax_quotes: true });
-  } catch (e) {
-    console.warn(`No ${file}: ${(e as Error).message}`);
+    if (required) throw e;
+    warn(`No play-by-play for ${season}, so no big plays or comebacks from it: ${(e as Error).message}`);
     return [];
   }
 }
@@ -106,29 +108,14 @@ async function loadGzCsvIfExists(file: string, url: string): Promise<Row[]> {
 /**
  * The players fantasy managers added most on Sleeper over the last week, most added first
  * (Sleeper's public API, no key needed). Empty when Sleeper can't be reached, and then the
- * Waiver Wire column is simply left out until the next build.
+ * Waiver Wire column is left out until the next build: the one column that is allowed to be missing.
  */
 async function loadSleeperTrending(): Promise<{ player_id: string; count: number }[]> {
-  const path = join(CACHE, 'sleeper_trending.json');
   try {
-    if (!OFFLINE || !existsSync(path)) {
-      const res = await fetch('https://api.sleeper.app/v1/players/nfl/trending/add?lookback_hours=168&limit=40');
-      if (!res.ok) throw new Error(`Download failed (${res.status})`);
-      mkdirSync(CACHE, { recursive: true });
-      writeFileSync(path, Buffer.from(await res.arrayBuffer()));
-    }
-    const rows = JSON.parse(readFileSync(path, 'utf8'));
+    const rows = JSON.parse((await fetchFile('sleeper_trending.json', 'https://api.sleeper.app/v1/players/nfl/trending/add?lookback_hours=168&limit=40', 500)).toString('utf8'));
     return Array.isArray(rows) ? rows.filter((r) => r && r.player_id).map((r) => ({ player_id: String(r.player_id), count: Number(r.count) || 0 })) : [];
   } catch (e) {
-    console.warn(`No Sleeper trending list: ${(e as Error).message}`);
-    return [];
-  }
-}
-
-async function loadCsvIfExists(file: string, url: string): Promise<Row[]> {
-  try {
-    return await loadCsv(file, url);
-  } catch {
+    warn(`No Sleeper trending list, so the Waiver Wire column is left out: ${(e as Error).message}`);
     return [];
   }
 }
@@ -518,11 +505,12 @@ async function main() {
   const latestFullWeek = weekDone(throughWeek) ? throughWeek : throughWeek - 1;
 
   const [pbp, rosters, weekStats, ...seasonStats] = await Promise.all([
-    currentSeason !== lastComplete ? loadPlayByPlay(currentSeason) : Promise.resolve([] as Play[]),
+    currentSeason !== lastComplete ? loadPlayByPlay(currentSeason, false) : Promise.resolve([] as Play[]),
     loadCsvIfExists(`roster_${currentSeason}.csv`, `${RELEASES}/rosters/roster_${currentSeason}.csv`),
     loadCsvIfExists(`stats_player_week_${currentSeason}.csv`, `${RELEASES}/stats_player/stats_player_week_${currentSeason}.csv`),
+    // A finished season's file must be there; only the season being played may not be published yet.
     ...Array.from({ length: currentSeason - 1999 + 1 }, (_, i) =>
-      loadCsvIfExists(`stats_player_reg_${1999 + i}.csv`, `${RELEASES}/stats_player/stats_player_reg_${1999 + i}.csv`)
+      (1999 + i <= lastComplete ? loadCsv : loadCsvIfExists)(`stats_player_reg_${1999 + i}.csv`, `${RELEASES}/stats_player/stats_player_reg_${1999 + i}.csv`)
     ),
   ]);
   const statsBySeason = new Map<number, Row[]>();
@@ -532,7 +520,7 @@ async function main() {
   const ROSTER_FROM = 1980;
   const pastRosters = await Promise.all(
     Array.from({ length: lastComplete - ROSTER_FROM + 1 }, (_, i) =>
-      loadCsvIfExists(`roster_${ROSTER_FROM + i}.csv`, `${RELEASES}/rosters/roster_${ROSTER_FROM + i}.csv`)
+      loadCsv(`roster_${ROSTER_FROM + i}.csv`, `${RELEASES}/rosters/roster_${ROSTER_FROM + i}.csv`)
     )
   );
 
@@ -1342,7 +1330,7 @@ async function main() {
   const monsterCat = category('monster_games', 'Monster Games', 'The biggest single-game performances of each regular season.');
   for (let s = 1999; s <= lastComplete; s++) {
     // One season at a time, keeping only the columns used here, so memory stays small.
-    const week = (await loadCsvIfExists(`stats_player_week_${s}.csv`, `${RELEASES}/stats_player/stats_player_week_${s}.csv`)).filter((r) => r.team && gameById.has(r.game_id));
+    const week = (await loadCsv(`stats_player_week_${s}.csv`, `${RELEASES}/stats_player/stats_player_week_${s}.csv`)).filter((r) => r.team && gameById.has(r.game_id));
     if (!week.length) continue;
     const teamOf = (r: Row) => { try { return teamName(r.team, s); } catch { return ''; } };
 
@@ -1449,7 +1437,7 @@ async function main() {
     // Highlight Reel and Comeback Kings, from the season's play-by-play (kept in history.json).
     let hist = historyBySeason.get(s);
     if (!hist) {
-      const seasonPlays = await loadPlayByPlay(s);
+      const seasonPlays = await loadPlayByPlay(s, true);
       if (seasonPlays.length) {
         hist = seasonHistory(s, seasonPlays, week);
         historyBySeason.set(s, hist);
@@ -2087,22 +2075,29 @@ async function main() {
 
   // ---- Show Me the Money ---------------------------------------------------
   const moneyCat = category('show_me_the_money', 'Show Me the Money', 'The biggest contracts in the game, and who signed them.');
-  const contracts = await loadGzCsvIfExists('historical_contracts.csv.gz', `${RELEASES}/contracts/historical_contracts.csv.gz`);
+  const contracts = await loadGzCsv('historical_contracts.csv.gz', `${RELEASES}/contracts/historical_contracts.csv.gz`);
   const OTC_POSITIONS: Record<string, string> = {
     QB: 'quarterback', RB: 'running back', FB: 'fullback', WR: 'receiver', TE: 'tight end', LT: 'tackle', RT: 'tackle', LG: 'guard', RG: 'guard', C: 'center',
     ED: 'edge rusher', IDL: 'defensive tackle', LB: 'linebacker', CB: 'cornerback', S: 'safety', K: 'kicker', P: 'punter',
   };
-  const millions = (v: number) => `$${v >= 100e6 ? Math.round(v / 1e6) : (Math.round(v / 1e5) / 10).toString().replace(/\.0$/, '')} million`;
+  // The file used to give money in dollars ("275000000") and now gives it in millions ("275", "146.51").
+  // Both are read: no contract is worth 100,000 million dollars, so the biggest number in the file says which it is.
+  const moneyUnit = contracts.reduce((most, c) => Math.max(most, num(c.value) || 0), 0) < 100_000 ? 1e6 : 1;
+  const dollars = (v: string) => (num(v) || 0) * moneyUnit;
+  // With the change of units, the guaranteed figure became the money fully guaranteed at signing
+  // (Joe Burrow, 2023: $146.5 million of $275 million), no longer the larger total people quote. The clue says so.
+  const sureWord = moneyUnit === 1e6 ? 'guaranteed at signing' : 'guaranteed';
+  const millions = (v: number) => `$${(Math.round(v / 1e5) / 10).toString().replace(/\.0$/, '')} million`;
   // The same deal listed under two teams means the player was moved: which team signed it isn't clear, so skip it.
   const dealTeams = new Map<string, Set<string>>();
   const dealKey = (c: Row) => `${c.otc_id || c.player}|${c.year_signed}|${c.value}`;
   for (const c of contracts) dealTeams.set(dealKey(c), (dealTeams.get(dealKey(c)) ?? new Set<string>()).add(c.team));
-  const deals = contracts.filter((c) => c.player && c.team && !c.team.includes('/') && dealTeams.get(dealKey(c))!.size === 1 && OTC_POSITIONS[c.position] && num(c.years) >= 2 && num(c.value) >= 30e6 && !isNaN(num(c.year_signed)));
+  const deals = contracts.filter((c) => c.player && c.team && !c.team.includes('/') && dealTeams.get(dealKey(c))!.size === 1 && OTC_POSITIONS[c.position] && num(c.years) >= 2 && dollars(c.value) >= 30e6 && num(c.year_signed) >= 1990);
   const dealTeam = (c: Row) => (c.team === 'Commanders' ? nickname(teamName('WAS', num(c.year_signed))) : c.team);
   const topDeals: Row[] = [];
   for (const y of [...new Set(deals.map((c) => num(c.year_signed)))].sort()) {
     const seen = new Set<string>();
-    for (const c of deals.filter((c) => num(c.year_signed) === y).sort((a, b) => num(b.value) - num(a.value))) {
+    for (const c of deals.filter((c) => num(c.year_signed) === y).sort((a, b) => dollars(b.value) - dollars(a.value))) {
       if (seen.has(c.player) || seen.size >= 10) continue;
       seen.add(c.player);
       topDeals.push(c);
@@ -2110,14 +2105,14 @@ async function main() {
   }
   for (const c of topDeals) {
     const y = num(c.year_signed), pos = OTC_POSITIONS[c.position];
-    const money = millions(num(c.value)), sure = num(c.guaranteed) >= 10e6 ? millions(num(c.guaranteed)) : '';
+    const money = millions(dollars(c.value)), sure = dollars(c.guaranteed) >= 10e6 ? millions(dollars(c.guaranteed)) : '';
     const peers = topDeals.filter((x) => x.player !== c.player && OTC_POSITIONS[x.position] === pos && Math.abs(num(x.year_signed) - y) <= 3).map((x) => x.player);
     const sameYear = topDeals.filter((x) => x.player !== c.player && num(x.year_signed) === y).map((x) => x.player);
     // The size of the deal is the fame of the deal: the record-setters are the cheap tiles.
     add(moneyCat, `deal_${c.otc_id || c.player}_${y}`, pick(`deal${c.player}${y}`, [
-      `In ${y}, the ${dealTeam(c)} gave this ${pos} a ${num(c.years)}-year, ${money} contract${sure ? `, ${sure} of it guaranteed` : ''}.`,
+      `In ${y}, the ${dealTeam(c)} gave this ${pos} a ${num(c.years)}-year, ${money} contract${sure ? `, ${sure} of it ${sureWord}` : ''}.`,
       `Show him the money: this ${dealTeam(c)} ${pos} signed for ${money} over ${num(c.years)} years in ${y}.`,
-    ]), c.player, pickDistractors(c.player, [...new Set(peers)].slice(0, 5), [...new Set(sameYear)], `deal${c.player}${y}`), num(c.value) >= 100e6 ? 2 : num(c.value) >= 60e6 ? 3 : 4, nameAliases(c.player));
+    ]), c.player, pickDistractors(c.player, [...new Set(peers)].slice(0, 5), [...new Set(sameYear)], `deal${c.player}${y}`), dollars(c.value) >= 100e6 ? 2 : dollars(c.value) >= 60e6 ? 3 : 4, nameAliases(c.player));
   }
 
   // ---- Hand-written columns (scripts/data/legends.json) ----------------------
@@ -2135,6 +2130,10 @@ async function main() {
     }
     for (const e of cat.entries) delete e.rank;
   }
+
+  // A column with too few questions to fill a board is left out below. Say which, since nothing else
+  // does (tests/question-bank.ts then fails the weekly refresh if it was one that should be there).
+  for (const c of categories.values()) if (c.entries.length < 5) warn(`Column "${c.title}" (${c.id}) has only ${c.entries.length} questions and is left out`);
 
   // ---- Write ---------------------------------------------------------------
   const out = [...categories.values()].filter((c) => c.entries.length >= 5);
