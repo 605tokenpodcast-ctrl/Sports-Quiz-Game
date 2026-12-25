@@ -362,7 +362,7 @@ export interface CategorySpec {
 
 import { collegeName, collegeAliases } from './colleges';
 import { flaggedIds } from './utils/badQuestions';
-import {freshestFirst, heldBackCount, isHeldBack, markShown, resetHistory, shownCount, isPersonHeldBack, markPeopleShown, markAnswersShown, wasAnswerLately, recentGameColumns, lastGameAnswers, lastShownDay, rememberColumns} from './utils/questionHistory';
+import {today, freshestFirst, heldBackCount, isHeldBack, markShown, resetHistory, shownCount, isPersonHeldBack, markPeopleShown, markAnswersShown, wasAnswerLately, recentGameColumns, lastGameAnswers, lastShownDay, rememberColumns} from './utils/questionHistory';
 
 /** Questions the host flagged as bad, left out of games on this device (not for episode codes, which must match everywhere). */
 const flaggedHere = (): Set<string> => (gameRandomSource || typeof localStorage === 'undefined' ? new Set() : flaggedIds());
@@ -987,8 +987,8 @@ export const BOARD_LAYOUTS: Record<
 //    while another column can do better.
 // From game to game (not with an episode code, which deals the same boards everywhere):
 // 5. A column from either of the last two games goes to the back of the line.
-// 6. Columns are drawn by how many good ladders of fresh clues they have left, so the whole
-//    bank gets used. A column with none left stays off the board while another has one, and
+// 6. Columns are drawn by how many good ladders of fresh clues they have left, and by how long
+//    ago the group last saw them, so the whole bank gets used. A column with none left stays off the board while another has one, and
 //    that goes for the two current columns too.
 // ===========================================================================
 
@@ -1024,6 +1024,15 @@ const FEWEST_LADDERS = 12;
 const MOST_LADDERS = 20;
 /** A column that was on the third-last game is drawn this much less often. */
 const THIRD_GAME_WEIGHT = 0.5;
+/**
+ * A column's chances also grow with the days since the group last saw a clue of it: by its first
+ * chances again every WAIT_BOOST_DAYS, up to MOST_WAIT_BOOST times. Without this a small column in
+ * a big family (the draft decades share one place on a board) is drawn too seldom.
+ */
+const WAIT_BOOST_DAYS = 7;
+const MOST_WAIT_BOOST = 4;
+/** After this many days a column whose clues have all been seen no longer waits behind the others. */
+const SEEN_THROUGH_DAYS = 21;
 
 const levelOf = (q: QuestionClue): number => Math.max(1, Math.min(5, Math.round(q.difficulty)));
 
@@ -1315,10 +1324,12 @@ export function generateBoardForRound(
     const draw = new Map<string, number>();
     for (const c of open) {
       lateness.set(c.id, (games[0]?.has(c.id) ? 2 : 0) + (games[1]?.has(c.id) ? 1 : 0));
+      // Days since the group last saw anything of the column (a column it never saw has waited forever).
+      const waited = today() - c.clues.reduce((last, q) => Math.max(last, lastShownDay(q.id) ?? -Infinity), -Infinity);
       const {unseen, fresh} = freshLadders(c, rows, avoid.flagged);
       if (!fresh) dry.add(c.id);
-      if (!unseen) seenThrough.add(c.id);
-      const weight = Math.min(MOST_LADDERS, Math.max(FEWEST_LADDERS, unseen || fresh)) * (games[2]?.has(c.id) ? THIRD_GAME_WEIGHT : 1);
+      if (!unseen && waited < SEEN_THROUGH_DAYS) seenThrough.add(c.id);
+      const weight = Math.min(MOST_LADDERS, Math.max(FEWEST_LADDERS, unseen || fresh)) * (games[2]?.has(c.id) ? THIRD_GAME_WEIGHT : 1) * Math.min(MOST_WAIT_BOOST, 1 + waited / WAIT_BOOST_DAYS);
       draw.set(c.id, -Math.log(1 - gameRandom()) / weight);
     }
     // The back of the line, from the front: columns the group has seen through, columns from the

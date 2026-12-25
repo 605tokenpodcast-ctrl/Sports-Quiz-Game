@@ -342,8 +342,9 @@ type Clue = ReturnType<typeof clues>[number];
   const LEVELS: Record<string, number[]> = {easy: [1, 2], hard: [4, 5], middle: [3], ends: [1, 5], gap: [1, 2, 5], all: [1, 2, 3, 4, 5], lowless: [2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5]};
   const FAIR = ['all', 'ends', 'gap']; // these can fill every row with a clue from two levels easier to one harder
   const UNFAIR = ['easy', 'hard', 'middle']; // these can't: a level 2 clue on the top tile, a level 3 or 4 on the bottom one
+  type MadeUp = {id: string; entries: {id: string; answer: string; difficulty: number}[]};
   // The bank loader only adds columns, so each made-up bank gets its own copy of the game.
-  const load = async (perColumn: number, copies: number, kinds = [...FAIR, ...UNFAIR], lastGame: {level: number} | null = null) => {
+  const load = async (perColumn: number, copies: number, kinds = [...FAIR, ...UNFAIR], history: (columns: MadeUp[]) => void = () => {}) => {
     const categories = kinds.flatMap((kind) =>
       Array.from({length: copies}, (_, n) => ({
         id: `nfl_made_${kind}_${n}`, title: `${kind} ${n}`, sport: 'NFL', description: '',
@@ -353,12 +354,9 @@ type Clue = ReturnType<typeof clues>[number];
       }))
     );
     (globalThis as any).fetch = async () => ({ok: true, json: async () => ({questionCount: 1, dataThrough: 'test', categories})});
-    // It reads the history the device saved, here empty but for the answers of the last game.
+    // It reads the history the device saved: here empty, but for what `history` puts there.
     H.resetHistory();
-    if (lastGame) {
-      const inLastGame = categories.flatMap((c) => c.entries.filter((e) => e.difficulty === lastGame.level).map((e) => T.normalizeAnswer(e.answer)));
-      H.rememberColumns(['nfl_records'], inLastGame);
-    }
+    history(categories);
     const own: typeof import('../triviaData') = await tsImport('../triviaData.ts', import.meta.url);
     await own.loadExternalQuestionBank();
     assert.deepEqual(own.getActiveCategories().map((c) => c.id).sort(), categories.map((c) => c.id).sort());
@@ -413,9 +411,21 @@ type Clue = ReturnType<typeof clues>[number];
 
   // A level comes before a resting answer: every level 2 answer was in the last game, and still
   // no level 3 clue lands on the bottom row.
-  const lowless = await load(15, 14, ['lowless'], {level: 2});
+  const lowless = await load(15, 14, ['lowless'], (columns) =>
+    H.rememberColumns(['nfl_records'], columns.flatMap((c) => c.entries.filter((e) => e.difficulty === 2).map((e) => T.normalizeAnswer(e.answer))))
+  );
   for (let g = 0; g < 20; g++) for (const c of made(lowless.createFullGameSession('MEDIUM'))) assert.equal(c.clues[0].difficulty, 2, `${c.id}: ${c.clues.map((q) => q.difficulty)}`);
   console.log('ok   a resting answer is dealt before a clue two levels off its tile');
+
+  // A column that has waited: 30 columns alike, one last seen a month ago and the others today.
+  // Twelve a game make 40 of 100 games each if waiting counts for nothing.
+  const waiting = await load(50, 30, ['all'], (columns) =>
+    columns.forEach((c, i) => H.markShown([c.entries[0].id], Date.now() - (i ? 0 : 30 * 86400000)))
+  );
+  let back = 0;
+  for (let g = 0; g < 100; g++) if (columns(waiting.createFullGameSession('MEDIUM')).includes('nfl_made_all_0')) back++;
+  assert.ok(back >= 62, `the column that waited a month came up in ${back} of 100 games`);
+  console.log(`ok   a column the group has not met for a month comes up more often (${back} of 100 games, 40 by chance alone)`);
 
   // One level nearly used up: the ladder takes the next one, never one two off while a closer clue is left.
   // And a column with exactly one ladder of clues left still gives it, however its levels fall.

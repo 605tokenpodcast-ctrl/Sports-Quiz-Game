@@ -222,7 +222,7 @@ line(byFreq[0][1] <= 42 * scale, `most-used column: ${byFreq.slice(0, 4).map(([i
 // A column is asked for what its levels can give: one with at least eight fair ladders (every tile
 // from two levels easier to one harder than its row; the full game's five rows, side by side, from
 // all its clues) has to come up. One with fewer runs out of clues for some row, and one with none is
-// never dealt: those are listed, for whoever writes the clues.
+// dealt only when nothing else can fill the board: those are listed, for whoever writes the clues.
 const size = new Map(CATS.map((c) => [c.id, c.clues.length]));
 const levelCounts = (c: Column) => [0, 1, 2, 3, 4, 5].map((level) => c.clues.filter((q) => q.difficulty === level).length);
 const fairLadders = (c: Column, length: 'FULL' | 'SHORT') => countLadders(levelCounts(c), T.BOARD_LAYOUTS[length].difficulties);
@@ -238,8 +238,9 @@ const missing = (c: Column) =>
     .map(({row, from, to, n}) => `row ${row} takes levels ${from}-${to}: ${n} clues`)
     .join('; ');
 for (const [title, wanted] of [['cannot be dealt fairly at all', (n: number) => n === 0], ['fewer than 8 fair ladders', (n: number) => n > 0 && n < 8]] as const) {
-  console.log(`     ${title}:`);
-  for (const c of CATS.filter((c) => wanted(fairLadders(c, 'FULL')))) {
+  const listed = CATS.filter((c) => wanted(fairLadders(c, 'FULL')));
+  console.log(`     ${title}:${listed.length ? '' : ' none'}`);
+  for (const c of listed) {
     console.log(`       ${short(c.id)}: levels 1-5 ${levelCounts(c).slice(1).join('/')}, ${fairLadders(c, 'FULL')} full and ${fairLadders(c, 'SHORT')} short ladders, dealt in ${gameColumns.filter((ids) => ids.includes(c.id)).length} games; ${missing(c) || 'its rows compete for the same clues'}`);
   }
 }
@@ -289,12 +290,13 @@ line(finalsUntagged === 0, `hand-written Finals about a person with no people ta
 
 // F. Ladders
 console.log('\nF. Tile levels');
-const TOO_EASY_SHARE = 0.06;
+const TOO_EASY_SHARE = 0.03;
 const off = board.filter((t) => t.level !== t.target);
 line(null, `tiles off their row's level: ${off.length} of ${board.length} (${pct(off.length, board.length)})`);
 const tooHard = off.filter((t) => t.level - t.target >= 2);
 const tooEasy = off.filter((t) => t.target - t.level >= 2);
 line(tooHard.length < board.length * 0.01, `tiles two or more levels too hard: ${tooHard.length} (${pct(tooHard.length, board.length)}) (target: under 1%)`);
+// 1.1% to 1.6% over 80 seeds on the bank of 7,937 clues; the target leaves room for a weekly rebuild.
 // The check below shows that each of these is the closest clue its column had. Fewer would mean
 // leaving off the columns with few or no hard clues (Division Champs, Stars of Today ...).
 line(tooEasy.length < board.length * TOO_EASY_SHARE, `tiles two or more levels too easy: ${tooEasy.length} (${pct(tooEasy.length, board.length)}), three or more: ${tooEasy.filter((t) => t.target - t.level >= 3).length} (target: under ${100 * TOO_EASY_SHARE}%)`);
