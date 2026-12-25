@@ -1710,7 +1710,8 @@ export function useGameController() {
           if (s.finalShowdownPhase) setFinalShowdownPhase(s.finalShowdownPhase);
           if (s.finalTimer) setFinalTimer(countdownFromSync(s.finalTimer, Date.now()));
           if (s.finalLocks) setFinalLocks(s.finalLocks);
-          setSyncedHailMary(Boolean(s.hailMary));
+          // Only the live message carries it: the one with the boards and settings must not switch it off.
+          if (s.hailMary !== undefined) setSyncedHailMary(Boolean(s.hailMary));
           if (s.finalOptions) setFinalOptions(s.finalOptions);
           if (s.readAloud !== undefined) setReadAloudState(s.readAloud);
           if (s.voiceSpeed) {
@@ -1921,6 +1922,7 @@ export function useGameController() {
     hailMaryOn,
     remoteSeats,
     screenCount,
+    stripCount,
     activeContestantsList,
     bigPlay,
     aiPickingTile,
