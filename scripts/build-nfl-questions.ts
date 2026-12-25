@@ -530,6 +530,9 @@ const joinAnd = (parts: string[]) => (parts.length <= 1 ? parts.join('') : `${pa
 // so the next game can pay out the right picks.
 // ---------------------------------------------------------------------------
 
+/** What fans call each playoff round. */
+const PLAYOFF_ROUNDS: Record<string, string> = { WC: 'Wild Card round', DIV: 'Divisional round', CON: 'Conference title games', SB: 'the Super Bowl' };
+
 export function pickemData(games: Row[], now: Date) {
   const today = now.toISOString().slice(0, 10);
   const upcoming = games
@@ -554,7 +557,7 @@ export function pickemData(games: Row[], now: Date) {
     results[g.game_id] = h > a ? g.home_team : a > h ? g.away_team : 'TIE';
   }
   return {
-    week: first ? `${first.game_type === 'REG' ? 'Week' : first.game_type} ${first.game_type === 'REG' ? first.week : ''}`.trim() : '',
+    week: !first ? '' : first.game_type === 'REG' ? `Week ${first.week}` : PLAYOFF_ROUNDS[first.game_type] ?? 'the playoffs',
     games: picked.map((g) => ({
       id: g.game_id,
       day: g.gameday,
@@ -567,6 +570,9 @@ export function pickemData(games: Row[], now: Date) {
     results,
   };
 }
+
+/** The week from which there is enough of a season for the "Season So Far" column. */
+const SEASON_SO_FAR_FROM = 3;
 
 // ---------------------------------------------------------------------------
 // Main
@@ -602,6 +608,13 @@ async function main() {
   const weekDone = (w: number) =>
     games.filter((g) => num(g.season) === currentSeason && num(g.week) === w).every((g) => g.home_score !== '');
   const latestFullWeek = weekDone(throughWeek) ? throughWeek : throughWeek - 1;
+  // A season is being played from the end of Week 1 to the Super Bowl. The columns about it (This Week,
+  // the season so far, today's coaches, stadiums and stars) are written only then.
+  const seasonOn = currentSeason !== lastComplete && latestFullWeek >= 1;
+  // Coaches lose their jobs the day after the last regular-season Sunday, and the game rows only show it
+  // in September. From then until a team's next opener nobody is called its coach today.
+  const lastRegularWeek = Math.max(18, ...games.filter((g) => num(g.season) === currentSeason && g.game_type === 'REG').map((g) => num(g.week)));
+  const regularSeasonOver = seasonOn && latestFullWeek >= lastRegularWeek;
 
   const [pbp, rosters, weekStats, ...seasonStats] = await Promise.all([
     currentSeason !== lastComplete ? loadPlayByPlay(currentSeason, false) : Promise.resolve([] as Play[]),
@@ -1106,7 +1119,7 @@ async function main() {
   }
 
   // ---- This season: weekly standouts, coaches, homes, players -------------
-  if (currentSeason !== lastComplete && latestFullWeek >= 1) {
+  if (seasonOn) {
     const cs = currentSeason;
     const weeklyCat = category('this_week', 'This Week in the NFL', 'Big performances and results from the latest weeks of games.');
     const allTeamsNow = teamsInSeason(cs, games);
@@ -1414,7 +1427,7 @@ async function main() {
 
     // Each team's leading passer, rusher and receiver so far, so this column doesn't run dry.
     const seasonSoFar = statsBySeason.get(cs) ?? [];
-    if (latestFullWeek >= 3) {
+    if (latestFullWeek >= SEASON_SO_FAR_FROM) {
       const thisCat = category('this_season', `${cs} Season So Far`, 'Fresh questions from this season, updated every week.');
       const teamLeaderDefs = [
         { col: 'passing_yards', label: 'passing yards', min: 600 },
@@ -1463,12 +1476,20 @@ async function main() {
       const coachDiff = seasons >= 10 ? 1 : seasons >= 5 ? 2 : seasons >= 2 ? 3 : 4;
       const team = teamName(code, cs);
       const rec = records.get(`${cs}|${code}`);
-      add(coachCat, `coach_${cs}_${code}_${coach}`, pick(`coach${code}`, [
+      // Two men coached a team that changed coaches in mid-season; the clue is about the last one.
+      const only = !regGames.some((g) => num(g.season) === cs && [[g.home_team, g.home_coach], [g.away_team, g.away_coach]].some(([t, c]) => t === code && c && c !== coach));
+      add(coachCat, `coach_${cs}_${code}_${coach}`, pick(`coach${code}`, regularSeasonOver ? [
+        `He ${only ? 'coached' : 'finished the regular season as head coach of'} the ${team} in ${cs}${rec ? `, when they went ${recordText(rec)}` : ''}.`,
+        `The ${team}${rec ? `, ${recordText(rec)} in ${cs},` : ''} ${only ? 'took their orders from' : 'ended the regular season under'} this head coach${rec ? '' : ` in ${cs}`}.`,
+      ] : [
         `He's the head coach of the ${team}${rec ? `, ${recordText(rec)} so far this season` : ' this season'}.`,
         `The ${team}${rec ? `, ${recordText(rec)} so far,` : ''} take their orders from this head coach in ${cs}.`,
       ]), coach,
         pickDistractors(coach, [], [...coachOf.values()], `coach${code}`), coachDiff + 1, nameAliases(coach));
-      add(coachCat, `coachteam_${cs}_${code}_${coach}`, pick(`coacht${code}`, [
+      add(coachCat, `coachteam_${cs}_${code}_${coach}`, pick(`coacht${code}`, regularSeasonOver ? [
+        `${coach} ran the sideline for this team in ${cs}.`,
+        `In ${cs}, this team ${only ? 'was coached by' : 'finished the regular season under'} ${coach}.`,
+      ] : [
         `${coach} runs the sideline for this team in ${cs}.`,
         `In ${cs}, this team's head coach is ${coach}.`,
       ]), team,
@@ -2491,6 +2512,8 @@ async function main() {
   // A coach who sits out up to a season and comes back has one stint (Sean Payton, suspended for 2012).
   // One who comes back years later has two (Jon Gruden's Raiders, 2001 and 2018).
   const SAT_OUT = 21;
+  // The last season with a full set of regular-season games: a coach's years and wins count up to here.
+  const countedTo = regularSeasonOver ? currentSeason : lastComplete;
   for (const f of franchises) {
     // Every game the franchise has played, in order, with the head coach on its sideline that day. A stint
     // runs from a coach's first game to his last, so one fired in October still coached that season.
@@ -2515,9 +2538,13 @@ async function main() {
     for (const st of stints) {
       const mine = st.at.map((i) => line[i]);
       const from = mine[0].s, to = mine[mine.length - 1].s;
-      const ongoing = st.last === line.length - 1 && to === currentSeason && currentSeason !== lastComplete;
-      // A stint still going is told through the last finished season. One that is over counts every game.
-      const counted = ongoing ? mine.filter((x) => x.s <= lastComplete) : mine;
+      // Nobody has followed him yet. That makes him the coach today while the regular season is on; from its
+      // end until the team's next opener he may be gone, so the clue must be true either way.
+      const open = st.last === line.length - 1 && to >= lastComplete;
+      const inJob = open && to === currentSeason && seasonOn && !regularSeasonOver;
+      // An open stint is told through the last finished season (in January, the last regular season: its
+      // playoffs are still being played). One that is over counts every game.
+      const counted = !open ? mine : mine.filter((x) => x.s <= countedTo && (!regularSeasonOver || x.s < currentSeason || x.type === 'REG'));
       const years = new Set(counted.map((x) => x.s)).size;
       const rec = { w: 0, l: 0, t: 0 };
       for (const x of counted) if (x.type === 'REG') x.diff > 0 ? rec.w++ : x.diff < 0 ? rec.l++ : rec.t++;
@@ -2530,7 +2557,7 @@ async function main() {
       const theTeam = first === team ? `the ${team}` : theNick;
       const ring = rings ? ` and ${rings === 1 ? 'a Super Bowl title' : `${rings} Super Bowl titles`}` : '';
       const tripText = `${trips === 0 ? 'no' : trips} playoff ${trips === 1 ? 'trip' : 'trips'}`;
-      const midEnd = !ongoing && !finale(st.last);
+      const midEnd = !open && !finale(st.last);
       const openStart = from === firstSeason && !(firstSeason === 1999 && hiredIn1999.has(st.coach));
       const coaches = [...new Set([...coachesOfSeason(from), ...coachesOfSeason(Math.min(to, lastComplete))])];
       const teams = teamsInSeason(Math.min(to, lastComplete), games);
@@ -2542,12 +2569,22 @@ async function main() {
         pickDistractors(st.coach, [], coaches, `stint${f}${st.coach}`), coachDiff, nameAliases(st.coach));
       const askTeam = (clues: string[]) => add(carouselCat, `stintteam_${f}_${st.coach}_${from}`, pick(`stintt${f}${st.coach}`, clues), team,
         pickDistractors(team, [], teams, `stintt${f}${st.coach}`), teamDiff, names);
-      if (years >= 3 && ongoing && !openStart) {
+      if (years >= 3 && open && !inJob && !openStart) {
+        // In January the playoff trips are left out: a team with a bye has made it but has no game yet.
+        const won = regularSeasonOver
+          ? `${rec.w} wins${rings ? ` and ${rings === 1 ? 'a Super Bowl title' : `${rings} Super Bowl titles`}` : ''}`
+          : `${rec.w} wins${ring ? ', ' : ' and '}${tripText}${ring}`;
+        const upTo = regularSeasonOver ? `the ${countedTo} regular season` : `the ${countedTo} season`;
+        ask([
+          `He took over ${theNick.startsWith('the ') ? `${theNick} sideline` : `the sideline for ${theNick}`} in ${from}, and had ${won} there through ${upTo}.`,
+          `Hired in ${from} as head coach of the ${team}, he had ${won} with them through ${upTo}.`,
+        ]);
+      } else if (years >= 3 && inJob && !openStart) {
         ask([
           `He has run ${theNick.startsWith('the ') ? `${theNick} sideline` : `the sideline for ${theNick}`} since ${from}, with ${rec.w} wins${ring ? ', ' : ' and '}${tripText}${ring} through ${lastComplete}.`,
           `Hired in ${from}, he is still the head coach of the ${team}, with ${tripText}${ring} so far.`,
         ]);
-      } else if (years >= 3 && !ongoing && openStart) {
+      } else if (years >= 3 && !open && openStart) {
         ask([
           `He was the head coach of ${theTeam} ${until}.`,
           `His time as head coach of ${theTeam} ended ${midEnd ? `partway through the ${to} season` : `after the ${to} season`}.`,
@@ -2556,7 +2593,7 @@ async function main() {
           `${st.coach} was this team's head coach ${until}.`,
           `${st.coach} coached his last game for this team ${midEnd ? `partway through the ${to} season` : `at the end of the ${to} season`}.`,
         ]);
-      } else if (years >= 3 && !ongoing) {
+      } else if (years >= 3 && !open) {
         const span = `from ${from} to ${to}`;
         ask([
           `He was the head coach of ${theTeam} ${span}, going ${recordText(rec)} with ${tripText}${ring}.`,
@@ -2569,7 +2606,7 @@ async function main() {
         ]);
       }
       // The handoff: who took over from whom. Interims on either side are skipped.
-      if (interim(st) || st.first === 0 || from > lastComplete) continue;
+      if (interim(st) || st.first === 0 || from > countedTo) continue;
       let prev = stintAt(st.first - 1), between = false;
       while (prev && interim(prev) && prev.first > 0) { prev = stintAt(prev.first - 1); between = true; }
       if (!prev || interim(prev) || prev.coach === st.coach) continue;
@@ -2989,7 +3026,8 @@ async function main() {
   mkdirSync(dirname(OUT), { recursive: true });
   writeFileSync(OUT, JSON.stringify({
     generatedAt: new Date().toISOString(),
-    dataThrough: currentSeason !== lastComplete ? `${currentSeason} season, Week ${latestFullWeek}` : `${lastComplete} season`,
+    // Between the schedule's release and the end of Week 1 the last finished season is still the news.
+    dataThrough: seasonOn ? `${currentSeason} season, Week ${latestFullWeek}` : `${lastComplete} season`,
     source: 'nflverse (https://github.com/nflverse), CC BY 4.0',
     questionCount: total,
     // Levels mean the same in every column, and Finals are marked (tests/question-bank.ts checks a bank that says so).
@@ -2998,6 +3036,9 @@ async function main() {
     ladders: true,
     // Wrong answers went through choices.ts (tests/answer-options.ts holds such a bank to it).
     choices: 'fair',
+    // Which columns about the season being played belong in this bank. Said from the calendar and not from
+    // what was written, so tests/question-bank.ts can tell a column that failed from one that is out of season.
+    live: { thisWeek: seasonOn, season: seasonOn && latestFullWeek >= SEASON_SO_FAR_FROM },
     pickem: pickemData(games, new Date()),
     categories: out,
   }));
