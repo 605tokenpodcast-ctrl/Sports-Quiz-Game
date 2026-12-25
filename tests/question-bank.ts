@@ -134,6 +134,34 @@ for (const e of byId.get('nfl_blockbuster_trades')?.entries ?? []) {
   if (d && d.team === e.answer && (d.year === +m[1] || d.year === +m[1] + 1)) fail(`draft-pick trade: ${e.clue}`);
 }
 
+// ---- Facts the builder has got wrong before -----------------------------------------
+// Coaching Carousel. A stint runs from a coach's first game to his last, so a season he did not finish
+// still counts (Jon Gruden's Raiders: 2018 to 2021; Jay Gruden: 2014 to 2019), and its record is his games
+// only. These fail if the game rows or the builder's list of corrections to them (SIDELINE_FIXES) change.
+const carousel = byId.get('nfl_coaching_carousel')?.entries ?? [];
+const carouselSays = (who: string, what: RegExp) => carousel.some((e) => (e.answer === who || e.clue.includes(who)) && what.test(e.clue));
+for (const [who, what] of [
+  ['Jon Gruden', /from 2018 to 2021/], ['Jon Gruden', /Raiders from 2018 to 2021, going 22-31 with no playoff trips|Raiders went 22-31 .* from 2018 to 2021, with no playoff trips/],
+  ['Jay Gruden', /from 2014 to 2019/], ['Jeff Fisher', /\b31-45-1\b/], ['Ron Rivera', /\b76-63-1\b/], ['Sean Payton', /from 2006 to 2021, going 152-89|went 152-89 .* from 2006 to 2021/],
+] as [string, RegExp][]) if (carousel.length && !carouselSays(who, what)) fail(`Coaching Carousel: no clue about ${who} says ${what}`);
+// The first and last season each name was in use, for a team that moved or was renamed.
+const eraOfName: Record<string, [number, number]> = {
+  'Oakland Raiders': [1995, 2019], 'Las Vegas Raiders': [2020, 9999], 'St. Louis Rams': [1995, 2015], 'Los Angeles Rams': [2016, 9999],
+  'San Diego Chargers': [1961, 2016], 'Los Angeles Chargers': [2017, 9999], 'Washington Redskins': [1937, 2019],
+  'Washington Football Team': [2020, 2021], 'Washington Commanders': [2022, 9999],
+};
+for (const e of carousel) {
+  // The game rows start in 1999. A coach already in the job then gets no first year, no record and no
+  // count of seasons: "through 2003, going 30-49" left out Dan Reeves' Super Bowl season of 1998.
+  const noStart = /^(?:He was the head coach of|His time as head coach of)|was this team's head coach|coached his last game for this team/.test(e.clue) && !/from \d{4} to \d{4}/.test(e.clue);
+  if (noStart && /\d+-\d+|playoff|Super Bowl|\d+ seasons/.test(e.clue)) fail(`Coaching Carousel: a record for a stint whose start is not known: ${e.clue}`);
+  if (/\bthrough (?:1999|\d{4}, )/.test(e.clue) && !/since \d{4}/.test(e.clue)) fail(`Coaching Carousel: a stint cut off where the data starts: ${e.clue}`);
+  // A stint that spans a move must not put one city on all of it ("the Las Vegas Raiders from 2018").
+  const span = e.clue.match(/the ([A-Z][\w.]+(?: [A-Z][\w.]+)+) from (\d{4}) to (\d{4})/);
+  const era = span && eraOfName[span[1]];
+  if (span && era && (Number(span[2]) < era[0] || Number(span[3]) > era[1])) fail(`Coaching Carousel: the team was not called that for the whole stint: ${e.clue}`);
+}
+
 // Finals come from the big-game categories, never draft rounds, colleges or jersey numbers.
 for (let i = 0; i < 300; i++) {
   const f = getFreshFinalShowdownClue(new Set(), new Set());

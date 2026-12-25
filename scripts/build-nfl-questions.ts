@@ -183,6 +183,28 @@ const franchise = (code: string) => FRANCHISE[code] ?? code;
 const nickname = (full: string) =>
   full === 'Washington Football Team' ? 'Football Team' : full.split(' ').slice(-1)[0];
 
+/**
+ * Head coaches the game rows get wrong. Nine coaches fired during a season are left on the sideline to
+ * the end of it (which gave Jeff Fisher three Rams losses that were John Fassel's), and four changes are
+ * put on the wrong week (Norv Turner's 13 games of 2000 are listed as Terry Robiskie's, and the other way
+ * round). Each row: season, team, first and last day ('' = the rest of that season), who really coached.
+ */
+const SIDELINE_FIXES: [number, string, string, string, string][] = [
+  [2000, 'ARI', '2000-10-23', '', 'Dave McGinnis'], // Vince Tobin was fired at 2-5, two games earlier than listed
+  [2000, 'DET', '2000-10-20', '2000-11-05', 'Bobby Ross'], // he resigned at 5-4, two games later than listed
+  [2000, 'WAS', '2000-09-19', '2000-12-03', 'Norv Turner'], // fired at 7-6; Terry Robiskie had only the last three
+  [2007, 'ATL', '2007-12-10', '2007-12-10', 'Bobby Petrino'], // he left the day after this Monday night game
+  [2015, 'MIA', '2015-10-05', '', 'Dan Campbell'], // for Joe Philbin, fired at 1-3
+  [2015, 'TEN', '2015-11-02', '', 'Mike Mularkey'], // for Ken Whisenhunt, fired at 1-6
+  [2016, 'LA', '2016-12-12', '', 'John Fassel'], // for Jeff Fisher, fired at 4-9
+  [2019, 'CAR', '2019-12-02', '', 'Perry Fewell'], // for Ron Rivera, fired at 5-7
+  [2024, 'NYJ', '2024-10-07', '', 'Jeff Ulbrich'], // for Robert Saleh, fired at 2-3
+  [2024, 'NO', '2024-11-04', '', 'Darren Rizzi'], // for Dennis Allen, fired at 2-7
+  [2024, 'CHI', '2024-11-29', '', 'Thomas Brown'], // for Matt Eberflus, fired at 4-8
+  [2025, 'TEN', '2025-10-13', '', 'Mike McCoy'], // for Brian Callahan, fired at 1-5
+  [2025, 'NYG', '2025-11-10', '', 'Mike Kafka'], // for Brian Daboll, fired at 2-8
+];
+
 const AFC = new Set(['BAL', 'BUF', 'CIN', 'CLE', 'DEN', 'HOU', 'IND', 'JAX', 'KC', 'LV', 'OAK', 'LAC', 'SD', 'MIA', 'NE', 'NYJ', 'PIT', 'TEN']);
 const conference = (code: string, season: number) => (AFC.has(code) || (code === 'SEA' && season < 2002) ? 'AFC' : 'NFC');
 
@@ -493,6 +515,10 @@ async function main() {
   // Schools the way a host says them: "Boston College", "Ohio State", "Miami of Ohio".
   for (const d of draft) d.college = collegeName(d.college);
   for (const c of combine) c.school = collegeName(c.school);
+  for (const g of games) for (const side of ['home', 'away']) {
+    const fix = SIDELINE_FIXES.find(([s, team, from, to]) => s === num(g.season) && team === franchise(g[`${side}_team`]) && g.gameday >= from && (!to || g.gameday <= to));
+    if (fix) g[`${side}_coach`] = fix[4];
+  }
   const played = games.filter((g) => g.home_score !== '' && g.away_score !== '');
   // Quarterbacks by player id, spelled the way the rest of the bank spells them. The play-by-play
   // knows a passer by id, and that is how a comeback remembers who led it.
@@ -1808,64 +1834,110 @@ async function main() {
   // ---- Coaching Carousel ---------------------------------------------------
   const carouselCat = category('coaching_carousel', 'Coaching Carousel', 'Head coaches hired, fired and remembered since 1999.');
   const franchises = [...new Set(regGames.flatMap((g) => [franchise(g.home_team), franchise(g.away_team)]))];
+  const firstSeason = Math.min(...played.map((g) => num(g.season)));
+  // The game rows start in 1999 and cannot tell a coach hired that year from one already in the job.
+  // These nine were hired in 1999. Every other coach of that season had been there longer (Dennis Green
+  // since 1992, Dan Reeves since 1997), so nothing is said about his start or his record.
+  const hiredIn1999 = new Set(['Brian Billick', 'George Seifert', 'Dick Jauron', 'Chris Palmer', 'Ray Rhodes', 'Gunther Cunningham', 'Andy Reid', 'Mike Riley', 'Mike Holmgren']);
+  // A coach who sits out up to a season and comes back has one stint (Sean Payton, suspended for 2012).
+  // One who comes back years later has two (Jon Gruden's Raiders, 2001 and 2018).
+  const SAT_OUT = 21;
   for (const f of franchises) {
-    // Each season's head coach (whoever coached the most games), and the code the team played under.
-    const bySeason: { s: number; coach: string; code: string; games: number }[] = [];
-    for (let s = 1999; s <= currentSeason; s++) {
-      const code = [...new Set(regGames.filter((g) => num(g.season) === s).flatMap((g) => [g.home_team, g.away_team]))].find((c) => franchise(c) === f);
-      if (!code) continue;
-      const top = mostCommon(teamSeasonGames(s, code).map((g) => g[`${sideOf(g, code)}_coach`]))[0];
-      if (top) bySeason.push({ s, coach: top[0], code, games: top[1] });
-    }
-    const stints: { coach: string; from: number; to: number; code: string }[] = [];
-    for (const row of bySeason) {
-      const last = stints[stints.length - 1];
-      if (last && last.coach === row.coach && last.to === row.s - 1) { last.to = row.s; last.code = row.code; }
-      else stints.push({ coach: row.coach, from: row.s, to: row.s, code: row.code });
-    }
-    stints.forEach((st, i) => {
-      const done = Math.min(st.to, lastComplete); // only finished seasons count toward a record
-      const years = done - st.from + 1;
-      const team = teamName(st.code, st.to), nickN = nickname(team);
-      let w = 0, l = 0, trips = 0, rings = 0;
-      for (let s = st.from; s <= done; s++) {
-        const code = bySeason.find((r) => r.s === s)?.code ?? st.code;
-        const r = records.get(`${s}|${code}`);
-        if (r) { w += r.w; l += r.l; }
-        const fate = playoffFate(s, code);
-        if (fate !== 'but missed the playoffs' && fate !== '') trips++;
-        if (fate.startsWith('and went on to win')) rings++;
-      }
+    // Every game the franchise has played, in order, with the head coach on its sideline that day. A stint
+    // runs from a coach's first game to his last, so one fired in October still coached that season.
+    const line = played.filter((g) => franchise(g.home_team) === f || franchise(g.away_team) === f)
+      .sort((x, y) => x.gameday.localeCompare(y.gameday))
+      .map((g) => {
+        const side = franchise(g.home_team) === f ? 'home' : 'away';
+        return { s: num(g.season), code: g[`${side}_team`], coach: g[`${side}_coach`], type: g.game_type, diff: (num(g.home_score) - num(g.away_score)) * (side === 'home' ? 1 : -1) };
+      });
+    const stints: { coach: string; first: number; last: number; at: number[] }[] = [];
+    line.forEach((x, i) => {
+      if (!x.coach) return;
+      const back = stints.filter((st) => st.coach === x.coach).pop();
+      if (back && i - back.last - 1 <= SAT_OUT) { back.last = i; back.at.push(i); }
+      else stints.push({ coach: x.coach, first: i, last: i, at: [i] });
+    });
+    const opener = (i: number) => i === 0 || line[i - 1].s !== line[i].s;
+    const finale = (i: number) => i === line.length - 1 || line[i + 1].s !== line[i].s;
+    // An interim never opened a season, or did not last nine games (Aaron Kromer, six games for Sean Payton).
+    const interim = (st: typeof stints[number]) => st.at.length < 9 || !st.at.some(opener);
+    const stintAt = (i: number) => stints.find((st) => st.at.includes(i));
+    for (const st of stints) {
+      const mine = st.at.map((i) => line[i]);
+      const from = mine[0].s, to = mine[mine.length - 1].s;
+      const ongoing = st.last === line.length - 1 && to === currentSeason && currentSeason !== lastComplete;
+      // A stint still going is told through the last finished season. One that is over counts every game.
+      const counted = ongoing ? mine.filter((x) => x.s <= lastComplete) : mine;
+      const years = new Set(counted.map((x) => x.s)).size;
+      const rec = { w: 0, l: 0, t: 0 };
+      for (const x of counted) if (x.type === 'REG') x.diff > 0 ? rec.w++ : x.diff < 0 ? rec.l++ : rec.t++;
+      const trips = new Set(counted.filter((x) => x.type !== 'REG').map((x) => x.s)).size;
+      const rings = counted.filter((x) => x.type === 'SB' && x.diff > 0).length;
+      const first = teamName(mine[0].code, from), team = teamName(mine[mine.length - 1].code, to), nickN = nickname(team);
+      // A stint that spans a move or a new name is told by what stayed the same: "the Raiders" for
+      // Oakland and Las Vegas, "Washington" for the Football Team and the Commanders.
+      const theNick = nickname(first) === nickN ? `the ${nickN}` : team.slice(0, -nickN.length).trim();
+      const theTeam = first === team ? `the ${team}` : theNick;
       const ring = rings ? ` and ${rings === 1 ? 'a Super Bowl title' : `${rings} Super Bowl titles`}` : '';
       const tripText = `${trips === 0 ? 'no' : trips} playoff ${trips === 1 ? 'trip' : 'trips'}`;
-      const ongoing = st.to === currentSeason && currentSeason !== lastComplete;
-      const openStart = st.from === 1999; // the data starts in 1999, so his first year isn't known
-      const span = ongoing ? `since ${st.from}` : openStart ? `through ${st.to}` : `from ${st.from} to ${st.to}`;
-      const coaches = [...new Set([...coachesOfSeason(st.from), ...coachesOfSeason(Math.min(st.to, lastComplete))])];
-      const teams = teamsInSeason(Math.min(st.to, lastComplete), games);
-      if (years >= 3 && !(ongoing && openStart)) {
-        add(carouselCat, `stint_${f}_${st.coach}_${st.from}`, pick(`stint${f}${st.coach}`, ongoing ? [
-          `He has run the ${nickN} sideline since ${st.from}, with ${w} wins, ${tripText}${ring} through ${lastComplete}.`,
-          `Hired in ${st.from}, he is still the head coach of the ${team}, with ${tripText}${ring} so far.`,
-        ] : [
-          `He was the head coach of the ${team} ${span}, going ${w}-${l} with ${tripText}${ring}.`,
-          `The ${nickN} went ${w}-${l} with him as head coach ${span}, with ${tripText}${ring}.`,
-        ]), st.coach, pickDistractors(st.coach, [], coaches, `stint${f}${st.coach}`), 2 + (years >= 8 ? 0 : years >= 5 ? 1 : 2), nameAliases(st.coach));
-        if (!ongoing) add(carouselCat, `stintteam_${f}_${st.coach}_${st.from}`, pick(`stintt${f}${st.coach}`, [
+      const midEnd = !ongoing && !finale(st.last);
+      const openStart = from === firstSeason && !(firstSeason === 1999 && hiredIn1999.has(st.coach));
+      const coaches = [...new Set([...coachesOfSeason(from), ...coachesOfSeason(Math.min(to, lastComplete))])];
+      const teams = teamsInSeason(Math.min(to, lastComplete), games);
+      const coachDiff = 2 + (years >= 8 ? 0 : years >= 5 ? 1 : 2);
+      const teamDiff = ageDifficulty(to, currentSeason, 2 + (years >= 6 ? 0 : 1));
+      const names = [...new Set([...teamAliases(team), ...teamAliases(first)])];
+      const until = midEnd ? `until partway through the ${to} season` : `through the ${to} season`;
+      const ask = (clues: string[]) => add(carouselCat, `stint_${f}_${st.coach}_${from}`, pick(`stint${f}${st.coach}`, clues), st.coach,
+        pickDistractors(st.coach, [], coaches, `stint${f}${st.coach}`), coachDiff, nameAliases(st.coach));
+      const askTeam = (clues: string[]) => add(carouselCat, `stintteam_${f}_${st.coach}_${from}`, pick(`stintt${f}${st.coach}`, clues), team,
+        pickDistractors(team, [], teams, `stintt${f}${st.coach}`), teamDiff, names);
+      if (years >= 3 && ongoing && !openStart) {
+        ask([
+          `He has run ${theNick.startsWith('the ') ? `${theNick} sideline` : `the sideline for ${theNick}`} since ${from}, with ${rec.w} wins${ring ? ', ' : ' and '}${tripText}${ring} through ${lastComplete}.`,
+          `Hired in ${from}, he is still the head coach of the ${team}, with ${tripText}${ring} so far.`,
+        ]);
+      } else if (years >= 3 && !ongoing && openStart) {
+        ask([
+          `He was the head coach of ${theTeam} ${until}.`,
+          `His time as head coach of ${theTeam} ended ${midEnd ? `partway through the ${to} season` : `after the ${to} season`}.`,
+        ]);
+        askTeam([
+          `${st.coach} was this team's head coach ${until}.`,
+          `${st.coach} coached his last game for this team ${midEnd ? `partway through the ${to} season` : `at the end of the ${to} season`}.`,
+        ]);
+      } else if (years >= 3 && !ongoing) {
+        const span = `from ${from} to ${to}`;
+        ask([
+          `He was the head coach of ${theTeam} ${span}, going ${recordText(rec)} with ${tripText}${ring}.`,
+          `${cap(theNick)} went ${recordText(rec)} with him as head coach ${span}, with ${tripText}${ring}.`,
+        ]);
+        askTeam([
           `${st.coach} was this team's head coach ${span}.`,
-          `This team gave ${st.coach} ${years} seasons as head coach, ${openStart ? `the last of them in ${st.to}` : `starting in ${st.from}`}.`,
-        ]), team, pickDistractors(team, [], teams, `stintt${f}${st.coach}`), ageDifficulty(st.to, currentSeason, 2 + (years >= 6 ? 0 : 1)), teamAliases(team));
+          // True of a second stint too: Washington gave Joe Gibbs 12 seasons before the 4 that began in 2004.
+          `In ${from}, this team handed its head coaching job to ${st.coach}, who kept it ${until}.`,
+        ]);
       }
-      // The handoff: who took over from whom. Short-term fill-ins on either side are skipped.
-      const prev = stints[i - 1];
-      const firstYear = bySeason.find((r) => r.s === st.from);
-      if (prev && prev.to === st.from - 1 && firstYear && firstYear.games >= 9 && st.from <= lastComplete) {
-        add(carouselCat, `hired_${f}_${st.coach}_${st.from}`, pick(`hired${f}${st.coach}`, [
-          `He took over the ${nickname(teamName(st.code, st.from))} in ${st.from}, replacing ${prev.coach}.`,
-          `When the ${nickname(teamName(st.code, st.from))} moved on from ${prev.coach}, they handed the job to this coach in ${st.from}.`,
-        ]), st.coach, pickDistractors(st.coach, [], coachesOfSeason(st.from), `hired${f}${st.coach}`), ageDifficulty(st.from, currentSeason, 3), nameAliases(st.coach));
-      }
-    });
+      // The handoff: who took over from whom. Interims on either side are skipped.
+      if (interim(st) || st.first === 0 || from > lastComplete) continue;
+      let prev = stintAt(st.first - 1), between = false;
+      while (prev && interim(prev) && prev.first > 0) { prev = stintAt(prev.first - 1); between = true; }
+      if (!prev || interim(prev) || prev.coach === st.coach) continue;
+      const left = line[prev.last].s, hiredBy = nickname(first), leftBy = nickname(teamName(line[prev.last].code, left));
+      const handoff = !between
+        ? [
+          `He took over the ${hiredBy} in ${from}, replacing ${prev.coach}.`,
+          `When the ${hiredBy} moved on from ${prev.coach}, they handed the job to this coach in ${from}.`,
+        ]
+        // An interim finished the season in between (Bill Callahan after Jay Gruden in 2019).
+        : left === from - 1 && !finale(prev.last) && opener(st.first) ? [
+          `After parting ways with ${prev.coach} during the ${left} season, the ${leftBy} hired this coach for ${from}.`,
+          `The ${leftBy} finished the ${left} season with an interim in place of ${prev.coach}, then handed the job to this coach in ${from}.`,
+        ] : [];
+      if (handoff.length) add(carouselCat, `hired_${f}_${st.coach}_${from}`, pick(`hired${f}${st.coach}`, handoff), st.coach,
+        pickDistractors(st.coach, [], coachesOfSeason(from), `hired${f}${st.coach}`), ageDifficulty(from, currentSeason, 3), nameAliases(st.coach));
+    }
   }
 
   // ---- Defense Wins Championships -----------------------------------------
