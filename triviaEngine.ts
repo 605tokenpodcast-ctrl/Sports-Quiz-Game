@@ -35,6 +35,13 @@ export interface QuestionClue {
   mentions?: string[];
   /** Who Am I?: the clue as hints, hardest first, shown one at a time as the tile's value drops. */
   hints?: string[];
+  /**
+   * What the answer is, so the judge knows which short forms count: a last name for a person,
+   * a nickname or city for a team, "Lambeau" for a stadium. The question builder says what it
+   * knows for certain; a clue without one (an older bank, the host's own column, the built-in
+   * Finals) gets the engine's best guess, see kindOfClue().
+   */
+  kind?: AnswerKind;
 }
 
 export interface TriviaCategory {
@@ -95,7 +102,6 @@ const NAME_SUFFIX = /^(jr|sr|ii|iii|iv|v)\.?$/i;
 export const isNameSuffix = (word: string) => NAME_SUFFIX.test(word);
 
 function lastNameAlias(answer: string): string {
-  if (answerKind(answer) !== 'person') return '';
   const words = answer.toLowerCase().trim().split(/\s+/);
   // "Odell Beckham Jr." goes by "Beckham": the ending doesn't count as the last name.
   while (words.length > 2 && isNameSuffix(words[words.length - 1])) words.pop();
@@ -170,9 +176,10 @@ export const PEER_BANKS = {
 // DYNAMIC CONTEXTUAL DISTRACTOR GENERATOR FOR 8-CHOICE & 4-CHOICE FORMATS
 // ===========================================================================
 
-export type AnswerKind = 'number' | 'year' | 'score' | 'team' | 'person' | 'other';
+export type AnswerKind = 'number' | 'year' | 'score' | 'team' | 'person' | 'college' | 'stadium' | 'other';
+const ANSWER_KINDS: readonly string[] = ['number', 'year', 'score', 'team', 'person', 'college', 'stadium', 'other'];
 
-const TEAM_NICKNAMES = [
+export const TEAM_NICKNAMES = [
   'Cardinals', 'Falcons', 'Ravens', 'Bills', 'Panthers', 'Bears', 'Bengals', 'Browns', 'Cowboys',
   'Broncos', 'Lions', 'Packers', 'Texans', 'Colts', 'Jaguars', 'Chiefs', 'Raiders', 'Chargers',
   'Rams', 'Dolphins', 'Vikings', 'Patriots', 'Saints', 'Giants', 'Jets', 'Eagles', 'Steelers',
@@ -184,6 +191,8 @@ const PLACE_WORDS = /\b(stadium|field|park|dome|bowl|coliseum|center|centre|aren
 /**
  * What kind of thing an answer is, so wrong options can be the same kind:
  * numbers with numbers, years with years, scores with scores, teams with teams, people with people.
+ * This is a guess from the spelling alone ("Steel Curtain" looks like a name): a clue that
+ * carries its own `kind` is believed over it.
  */
 export function answerKind(answer: string): AnswerKind {
   const a = sanitizeAnswerChoice(answer);
@@ -261,13 +270,16 @@ export function generateSmartDistractors(
   sport: SportTag,
   category: string,
   existingDistractors: string[] = [],
-  clueText = ''
+  clueText = '',
+  knownKind?: AnswerKind
 ): string[] {
   const cleanCorrect = sanitizeAnswerChoice(correctAnswer);
   const target = normalizeAnswer(cleanCorrect);
-  const kind = answerKind(cleanCorrect);
+  const kind = knownKind ?? answerKind(cleanCorrect);
   const curated: string[] = [];
   const taken = new Set<string>([target]);
+  // The same franchise under another of its names is not a wrong answer ("Los Angeles Rams" for the St. Louis Rams).
+  for (const twin of franchiseAliases(cleanCorrect)) taken.add(normalizeAnswer(twin));
   // Anything the clue names is a free elimination ("beat the Tennessee Titans" offering the Titans).
   const shown = ` ${clueText.toLowerCase().replace(/[^a-z0-9]+/g, ' ')} `;
   const namedInClue = (d: string) => {
@@ -341,6 +353,7 @@ export interface CategorySpec {
     aliases?: string[];
     difficulty: number;
     hints?: string[];
+    kind?: AnswerKind;
   }[];
 }
 
@@ -359,6 +372,8 @@ const flaggedHere = (): Set<string> => (gameRandomSource || typeof localStorage 
 // by scripts/build-nfl-questions.ts and refreshed every week.
 const EXTERNAL_SPECS: CategorySpec[] = [];
 let COMPILED_CACHE: TriviaCategory[] | null = null;
+// What each answer in the loaded banks is, where a bank says so ("Lambeau Field" -> stadium).
+let KNOWN_KINDS = new Map<string, AnswerKind>();
 
 export interface ExternalBankInfo {
   questionCount: number;
@@ -435,6 +450,17 @@ export function getAllCompiledCategories(): TriviaCategory[] {
   if (COMPILED_CACHE) return COMPILED_CACHE;
   const result: TriviaCategory[] = [];
 
+  // A clue with no kind of its own borrows it from a clue with the same answer that has one.
+  KNOWN_KINDS = new Map();
+  for (const spec of EXTERNAL_SPECS) {
+    const isCollege = spec.id.startsWith('nfl_colleges_');
+    for (const raw of spec.entries) {
+      const kind = raw.kind && ANSWER_KINDS.includes(raw.kind) ? raw.kind : isCollege ? 'college' : undefined;
+      const answer = sanitizeAnswerChoice(isCollege ? collegeName(raw.answer) : raw.answer);
+      if (kind && !KNOWN_KINDS.has(answer)) KNOWN_KINDS.set(answer, kind);
+    }
+  }
+
   for (const spec of EXTERNAL_SPECS) {
     const clues: QuestionClue[] = [];
 
@@ -448,7 +474,8 @@ export function getAllCompiledCategories(): TriviaCategory[] {
 
       const signature = `${spec.id}__${idx}__${cleanAnswer}__${raw.difficulty}`;
       const id = raw.id || `q_${createDeterministicHash(signature)}`;
-      const distractors = generateSmartDistractors(cleanAnswer, spec.sport, spec.title, isCollege ? raw.distractors.map(collegeName) : raw.distractors, raw.clue);
+      const kind = kindFor(cleanAnswer, raw.kind, isCollege);
+      const distractors = generateSmartDistractors(cleanAnswer, spec.sport, spec.title, isCollege ? raw.distractors.map(collegeName) : raw.distractors, raw.clue, kind);
 
       clues.push({
         id,
@@ -458,9 +485,10 @@ export function getAllCompiledCategories(): TriviaCategory[] {
         clue: sanitizeQuestionClue(raw.clue),
         correctAnswer: cleanAnswer,
         distractors,
-        aliases: answerAliases(cleanAnswer, raw.aliases || [], isCollege),
+        aliases: answerAliases(cleanAnswer, raw.aliases || [], isCollege, kind),
         sport: spec.sport,
         difficulty: raw.difficulty,
+        kind,
         ...(raw.hints && raw.hints.length > 1 ? {hints: raw.hints.map(sanitizeQuestionClue)} : {}),
       });
 
@@ -480,8 +508,32 @@ export function getAllCompiledCategories(): TriviaCategory[] {
   return result;
 }
 
+/**
+ * What an answer is. The clue's own `kind` wins (the question builder knows a player from a
+ * stadium). Without one: numbers by their shape, schools by their column, anything a loaded
+ * bank has already named, and only then the guess from the spelling.
+ */
+function kindFor(answer: string, given?: AnswerKind, isCollege = false): AnswerKind {
+  if (given && ANSWER_KINDS.includes(given)) return given;
+  const guess = answerKind(answer);
+  if (guess === 'number' || guess === 'year' || guess === 'score') return guess;
+  if (isCollege) return 'college';
+  const known = KNOWN_KINDS.get(answer);
+  if (known) return known;
+  if (guess === 'team' || FRANCHISE_NAMES.some((names) => names.includes(answer))) return 'team'; // "Washington Football Team"
+  if (VENUE_ANSWER.test(answer)) return 'stadium';
+  return guess;
+}
+
+/** What a clue's answer is: the builder's word when the clue carries it, else the best guess. */
+export function kindOfClue(clue: QuestionClue): AnswerKind {
+  if (clue.kind && ANSWER_KINDS.includes(clue.kind)) return clue.kind;
+  getAllCompiledCategories(); // so answers the loaded bank knows are known here too
+  return kindFor(sanitizeAnswerChoice(clue.correctAnswer), undefined, Boolean(clue.categoryId?.startsWith('nfl_colleges_')));
+}
+
 // First names people shorten or lengthen: "Pat Mahomes" is Patrick Mahomes.
-const FIRST_NAME_GROUPS: string[][] = [
+export const FIRST_NAME_GROUPS: string[][] = [
   ['pat', 'patrick'], ['mike', 'michael'], ['matt', 'matthew'], ['tom', 'thomas', 'tommy'], ['joe', 'joseph', 'joey'],
   ['dan', 'daniel', 'danny'], ['dave', 'david'], ['steve', 'steven', 'stephen'], ['chris', 'christopher'], ['tony', 'anthony'],
   ['rob', 'robert', 'bob', 'bobby'], ['bill', 'william', 'will', 'billy'], ['jim', 'james', 'jimmy'], ['ben', 'benjamin'],
@@ -497,7 +549,6 @@ const FIRST_NAME_GROUPS: string[][] = [
 
 /** "pat mahomes" for Patrick Mahomes, and "patrick" for a Pat. */
 function firstNameAliases(answer: string): string[] {
-  if (answerKind(answer) !== 'person') return [];
   const [first, ...rest] = answer.toLowerCase().trim().split(/\s+/);
   const group = FIRST_NAME_GROUPS.find((g) => g.includes(first));
   return group && rest.length ? group.filter((n) => n !== first).map((n) => [n, ...rest].join(' ')) : [];
@@ -515,7 +566,7 @@ export function personKey(name: string): string {
 }
 
 // One franchise under the names it has gone by: "Las Vegas Raiders" counts for the Oakland Raiders.
-const FRANCHISE_NAMES: string[][] = [
+export const FRANCHISE_NAMES: string[][] = [
   ['Oakland Raiders', 'Los Angeles Raiders', 'Las Vegas Raiders'],
   ['Los Angeles Rams', 'St. Louis Rams'],
   ['San Diego Chargers', 'Los Angeles Chargers'],
@@ -535,23 +586,32 @@ function franchiseAliases(answer: string): string[] {
 }
 
 // Cities with more than one team: "New York" alone doesn't say Giants or Jets.
-const SHARED_TEAM_CITIES = new Set(['new york', 'los angeles', 'ny', 'la', 'l.a.']);
+export const SHARED_TEAM_CITIES = new Set(['new york', 'los angeles', 'ny', 'la', 'l.a.']);
 
-/** Every answer the checker accepts for a clue, in lower case. */
-export function answerAliases(answer: string, extra: string[], isCollege = false): string[] {
-  const kind = answerKind(answer);
+/** "chiefs" and "kansas city" for the Kansas City Chiefs, whatever the bank lists for them. */
+function teamShortNames(answer: string): string[] {
+  const nick = TEAM_NICKNAMES.find((n) => answer.endsWith(` ${n}`));
+  return nick ? [nick.toLowerCase(), answer.slice(0, -nick.length).trim().toLowerCase()] : [];
+}
+
+/**
+ * The other names a clue's answer goes by, in lower case: what the bank lists plus what follows
+ * from the kind of answer it is. A last name only for a person (the last word of a school or a
+ * nickname names something else), a nickname and city for a team. The stadium rule ("Lambeau"
+ * for Lambeau Field) lives in the judge, which knows which stadiums share a name.
+ */
+export function answerAliases(answer: string, extra: string[], isCollege = false, known?: AnswerKind): string[] {
+  const kind = kindFor(answer, known, isCollege);
   const all = [
     answer.toLowerCase().trim(),
-    // A school can look like a name ("Central Florida"), but its last word is another school.
-    isCollege ? '' : lastNameAlias(answer),
-    ...(isCollege ? [] : firstNameAliases(answer)),
+    kind === 'person' ? lastNameAlias(answer) : '',
+    ...(kind === 'person' ? firstNameAliases(answer) : []),
+    ...(kind === 'team' ? teamShortNames(answer) : []),
     ...franchiseAliases(answer),
     ...extra.map((a) => sanitizeAnswerChoice(isCollege ? collegeName(a) : a).toLowerCase().trim()),
     // The raw spelling too ("boston col."), so old answers still count.
     ...(isCollege ? extra.map((a) => sanitizeAnswerChoice(a).toLowerCase().trim()) : []),
-    ...(isCollege ? collegeAliases(answer) : []),
-    // "Acrisure" for Acrisure Stadium.
-    / Stadium$/.test(answer) ? answer.replace(/ Stadium$/, '').toLowerCase() : '',
+    ...(kind === 'college' ? collegeAliases(answer) : []),
   ];
   return Array.from(new Set(all)).filter((a) => {
     if (!a) return false;
