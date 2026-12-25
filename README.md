@@ -169,8 +169,11 @@ answers, plus a link (`?daily=1`) that opens that day's drive.
 
 - **Football Scoring** (start screen, on by default). **Pick-six:** a right answer right after a
   rival missed the same clue pays 1.5 times. **Go for two:** a player who gets a top-dollar tile
-  right can take a harder follow-up about the same person (or from the same column). Right doubles
-  the tile, wrong gives it back. AI players never go for two.
+  right can take one more clue from the same column at the same level. Right doubles the tile, wrong
+  costs half of it. AI players never go for two.
+- **Hail Mary** (its own switch under Football Scoring, on by default). In the Final, a player who
+  can't catch the leader by doubling their score, or has $0 or less, can wager enough to finish $1
+  ahead of the leader's score. A miss costs that much and can take them below zero.
 - **Category Draft** (start screen, off by default). Each round deals 3 extra columns (2 in a short
   game) and the players take turns striking one, lowest score first, on their own phones. AI players
   strike after a moment, and a person who takes longer than 20 seconds gets one struck for them. Not
@@ -182,8 +185,9 @@ answers, plus a link (`?daily=1`) that opens that day's drive.
 
 ## Final Showdown
 
-Like on TV, only players with money in the bank play the Final Showdown. Anyone at $0 or
-below sits it out and keeps their score. If nobody has money, the scores stand.
+With **Hail Mary** on, everyone plays the Final Showdown. With it off it goes like on TV: only
+players with money in the bank play, anyone at $0 or below sits it out and keeps their score, and
+if nobody has money the scores stand.
 
 ## Answering by voice
 

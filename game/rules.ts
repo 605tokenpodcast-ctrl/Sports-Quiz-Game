@@ -35,6 +35,16 @@ export function earnsGoForTwo(prev: ActiveClueState, roundMaxClue: number, human
 }
 
 /**
+ * A missed go-for-two costs this share of what a right one pays. The follow-up is as hard as the
+ * top-dollar tile that earned it and people get about 4 in 10 of those right, so at even money
+ * going for two lost money over a night. 1 is even money.
+ */
+export const GO_FOR_TWO_MISS_SHARE = 0.5;
+export const goForTwoMissCost = (stake: number) => Math.round(stake * GO_FOR_TWO_MISS_SHARE);
+/** What a wrong answer takes off the score. */
+export const missCost = (prev: ActiveClueState) => (prev.goForTwo?.stage === 'playing' ? goForTwoMissCost(clueStake(prev)) : clueStake(prev));
+
+/**
  * Buzzing while the clue is still being read locks that player out for this long, as on TV,
  * so tapping over and over doesn't beat waiting for the light.
  */
@@ -107,22 +117,28 @@ export interface AISettings {
   analystSpeed: number;
   coachAcc: number; // chance of a right answer
   analystAcc: number;
+  eagerness: number; // how often it goes for the buzzer (see aiBuzzChance)
+  finalAcc: number; // chance of a right answer in the Final, whose clues are the hardest in the game
 }
 
+/**
+ * Tuned with a simulator that plays whole games, so that a solo player wins about 8 games in 10
+ * on Easy, 5 to 6 on Medium, 3 to 4 on Hard and 1 to 2 on Expert. A weaker level mostly buzzes
+ * later and less often. It doesn't miss much more, or its AIs reach the Final with nothing.
+ */
 export function aiSettings(difficulty: AIDifficulty): AISettings {
   switch (difficulty) {
     case 'EASY':
-      return {coachSpeed: 3.8, analystSpeed: 4.2, coachAcc: 0.45, analystAcc: 0.48};
+      return {coachSpeed: 3.7, analystSpeed: 3.9, coachAcc: 0.67, analystAcc: 0.67, eagerness: 0.4, finalAcc: 0.1};
     case 'HARD':
-      return {coachSpeed: 1.4, analystSpeed: 1.3, coachAcc: 0.82, analystAcc: 0.86};
+      return {coachSpeed: 1.4, analystSpeed: 1.4, coachAcc: 0.77, analystAcc: 0.75, eagerness: 0.85, finalAcc: 0.42};
     case 'EXPERT':
-      return {coachSpeed: 0.8, analystSpeed: 0.75, coachAcc: 0.94, analystAcc: 0.96};
+      return {coachSpeed: 0.75, analystSpeed: 0.8, coachAcc: 0.8, analystAcc: 0.78, eagerness: 0.67, finalAcc: 0.55};
     case 'MEDIUM':
     default:
-      return {coachSpeed: 2.3, analystSpeed: 2.1, coachAcc: 0.68, analystAcc: 0.72};
+      return {coachSpeed: 2.3, analystSpeed: 2.2, coachAcc: 0.72, analystAcc: 0.71, eagerness: 0.8, finalAcc: 0.28};
   }
 }
-
 
 /** Categories each AI is especially good at: Coach Dave knows coaches, big games and teams; Stats Riley knows numbers and players. */
 const AI_SPECIALTIES: Record<'coach' | 'analyst', RegExp> = {
@@ -141,8 +157,12 @@ export function aiCorrectChance(base: number, who: 'coach' | 'analyst', difficul
   return Math.min(0.98, Math.max(0.15, base + (3 - level) * 0.08 + specialty));
 }
 
-/** An AI only buzzes in when it thinks it knows: always when it's sure, less often on a long shot. */
-export const aiBuzzChance = (correctChance: number) => Math.min(1, 0.3 + correctChance * 0.8);
+/**
+ * An AI only buzzes in when it thinks it knows. When it's sure (3 in 4 or better) it goes for it as
+ * often as its level is eager to. When a miss is as likely as not it mostly stays off the buzzer.
+ */
+export const aiBuzzChance = (correctChance: number, eagerness = 1) =>
+  Math.min(1, Math.max(0.03, (eagerness * (correctChance - 0.4)) / 0.35));
 
 // --- Wagers -----------------------------------------------------------------------------
 
@@ -160,7 +180,7 @@ export const defaultDailyDoubleWager = (topClue: number, score: number) =>
 /** Better AI players bet bigger. */
 export function aiDailyDoubleWager(accuracy: number, topClue: number, score: number): number {
   const max = maxDailyDoubleWager(topClue, score);
-  const bet = accuracy > 0.8 ? max * 0.9 : accuracy > 0.6 ? max * 0.65 : Math.max(topClue, max * 0.4);
+  const bet = accuracy >= 0.78 ? max * 0.9 : accuracy > 0.7 ? max * 0.65 : Math.max(topClue, max * 0.4);
   return Math.max(5, Math.min(max, Math.round(Math.floor(bet) / 50) * 50));
 }
 
@@ -178,12 +198,24 @@ export function pendingWagerStep(waitedMs: number, awayMs: number | null): 'wait
   return waitedMs > HOST_WAGER_LOCK_MS ? 'offer-lock' : 'wait';
 }
 
-/** Only players with money in the bank play the Final Showdown (the TV rule); the rest sit it out. */
-export const playsFinal = (score: number) => score > 0;
-/** The Final Showdown lets a player bet up to their whole score. */
-export const maxFinalWager = (score: number) => Math.max(0, score);
-export const clampFinalWager = (wager: number, score: number) =>
-  Math.max(0, Math.min(maxFinalWager(score), Math.round(Number(wager)) || 0));
+/**
+ * Hail Mary (part of football scoring): what a player who can't catch the leader by doubling their
+ * score, or has $0 or less, may wager in the Final, so a right answer puts them $1 ahead of where
+ * the leader stands now. Null when it doesn't apply.
+ */
+export const hailMaryWager = (score: number, leaderScore: number): number | null =>
+  score <= 0 || score * 2 < leaderScore ? Math.max(score, leaderScore) - score + 1 : null;
+
+// In the functions below `leaderScore` is the best score in the game when the Hail Mary rule is
+// on, and undefined when it is off.
+
+/** Only players with money in the bank play the Final Showdown (the TV rule); the rest sit it out, unless the Hail Mary rule is on. */
+export const playsFinal = (score: number, hailMary = false) => hailMary || score > 0;
+/** The Final Showdown lets a player bet up to their whole score, or a Hail Mary. */
+export const maxFinalWager = (score: number, leaderScore?: number) =>
+  (leaderScore === undefined ? null : hailMaryWager(score, leaderScore)) ?? Math.max(0, score);
+export const clampFinalWager = (wager: number, score: number, leaderScore?: number) =>
+  Math.max(0, Math.min(maxFinalWager(score, leaderScore), Math.round(Number(wager)) || 0));
 
 /**
  * What a person takes into the Final when the wagers lock (by the host, or when the wager clock
@@ -194,15 +226,29 @@ export const clampFinalWager = (wager: number, score: number) =>
 export function finalWagerAtLock(
   entered: string | number,
   score: number,
-  seat: {sitsOut?: boolean; away?: boolean; locked?: boolean} = {}
+  seat: {sitsOut?: boolean; away?: boolean; locked?: boolean} = {},
+  leaderScore?: number
 ): {wager: number; sitsOut: boolean} {
   if (seat.sitsOut || (seat.away && !seat.locked)) return {wager: 0, sitsOut: true};
-  return {wager: clampFinalWager(Number(entered), score), sitsOut: false};
+  return {wager: clampFinalWager(Number(entered), score, leaderScore), sitsOut: false};
 }
 
-/** The leader protects some of the lead; everyone else goes big. */
-export function aiFinalWager(score: number, isLeader: boolean, random = Math.random()): number {
-  if (!playsFinal(score)) return 0;
+/**
+ * The leader protects some of the lead; everyone else goes big. `rivals` are the other players'
+ * scores when the Hail Mary rule is on: then a leader wagers just enough to stay $1 ahead with a
+ * right answer whatever a rival does, and an AI with no other way to win throws the Hail Mary.
+ */
+export function aiFinalWager(score: number, isLeader: boolean, random = Math.random(), rivals?: number[]): number {
+  if (!playsFinal(score, Boolean(rivals))) return 0;
+  if (rivals?.length) {
+    const leaderScore = Math.max(score, ...rivals);
+    if (score === leaderScore) {
+      const rivalsBest = Math.max(...rivals.map((r) => r + maxFinalWager(r, leaderScore)));
+      return clampFinalWager(rivalsBest - score + 1, score, leaderScore);
+    }
+    const hailMary = hailMaryWager(score, leaderScore);
+    if (hailMary !== null) return hailMary;
+  }
   const bank = maxFinalWager(score);
   return isLeader ? Math.floor(bank * 0.65) : Math.floor(bank * (0.8 + random * 0.2));
 }
@@ -452,7 +498,7 @@ export function resolveAnswer(
           ? `${ctx.name} said "${how.answer}" (Incorrect). Correct was: ${right}`
           : how.kind === 'timeout'
           ? `Time expired! Correct answer: ${right}`
-          : `INCORRECT! (-$${stake}) Correct answer: ${right}`,
+          : `INCORRECT! (-$${missCost(prev).toLocaleString()}) Correct answer: ${right}`,
     };
   }
 

@@ -101,6 +101,7 @@ export default function PhoneScreen() {
     mySeat,
     joinWaiting,
     finalLocks,
+    hailMaryLeader,
     showToast,
     answerByVoice,
     finalAnswerByVoice,
@@ -581,7 +582,7 @@ export default function PhoneScreen() {
 
           {/* 4. Final Showdown for this phone's player: lock a wager, then lock an answer */}
           {gameState.status === 'PLAYING' && currentRound === 'FINAL_SHOWDOWN' && (() => {
-            const maxWager = maxFinalWager(contestants[mySeat].score);
+            const maxWager = maxFinalWager(contestants[mySeat].score, hailMaryLeader);
             const wagerLocked = Boolean(finalLocks.wager[mySeat]);
             const answerLocked = Boolean(finalLocks.answer[mySeat]);
             const sitOut = Boolean(contestants[mySeat].sitsOutFinal);
@@ -599,7 +600,7 @@ export default function PhoneScreen() {
                 <div className="text-xs font-bold text-slate-300">
                   {activeContestantsList.every((id) => contestants[id].sitsOutFinal)
                     ? 'Nobody has money in the bank, so there is no Final Showdown this time. The scores stand.'
-                    : contestants[mySeat].score > 0
+                    : contestants[mySeat].score > 0 || hailMaryLeader !== undefined
                     ? 'Your phone was away when the wagers locked, so you sit out the Final Showdown. Your score stands.'
                     : 'You have no money in the bank, so you sit out the Final Showdown. Your score stands. Watch the others!'}
                 </div>
@@ -616,7 +617,8 @@ export default function PhoneScreen() {
                       <div className="text-xs text-slate-300">Enter your final cash wager (up to ${maxWager.toLocaleString()}):</div>
                       <FinalWagerBox
                         label="Final Showdown wager in dollars"
-                        max={maxWager}
+                        score={contestants[mySeat].score}
+                        leaderScore={hailMaryLeader}
                         value={player2FinalWager}
                         onChange={(wager) => {
                           setPlayer2FinalWager(wager);

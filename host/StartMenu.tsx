@@ -49,6 +49,8 @@ export default function StartMenu() {
     openLeaderboardWithConfig,
     readAloud,
     footballRules,
+    hailMary,
+    setHailMary,
     setFootballRules,
     categoryDraft,
     setCategoryDraft,
@@ -427,6 +429,25 @@ export default function StartMenu() {
                 <span className="text-[9px] opacity-80">Pick-six pays 1.5x after a rival's miss; go for two on top-dollar tiles</span>
               </span>
             </button>
+
+            {/* Hail Mary: a switch of its own, and only with football scoring on */}
+            {footballRules && (
+              <button
+                onClick={() => {
+                  gameAudio.playCrispClick();
+                  setHailMary(!hailMary);
+                }}
+                data-hail-mary-rule={hailMary ? 'on' : 'off'}
+                className={`w-full mb-3 min-h-[44px] py-2 px-3 rounded-lg border flex items-center gap-2 text-left transition-all ${
+                  hailMary ? 'bg-emerald-700 text-white border-emerald-400 shadow-md' : 'bg-slate-950/80 text-slate-300 border-slate-700 hover:border-emerald-500'
+                }`}>
+                <span className="text-base">🙏</span>
+                <span className="flex flex-col">
+                  <span className="text-xs font-bold">Hail Mary: {hailMary ? 'On' : 'Off'}</span>
+                  <span className="text-[9px] opacity-80">In the Final, a player too far behind to catch up can wager enough to pass the leader</span>
+                </span>
+              </button>
+            )}
 
             {/* Category draft */}
             <button

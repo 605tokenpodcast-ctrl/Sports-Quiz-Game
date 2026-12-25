@@ -112,7 +112,7 @@ try {
       )
         acted = seen.add(`${label} pick`);
       // The Final wager box starts empty and LOCK WAGER is off until an amount is in: go all in first.
-      else if ((await visible(p, '[data-final-wager]')) && (await p.locator('input[aria-label="Final Showdown wager in dollars"]').inputValue().catch(() => 'x')) === '' && (await tap(p, '[data-final-wager] button:has-text("ALL IN")'))) acted = true;
+      else if ((await visible(p, '[data-final-wager]')) && (await p.locator('input[aria-label="Final Showdown wager in dollars"]').inputValue().catch(() => 'x')) === '' && (await tap(p, '[data-final-wager] button:has-text("ALL IN"), [data-hail-mary] button'))) acted = true;
       else if (await tap(p, 'button:has-text("LOCK WAGER")')) acted = seen.add(`${label} final wager`);
       else if (!seen.has(`${label} final wager`) && (await visible(p, 'text=you sit out the Final Showdown')))
         seen.add(`${label} final wager`) && seen.add(`${label} sits out`);

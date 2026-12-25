@@ -523,22 +523,34 @@ export function dailyDriveClues(day: string): QuestionClue[] {
   return out;
 }
 
+/** True when the text of `clue` names the answer of `other`, under any name it goes by ("the Eagles" for Philadelphia Eagles). */
+function namesAnswerOf(clue: QuestionClue, other: QuestionClue): boolean {
+  const answer = normalizeAnswer(other.correctAnswer);
+  if ((clue.subjects ?? []).includes(answer) || (clue.mentions ?? []).includes(answer)) return true;
+  const plain = (text: string) => ` ${text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
+  const text = plain(clue.clue);
+  return [other.correctAnswer, ...(other.aliases ?? [])].some((name) => plain(name).trim() !== '' && text.includes(plain(name)));
+}
+
 /**
- * Go for two: a harder follow-up to a clue just answered. First choice is another clue about
- * the same person (named in it, but not its answer, since that was just revealed); otherwise a
- * clue from the same column. At least as hard, and nothing on the boards or already played.
+ * Go for two: a follow-up to a clue just answered, from the same column at the same level. When
+ * the column has none left it is one level up, then one level down, then another column's at the
+ * same level. Neither clue names the other's answer, and nothing on the boards or already played comes up.
  */
 export function goForTwoClue(clue: QuestionClue, avoid: QuestionClue[], random: () => number = Math.random): QuestionClue | null {
-  const answer = normalizeAnswer(clue.correctAnswer);
-  const avoidIds = new Set(avoid.map((q) => q.id));
-  const avoidAnswers = new Set(avoid.map((q) => normalizeAnswer(q.correctAnswer)));
-  const about = new Set([answer, ...(clue.subjects ?? [])]);
+  const avoidIds = new Set([clue.id, ...avoid.map((q) => q.id)]);
+  const avoidAnswers = new Set([clue, ...avoid].map((q) => normalizeAnswer(q.correctAnswer)));
   const ok = (q: QuestionClue) =>
-    q.id !== clue.id && !avoidIds.has(q.id) && !q.hints?.length && q.difficulty >= clue.difficulty &&
-    normalizeAnswer(q.correctAnswer) !== answer && !avoidAnswers.has(normalizeAnswer(q.correctAnswer));
+    !avoidIds.has(q.id) && !q.hints?.length && !avoidAnswers.has(normalizeAnswer(q.correctAnswer)) &&
+    !namesAnswerOf(clue, q) && !namesAnswerOf(q, clue);
+  const level = clue.difficulty;
   const cats = getActiveCategories().filter((c) => c.id !== 'nfl_custom_column');
-  let pool = cats.flatMap((c) => c.clues).filter((q) => ok(q) && (q.subjects ?? []).some((s) => about.has(s)));
-  if (!pool.length) pool = (cats.find((c) => c.id === clue.categoryId)?.clues ?? []).filter(ok);
+  const column = (cats.find((c) => c.id === clue.categoryId)?.clues ?? []).filter(ok);
+  const from = (clues: QuestionClue[], d: number) => clues.filter((q) => q.difficulty === d);
+  let pool: QuestionClue[] = [];
+  for (const d of [level, level + 1, level - 1]) if (!pool.length) pool = from(column, d);
+  const others = pool.length ? [] : cats.filter((c) => c.id !== clue.categoryId).flatMap((c) => c.clues).filter((q) => Math.abs(q.difficulty - level) <= 1 && ok(q));
+  for (const d of [level, level + 1, level - 1]) if (!pool.length) pool = from(others, d);
   if (!pool.length) return null;
   const q = pool[Math.floor(random() * pool.length)];
   return {...q, isBonusWager: false};
