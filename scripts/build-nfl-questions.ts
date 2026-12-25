@@ -2114,10 +2114,22 @@ async function main() {
     if ((num(g.home_score) > num(g.away_score)) === (side === 'home')) b.wins++;
     bowlStarts.set(g[`${side}_qb_id`], b);
   }
-  const currentNick = new Map(rosters.filter((r) => r.gsis_id && r.team).map((r) => [r.gsis_id, nickname(teamName(r.team, currentSeason))]));
+  // "I'm with the Steelers now" only while a season is being played, and only for a man on a roster this
+  // week (Aaron Rodgers was cut in Week 12 and his row stayed). In February "now" is anybody's guess.
+  const playing = currentSeason !== lastComplete && latestFullWeek >= 1;
+  const currentNick = new Map(playing ? [...rosterNow.values()].filter((r) => r.team).map((r) => [r.gsis_id, nickname(teamName(r.team, currentSeason))]) : []);
+  // The franchises that had a player in a season, for "since 2014" and "I'm back": not the rows of men who had retired.
+  const heldIn = new Map<string, Set<string>>();
+  [...pastRosters.map((rows, i) => [ROSTER_FROM + i, rows] as [number, Row[]]), [currentSeason, currentSeason > lastComplete ? rosters : []] as [number, Row[]]].forEach(([s, rows]) => {
+    for (const r of rows) {
+      if (!r.gsis_id || !r.team || r.status === 'RET') continue;
+      const key = `${r.gsis_id}|${s}`;
+      heldIn.set(key, (heldIn.get(key) ?? new Set<string>()).add(franchiseOfName(teamName(r.team, s))));
+    }
+  });
   // The draft lists a few stars at a position nobody knows them by.
   const KNOWN_AS: Record<string, string> = { 'Devin Hester': 'return man', 'Cordarrelle Patterson': 'return man', 'Jahri Evans': 'guard' };
-  const currentTeam = new Map(rosters.filter((r) => r.gsis_id && r.team).map((r) => [r.gsis_id, franchiseOfName(teamName(r.team, currentSeason))]));
+  const currentTeam = new Map(playing ? [...rosterNow.values()].filter((r) => r.team).map((r) => [r.gsis_id, franchiseOfName(teamName(r.team, currentSeason))]) : []);
   const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
   const countWord = (n: number) => COUNT_WORDS[n] ?? String(n);
   // The jersey a player wore for his main team, when its rosters agree on it ("0" and blanks are gaps in the data).
@@ -2148,6 +2160,9 @@ async function main() {
     const stops = [...seasonsWith.get(d.gsis_id)!.entries()].sort((a, b) => b[1].n - a[1].n);
     const now = currentTeam.get(d.gsis_id);
     const active = !!now && num(d.to) >= lastComplete;
+    // On no roster we can vouch for, but he played last season or this one: he may be back next week, or
+    // may have retired, so his hints have to be true either way.
+    const maybe = !active && (!!now || num(d.to) >= lastComplete);
     const say = (kind: string, options: string[]) => pick(`who${kind}${pid}`, options);
     const have = active ? "I've" : 'I';
     const hints: { kind: string; text: string }[] = [];
@@ -2172,7 +2187,7 @@ async function main() {
 
     const shirt = [...(shirts.get(`${d.gsis_id}|${stops[0][0]}`)?.entries() ?? [])].sort((a, b) => b[1] - a[1]);
     const shirtSeasons = shirt.reduce((n, [, k]) => n + k, 0);
-    if (shirt.length && shirt[0][1] >= 4 && shirt[0][1] >= 0.8 * shirtSeasons && (!active || num(rosters.find((r) => r.gsis_id === d.gsis_id)?.jersey_number ?? '') === num(shirt[0][0]))) hints.push({ kind: 'shirt', text: active ? `I wear No. ${shirt[0][0]}.` : say('shirt', [`My number was ${shirt[0][0]}.`, `I wore No. ${shirt[0][0]}.`]) });
+    if (shirt.length && shirt[0][1] >= 4 && shirt[0][1] >= 0.8 * shirtSeasons && (!active || num(rosters.find((r) => r.gsis_id === d.gsis_id)?.jersey_number ?? '') === num(shirt[0][0]))) hints.push({ kind: 'shirt', text: active ? `I wear No. ${shirt[0][0]}.` : maybe ? `I wore No. ${shirt[0][0]} for most of my career.` : say('shirt', [`My number was ${shirt[0][0]}.`, `I wore No. ${shirt[0][0]}.`]) });
 
     const led = [...(ledLeague.get(d.gsis_id) ?? [])].sort((a, b) => b.years.length - a.years.length)[0];
     if (led) hints.push({ kind: 'season', text: say('season', [
@@ -2180,7 +2195,18 @@ async function main() {
 `The league leader in ${led.label} in ${joinAnd(led.years.slice(0, 3).map(String))}? That was me.`,
     ]) });
 
-    const best = bestGame.get(d.gsis_id);
+    // The team in his last hint: the one he made his name with, or the only one he had. Not one he beat
+    // on his big day ("5 touchdowns to beat the Vikings. You know me best as a Vikings quarterback"): then
+    // it is the team he did that for, if he was there three seasons, and otherwise the big day is left out.
+    const star = mainTeam(d);
+    let homeTeam = stops.length === 1 || star ? stops[0] : undefined;
+    let best = bestGame.get(d.gsis_id);
+    if (best && homeTeam && franchiseOfName(teamName(best.g.home_team === best.r.team ? best.g.away_team : best.g.home_team, num(best.g.season))) === homeTeam[0]) {
+      const bigDayFor = franchiseOfName(teamName(best.r.team, num(best.g.season)));
+      const there = stops.find(([f, x]) => f === bigDayFor && x.n >= 3);
+      if (there) homeTeam = there;
+      else best = undefined;
+    }
     // The game-by-game stats start in 1999: for an older star only a day that was big by any measure.
     if (best && best.big >= (y >= 1999 ? 45 : 55)) {
       // Short enough to read in the four seconds before the next hint.
@@ -2219,13 +2245,29 @@ async function main() {
     const shown = [opener[0], ...middle.slice(0, 2)].sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
 
     // The giveaway: position and team.
-    const star = mainTeam(d);
-    const only = stops.length === 1 && (!now || now === stops[0][0]);
-    const mine = only || star ? wornMost(stops[0][1]) : '';
-    const last = only ? (active ? `I've been a ${mine} ${pos} since ${y}.` : say('last', [`I spent my whole NFL career as a ${mine} ${pos}.`, `In the NFL I played ${pos} for the ${mine} and nobody else.`]))
-      : mine && active && now !== stops[0][0] ? `I made my name as a ${mine} ${pos}, and I'm with the ${currentNick.get(d.gsis_id)} now.`
+    const mine = homeTeam ? wornMost(homeTeam[1]) : '';
+    const heldBy = (s: number) => heldIn.get(`${d.gsis_id}|${s}`);
+    const seasons = Array.from({ length: Math.max(0, (active ? currentSeason : lastComplete) - y + 1) }, (_, i) => y + i);
+    const elsewhere = (s: number) => [...(heldBy(s) ?? [])].some((f) => f !== homeTeam?.[0]);
+    const only = stops.length === 1 && (!active || (now === stops[0][0] && !elsewhere(currentSeason)));
+    // He left and came back (Zach Ertz, an Eagle again in 2026): a season with others only, after his first here.
+    const back = active && now === homeTeam?.[0] && seasons.some((s) => s < currentSeason && elsewhere(s) && !heldBy(s)!.has(now!) && seasons.some((x) => x < s && heldBy(x)?.has(now!)));
+    const retired = !active && !maybe;
+    // The teams of a man with no one team: the three he had longest, and always the one he is with now.
+    const teams = stops.map(([f, x]) => ({ f, nick: f === now ? currentNick.get(d.gsis_id)! : wornMost(x) }));
+    if (active && !teams.some((t) => t.f === now)) teams.push({ f: now!, nick: currentNick.get(d.gsis_id)! });
+    // Another team earlier this season counts for "among others" (Kirk Cousins, a Raider until November).
+    if (currentSeason > lastComplete) for (const f of heldBy(currentSeason) ?? []) if (!teams.some((t) => t.f === f)) teams.push({ f, nick: f });
+    const listed = teams.slice(0, 3);
+    if (active && !listed.some((t) => t.f === now)) listed.splice(2, 1, teams.find((t) => t.f === now)!);
+    const last = only && active && seasons.every((s) => heldBy(s)?.has(now!)) ? `I've been a ${mine} ${pos} since ${y}.`
+      // A gap in his seasons (Aaron Donald sat out 2025) rules out "since".
+      : only && active ? `In the NFL I've played ${pos} for the ${mine} and nobody else.`
+      : only && retired ? say('last', [`I spent my whole NFL career as a ${mine} ${pos}.`, `In the NFL I played ${pos} for the ${mine} and nobody else.`])
+      : back ? `I made my name as a ${mine} ${pos}, and now I'm back with them.`
+      : mine && active && now !== homeTeam![0] ? `I made my name as a ${mine} ${pos}, and I'm with the ${currentNick.get(d.gsis_id)} now.`
       : mine ? say('last', [`You know me best as a ${mine} ${pos}.`, `I made my name as a ${mine} ${pos}.`])
-      : `I ${active ? 'have played' : 'played'} ${pos} for the ${joinAnd(stops.slice(0, 3).map(([, x]) => wornMost(x)))}${stops.length > 3 ? ', among others' : ''}.`;
+      : `I ${retired ? 'played' : 'have played'} ${pos} for the ${joinAnd(listed.map((t) => t.nick))}${teams.length > 3 ? ', among others' : ''}.`;
     const peers = whoStars.filter((x) => x !== d && x.pfr_player_name !== player && posGroup(x.position) === group).sort((a, b) => Math.abs(num(a.season) - y) - Math.abs(num(b.season) - y)).slice(0, 12).map((x) => x.pfr_player_name);
     const text = [...shown.map((h) => h.text), last].map((h) => fixArticles(h));
     const count = whoCat.entries.length;
