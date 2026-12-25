@@ -33,6 +33,22 @@ import {
   shownClueText,
   currentWorth,
   clueStake,
+  MIN_REACTION_MS,
+  earliestBuzz,
+  clockRanOut,
+  clockText,
+  pendingWagerStep,
+  AWAY_WAGER_GRACE_MS,
+  HOST_WAGER_LOCK_MS,
+  finalWagerAtLock,
+  isAwaySeat,
+  isEmptySeat,
+  emptySeatsAtStart,
+  seatsInPlay,
+  peopleWhoPlayed,
+  mayAnswer,
+  defaultDailyDoubleWager,
+  maxDailyDoubleWager,
 } from '../game/rules';
 import {streakLine} from '../utils/speech';
 import {recapAwards} from '../game/recap';
@@ -251,6 +267,160 @@ check("a phone's buzz is timed from when it showed the light, so the host player
   assert.equal(remoteBuzzTime(1000, 1360, 80), 1280);
   // A reaction time can never place the buzz after it arrived.
   assert.equal(remoteBuzzTime(1000, 1100, 50, 900), 1100);
+});
+
+check('a phone that reports an impossible reaction time is timed at 100 ms', () => {
+  assert.equal(MIN_REACTION_MS, 100);
+  // A changed phone app sending 0 (or 5) ms would win every buzz.
+  assert.equal(remoteBuzzTime(1000, 1360, 80, 0), 1100);
+  assert.equal(remoteBuzzTime(1000, 1360, 80, 5), 1100);
+  assert.equal(remoteBuzzTime(1000, 1360, 80, 100), 1100);
+  assert.equal(remoteBuzzTime(1000, 1360, 80, 101), 1101);
+  // The host's own player pressing 90 ms after the light now beats it.
+  assert.ok(1090 < remoteBuzzTime(1000, 1360, 80, 0));
+  // Still never after it arrived.
+  assert.equal(remoteBuzzTime(1000, 1050, 20, 0), 1050);
+});
+
+check('the earliest buzz collected for the open clue wins', () => {
+  const pending = [
+    {id: 'player', at: 5200, clueId: 'q1'},
+    {id: 'player2', at: 5100, clueId: 'q1'},
+    {id: 'analyst', at: 4000, clueId: 'q0'}, // left over from the clue before
+  ];
+  assert.equal(earliestBuzz(pending, 'q1')?.id, 'player2');
+  assert.equal(earliestBuzz(pending, 'q2'), null);
+  assert.equal(earliestBuzz([], 'q1'), null);
+});
+
+check('a time-up timer only acts on a clock that has really run out', () => {
+  const c = startCountdown(8, now);
+  // A timer set for the clock before this one fires right after a buzz started this one.
+  assert.equal(clockRanOut(c, now + 10), false);
+  assert.equal(clockRanOut(c, now + 7000), false);
+  // Timers fire a few ms early or late.
+  assert.equal(clockRanOut(c, now + 7960), true);
+  assert.equal(clockRanOut(c, now + 8000), true);
+  assert.equal(clockRanOut(c, now + 9000), true);
+  // A paused clock (a menu is open, or a Daily Double waiting for its wager) never runs out.
+  assert.equal(clockRanOut(pauseCountdown(c, now + 7990), now + 60000), false);
+  assert.equal(clockRanOut(frozenCountdown(12), now), false);
+});
+
+check('the Final clocks read as minutes and seconds', () => {
+  assert.equal(TIMES.finalWager, 60);
+  assert.equal(clockText(60000), '1:00');
+  assert.equal(clockText(59001), '1:00');
+  assert.equal(clockText(59000), '0:59');
+  assert.equal(clockText(9200), '0:10');
+  assert.equal(clockText(0), '0:00');
+  assert.equal(clockText(-50), '0:00');
+  assert.equal(clockText(125000), '2:05');
+});
+
+check('a Daily Double wager the host waits on: a button after 15 s, locked 5 s after the phone dropped', () => {
+  assert.equal(HOST_WAGER_LOCK_MS, 15000);
+  assert.equal(AWAY_WAGER_GRACE_MS, 5000);
+  // The phone is there: wait, then offer the host a button, never lock by itself.
+  assert.equal(pendingWagerStep(0, null), 'wait');
+  assert.equal(pendingWagerStep(15000, null), 'wait');
+  assert.equal(pendingWagerStep(15001, null), 'offer-lock');
+  assert.equal(pendingWagerStep(600000, null), 'offer-lock');
+  // The phone dropped: it gets 5 s to come back, whenever it dropped.
+  assert.equal(pendingWagerStep(1000, 0), 'wait');
+  assert.equal(pendingWagerStep(1000, 4999), 'wait');
+  assert.equal(pendingWagerStep(5000, 5000), 'lock');
+  assert.equal(pendingWagerStep(40000, 200), 'offer-lock');
+  assert.equal(pendingWagerStep(40000, 5000), 'lock');
+  // The wager locked for a player is the amount their box starts at, which they may always bet.
+  for (const [top, score] of [[1000, 0], [1000, -400], [2000, 5000], [400, 100]]) {
+    const wager = defaultDailyDoubleWager(top, score);
+    assert.equal(wager, top);
+    assert.equal(clampDailyDoubleWager(wager, top, score), wager);
+    assert.ok(wager <= maxDailyDoubleWager(top, score));
+  }
+});
+
+check('a Daily Double wager is clamped when it is locked, not while it is typed', () => {
+  // What the host's box hands over on lock: the text as typed.
+  assert.equal(clampDailyDoubleWager(Number('300'), 1000, 0), 300);
+  assert.equal(clampDailyDoubleWager(Number('1'), 1000, 0), 5);
+  assert.equal(clampDailyDoubleWager(Number('99999'), 1000, 2400), 2400);
+  assert.equal(clampDailyDoubleWager(Number('99999'), 1000, -200), 1000);
+  assert.equal(clampDailyDoubleWager(Number('12.6'), 1000, 0), 13);
+  assert.equal(clampDailyDoubleWager(Number('-50'), 1000, 0), 5);
+});
+
+check('Final wagers lock as entered: $0 for an empty box, and an away player sits out with their score', () => {
+  // Present players: what they entered, within their bank.
+  assert.deepEqual(finalWagerAtLock('500', 1200), {wager: 500, sitsOut: false});
+  assert.deepEqual(finalWagerAtLock('', 1200), {wager: 0, sitsOut: false});
+  assert.deepEqual(finalWagerAtLock('0', 1200), {wager: 0, sitsOut: false});
+  assert.deepEqual(finalWagerAtLock('99999', 1200), {wager: 1200, sitsOut: false});
+  assert.deepEqual(finalWagerAtLock('-5', 1200), {wager: 0, sitsOut: false});
+  assert.deepEqual(finalWagerAtLock('12x', 1200), {wager: 0, sitsOut: false});
+  assert.deepEqual(finalWagerAtLock(700, 1200, {locked: true}), {wager: 700, sitsOut: false});
+  // Typed but not locked when the clock ran out: still what they entered.
+  assert.deepEqual(finalWagerAtLock('300', 1200, {locked: false}), {wager: 300, sitsOut: false});
+  // No money: they sat out from the start.
+  assert.deepEqual(finalWagerAtLock('500', 0, {sitsOut: true}), {wager: 0, sitsOut: true});
+  // Away without a locked wager: nothing is bet for them, whatever was typed before the phone dropped.
+  assert.deepEqual(finalWagerAtLock('1200', 1200, {away: true}), {wager: 0, sitsOut: true});
+  assert.deepEqual(finalWagerAtLock('', 1200, {away: true, locked: false}), {wager: 0, sitsOut: true});
+  // Away after locking a wager: that was their call, so it stands.
+  assert.deepEqual(finalWagerAtLock('800', 1200, {away: true, locked: true}), {wager: 800, sitsOut: false});
+});
+
+check('a phone seat with no phone is skipped, and a seat nobody sat in gets no rows', () => {
+  // Laptop host, P1's phone left the lobby before the start.
+  assert.deepEqual(emptySeatsAtStart(true, false, ['player2', 'analyst']), {player: ''});
+  // Playing host, P2's phone left the lobby: the host's own seat is never a phone seat.
+  assert.deepEqual(emptySeatsAtStart(true, true, ['analyst']), {player2: ''});
+  // Everyone is there. No third phone means Stats Riley plays that seat, so it is never empty.
+  assert.deepEqual(emptySeatsAtStart(true, false, ['player', 'player2']), {});
+  assert.deepEqual(emptySeatsAtStart(true, true, ['player2', 'analyst']), {});
+  // Solo and pass-and-play games have no phone seats.
+  assert.deepEqual(emptySeatsAtStart(false, true, []), {});
+
+  const empty = {player2: ''};
+  const dropped = {analyst: 'Sam'};
+  assert.equal(isAwaySeat(empty, 'player2'), true);
+  assert.equal(isEmptySeat(empty, 'player2'), true);
+  assert.equal(isAwaySeat(dropped, 'analyst'), true);
+  assert.equal(isEmptySeat(dropped, 'analyst'), false);
+  assert.equal(isAwaySeat(dropped, 'player'), false);
+  assert.equal(isAwaySeat({}, 'coach'), false);
+
+  // Buzzer races and the board: away seats are left out, a third player's as well.
+  assert.deepEqual(seatsInPlay(true, {}), ['player', 'player2', 'analyst']);
+  assert.deepEqual(seatsInPlay(true, empty), ['player', 'analyst']);
+  assert.deepEqual(seatsInPlay(true, {player: '', analyst: 'Sam'}), ['player2']);
+  assert.deepEqual(seatsInPlay(true, {player: 'A', player2: 'B', analyst: 'C'}), []);
+  assert.deepEqual(seatsInPlay(false, {}), ['player', 'coach', 'analyst']);
+  // The trailing player who is there picks first in Round 2, not the $0 seat nobody sits in.
+  const scores: Record<string, number> = {player: 200, player2: 0, analyst: 400};
+  assert.equal([...seatsInPlay(true, empty)].sort((a, b) => scores[a] - scores[b])[0], 'player');
+
+  // Leaderboard and season rows.
+  const online: ContestantId[] = ['player', 'player2', 'analyst'];
+  assert.deepEqual(peopleWhoPlayed(online, true, {}), ['player', 'player2', 'analyst']);
+  assert.deepEqual(peopleWhoPlayed(online, false, {}), ['player', 'player2'], 'Stats Riley gets no row');
+  assert.deepEqual(peopleWhoPlayed(online, true, empty), ['player', 'analyst'], 'no row for a seat nobody sat in');
+  assert.deepEqual(peopleWhoPlayed(online, true, {player: ''}), ['player2', 'analyst']);
+  assert.deepEqual(peopleWhoPlayed(online, true, {player2: 'Ben', analyst: 'Sam'}), ['player', 'player2', 'analyst'], 'a player whose phone dropped keeps their rows');
+  assert.deepEqual(peopleWhoPlayed(['coach', 'player', 'analyst'], false, {}), ['player']);
+});
+
+check('a Daily Double answer does not count before the wager is locked', () => {
+  const dd = clue({isBonusWager: true, bonusWagerLocked: false, ...frozenCountdown(TIMES.dailyDouble)});
+  assert.equal(mayAnswer(dd, 'player'), false);
+  assert.equal(mayAnswer({...dd, bonusWagerLocked: true}, 'player'), true);
+  // An ordinary clue: only the player who buzzed, and only while they are answering.
+  assert.equal(mayAnswer(clue(), 'player'), true);
+  assert.equal(mayAnswer(clue(), 'player2'), false);
+  assert.equal(mayAnswer(clue({phase: 'BUZZER_OPEN', buzzedContestantId: null}), 'player'), false);
+  assert.equal(mayAnswer(clue({phase: 'REVEALED'}), 'player'), false);
+  assert.equal(mayAnswer(null, 'player'), false);
 });
 
 check('Who Am I? shows one hint at a time and the tile is worth less with each one', () => {

@@ -14,6 +14,7 @@ export const TIMES = {
   showCorrect: 2.8, // how long the answer stays up after a right answer
   showAnswer: 3, // how long the answer stays up after a miss
   final: 30, // answering the Final Showdown
+  finalWager: 60, // entering Final Showdown wagers (two people share one device in pass-and-play)
   goForTwoOffer: 7, // deciding whether to go for two
 };
 
@@ -38,6 +39,8 @@ export function earnsGoForTwo(prev: ActiveClueState, roundMaxClue: number, human
  * so tapping over and over doesn't beat waiting for the light.
  */
 export const EARLY_BUZZ_LOCKOUT_MS = 250;
+/** Nobody reacts to the light faster than this, so a phone that reports less (a changed app sending 0) gains nothing. */
+export const MIN_REACTION_MS = 100;
 /**
  * When a phone's buzz counts as pressed, on the host's clock. A phone sees the buzzer light up
  * a network trip after the host does, so judging by arrival time (even minus the trip back)
@@ -48,7 +51,12 @@ export const EARLY_BUZZ_LOCKOUT_MS = 250;
  */
 export function remoteBuzzTime(openedAt: number, arrivedAt: number, oneWayDelayMs: number, reactionMs?: number): number {
   if (reactionMs === undefined || !Number.isFinite(reactionMs) || reactionMs < 0) return arrivedAt - oneWayDelayMs;
-  return Math.min(arrivedAt, openedAt + reactionMs);
+  return Math.min(arrivedAt, openedAt + Math.max(MIN_REACTION_MS, reactionMs));
+}
+/** The earliest of the buzzes collected for a clue, or null when there is none. */
+export function earliestBuzz<T extends {at: number; clueId: string}>(pending: T[], clueId: string): T | null {
+  const entries = pending.filter((b) => b.clueId === clueId);
+  return entries.length ? entries.reduce((a, b) => (b.at < a.at ? b : a)) : null;
 }
 
 /** True when a buzz pressed at `pressedAt` falls inside an early-buzz lockout that ends at `lockedUntil`. */
@@ -66,6 +74,19 @@ export const pauseCountdown = <T extends Countdown>(c: T, now: number): T =>
   c.endsAt === null ? c : {...c, endsAt: null, leftMs: msLeft(c, now)};
 
 export const resumeCountdown = <T extends Countdown>(c: T, now: number): T => ({...c, endsAt: now + c.leftMs});
+
+/**
+ * True once a running clock is at its end. The host's time-up timer checks this before it acts,
+ * because a timer set for an earlier clock (the buzzers', say) can still fire just after a buzz
+ * started a new one, and must not time that player out.
+ */
+export const clockRanOut = (c: Countdown, now: number) => c.endsAt !== null && c.endsAt - now <= 50;
+
+/** Time left as minutes and seconds: "1:00", "0:09". */
+export function clockText(ms: number): string {
+  const whole = Math.ceil(Math.max(0, ms) / 1000);
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+}
 
 // Clocks differ between devices, so the host sends how much time is left and each phone
 // turns that back into an end time on its own clock.
@@ -143,6 +164,20 @@ export function aiDailyDoubleWager(accuracy: number, topClue: number, score: num
   return Math.max(5, Math.min(max, Math.round(Math.floor(bet) / 50) * 50));
 }
 
+/** How long the host waits on another device's Daily Double wager before it may lock the usual amount itself. */
+export const HOST_WAGER_LOCK_MS = 15000;
+/** How long a phone that dropped gets to come back before its Daily Double wager is locked for it. */
+export const AWAY_WAGER_GRACE_MS = 5000;
+/**
+ * What the host does about a Daily Double wager it is waiting for from a phone. `waitedMs`: how
+ * long the wager has been open. `awayMs`: how long that phone has been away, or null when it is there.
+ * 'lock': lock the usual wager now, so the clue carries on. 'offer-lock': show the host a button for that.
+ */
+export function pendingWagerStep(waitedMs: number, awayMs: number | null): 'wait' | 'offer-lock' | 'lock' {
+  if (awayMs !== null && awayMs >= AWAY_WAGER_GRACE_MS) return 'lock';
+  return waitedMs > HOST_WAGER_LOCK_MS ? 'offer-lock' : 'wait';
+}
+
 /** Only players with money in the bank play the Final Showdown (the TV rule); the rest sit it out. */
 export const playsFinal = (score: number) => score > 0;
 /** The Final Showdown lets a player bet up to their whole score. */
@@ -150,12 +185,63 @@ export const maxFinalWager = (score: number) => Math.max(0, score);
 export const clampFinalWager = (wager: number, score: number) =>
   Math.max(0, Math.min(maxFinalWager(score), Math.round(Number(wager)) || 0));
 
+/**
+ * What a person takes into the Final when the wagers lock (by the host, or when the wager clock
+ * runs out). `entered` is what is in their wager box, '' when nothing. A player who already sits
+ * out stays out. A player whose phone is away and who never locked a wager sits out too, so their
+ * score stands. Everyone else plays for what they entered, within their bank: $0 for an empty box.
+ */
+export function finalWagerAtLock(
+  entered: string | number,
+  score: number,
+  seat: {sitsOut?: boolean; away?: boolean; locked?: boolean} = {}
+): {wager: number; sitsOut: boolean} {
+  if (seat.sitsOut || (seat.away && !seat.locked)) return {wager: 0, sitsOut: true};
+  return {wager: clampFinalWager(Number(entered), score), sitsOut: false};
+}
+
 /** The leader protects some of the lead; everyone else goes big. */
 export function aiFinalWager(score: number, isLeader: boolean, random = Math.random()): number {
   if (!playsFinal(score)) return 0;
   const bank = maxFinalWager(score);
   return isLeader ? Math.floor(bank * 0.65) : Math.floor(bank * (0.8 + random * 0.2));
 }
+
+// --- Phones that are not there ---------------------------------------------------------
+
+// The host keeps a list of away seats: seat -> the name of the player whose phone dropped, or ''
+// for a seat nobody has sat in this game (a phone joined the lobby and left before the start).
+// An away seat is skipped: it never gets the pick, takes no part in buzzer races, and nothing
+// waits for it. Its score stands, and a phone that comes back carries on in it.
+type AwaySeats = Partial<Record<string, string>>;
+
+/** True when the seat's phone is not connected right now. */
+export const isAwaySeat = (away: AwaySeats, id: string) => away[id] !== undefined;
+/** True for a seat nobody has sat in this game. It is kept free for a late phone. */
+export const isEmptySeat = (away: AwaySeats, id: string) => away[id] === '';
+
+/**
+ * The phone seats nobody is sitting in when a game with phones starts. The third seat is never
+ * one of them: with no phone in it, Stats Riley plays it.
+ */
+export function emptySeatsAtStart(withPhones: boolean, hostPlays: boolean, connected: string[]): Partial<Record<'player' | 'player2', string>> {
+  const empty: Partial<Record<'player' | 'player2', string>> = {};
+  if (!withPhones) return empty;
+  if (!hostPlays && !connected.includes('player')) empty.player = '';
+  if (!connected.includes('player2')) empty.player2 = '';
+  return empty;
+}
+
+/** Seats that take part in buzzer races and can hold the board. `shared`: pass-and-play or phones, where P2 replaces Coach Dave. */
+export const seatsInPlay = (shared: boolean, away: AwaySeats): ContestantId[] =>
+  shared ? (['player', 'player2', 'analyst'] as ContestantId[]).filter((id) => !isAwaySeat(away, id)) : ['player', 'coach', 'analyst'];
+
+/**
+ * The people who go on the leaderboard and the season table: everyone who played, whether or
+ * not their phone is there at the end, but not a seat nobody sat in.
+ */
+export const peopleWhoPlayed = (lineup: ContestantId[], player3Human: boolean, away: AwaySeats): ContestantId[] =>
+  lineup.filter((id) => (id === 'player' || id === 'player2' || (id === 'analyst' && player3Human)) && !isEmptySeat(away, id));
 
 // --- Reading clues aloud ---------------------------------------------------------------
 
@@ -182,6 +268,10 @@ export function isFinalAnswerRight(input: string, clue: QuestionClue, options: s
   if (options.length) return isRightChoice(input, clue);
   return checkTypedAnswer(input, clue, threshold);
 }
+
+/** Whether `who` may answer the open clue now: it is theirs to answer, and a Daily Double's wager is locked. */
+export const mayAnswer = (clue: ActiveClueState | null, who: ContestantId): clue is ActiveClueState =>
+  clue !== null && clue.phase === 'ANSWERING' && clue.buzzedContestantId === who && (!clue.isBonusWager || clue.bonusWagerLocked);
 
 /** A contestant's line after answering a clue worth `amount`. */
 export function scoreAnswer(c: Contestant, amount: number, correct: boolean, isBonus: boolean): Contestant {
