@@ -53,6 +53,9 @@ try {
     if (await visible('text=PLAY AGAIN')) break;
     const body = await page.locator('body').innerText();
     for (const label of ['ROUND 1', 'ROUND 2', 'FINAL SHOWDOWN', 'DAILY DOUBLE']) if (body.includes(label)) seen.add(label.toLowerCase());
+    // The Final wager box starts empty and its lock button is off until an amount is in: go all in.
+    const finalBox = page.locator('input[aria-label="Player 1 Final Showdown wager in dollars"]');
+    if ((await finalBox.count()) > 0 && (await finalBox.inputValue().catch(() => 'x')) === '' && (await tap('[data-final-wager] button:has-text("ALL IN")', 'final all in'))) continue;
     if (await tap('button:has-text("LOCK IN WAGER & REVEAL CLUE")', body.includes('DAILY DOUBLE') ? 'daily double wager' : 'final wager')) continue;
     if (await tap('button:has-text("BUZZ IN NOW")', 'buzz')) continue;
     if (body.includes('PICK-SIX')) seen.add('pick-six');

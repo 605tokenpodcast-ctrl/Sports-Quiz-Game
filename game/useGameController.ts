@@ -577,7 +577,6 @@ export function useGameController() {
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'strip';
   // Stream screen: the podium lineup the host is showing.
   const [syncedLineup, setSyncedLineup] = useState<ContestantId[]>(['player', 'player2', 'analyst']);
-  const player3Human = Object.values(remoteSeats).includes('analyst');
   // Switching who plays P1 only makes sense before anyone has a seat.
   const setHostPlays = useCallback((next: boolean) => {
     if (Object.keys(remoteSeatsRef.current).length > 0) return;
@@ -592,10 +591,15 @@ export function useGameController() {
   const isHumanSeat = (id: ContestantId) => id === 'player' || id === 'player2' || (id === 'analyst' && player3Human);
 
   // Host: seats whose phone dropped during a match, with that player's name, so they can rejoin
-  // into the same seat and score. Stats Riley covers an away Player 3; an away Player 2 sits out.
+  // into the same seat and score. An away seat sits out until its phone is back: nobody plays it
+  // and its score stands. A seat marked '' is one nobody sat in (see emptySeatsAtStart).
   // After a host reload, the phones that were playing are away until they reconnect.
   const [awaySeats, setAwaySeats] = useState<Partial<Record<RemoteSeat, string>>>(() => savedGameAtLoad()?.phoneSeats ?? {});
   const awaySeatsRef = useRef(awaySeats);
+  // The third seat is a person's when a phone sits in it, and stays theirs for the rest of the game
+  // while that phone is away. Stats Riley only plays a seat nobody took, so the AI never plays or
+  // wagers an away player's money, and that player keeps their own leaderboard and season row.
+  const player3Human = Object.values(remoteSeats).includes('analyst') || (gameState.status === 'PLAYING' && awaySeats.analyst !== undefined);
   // Host: which phone (by its device id) last sat in each seat.
   const seatDevicesRef = useRef<Partial<Record<RemoteSeat, string>>>(savedGameAtLoad()?.seatDevices ?? {});
   // Host: the game in progress as last saved, offered on the start screen after a reload or a quit.
@@ -605,19 +609,11 @@ export function useGameController() {
   const [pendingJoins, setPendingJoins] = useState<{peerId: string; name: string}[]>([]);
   // Phone: the room is locked and the host has been asked to let this phone in.
   const [joinWaiting, setJoinWaiting] = useState(false);
-  const player2Away = awaySeats.player2 !== undefined;
-  // Only a phone playing P1 (when the host doesn't play) can be away.
-  const player1Away = awaySeats.player !== undefined;
 
-  // Seats that take part in buzzer races right now.
+  // Seats that take part in buzzer races right now: an away seat (any of the three) is skipped.
   const buzzerSeats = useMemo<ContestantId[]>(
-    () =>
-      isTwoPlayerMode || isClientConnected
-        ? (['player', 'player2', 'analyst'] as ContestantId[]).filter(
-            (id) => !(id === 'player2' && player2Away) && !(id === 'player' && player1Away)
-          )
-        : ['player', 'coach', 'analyst'],
-    [isTwoPlayerMode, isClientConnected, player2Away, player1Away]
+    () => seatsInPlay(isTwoPlayerMode || isClientConnected, awaySeats),
+    [isTwoPlayerMode, isClientConnected, awaySeats]
   );
 
   // The podium lineup. A stream screen and a phone show whatever the host shows.
@@ -1095,8 +1091,9 @@ export function useGameController() {
     const away = awaySeatsRef.current;
     const next = {...g.contestants};
     for (const id of Object.keys(next) as ContestantId[]) next[id] = {...next[id], reaction: 'idle', wager: 0};
-    // Stats Riley covers a Player 3 whose phone isn't back yet, as when a phone drops mid-game.
-    if (away.analyst !== undefined) next.analyst = {...next.analyst, name: 'Stats Riley', shortName: 'Riley', title: 'Analytics Guru'};
+    // The third seat stays its player's while their phone isn't back yet (a game saved by an older
+    // version had handed it to Stats Riley).
+    if (away.analyst) next.analyst = {...next.analyst, name: away.analyst, shortName: 'P3', title: 'Online Challenger'};
     setContestants(next);
     commitClue(null);
     // A Final in progress starts over at the wagers.
@@ -1776,8 +1773,9 @@ export function useGameController() {
             // A stream screen can keep the room open after the last friend leaves the lobby.
             if (Object.keys(seats).length === 0) setIsClientConnected(false);
           }
-          if (seat === 'analyst') {
-            // Stats Riley (AI) takes the third seat back over.
+          if (seat === 'analyst' && gameStatusRef.current !== 'PLAYING') {
+            // In the lobby Stats Riley (AI) takes the third seat back over. During a game the seat
+            // stays that player's: it sits out, under their name, until their phone is back.
             setContestants((prev) => ({
               ...prev,
               analyst: {...prev.analyst, name: 'Stats Riley', shortName: 'Riley', title: 'Analytics Guru'},
@@ -2146,7 +2144,12 @@ export function useGameController() {
   // Host: one timeout for the end of the clue's current clock, instead of ticking ten times a second.
   useEffect(() => {
     if (deviceRole !== 'HOST' || clocksPaused || !activeClue || activeClue.endsAt === null) return;
-    const timeout = setTimeout(() => onClueTimeUpRef.current(), Math.max(0, activeClue.endsAt - Date.now()));
+    const endsAt = activeClue.endsAt;
+    // This timer can still fire just after a buzz started a new clock, before the effect has swapped
+    // timers. The new clock gets its own timer, and the player who just buzzed must not be timed out.
+    const timeout = setTimeout(() => {
+      if (activeClueRef.current?.endsAt === endsAt) onClueTimeUpRef.current();
+    }, Math.max(0, endsAt - Date.now()));
     return () => clearTimeout(timeout);
   }, [deviceRole, clocksPaused, activeClue?.endsAt]);
 
@@ -2583,9 +2586,8 @@ export function useGameController() {
   // Host: a friend who dropped can't pick a tile, so another player takes the board until they're back.
   useEffect(() => {
     if (deviceRole !== 'HOST' || activeClue) return;
-    const away = (activeSelector === 'player2' && player2Away) || (activeSelector === 'player' && player1Away);
-    if (away && buzzerSeats[0]) setActiveSelector(buzzerSeats[0]);
-  }, [deviceRole, player2Away, player1Away, activeSelector, activeClue, buzzerSeats]);
+    if (isAwaySeat(awaySeats, activeSelector) && buzzerSeats[0]) setActiveSelector(buzzerSeats[0]);
+  }, [deviceRole, awaySeats, activeSelector, activeClue, buzzerSeats]);
 
   // Final Showdown Wager Confirmation (Host): the host's button, or the wager clock running out.
   const confirmFinalWagers = useCallback(() => {
@@ -2826,16 +2828,6 @@ export function useGameController() {
   // The Final's clock reads the latest finalize through a ref, so typing doesn't restart it.
   const finalizeFinalShowdownRef = useRef(finalizeFinalShowdown);
   finalizeFinalShowdownRef.current = finalizeFinalShowdown;
-
-  // Host that only hosts: nobody wagers on this device, so the Final moves on by itself once
-  // every phone that is there has locked. (A host that plays moves it on with their own lock button.)
-  useEffect(() => {
-    if (deviceRole !== 'HOST' || currentRound !== 'FINAL_SHOWDOWN' || finalShowdownPhase !== 'WAGER' || clocksPaused) return;
-    if (hostPlays || onlineRemoteSeats.length === 0 || !allRemoteWagersLocked) return;
-    // With nobody in the money the host ends the game from the wager screen.
-    if (activeContestantsList.every((id) => contestants[id].sitsOutFinal)) return;
-    confirmFinalWagersRef.current();
-  }, [deviceRole, currentRound, finalShowdownPhase, clocksPaused, hostPlays, onlineRemoteSeats.length, allRemoteWagersLocked, activeContestantsList, contestants]);
 
   // Host: when the wager clock runs out, every wager still open locks as entered and the clue
   // is shown. When the answer clock runs out, the Final ends.
