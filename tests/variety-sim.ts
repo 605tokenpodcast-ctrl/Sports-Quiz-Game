@@ -36,6 +36,7 @@ const bank = JSON.parse(readFileSync(new URL('../public/questions/nfl.json', imp
 
 const T = await import('../triviaData');
 await T.loadExternalQuestionBank();
+const {countLadders} = await import('../triviaEngine');
 type Clue = import('../triviaData').QuestionClue;
 type Column = import('../triviaData').TriviaCategory;
 
@@ -218,12 +219,30 @@ const byFreq = [...freq].map(([id, games]) => [id, games.length] as const).sort(
 const scale = GAMES / 100;
 // Three games need 33 to 36 columns and only 26 kinds may share a board, so the two-game rest gives way now and then.
 line(byFreq[0][1] <= 42 * scale, `most-used column: ${byFreq.slice(0, 4).map(([id, f]) => `${short(id)} ${f}`).join(', ')} (target: 42 of 100 at most)`);
-// A small column is asked for what it can give without repeating itself: a game for every ten clues it has.
-// (The bank is rebuilt every week: the targets leave room for what other seeds and banks give.)
+// A column is asked for what its levels can give: one with at least eight fair ladders (every tile
+// from two levels easier to one harder than its row; the full game's five rows, side by side, from
+// all its clues) has to come up. One with fewer runs out of clues for some row, and one with none is
+// never dealt: those are listed, for whoever writes the clues.
 const size = new Map(CATS.map((c) => [c.id, c.clues.length]));
-const floorFor = (id: string) => Math.min(10, Math.floor(size.get(id)! / 10)) * scale;
-const tooFew = byFreq.filter(([id, f]) => f < floorFor(id));
-line(tooFew.length === 0, `least-used columns: ${byFreq.slice(-5).reverse().map(([id, f]) => `${short(id)} ${f} (${size.get(id)} clues)`).join(', ')} (target: 10 at least, or one per ten clues in a small column)${tooFew.length ? `; too few: ${tooFew.map(([id, f]) => `${short(id)} ${f}`).join(', ')}` : ''}`);
+const levelCounts = (c: Column) => [0, 1, 2, 3, 4, 5].map((level) => c.clues.filter((q) => q.difficulty === level).length);
+const fairLadders = (c: Column, length: 'FULL' | 'SHORT') => countLadders(levelCounts(c), T.BOARD_LAYOUTS[length].difficulties);
+const able = new Set(ORDINARY.filter((c) => fairLadders(c, 'FULL') >= 8).map((c) => c.id));
+const ableByFreq = byFreq.filter(([id]) => able.has(id)).reverse();
+line(ableByFreq[0][1] >= 10 * scale, `least-used of the ${able.size} columns with 8 or more fair ladders: ${ableByFreq.slice(0, 5).map(([id, f]) => `${short(id)} ${f} (${size.get(id)} clues)`).join(', ')} (target: 10 of 100 at least)`);
+/** The rows a column has fewer than eight clues for, with the levels that fit them. */
+const missing = (c: Column) =>
+  T.BOARD_LAYOUTS.FULL.difficulties
+    .map((row) => ({row, from: Math.max(1, row - 2), to: Math.min(5, row + 1)}))
+    .map(({row, from, to}) => ({row, from, to, n: levelCounts(c).slice(from, to + 1).reduce((x, y) => x + y, 0)}))
+    .filter(({n}) => n < 8)
+    .map(({row, from, to, n}) => `row ${row} takes levels ${from}-${to}: ${n} clues`)
+    .join('; ');
+for (const [title, wanted] of [['cannot be dealt fairly at all', (n: number) => n === 0], ['fewer than 8 fair ladders', (n: number) => n > 0 && n < 8]] as const) {
+  console.log(`     ${title}:`);
+  for (const c of CATS.filter((c) => wanted(fairLadders(c, 'FULL')))) {
+    console.log(`       ${short(c.id)}: levels 1-5 ${levelCounts(c).slice(1).join('/')}, ${fairLadders(c, 'FULL')} full and ${fairLadders(c, 'SHORT')} short ladders, dealt in ${gameColumns.filter((ids) => ids.includes(c.id)).length} games; ${missing(c) || 'its rows compete for the same clues'}`);
+  }
+}
 console.log(`     games per column: ${byFreq.map(([id, f]) => `${short(id)} ${f}`).join(', ')}`);
 
 // B. The whole bank, evenly
@@ -270,8 +289,18 @@ line(finalsUntagged === 0, `hand-written Finals about a person with no people ta
 
 // F. Ladders
 console.log('\nF. Tile levels');
+const TOO_EASY_SHARE = 0.06;
 const off = board.filter((t) => t.level !== t.target);
-line(null, `tiles off their row's level: ${off.length} of ${board.length} (${pct(off.length, board.length)}); two or more levels off: ${off.filter((t) => Math.abs(t.level - t.target) >= 2).length}`);
+line(null, `tiles off their row's level: ${off.length} of ${board.length} (${pct(off.length, board.length)})`);
+const tooHard = off.filter((t) => t.level - t.target >= 2);
+const tooEasy = off.filter((t) => t.target - t.level >= 2);
+line(tooHard.length < board.length * 0.01, `tiles two or more levels too hard: ${tooHard.length} (${pct(tooHard.length, board.length)}) (target: under 1%)`);
+// The check below shows that each of these is the closest clue its column had. Fewer would mean
+// leaving off the columns with few or no hard clues (Division Champs, Stars of Today ...).
+line(tooEasy.length < board.length * TOO_EASY_SHARE, `tiles two or more levels too easy: ${tooEasy.length} (${pct(tooEasy.length, board.length)}), three or more: ${tooEasy.filter((t) => t.target - t.level >= 3).length} (target: under ${100 * TOO_EASY_SHARE}%)`);
+const easyBy = new Map<string, number>();
+for (const t of tooEasy) easyBy.set(t.cat, (easyBy.get(t.cat) ?? 0) + 1);
+line(null, `where the too easy ones are: ${[...easyBy].sort((a, b) => b[1] - a[1]).map(([id, n]) => `${short(id)} ${n}`).join(', ')}`);
 line(offLevelWithCloser.length === 0, `tiles two or more levels off while the column had a fresh clue at a closer level: ${offLevelWithCloser.length} (target: 0)`);
 for (const o of offLevelWithCloser.slice(0, 3)) console.log(`     ${o}`);
 
