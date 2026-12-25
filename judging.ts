@@ -739,7 +739,11 @@ function knownNames(): KnownNames {
   const names = new Map<AnswerKind, Set<string>>();
   const firstNames = new Set<string>([...SAME_FIRST_NAMES.flat(), ...COMMON_FIRST_NAMES]);
   const partOwners = new Map<string, string[][]>();
+  const done = new Set<string>();
   const add = (kind: AnswerKind, name: string) => {
+    // The same names come round again and again (32 teams across thousands of clues): read each once.
+    if (done.has(`${kind}|${name}`)) return;
+    done.add(`${kind}|${name}`);
     const words = judgeWords(sanitizeAnswerChoice(name));
     if (!words.length) return;
     if (!names.has(kind)) names.set(kind, new Set());
@@ -856,7 +860,8 @@ function accepts(input: string[], target: Target, threshold: number): boolean {
  * alike a misspelt word has to be to the real one (0.75: one slip in four letters).
  */
 export function checkTypedAnswer(input: string, clue: QuestionClue, threshold = 0.75): boolean {
-  if (!input || !input.trim()) return false;
+  // A phone's copy of the clue has no answer in it: nothing to judge, and no work to do there.
+  if (!input || !input.trim() || !clue.correctAnswer) return false;
   const target = targetFor(clue);
   return readings(input).some((words) => accepts(words, target, threshold));
 }

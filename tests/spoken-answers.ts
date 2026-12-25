@@ -1,6 +1,7 @@
 // Checks that spoken answers map to the right multiple-choice option.
 // Usage: npm run test:voice
 import { answerAliases, checkTypedAnswer, matchSpokenOption, pickSpokenTypedAnswer, QuestionClue } from '../triviaData';
+import { hideAnswer } from '../game/types';
 
 const TEXAS = ['Texas', 'Texas A&M', 'Texas Tech', 'TCU'];
 const CAROLINA = ['North Carolina', 'North Carolina State', 'South Carolina', 'East Carolina', 'Coastal Carolina', 'Western Carolina', 'Duke', 'Wake Forest'];
@@ -92,4 +93,10 @@ for (const [heard, q, want, counts] of picks) {
   if (!ok) failed++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} heard "${heard.join('" / "')}" for ${q.correctAnswer} -> sends "${got}", ${checkTypedAnswer(got, q, 0.75) ? 'right' : 'wrong'}`);
 }
+// A phone's copy of the clue has no answer (and doesn't say what kind of answer it is): the phone
+// sends its first guess and all the others along, and the host picks.
+const hidden = hideAnswer(clue('Tom Brady', 'person'));
+const phoneOk = pickSpokenTypedAnswer(['tom bradley', 'tom brady'], hidden, 0.75) === 'tom bradley' && !checkTypedAnswer('tom brady', hidden) && hidden.kind === undefined;
+if (!phoneOk) failed++;
+console.log(`${phoneOk ? 'ok  ' : 'FAIL'} a phone, which has no answer, passes its first guess along and learns nothing about the answer`);
 if (failed) process.exit(1);
