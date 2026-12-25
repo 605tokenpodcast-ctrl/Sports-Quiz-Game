@@ -13,6 +13,8 @@ import {
   dealColumnAhead,
   dealHostColumn,
   generateSmartDistractors,
+  keepAnswersOutOfChoices,
+  shuffleWith,
   getActiveCategories,
   getChampionshipFinalClues,
   clueOverlaps,
@@ -658,8 +660,8 @@ export function createFullGameSession(
   const finalClue = getFreshFinalShowdownClue(usedQuestionIds, usedAnswers);
 
   return {
-    round1Board,
-    round2Board,
+    round1Board: keepAnswersOutOfChoices(round1Board),
+    round2Board: keepAnswersOutOfChoices(round2Board),
     finalClue,
     usedCategoryIds,
     usedQuestionIds,
@@ -681,7 +683,8 @@ export function buildQuestionOptions(clue: QuestionClue, mode: 'STANDARD' | 'HAR
     clue.category,
     clue.distractors,
     clue.clue,
-    clue.kind
+    clue.kind,
+    clue.id
   );
 
   const cleanCorrect = sanitizeAnswerChoice(clue.correctAnswer);
@@ -692,12 +695,8 @@ export function buildQuestionOptions(clue: QuestionClue, mode: 'STANDARD' | 'HAR
 
   const optionsPool = [cleanCorrect, ...pickedDistractors];
 
-  for (let i = optionsPool.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [optionsPool[i], optionsPool[j]] = [optionsPool[j], optionsPool[i]];
-  }
-
-  return optionsPool;
+  // In an order of the clue's own, so two devices with the same clue show the same thing.
+  return shuffleWith(optionsPool, seededRandom(`order|${clue.id}|${mode}`));
 }
 
 // Judging typed and spoken answers lives in judging.ts.

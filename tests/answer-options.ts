@@ -2,7 +2,7 @@
 // (no player name offered for a "how many" or "what year" question) and never repeat.
 import { existsSync, readFileSync } from 'node:fs';
 import { buildQuestionOptions } from '../triviaData';
-import { getAllCompiledCategories, normalizeAnswer, answerKind, FRANCHISE_NAMES, PEER_BANKS } from '../triviaEngine';
+import { getAllCompiledCategories, normalizeAnswer, answerKind, choiceKey, kindOfClue, setCustomColumn, FRANCHISE_NAMES, PEER_BANKS } from '../triviaEngine';
 import { franchiseKey, learnTeams, People, samePerson } from '../scripts/choices';
 
 // Load the nflverse bank the same way the game does, without fetch.
@@ -21,33 +21,54 @@ let fewer = 0;
 const problems: string[] = [];
 for (const cat of getAllCompiledCategories()) {
   for (const clue of cat.clues) {
-    for (let run = 0; run < 3; run++) {
-      const opts = buildQuestionOptions(clue, 'HARD');
-      checked++;
-      if (!opts.includes(clue.correctAnswer)) problems.push(`${cat.title}: answer missing for "${clue.clue}"`);
-      if (new Set(opts.map(normalizeAnswer)).size !== opts.length) problems.push(`${cat.title}: repeated option ${opts.join(' / ')}`);
-      if (opts.length < 8) fewer++;
-      if (opts.length < 4) problems.push(`${cat.title}: only ${opts.length} options for "${clue.clue}"`);
-      const wantNumber = numericLike(clue.correctAnswer);
-      const odd = opts.filter((o) => numericLike(o) !== wantNumber);
-      if (odd.length) problems.push(`${cat.title}: "${clue.correctAnswer}" offered with ${odd.join(', ')}`);
-      // A score like 23-16 needs score options; a round like "Round 2" needs round options.
-      const shape = (s: string) => s.replace(/\d+/g, '#').replace(/,/g, '');
-      if (wantNumber) {
-        const odd2 = opts.filter((o) => shape(o) !== shape(clue.correctAnswer) && !/^#$/.test(shape(o)) );
-        if (odd2.length && shape(clue.correctAnswer) !== '#') problems.push(`${cat.title}: "${clue.correctAnswer}" offered with ${odd2.join(', ')}`);
-      }
-      const kind = answerKind(clue.correctAnswer);
-      if (kind === 'team' || kind === 'person') {
-        const clash = opts.filter((o) => answerKind(o) === (kind === 'team' ? 'person' : 'team'));
-        if (clash.length) problems.push(`${cat.title}: "${clue.correctAnswer}" offered with ${clash.join(', ')}`);
-      }
-      if (/^Round \d+$/.test(clue.correctAnswer) && opts.some((o) => !/^Round \d+$/.test(o))) {
-        problems.push(`${cat.title}: "${clue.correctAnswer}" offered with ${opts.join(', ')}`);
-      }
+    const opts = buildQuestionOptions(clue, 'HARD');
+    checked++;
+    if (!opts.includes(clue.correctAnswer)) problems.push(`${cat.title}: answer missing for "${clue.clue}"`);
+    if (new Set(opts.map(normalizeAnswer)).size !== opts.length) problems.push(`${cat.title}: repeated option ${opts.join(' / ')}`);
+    // Every clue shows 8 choices, except a draft round: a draft has 7 rounds these days, and Round 1 can't be right.
+    if (opts.length < 8) {
+      fewer++;
+      if (!/^Round \d+$/.test(clue.correctAnswer)) problems.push(`${cat.title}: only ${opts.length} choices in 8-Choice for "${clue.clue}"`);
+    }
+    const keys = opts.map((o) => choiceKey(o, kindOfClue(clue)));
+    if (new Set(keys).size !== opts.length) problems.push(`${cat.title}: the same person or team twice in ${opts.join(' / ')}`);
+    const again = buildQuestionOptions(clue, 'HARD');
+    if (again.join() !== opts.join()) problems.push(`${cat.title}: other choices the second time for "${clue.clue}"`);
+    if (opts.length < 4) problems.push(`${cat.title}: only ${opts.length} options for "${clue.clue}"`);
+    const wantNumber = numericLike(clue.correctAnswer);
+    const odd = opts.filter((o) => numericLike(o) !== wantNumber);
+    if (odd.length) problems.push(`${cat.title}: "${clue.correctAnswer}" offered with ${odd.join(', ')}`);
+    // A score like 23-16 needs score options; a round like "Round 2" needs round options.
+    const shape = (s: string) => s.replace(/\d+/g, '#').replace(/,/g, '');
+    if (wantNumber) {
+      const odd2 = opts.filter((o) => shape(o) !== shape(clue.correctAnswer) && !/^#$/.test(shape(o)) );
+      if (odd2.length && shape(clue.correctAnswer) !== '#') problems.push(`${cat.title}: "${clue.correctAnswer}" offered with ${odd2.join(', ')}`);
+    }
+    const kind = answerKind(clue.correctAnswer);
+    if (kind === 'team' || kind === 'person') {
+      const clash = opts.filter((o) => answerKind(o) === (kind === 'team' ? 'person' : 'team'));
+      if (clash.length) problems.push(`${cat.title}: "${clue.correctAnswer}" offered with ${clash.join(', ')}`);
+    }
+    if (/^Round \d+$/.test(clue.correctAnswer) && opts.some((o) => !/^Round \d+$/.test(o))) {
+      problems.push(`${cat.title}: "${clue.correctAnswer}" offered with ${opts.join(', ')}`);
     }
   }
 }
+
+// The same clue has the same choices however often the bank is loaded, with or without a host's own column.
+const choicesNow = () => new Map(getAllCompiledCategories().filter((c) => c.id !== 'nfl_custom_column').flatMap((c) => c.clues.map((q) => [q.id, [q.distractors, buildQuestionOptions(q, 'STANDARD')].join('|')] as const)));
+const before = choicesNow();
+setCustomColumn({id: 'nfl_custom_column', title: 'Ours', sport: 'NFL', description: '', entries: [
+  {id: 'own_1', clue: 'He throws for us.', answer: 'Tom Brady', distractors: ['Bart Starr', 'Joe Namath', 'Dan Fouts'], difficulty: 1},
+  {id: 'own_2', clue: 'We won this many.', answer: '12', distractors: [], difficulty: 1},
+]});
+const own = getAllCompiledCategories().find((c) => c.id === 'nfl_custom_column')!.clues;
+for (const q of own) if (buildQuestionOptions(q, 'HARD').length !== 8) problems.push(`host's own column: ${buildQuestionOptions(q, 'HARD').length} choices for ${q.correctAnswer}`);
+for (const [id, list] of choicesNow()) if (before.get(id) !== list) problems.push(`${id} has other choices with a host's own column loaded`);
+setCustomColumn(null);
+let changed = 0;
+for (const [id, list] of choicesNow()) if (before.get(id) !== list) changed++;
+if (changed) problems.push(`${changed} clues get other choices when the bank loads again`);
 
 const unique = [...new Set(problems)];
 if (unique.length) {
@@ -55,7 +76,7 @@ if (unique.length) {
   unique.slice(0, 40).forEach((p) => console.error('  ' + p));
   process.exit(1);
 }
-console.log(`answer options ok: ${checked} option sets checked, ${fewer} show fewer than 8 choices`);
+console.log(`answer options ok: ${checked} option sets checked, ${fewer} show fewer than 8 choices (draft rounds)`);
 
 // ---- What the bank itself lists (before the game pads it) -------------------
 // A bank says `choices: 'fair'` when its builder ran every clue through scripts/choices.ts. An older
