@@ -612,8 +612,35 @@ async function main() {
       (1999 + i <= lastComplete ? loadCsv : loadCsvIfExists)(`stats_player_reg_${1999 + i}.csv`, `${RELEASES}/stats_player/stats_player_reg_${1999 + i}.csv`)
     ),
   ]);
+  // Who is on a roster right now: each team's own latest week (in the playoffs the teams that are out
+  // stop at Week 18 while the others go on, and a league-wide latest week would empty their rosters),
+  // without the players it has cut or who have retired.
+  const teamWeek = new Map<string, number>();
+  for (const r of rosters) teamWeek.set(r.team, Math.max(teamWeek.get(r.team) ?? 0, num(r.week) || 0));
+  const rosterNow = new Map(
+    rosters.filter((r) => (num(r.week) || 0) === teamWeek.get(r.team) && !['CUT', 'RET'].includes(r.status)).map((r) => [r.gsis_id, r]),
+  );
   const statsBySeason = new Map<number, Row[]>();
   seasonStats.forEach((rows, i) => statsBySeason.set(1999 + i, rows));
+  // The season being played, counted from the weekly rows. The season file gives a traded player's whole
+  // total to his newest team, and by Friday it holds Thursday's game of a week the clues call unfinished
+  // ("Through Week 15"). So a season total here stops at the last full week, and `forTeam` has what each
+  // player did for each team ("id|team", by the week's own team code).
+  const SO_FAR = ['passing_yards', 'passing_tds', 'rushing_yards', 'rushing_tds', 'receiving_yards', 'receptions', 'receiving_tds', 'def_sacks', 'def_interceptions'];
+  const forTeam = new Map<string, Row>();
+  if (currentSeason !== lastComplete && weekStats.length) {
+    const soFar = new Map<string, Row>();
+    for (const w of weekStats) {
+      if (!w.player_id || w.season_type !== 'REG' || num(w.week) > latestFullWeek) continue;
+      for (const [totals, key] of [[soFar, w.player_id], [forTeam, `${w.player_id}|${w.team}`]] as [Map<string, Row>, string][]) {
+        const t = totals.get(key) ?? {};
+        for (const c of SO_FAR) t[c] = String((num(t[c]) || 0) + (num(w[c]) || 0));
+        totals.set(key, t);
+      }
+    }
+    const none = Object.fromEntries(SO_FAR.map((c) => [c, '0']));
+    statsBySeason.set(currentSeason, (statsBySeason.get(currentSeason) ?? []).map((r) => ({ ...r, ...(soFar.get(r.player_id) ?? none) })));
+  }
   // Season rosters for every finished season since 1980 (linemen included), used to find the
   // team each player spent most of his career with.
   const ROSTER_FROM = 1980;
@@ -1423,18 +1450,24 @@ async function main() {
         { col: 'def_sacks', label: 'sacks', min: 4 },
         { col: 'def_interceptions', label: 'interceptions', min: 3 },
       ];
-      for (const code of new Set(seasonSoFar.map((r) => r.recent_team).filter(Boolean))) {
+      for (const code of new Set([...forTeam.keys()].map((k) => k.split('|')[1]).filter(Boolean))) {
         let team = '';
         try { team = teamName(code, cs); } catch { continue; }
-        const teamRows = seasonSoFar.filter((r) => r.recent_team === code);
+        // What he did for this team, not his season total: a player traded in October left his old numbers
+        // behind, and one who has gone still leads the team he put them up for.
+        const teamRows = seasonSoFar.filter((r) => forTeam.has(`${r.player_id}|${code}`)).map((r) => ({ ...r, ...forTeam.get(`${r.player_id}|${code}`)! }));
         for (const d of teamLeaderDefs) {
-          const top = leaders(teamRows, (r) => num(r[d.col]), 1);
+          // A tie writes no clue, and nor does a yardage race within a few yards (see roughYards).
+          const top = leaders(teamRows, (r) => num(r[d.col]), d.col.endsWith('_yards') ? 10 : 1);
           const sacks = d.col === 'def_sacks';
           if (!top || num(top[0][d.col]) < d.min) continue;
           const p = top[0];
           const pool = leaders(seasonSoFar, (r) => num(r[d.col]), 0) ?? [];
+          // The Raiders' leading passer may be a Viking by December: say so, or the clue reads like a mistake.
+          const home = rosterNow.get(p.player_id)?.team;
+          const gone = !home || franchise(home) !== franchise(code);
           add(thisCat, `teamlead_${cs}_${code}_${d.col}_now_${p.player_id}`,
-            `Through Week ${latestFullWeek}, this ${sacks ? rusherWord(p, cs) : d.col === 'def_interceptions' ? defenderWord(p, cs) : posWord(posIn(p, cs))} leads the ${team} with ${d.col.endsWith('_yards') ? roughYards(num(p[d.col])) : sacks ? roughSacks(num(p[d.col])) : fmt(num(p[d.col]))} ${d.label}.`, p.player_display_name,
+            `Through Week ${latestFullWeek}, this ${gone ? 'since-departed ' : ''}${sacks ? rusherWord(p, cs) : d.col === 'def_interceptions' ? defenderWord(p, cs) : posWord(posIn(p, cs))} ${gone ? 'still ' : ''}leads the ${team} with ${d.col.endsWith('_yards') ? roughYards(num(p[d.col])) : sacks ? roughSacks(num(p[d.col])) : fmt(num(p[d.col]))} ${d.label}.`, p.player_display_name,
             pickDistractors(
               p.player_display_name,
               top.slice(1, 3).filter((r) => posGroup(r.position) === posGroup(p.position)).map((r) => r.player_display_name),
@@ -1442,7 +1475,7 @@ async function main() {
               `tl${code}${d.col}`
             ),
             // A team's leader who is also near the top of the league is easier to name.
-            (() => { const r = pool.indexOf(p); return r >= 0 && r < 6 ? 1 : r >= 0 && r < 16 ? 2 : r >= 0 && r < 28 ? 3 : 4; })(),
+            (() => { const r = pool.findIndex((x) => x.player_id === p.player_id); return r >= 0 && r < 6 ? 1 : r >= 0 && r < 16 ? 2 : r >= 0 && r < 28 ? 3 : 4; })(),
             nameAliases(p.player_display_name));
         }
       }
@@ -1513,14 +1546,6 @@ async function main() {
     // Star players this season: which team they play for.
     const seasonRows = statsBySeason.get(cs) ?? [];
     const stars = [...seasonRows].sort((a, b) => num(b.fantasy_points_ppr) - num(a.fantasy_points_ppr)).slice(0, 100);
-    // Who is on a roster right now: each team's own latest week (in the playoffs the teams that are out
-    // stop at Week 18 while the others go on, and a league-wide latest week would empty their rosters),
-    // without the players it has cut or who have retired.
-    const teamWeek = new Map<string, number>();
-    for (const r of rosters) teamWeek.set(r.team, Math.max(teamWeek.get(r.team) ?? 0, num(r.week) || 0));
-    const rosterNow = new Map(
-      rosters.filter((r) => (num(r.week) || 0) === teamWeek.get(r.team) && !['CUT', 'RET'].includes(r.status)).map((r) => [r.gsis_id, r]),
-    );
     const playersCat = category('stars_now', 'Stars of Today', 'Which team the league\'s top players suit up for this season.');
     for (const [rank, p] of stars.entries()) {
       const r = rosterNow.get(p.player_id);
@@ -1541,7 +1566,7 @@ async function main() {
     const defenders = new Map<string, { p: Row; doing: string[] }>();
     for (const d of [
       { col: 'def_sacks', take: 28, min: 5, doing: (n: number, w: string) => [`${w} {name}, who has ${roughSacks(n)} sacks through Week ${latestFullWeek}, wears this team's uniform in ${cs}.`, `Quarterbacks facing this team in ${cs} have to find ${w} {name}, who has ${roughSacks(n)} sacks through Week ${latestFullWeek}.`] },
-      { col: 'def_interceptions', take: 14, min: 3, doing: (n: number, w: string) => [`${w} {name}, who has picked off ${n} passes through Week ${latestFullWeek}, plays for this team in ${cs}.`, `Throw at your own risk: ${w} {name} has ${n} interceptions for this team through Week ${latestFullWeek} of ${cs}.`] },
+      { col: 'def_interceptions', take: 14, min: 3, doing: (n: number, w: string) => [`${w} {name}, who has picked off ${n} passes through Week ${latestFullWeek}, plays for this team in ${cs}.`, `Throw at your own risk: ${w} {name}, who has ${n} interceptions through Week ${latestFullWeek} of ${cs}, plays for this team.`] },
     ]) {
       for (const p of [...seasonRows].filter((r) => num(r[d.col]) >= d.min).sort((a, b) => num(b[d.col]) - num(a[d.col])).slice(0, d.take)) {
         if (!defenders.has(p.player_id)) defenders.set(p.player_id, { p, doing: d.doing(num(p[d.col]), d.col === 'def_sacks' ? rusherWord(p, cs) : defenderWord(p, cs)) });
@@ -1549,7 +1574,7 @@ async function main() {
     }
     for (const [id, { p, doing }] of defenders) {
       const r = rosterNow.get(id);
-      if (!r || !r.team || franchise(r.team) !== franchise(p.recent_team)) continue; // his numbers may be from another team
+      if (!r || !r.team) continue; // his numbers may be from another team, so no wording above says "for this team"
       const team = teamName(r.team, cs);
       add(playersCat, `stardef_${cs}_${id}_${r.team}`, cap(pick(`sd${id}`, doing).replace('{name}', p.player_display_name)), team,
         pickDistractors(team, [], allTeamsNow, `sd${id}`), 3, teamAliases(team));
