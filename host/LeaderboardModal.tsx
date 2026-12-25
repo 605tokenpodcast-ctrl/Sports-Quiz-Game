@@ -14,6 +14,7 @@ import {
   TIER_OPTIONS,
 } from '../utils/leaderboard';
 import {useGame} from '../game/GameContext';
+import {recapMoney as money} from '../game/recap';
 import {SeasonTable} from '../ui/shared';
 
 export default function LeaderboardModal() {
@@ -132,7 +133,7 @@ export default function LeaderboardModal() {
               {myBestRecord ? (
                 <div className="text-[11px] bg-amber-500/15 border border-amber-500/40 text-amber-300 px-2.5 py-1 rounded-lg flex items-center gap-1.5 font-bold">
                   <Medal className="w-3.5 h-3.5 text-amber-400" />
-                  <span>My Best: ${myBestRecord.score.toLocaleString()} ({myBestRecord.accuracy}% Acc)</span>
+                  <span>My Best: {money(myBestRecord.score)} ({myBestRecord.accuracy}% Acc)</span>
                 </div>
               ) : (
                 <div className="text-[10px] text-slate-500 italic">No runs recorded by you in this category yet</div>
@@ -292,7 +293,7 @@ export default function LeaderboardModal() {
 
                         {/* Bankroll Score */}
                         <div className="col-span-3 text-right font-black text-emerald-400 font-mono text-xs sm:text-sm">
-                          ${entry.score.toLocaleString()}
+                          {money(entry.score)}
                         </div>
 
                         {/* Accuracy & DD */}

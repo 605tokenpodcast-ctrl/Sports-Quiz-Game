@@ -53,10 +53,10 @@ export default function HostStudio() {
               <span className="flex-1 min-w-0 text-xs sm:text-sm font-bold text-white truncate">
                 <span className="text-amber-400">{j.name}</span> wants to join
               </span>
-              <button onClick={() => answerJoinRequest(j.peerId, true)} className="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-black">
+              <button onClick={() => answerJoinRequest(j.peerId, true)} className="min-h-[44px] px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-black">
                 Let in
               </button>
-              <button onClick={() => answerJoinRequest(j.peerId, false)} className="px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-black">
+              <button onClick={() => answerJoinRequest(j.peerId, false)} className="min-h-[44px] px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-black">
                 Turn away
               </button>
             </div>

@@ -5,6 +5,7 @@ import {AIDifficulty, AnswerMode, RemoteSeat, seatLabel} from '../game/types';
 import {isVoiceSupported} from '../utils/VoiceAnswerButton';
 import {isSpeechSupported} from '../utils/speech';
 import {useGame} from '../game/GameContext';
+import {recapMoney as money} from '../game/recap';
 import {savedGameSummary} from '../utils/savedGame';
 import VoiceSettings from './VoiceSettings';
 import FlaggedQuestions from './FlaggedQuestions';
@@ -101,7 +102,7 @@ export default function StartMenu() {
                 <div className="text-[11px] text-slate-200 mt-0.5">
                   {savedGameSummary(savedGame)}.{' '}
                   {(savedGame.isTwoPlayerMode || savedGame.isClientConnected ? (['player', 'player2', 'analyst'] as const) : (['player', 'coach', 'analyst'] as const))
-                    .map((id) => `${savedGame.contestants[id].name} $${savedGame.contestants[id].score.toLocaleString()}`)
+                    .map((id) => `${savedGame.contestants[id].name} ${money(savedGame.contestants[id].score)}`)
                     .join(', ')}
                   .
                 </div>

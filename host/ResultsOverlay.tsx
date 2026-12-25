@@ -1,11 +1,12 @@
 // The end of game results.
 import {RotateCw, Trophy, Edit3, Share2, FileText} from 'lucide-react';
 import {MenuOverlay} from '../utils/helper';
-import {AnswerFormat, TriviaTier} from '../utils/leaderboard';
+import {AnswerFormat, FORMAT_OPTIONS, OPPONENT_OPTIONS, TriviaTier} from '../utils/leaderboard';
 import {IMG_TROPHY, SeasonTable} from '../ui/shared';
 import {useGame} from '../game/GameContext';
 import {PickemCard} from '../ui/Pickem';
 import {Confetti} from '../ui/fx';
+import {recapMoney as money, resultHeadline} from '../game/recap';
 
 export default function ResultsOverlay() {
   const {
@@ -32,7 +33,12 @@ export default function ResultsOverlay() {
     hostPlays,
     seasonRows,
     episodeCode,
+    isTwoPlayerMode,
+    isClientConnected,
   } = useGame();
+  // "You" only when one person plays on this device: not a laptop that only hosts, nor pass and play.
+  const me = hostPlays && !(isTwoPlayerMode && !isClientConnected) ? 'player' : null;
+  const result = resultHeadline(activeContestantsList.map((id) => contestants[id]), me);
   return (
     <>
       {(gameState.status === 'VICTORY' || gameState.status === 'GAME_OVER') && (
@@ -48,38 +54,28 @@ export default function ResultsOverlay() {
               />
             </div>
 
-            <h1 className="anim-pop text-lg sm:text-2xl md:text-3xl font-black text-amber-400 tracking-wider uppercase mb-1">
-              {gameState.status === 'VICTORY' ? 'ARENA CHAMPION!' : 'MATCH COMPLETED'}
+            <h1 data-result-title className="anim-pop w-full text-xl sm:text-2xl md:text-3xl font-black text-amber-400 tracking-wider uppercase mb-1 break-words">
+              {result.title}
             </h1>
+
+            <p data-result-line className="text-sm text-slate-200 mb-3">{result.line}</p>
 
             {/* High Score Celebration Banner */}
             {highScoreCelebration && (
-              <div className="w-full bg-gradient-to-r from-amber-500/20 via-yellow-400/30 to-amber-500/20 border-2 border-amber-400 rounded-xl p-2.5 mb-2 text-center animate-bounce">
+              <div className="w-full bg-gradient-to-r from-amber-500/20 via-yellow-400/30 to-amber-500/20 border-2 border-amber-400 rounded-xl p-2.5 mb-2 text-center">
                 <div className="text-xs font-black text-amber-300 uppercase flex items-center justify-center gap-1">
                   <Trophy className="w-4 h-4 fill-amber-400 text-amber-400" />
                   <span>
                     {highScoreCelebration.isHighScore
-                      ? '★ NEW #1 ALL-TIME RECORD!'
-                      : `★ NEW TOP 10 HIGH SCORE: RANK #${highScoreCelebration.rank}!`}
+                      ? `★ New best score: ${highScoreCelebration.name}!`
+                      : `★ ${highScoreCelebration.name}: #${highScoreCelebration.rank} on the leaderboard!`}
                   </span>
                 </div>
                 <div className="text-[10px] text-slate-200 mt-0.5">
-                  Saved to <strong>{highScoreCelebration.opponent}</strong> ({highScoreCelebration.tier} / {highScoreCelebration.format}
-                  {highScoreCelebration.length === 'SHORT' ? ' / Short Game' : ''})
+                  {OPPONENT_OPTIONS.find((o) => o.id === highScoreCelebration.opponent)?.label},{' '}
+                  {FORMAT_OPTIONS.find((o) => o.id === highScoreCelebration.format)?.shortLabel},{' '}
+                  {highScoreCelebration.length === 'SHORT' ? 'Short Game' : 'Full Game'}
                 </div>
-              </div>
-            )}
-
-            <p className="text-xs text-slate-300 mb-3">
-              {gameState.status === 'VICTORY'
-                ? 'You dominated the podium and clinched the championship title!'
-                : 'Great match! One of the competitors edged ahead in the final standings.'}
-            </p>
-
-            {seasonRows.length > 0 && (
-              <div className="w-full bg-slate-950/90 border border-amber-500/40 rounded-xl p-2 mb-2.5 text-left">
-                <div className="text-[10px] font-bold text-amber-300 uppercase tracking-wider mb-1 text-center">Season standings</div>
-                <SeasonTable rows={seasonRows.slice(0, 5)} />
               </div>
             )}
 
@@ -108,12 +104,19 @@ export default function ResultsOverlay() {
                         className={`font-black ${
                           c.score >= 0 ? 'text-amber-400' : 'text-rose-400'
                         }`}>
-                        ${c.score.toLocaleString()}
+                        {money(c.score)}
                       </span>
                     </div>
                   ))}
               </div>
             </div>
+
+            {seasonRows.length > 0 && (
+              <div className="w-full bg-slate-950/90 border border-amber-500/40 rounded-xl p-2 mb-2.5 text-left">
+                <div className="text-[10px] font-bold text-amber-300 uppercase tracking-wider mb-1 text-center">Season standings</div>
+                <SeasonTable rows={seasonRows.slice(0, 5)} />
+              </div>
+            )}
 
             {/* Awards, also on the recap card */}
             {recapAwardsList.length > 0 && (
@@ -216,7 +219,6 @@ export default function ResultsOverlay() {
               </button>
 
               <button
-                autoFocus
                 onClick={startMatch}
                 className="min-w-[48px] min-h-[44px] w-full py-2.5 rounded-full bg-slate-950 hover:bg-slate-800 border border-slate-700 text-white font-black text-xs sm:text-sm shadow-md transition-transform active:scale-95 flex items-center justify-center gap-2">
                 <RotateCw className="w-4 h-4" />
@@ -225,7 +227,7 @@ export default function ResultsOverlay() {
 
               <button
                 onClick={openTagEditorModal}
-                className="min-w-[44px] min-h-[40px] w-full py-2 rounded-full bg-blue-950 hover:bg-blue-900 border border-blue-700 text-blue-200 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
+                className="min-w-[44px] min-h-[44px] w-full py-2 rounded-full bg-blue-950 hover:bg-blue-900 border border-blue-700 text-blue-200 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors">
                 <Edit3 className="w-3.5 h-3.5 text-amber-400" />
                 <span>Change Contestant Tag ({playerName})</span>
               </button>

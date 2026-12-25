@@ -5,9 +5,10 @@ import {isFlagged, toggleFlag} from '../utils/badQuestions';
 import {gameAudio} from '../utils/helper';
 import TimeLeft from '../utils/TimeLeft';
 import {isOpenAnswerMode} from '../game/types';
-import {clampDailyDoubleWager, maxDailyDoubleWager, shownClueText, currentWorth, hintCount} from '../game/rules';
+import {clampDailyDoubleWager, maxDailyDoubleWager, shownClueText, currentWorth, hintCount, isRuledOut} from '../game/rules';
 import VoiceAnswerButton, {isVoiceSupported} from '../utils/VoiceAnswerButton';
 import {useGame} from '../game/GameContext';
+import {recapMoney as money} from '../game/recap';
 import GoForTwoOffer from '../ui/GoForTwoOffer';
 import {AnswerReveal, TimerBar} from '../ui/fx';
 
@@ -90,7 +91,7 @@ export default function ClueCard() {
                   }}
                   title={isFlagged(activeClue.clue.id) ? 'Remove the flag' : 'Flag a bad question'}
                   aria-label={isFlagged(activeClue.clue.id) ? 'Remove the bad question flag' : 'Flag a bad question'}
-                  className={`min-w-[32px] min-h-[32px] flex items-center justify-center rounded-full border ${
+                  className={`min-w-[44px] min-h-[44px] -my-1.5 flex items-center justify-center rounded-full border ${
                     isFlagged(activeClue.clue.id) ? 'bg-rose-600 border-rose-400 text-white' : 'bg-slate-950/60 border-slate-700 text-slate-400 hover:text-rose-300'
                   }`}>
                   <Flag className="w-3.5 h-3.5" />
@@ -195,7 +196,7 @@ export default function ClueCard() {
                 </div>
 
                 <div data-wager-range className="text-[11px] sm:text-xs text-slate-300">
-                  Current Bankroll: <strong className="text-amber-400">${contestants[activeClue.bonusSelectingPlayerId]?.score.toLocaleString()}</strong> | Min: $5 | Max: $
+                  Current Bankroll: <strong className="text-amber-400">{money(contestants[activeClue.bonusSelectingPlayerId]?.score ?? 0)}</strong> | Min: $5 | Max: $
                   {maxDailyDoubleWager(roundMaxClue, contestants[activeClue.bonusSelectingPlayerId]?.score).toLocaleString()}
                 </div>
 
@@ -217,7 +218,7 @@ export default function ClueCard() {
 
                     <button
                       onClick={() => typeWager(String(maxDailyDoubleWager(roundMaxClue, contestants[activeClue.bonusSelectingPlayerId]?.score)))}
-                      className="px-3 py-1.5 bg-blue-950 hover:bg-blue-800 text-blue-200 border border-blue-700 rounded-md text-xs font-bold transition-all active:scale-95">
+                      className="min-h-[44px] min-w-[44px] px-3 py-1.5 bg-blue-950 hover:bg-blue-800 text-blue-200 border border-blue-700 rounded-md text-xs font-bold transition-all active:scale-95">
                       TRUE DAILY DOUBLE (MAX)
                     </button>
 
@@ -226,13 +227,13 @@ export default function ClueCard() {
                         const maxVal = maxDailyDoubleWager(roundMaxClue, contestants[activeClue.bonusSelectingPlayerId]?.score);
                         typeWager(String(Math.max(50, Math.floor(maxVal / 2))));
                       }}
-                      className="px-3 py-1.5 bg-blue-950 hover:bg-blue-800 text-blue-200 border border-blue-700 rounded-md text-xs font-bold transition-all active:scale-95">
+                      className="min-h-[44px] min-w-[44px] px-3 py-1.5 bg-blue-950 hover:bg-blue-800 text-blue-200 border border-blue-700 rounded-md text-xs font-bold transition-all active:scale-95">
                       HALF
                     </button>
 
                     <button
                       onClick={() => typeWager(String(roundMaxClue))}
-                      className="px-3 py-1.5 bg-blue-950 hover:bg-blue-800 text-blue-200 border border-blue-700 rounded-md text-xs font-bold transition-all active:scale-95">
+                      className="min-h-[44px] min-w-[44px] px-3 py-1.5 bg-blue-950 hover:bg-blue-800 text-blue-200 border border-blue-700 rounded-md text-xs font-bold transition-all active:scale-95">
                       ${roundMaxClue.toLocaleString()}
                     </button>
 
@@ -378,8 +379,9 @@ export default function ClueCard() {
                             <button
                               key={`${opt}-${idx}`}
                               aria-label={`Answer ${letterLabel}: ${opt}`}
+                              disabled={isRuledOut(opt, activeClue)}
                               onClick={() => handleContestantSubmitAnswer(opt, activeClue.buzzedContestantId as 'player' | 'player2')}
-                              className="min-h-[48px] sm:min-h-[52px] short:min-h-[40px] p-2.5 short:p-1.5 rounded-xl bg-gradient-to-b from-blue-900 to-blue-950 hover:from-blue-800 hover:to-blue-900 text-slate-100 hover:text-amber-300 border-2 border-blue-600 hover:border-amber-400 font-bold text-xs sm:text-sm transition-all active:scale-95 text-left shadow-md hover:shadow-amber-500/20 flex items-center gap-2 cursor-pointer leading-tight group">
+                              className="min-h-[48px] sm:min-h-[52px] short:min-h-[44px] p-2.5 short:p-1.5 rounded-xl bg-gradient-to-b from-blue-900 to-blue-950 hover:from-blue-800 hover:to-blue-900 text-slate-100 hover:text-amber-300 border-2 border-blue-600 hover:border-amber-400 font-bold text-xs sm:text-sm transition-all active:scale-95 text-left shadow-md hover:shadow-amber-500/20 flex items-center gap-2 cursor-pointer leading-tight group disabled:opacity-40 disabled:line-through disabled:pointer-events-none">
                               <span className="w-6 h-6 rounded-lg bg-blue-950 border border-amber-400/80 group-hover:bg-amber-400 group-hover:text-slate-950 text-amber-300 font-black text-xs flex items-center justify-center shrink-0 shadow-inner">
                                 {letterLabel}
                               </span>
@@ -406,7 +408,7 @@ export default function ClueCard() {
                             }
                           }}
                           autoFocus
-                          className="flex-1 bg-slate-950 border-2 border-amber-400 text-white font-bold px-4 py-2.5 rounded-lg text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-amber-300"
+                          className="flex-1 min-w-0 bg-slate-950 border-2 border-amber-400 text-white font-bold px-4 py-2.5 rounded-lg text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-amber-300"
                         />
                         <button
                           onClick={() =>
