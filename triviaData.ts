@@ -415,7 +415,8 @@ export function buildQuestionOptions(clue: QuestionClue, mode: 'STANDARD' | 'HAR
     clue.sport,
     clue.category,
     clue.distractors,
-    clue.clue
+    clue.clue,
+    clue.kind
   );
 
   const cleanCorrect = sanitizeAnswerChoice(clue.correctAnswer);
@@ -435,4 +436,4 @@ export function buildQuestionOptions(clue: QuestionClue, mode: 'STANDARD' | 'HAR
 }
 
 // Judging typed and spoken answers lives in judging.ts.
-export {checkTypedAnswer, matchSpokenOption, pickSpokenTypedAnswer, wrongChoicesThatAreRight} from './judging';
+export {checkTypedAnswer, matchSpokenOption, pickSpokenTypedAnswer, wrongChoicesThatAreRight, SAME_FIRST_NAMES} from './judging';

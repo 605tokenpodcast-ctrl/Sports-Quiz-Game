@@ -276,6 +276,8 @@ export function generateSmartDistractors(
   const kind = knownKind ?? answerKind(cleanCorrect);
   const curated: string[] = [];
   const taken = new Set<string>([target]);
+  // The same franchise under another of its names is not a wrong answer ("Los Angeles Rams" for the St. Louis Rams).
+  for (const twin of franchiseAliases(cleanCorrect)) taken.add(normalizeAnswer(twin));
   // Anything the clue names is a free elimination ("beat the Tennessee Titans" offering the Titans).
   const shown = ` ${clueText.toLowerCase().replace(/[^a-z0-9]+/g, ' ')} `;
   const namedInClue = (d: string) => {

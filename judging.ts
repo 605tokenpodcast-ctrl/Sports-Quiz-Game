@@ -54,10 +54,11 @@ function romanNumber(word: string): number {
  * The words of an answer or a reply the way the judge compares them: lower case, no
  * punctuation, no "the". "T.J." and "t j" both read "tj", "A&M" and "a and m" both read
  * "am", "St. Louis" reads "saint louis" and "Ohio St." reads "ohio state", "forty niners"
- * reads "niners", "4th" reads "4".
+ * reads "niners", "4th" reads "4". Brackets are read like any punctuation: "Miami (Ohio)"
+ * reads "miami ohio". (A name shown on a card has had its bracketed note taken off already.)
  */
 export function judgeWords(raw: string): string[] {
-  const text = sanitizeAnswerChoice(raw || '')
+  const text = (raw || '')
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '') // accents
@@ -148,6 +149,8 @@ function withoutPhrasing(words: string[]): string[] {
       }
     }
   }
+  // "what is a Hail Mary": the article goes with the phrasing.
+  if (out.length < words.length && out.length > 1 && (out[0] === 'a' || out[0] === 'an')) out = out.slice(1);
   return out;
 }
 
@@ -265,7 +268,8 @@ interface Person {
   /** Other first names the bank lists for them ("thomas" for Tom Brady). */
   firsts: string[];
   last: string;
-  lastWords: number;
+  /** The last name word by word: one for most, two for "Clinton-Dix". */
+  lastParts: string[];
   /** "saint" in Amon-Ra St. Brown: part of the last name, often left off. */
   particle: string;
   suffix: string;
@@ -308,13 +312,19 @@ function matchPhrases(input: string[], phrases: string[][], threshold: number, b
 
 // Spellings that are one first name to the judge. They stay apart in personKey(), which
 // tells people apart for repeats; here a reply only has to mean the right person.
-const SAME_FIRST_NAMES: string[][] = [
+export const SAME_FIRST_NAMES: string[][] = [
   ...FIRST_NAME_GROUPS,
   ['jon', 'john'], ['sean', 'shawn', 'shaun'], ['brian', 'bryan'], ['eric', 'erik'], ['marc', 'mark'], ['jeff', 'geoff'],
   ['alan', 'allen', 'allan'], ['cris', 'chris', 'kris'], ['darrell', 'darryl', 'daryl', 'darrel'], ['stefon', 'stephon', 'stefan'],
   ['dick', 'richard'], ['art', 'arthur'], ['doug', 'douglas'], ['marv', 'marvin'], ['gene', 'eugene'], ['lou', 'louis'],
   ['ernie', 'ernest'], ['stan', 'stanley'], ['norm', 'norman'], ['cliff', 'clifford'],
 ];
+// Everyday first names. With the names in the bank, these are what a slip in a short first
+// name must not spell: "Tim Brady" and "Ron Gruden" are other people.
+const COMMON_FIRST_NAMES =
+  'al bo cal cam dan don ed eli gus hal hue ian ike jay jeb jed jim joe jon kam ken kim kip kirk kurt curt lee len leo lou mac mel max ned pat ray rex rob rod ron roy sam sid stu tad ted tim tom ty van vic wes zac zeke abe ace art ben bob bud cy del dom doc dee drew duke earl fred gabe gary gene glen greg hank jack jake jeff joel joey john josh juan judd karl kyle lane luke lynn mark matt mike neil nick noah noel otto paul pete phil reed rich rick ross russ ryan sean seth stan todd tony trey troy walt will zach adam alan alex andy bart bert bill brad bret carl chad clay cody cole dale dana dave dean dick dirk doug eric evan'.split(
+    ' '
+  );
 const sameFirstName = (a: string, b: string) => a === b || SAME_FIRST_NAMES.some((g) => g.includes(a) && g.includes(b));
 
 const LAST_NAME_PARTICLES = new Set(['saint', 'de', 'del', 'di', 'da', 'la', 'le', 'van', 'von', 'der']);
@@ -341,7 +351,7 @@ function personOf(name: string, aliases: string[]): Person | Phrase {
     first,
     firsts: [],
     last: words.slice(-lastWords).join(''),
-    lastWords,
+    lastParts: words.slice(-lastWords),
     particle,
     suffix,
     phrases: [],
@@ -373,13 +383,15 @@ function firstNameFit(typed: string, p: Person, firstNames: Set<string>): {score
     }
   }
   if (p.firsts.includes(typed)) return {score: SAME, edits: 0};
-  if ([own, p.first[0], ...p.firsts].some((n) => sameFirstName(typed, n))) return {score: SAME, edits: 0};
+  // A form of their own first name only: "Jon" is short for Jonathan and a spelling of John,
+  // but John Taylor is not Jonathan Taylor.
+  if ([own, p.first[0]].some((n) => sameFirstName(typed, n))) return {score: SAME, edits: 0};
   // An initial, or the initials of a two-part first name.
   if (typed.length === 1 && typed === own[0]) return {score: SHORT, edits: 0};
   if (p.first.length > 1 && typed === p.first.map((w) => w[0]).join('')) return {score: SHORT, edits: 0};
   // One slip in a long name is a slip. In a short one it is only a slip when it doesn't
-  // spell another first name: "tpm" is Tom, "Tim" is someone else.
-  if (editDistance(typed, own) === 1 && (own.length >= 5 || !firstNames.has(typed))) return {score: 0, edits: 1};
+  // spell another first name: "tpm" is Tom, "Tim" is someone else. Initials have to be right.
+  if (own.length >= 3 && editDistance(typed, own) === 1 && (own.length >= 5 || !firstNames.has(typed))) return {score: 0, edits: 1};
   return null;
 }
 
@@ -397,12 +409,16 @@ function matchPerson(input: string[], p: Person, threshold: number, firstNames: 
   const suffixFit = suffix === p.suffix ? 1 : suffix ? 0.85 : 0.97;
   for (const long of p.particle ? [true, false] : [false]) {
     const lastName = long ? p.particle + p.last : p.last;
-    const nameWords = p.lastWords + (long ? 1 : 0);
+    const lastParts = long ? [p.particle, ...p.lastParts] : p.lastParts;
+    const nameWords = lastParts.length;
     for (let k = 1; k <= Math.min(words.length, 3); k++) {
-      const typedLast = words.slice(-k).join('');
+      const typedWords = words.slice(-k);
+      const typedLast = typedWords.join('');
       const typedFirst = words.slice(0, -k).join('');
       // Words run together are the last name only when they spell it ("mc caffrey"), unless it has that many words.
       if (typedLast !== lastName && k > nameWords) continue;
+      // Word for word when the words line up: "Dan Dyke" is not a slip of "Van Dyke".
+      if (typedLast !== lastName && k > 1 && k === nameWords && !typedWords.every((w, i) => wordScore(w, lastParts[i], threshold) > 0)) continue;
       if (!typedFirst) {
         const s = wordScore(typedLast, lastName, threshold);
         best = better(best, s === 1 ? Math.min(SHORT, suffixFit) : SLIP * s, `last:${p.last}`);
@@ -467,7 +483,14 @@ function abbreviates(typed: string, city: string[], nick: string): boolean {
   return at === typed.length;
 }
 
-function matchTeam(input: string[], team: Team, threshold: number): Hit | null {
+// What fans call them. Read as the nickname, for the answer and for the wrong choices alike.
+const TEAM_SLANG: Record<string, string> = {
+  pats: 'patriots', bucs: 'buccaneers', buccs: 'buccaneers', jags: 'jaguars', cards: 'cardinals', vikes: 'vikings', fins: 'dolphins',
+  phins: 'dolphins', hawks: 'seahawks', pack: 'packers', skins: 'redskins', bolts: 'chargers', gmen: 'giants',
+};
+
+function matchTeam(said: string[], team: Team, threshold: number): Hit | null {
+  const input = said.map((w) => TEAM_SLANG[w] ?? w);
   const typed = input.join('');
   let best = matchPhrases(input, team.phrases, threshold);
   for (const n of team.names) {
@@ -502,7 +525,9 @@ function matchTeam(input: string[], team: Team, threshold: number): Hit | null {
 
 // ---- Stadiums -------------------------------------------------------------------------
 
-const BUILDING_WORDS = new Set(['stadium', 'field', 'dome', 'superdome', 'metrodome', 'coliseum', 'park', 'center', 'centre', 'arena', 'bowl', 'at']);
+// There has been one Superdome, one Metrodome, one Astrodome: the word alone names the building.
+const ONE_OF_A_KIND = new Set(['superdome', 'metrodome', 'astrodome', 'silverdome', 'kingdome']);
+const BUILDING_WORDS = new Set(['stadium', 'field', 'dome', 'coliseum', 'park', 'center', 'centre', 'arena', 'bowl', 'at', ...ONE_OF_A_KIND]);
 
 /** "GEHA Field at Arrowhead Stadium" -> geha, arrowhead: what is left without the building words. */
 function stadiumParts(words: string[]): string[][] {
@@ -519,7 +544,13 @@ function stadiumParts(words: string[]): string[][] {
   return parts;
 }
 
-function stadiumOf(name: string, aliases: string[], sharedParts: Map<string, Set<string>>): Stadium {
+/** One building under a longer and a shorter name: every word of the shorter is in the longer. */
+function sameBuilding(a: string[], b: string[]): boolean {
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+  return short.every((w) => w === 'at' || long.includes(w));
+}
+
+function stadiumOf(name: string, aliases: string[], sharedParts: Map<string, string[][]>): Stadium {
   const phrases = uniquePhrases([name, ...aliases]);
   const own = phrases[0] ?? [];
   const parts: string[][] = [];
@@ -527,7 +558,8 @@ function stadiumOf(name: string, aliases: string[], sharedParts: Map<string, Set
     for (const part of stadiumParts(p)) {
       const text = part.join('');
       // "Mercedes-Benz" could be the stadium or the Superdome, so there the whole name is needed.
-      if ((sharedParts.get(text)?.size ?? 0) > 1) continue;
+      // A longer name of the same building ("GEHA Field at Arrowhead Stadium") is not another stadium.
+      if ((sharedParts.get(text) ?? []).some((other) => !sameBuilding(other, p))) continue;
       // An older name of the building lends its part too ("reliant"), but a nickname the bank
       // lists ("LA Coliseum", "Memorial Coliseum") doesn't make "la" or "memorial" enough.
       if (i > 0 && (text.length < 3 || part.every((w) => own.includes(w)))) continue;
@@ -540,6 +572,7 @@ function stadiumOf(name: string, aliases: string[], sharedParts: Map<string, Set
 function matchStadium(input: string[], stadium: Stadium, threshold: number): Hit | null {
   let best = matchPhrases(input, stadium.phrases, threshold);
   if (best && best.score === EXACT) return best;
+  if (input.length === 1 && ONE_OF_A_KIND.has(input[0]) && stadium.phrases.some((p) => p.includes(input[0]))) best = better(best, SHORT, `part:${input[0]}`);
   // "lambeau", "arrowhead stadium", "soldier": the building word may be missing or the wrong one.
   const said = input.filter((w) => !BUILDING_WORDS.has(w));
   if (!said.length) return best;
@@ -684,8 +717,8 @@ interface KnownNames {
   /** Every answer and wrong choice, by kind, letters only. */
   names: Map<AnswerKind, Set<string>>;
   firstNames: Set<string>;
-  /** A stadium name's part ("mercedesbenz") -> the stadium answers it belongs to. */
-  stadiumParts: Map<string, Set<string>>;
+  /** A stadium name's part ("mercedesbenz") -> the stadium names in the bank that have it, as words. */
+  stadiumParts: Map<string, string[][]>;
 }
 let knownFor: TriviaCategory[] | null = null;
 let known: KnownNames | null = null;
@@ -694,10 +727,10 @@ function knownNames(): KnownNames {
   const categories = getAllCompiledCategories();
   if (known && knownFor === categories) return known;
   const names = new Map<AnswerKind, Set<string>>();
-  const firstNames = new Set<string>(SAME_FIRST_NAMES.flat());
-  const stadiumParts = new Map<string, Set<string>>();
+  const firstNames = new Set<string>([...SAME_FIRST_NAMES.flat(), ...COMMON_FIRST_NAMES]);
+  const partOwners = new Map<string, string[][]>();
   const add = (kind: AnswerKind, name: string) => {
-    const words = judgeWords(name);
+    const words = judgeWords(sanitizeAnswerChoice(name));
     if (!words.length) return;
     if (!names.has(kind)) names.set(kind, new Set());
     names.get(kind)!.add(words.join(''));
@@ -719,17 +752,21 @@ function knownNames(): KnownNames {
       add(kind, q.correctAnswer);
       for (const d of q.distractors) add(kind, d);
       if (kind !== 'stadium') continue;
-      for (const part of stadiumParts_(q.correctAnswer)) {
-        if (!stadiumParts.has(part)) stadiumParts.set(part, new Set());
-        stadiumParts.get(part)!.add(squeeze(q.correctAnswer));
+      // The wrong choices are stadiums too: "Mercedes-Benz" could be either building.
+      for (const name of [q.correctAnswer, ...q.distractors]) {
+        const words = judgeWords(sanitizeAnswerChoice(name));
+        for (const part of stadiumParts(words)) {
+          const owners = partOwners.get(part.join('')) ?? [];
+          if (!owners.some((o) => o.join(' ') === words.join(' '))) owners.push(words);
+          partOwners.set(part.join(''), owners);
+        }
       }
     }
   }
   knownFor = categories;
-  known = {names, firstNames, stadiumParts};
+  known = {names, firstNames, stadiumParts: partOwners};
   return known;
 }
-const stadiumParts_ = (name: string) => stadiumParts(judgeWords(name)).map((p) => p.join(''));
 
 // ===========================================================================
 // THE VERDICT
@@ -753,9 +790,11 @@ function targetFor(clue: QuestionClue): Target {
   const cached = targets.get(clue);
   if (cached && cached.known === names) return cached;
   const kind = kindOfClue(clue);
-  const words = judgeWords(clue.correctAnswer);
+  // The name as the card shows it: a note in brackets is not part of the answer.
+  const shown = sanitizeAnswerChoice(clue.correctAnswer);
+  const words = judgeWords(shown);
   const named = kind === 'person' || kind === 'team' || kind === 'college' || kind === 'stadium';
-  const answer = thingOf(kind, clue.correctAnswer, clue.aliases || [], names);
+  const answer = thingOf(kind, shown, clue.aliases || [], names);
   const target: Target = {
     kind,
     numbers: !named && numbersAsDigits(words).some(isDigits) ? words : null,
@@ -765,12 +804,13 @@ function targetFor(clue: QuestionClue): Target {
     sameAsAnswer: [],
     known: names,
   };
-  for (const name of clue.distractors || []) {
+  for (const listed of clue.distractors || []) {
+    const name = sanitizeAnswerChoice(listed);
     const said = judgeWords(name);
     if (!said.length) continue;
     // The same franchise under its other name, or a name the bank itself lists as right.
     const asAnswer = target.numbers ? null : matchThing(said, answer, 0.75, names);
-    if (said.join('') === target.exact || (asAnswer && asAnswer.score === EXACT)) target.sameAsAnswer.push(name);
+    if (said.join('') === target.exact || (asAnswer && asAnswer.score === EXACT)) target.sameAsAnswer.push(listed);
     else if (!target.numbers) target.wrong.push({name, thing: thingOf(kind, name, [], names)});
   }
   targets.set(clue, target);
@@ -823,7 +863,7 @@ interface SpokenOption {
 }
 
 function spokenOption(option: string): SpokenOption {
-  const words = numbersAsDigits(judgeWords(option));
+  const words = numbersAsDigits(judgeWords(sanitizeAnswerChoice(option)));
   return {option, words, numeric: words.some(isDigits) && words.every((w) => isDigits(w) || NUMBER_FILLER.has(w))};
 }
 
