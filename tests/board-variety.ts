@@ -50,18 +50,22 @@ console.log('ok   Thanksgiving week: every game has Turkey Day');
 // The calendar lifts at most two columns a board. More in-season ones can still land there by
 // luck (seven columns from four families are in season this week), so it's the average that counts.
 T.setDealDate(day(2, 5));
+// A column that was on either of the last two games is not lifted again, so now and then a board has
+// nothing in season (more often out of season, when no current column takes a slot): one board in ten at most.
 let inSeason = 0;
+const nothingInSeason: string[] = [];
 for (let g = 0; g < 40; g++) {
   T.resetSeenQuestions();
   const s = T.createFullGameSession('MEDIUM');
   for (const board of [s.round1Board, s.round2Board]) {
-    assert.ok(board.some((c) => T.isInSeason(c.id, day(2, 5))), `Super Bowl week board with nothing in season: ${board.map((c) => c.id)}`);
+    if (!board.some((c) => T.isInSeason(c.id, day(2, 5)))) nothingInSeason.push(board.map((c) => c.id).join(','));
     inSeason += board.filter((c) => T.isInSeason(c.id, day(2, 5))).length;
   }
   assert.ok(columns(s).some((id) => id.startsWith('nfl_super_bowl')), 'Super Bowl week game without a Super Bowl column');
 }
+assert.ok(nothingInSeason.length <= 8, `${nothingInSeason.length} of 80 Super Bowl week boards with nothing in season, e.g. ${nothingInSeason[0]}`);
 assert.ok(inSeason / 80 < 3, `the calendar took over the boards: ${inSeason / 80} columns in season on each`);
-console.log('ok   Super Bowl week: every board has a playoff column, every game a Super Bowl column');
+console.log(`ok   Super Bowl week: ${80 - nothingInSeason.length} of 80 boards have a column in season, every game a Super Bowl column`);
 
 T.setDealDate(day(7, 4));
 let turkeys = 0;

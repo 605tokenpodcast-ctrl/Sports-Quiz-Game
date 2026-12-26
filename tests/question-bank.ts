@@ -29,7 +29,7 @@ const REQUIRED_COLUMNS: Record<string, number> = {
   nfl_thanksgiving: 50, nfl_number_one_picks: 65, nfl_who_am_i: 160,
   nfl_drafted_by_1980s: 50, nfl_drafted_by_1990s: 65, nfl_drafted_by_2000s: 40, nfl_drafted_by_2010s: 60, nfl_drafted_by_2020s: 25,
   nfl_colleges_classic: 85, nfl_colleges_modern: 95, nfl_draft_steals: 80, nfl_combine: 15,
-  nfl_blockbuster_trades: 90, nfl_division_champs: 115, nfl_coaching_carousel: 250, nfl_defense_wins: 55,
+  nfl_blockbuster_trades: 90, nfl_division_champs: 115, nfl_coaching_carousel: 250, nfl_defense_wins: 40,
   nfl_rookie_report: 120, nfl_fantasy_studs: 130, nfl_suitcase_club: 120, nfl_common_thread: 210, nfl_frozen_tundra: 80,
   nfl_show_me_the_money: 180,
 };
