@@ -20,6 +20,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { collegeAliases, collegeName } from '../colleges';
+import { FINAL_CATEGORY_IDS } from '../triviaEngine';
 import { bigPlays, clockText, comebacks, PBP_COLUMNS, type BigPlay, type Play } from './big-plays';
 import { fillGrader, grader, handWrittenFinal, type Grade, type Group } from './grading';
 import { fairChoices, learnTeams, People, type ChoiceContext } from './choices';
@@ -3027,7 +3028,7 @@ async function main() {
     }
     for (const e of cat.entries) {
       delete e.grade;
-      if (handWrittenFinal(e.difficulty, e.answer)) e.final = true;
+      if (FINAL_CATEGORY_IDS.has(cat.id) && handWrittenFinal(e.difficulty, e.answer)) e.final = true;
       if (e.kind) continue;
       // Nobody placed it. A legend from before the data ("Vince Lombardi") reads like a name and
       // is left for the game to guess, so his last name still counts; anything else is a phrase.
