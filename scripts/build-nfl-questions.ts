@@ -2287,18 +2287,22 @@ async function main() {
   // drafted, where he went to college, or who the late-round star was. The last can go deeper: the
   // clue describes him and he is the answer.
   const DRAFT_FAME = 1, COLLEGE_FAME = 1, STEAL_FAME = 1.5;
-  // Draft-day trades: the later pick of the same draft a team gave up when it moved up to take him.
-  const movedUpFrom = (d: Row): number => {
+  // Draft-day trades: did the team move up to take him? Only when he was the best pick it got in the trade
+  // and the best one it sent came later in the same round: Seattle got No. 154 (Richard Sherman) in a trade
+  // down from No. 57. The numbers of the picks sent are not always right in the file, so no clue states them.
+  const movedUpFor = (d: Row): boolean => {
     const mine = (t: Row, side: string) => t[side] && franchise(t[side]) === franchise(d.team);
     const got = trades.find((t) => t.season === d.season && t.pick_season === d.season && num(t.pick_number) === num(d.pick) && mine(t, 'received'));
-    const gave = got ? trades.filter((t) => t.trade_id === got.trade_id && t.pick_season === d.season && mine(t, 'gave') && num(t.pick_number) > num(d.pick) && num(t.pick_round) === num(d.round)) : [];
-    return gave.length ? Math.min(...gave.map((t) => num(t.pick_number))) : 0;
+    if (!got) return false;
+    const best = (side: string) => trades.filter((t) => t.trade_id === got.trade_id && t.pick_season === d.season && num(t.pick_number) > 0 && mine(t, side))
+      .sort((a, b) => num(a.pick_number) - num(b.pick_number))[0];
+    const sent = best('gave');
+    return !!sent && num(best('received').pick_number) === num(d.pick) && num(sent.pick_number) > num(d.pick) && num(sent.pick_round) === num(d.round);
   };
   /** What was going on when the team made its pick, for the clues that ask which team it was: '' when there's nothing to tell. */
   const draftStory = (d: Row, who: string): string => {
     const y = num(d.season), at = num(d.pick), pos = posWord(d.position);
-    const up = movedUpFrom(d);
-    if (up) return `This team traded up from No. ${up} to No. ${at} in the ${y} draft to get ${who}.`;
+    if (movedUpFor(d)) return `This team traded up to No. ${at} in the ${y} draft to get ${who}.`;
     if (num(d.round) >= 3) return pick(`story${d.pfr_player_id}${y}`, [
       `${at - 1} players were gone in ${y} before this team took a chance on ${who}.`,
       cap(`${who} was still there at pick No. ${at} in ${y}, and this team ended his wait.`),
