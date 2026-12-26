@@ -5,8 +5,6 @@
 # Found wrong or doubtful by the fact audit of December 2026, and not (yet) put right by a rule:
 nfl_eed51dd6cb92 # Willis McGahee: hurt his knee in January 2003, could not run before the draft
 nfl_baa1ed15ac57 # Donte' Stallworth, "the fastest man at the 2002 Combine": contradicts the record books
-nfl_775979882e50 # Michael Thomas (the receiver): wrong answers belong to the defensive back of that name
-nfl_0645ce048c41 # Chris Johnson (the running back): wrong answers belong to the defensive back of that name
 nfl_bc406f60b7e2 # Steve McNair, "a career with the Oilers": he made his name as a Titan
 nfl_2c75f8c12c7c # Derrick Mason, "a career with the Oilers": he made his name as a Titan
 nfl_154ae51f350d # Devin Hester called a defensive back
