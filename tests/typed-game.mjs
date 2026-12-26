@@ -74,7 +74,6 @@ try {
     const body = flat(await page.locator('body').innerText());
     if (await tap('button:has-text("LOCK IN WAGER & REVEAL CLUE")')) continue;
     if (await tap('button:has-text("BUZZ IN NOW")')) continue;
-    if (await tap('[data-go-for-two] button:has-text("Go for two")')) continue;
     if (await visible(typedBox)) {
       const found = clues.find((c) => body.includes(c.key))?.entry;
       // Every other clue gets one of its own wrong choices instead of the answer.

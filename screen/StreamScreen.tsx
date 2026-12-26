@@ -386,7 +386,7 @@ function ClueOverlay() {
         <div className="flex items-center justify-between gap-4 text-[clamp(1rem,3.6vh,1.875rem)] font-black uppercase">
           <span className="text-amber-300">{clue.category}</span>
           <span className="text-amber-400">
-            {activeClue.isBonusWager ? `${activeClue.goForTwo ? 'Go for two' : 'Daily Double'} · ${money(activeClue.bonusWagerInput)}` : money(currentWorth(activeClue))}
+            {activeClue.isBonusWager ? `Daily Double · ${money(activeClue.bonusWagerInput)}` : money(currentWorth(activeClue))}
           </span>
         </div>
 

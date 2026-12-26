@@ -3,6 +3,7 @@
 // Usage: npm run test:game   (needs Chromium for Playwright)
 import {createRequire} from 'node:module';
 import {createServer} from 'vite';
+import {rightAnswers} from './right-answers.mjs';
 
 const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
@@ -11,6 +12,7 @@ const server = await createServer({server: {port: 5199, strictPort: true, host: 
 await server.listen();
 const browser = await chromium.launch();
 const errors = [];
+const answers = rightAnswers();
 const seen = new Set();
 let failed = false;
 
@@ -18,12 +20,15 @@ try {
   const page = await browser.newPage({viewport: {width: 1000, height: 800}});
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('dialog', (d) => d.accept());
+  // The human answers right against the easiest AI players, so there is money for the Final.
+  await page.addInitScript(() => localStorage.setItem('quiz_ai_difficulty', 'EASY'));
   // A slow question bank: the game must not start until it's in, or Round 2 has no board.
   // It also gets results for the pick'em games (every home team wins), to test the payout.
   await page.route('**/questions/nfl.json', async (route) => {
     await new Promise((r) => setTimeout(r, 2500));
     const res = await route.fetch();
     const bank = await res.json();
+    answers.learn(bank);
     for (const g of bank.pickem?.games ?? []) bank.pickem.results[g.id] = g.home;
     await route.fulfill({response: res, json: bank});
   });
@@ -53,15 +58,14 @@ try {
     if (await visible('text=PLAY AGAIN')) break;
     const body = await page.locator('body').innerText();
     for (const label of ['ROUND 1', 'ROUND 2', 'FINAL SHOWDOWN', 'DAILY DOUBLE']) if (body.includes(label)) seen.add(label.toLowerCase());
+    // Everyone at $0 or below: like on TV there is no Final to play, and the host goes on to the results.
+    if (body.includes('nobody can play the Final Showdown')) seen.add('nobody plays the final');
     // The Final wager box starts empty and its lock button is off until an amount is in: go all in.
     const finalBox = page.locator('input[aria-label="Player 1 Final Showdown wager in dollars"]');
-    if ((await finalBox.count()) > 0 && (await finalBox.inputValue().catch(() => 'x')) === '' && (await tap('[data-final-wager] button:has-text("ALL IN"), [data-hail-mary] button', 'final all in'))) continue;
+    if ((await finalBox.count()) > 0 && (await finalBox.inputValue().catch(() => 'x')) === '' && (await tap('[data-final-wager] button:has-text("ALL IN")', 'final all in'))) continue;
     if (await tap('button:has-text("LOCK IN WAGER & REVEAL CLUE")', body.includes('DAILY DOUBLE') ? 'daily double wager' : 'final wager')) continue;
     if (await tap('button:has-text("BUZZ IN NOW")', 'buzz')) continue;
-    if (body.includes('PICK-SIX')) seen.add('pick-six');
-    if (body.includes('GOING FOR TWO')) seen.add('go for two follow-up');
-    if (await tap('[data-go-for-two] button:has-text("Go for two")', 'go for two')) continue;
-    // Answer buttons, in clues and in the Final, start with a letter badge.
+    // The Final's choices start with a letter badge.
     const choice = 'button:has(span:text-matches("^[A-H]$"))';
     if (await visible('button:has-text("SUBMIT FINAL ANSWER")')) {
       await tap(choice, 'final choice');
@@ -70,7 +74,10 @@ try {
     }
     // Players at $0 or below sit the Final out, so the host may just end it.
     if (await tap('button:has-text("SHOW RESULTS"), button:has-text("SEE FINAL RESULTS")', 'final submit')) continue;
-    if (await tap(choice, 'answer')) continue;
+    if (await answers.pick(page)) {
+      seen.add('answer');
+      continue;
+    }
     if (body.includes('Your turn! Select any clue tile.') && (await tap('button:has-text("$"):not([disabled])', 'pick tile'))) continue;
     await page.waitForTimeout(250);
   }
@@ -114,10 +121,9 @@ try {
     if (offeredInGame) console.log('FAIL the update button shows during a game');
     if (!pickOk || !paidOk || offeredInGame) failed = true;
   }
-  for (const step of ['round 2', 'daily double', 'buzz', 'answer', 'final wager', 'final submit']) {
-    if (!seen.has(step)) console.log(`FAIL never saw: ${step}`);
-  }
-  if (!finished || !['round 2', 'daily double', 'buzz', 'answer', 'final wager', 'final submit'].every((s) => seen.has(s))) failed = true;
+  const want = ['round 2', 'daily double', 'buzz', 'answer', 'final submit', ...(seen.has('nobody plays the final') ? [] : ['final wager'])];
+  for (const step of want) if (!seen.has(step)) console.log(`FAIL never saw: ${step}`);
+  if (!finished || !want.every((s) => seen.has(s))) failed = true;
   if (errors.length) {
     failed = true;
     console.log('FAIL page errors:\n  ' + errors.join('\n  '));

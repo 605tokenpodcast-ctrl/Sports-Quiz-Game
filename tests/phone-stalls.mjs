@@ -152,7 +152,6 @@ async function playingHostEmptySeat() {
     // Round 1 is one clue. The host answers it right, so the empty seat and P3 both trail at $0.
     const deadline = Date.now() + 90000;
     while (Date.now() < deadline && !(await visible(host, '[data-halftime]'))) {
-      if (await tap(host, '[data-go-for-two] button:has-text("Take the points")')) continue;
       if (await tap(host, 'button:has-text("BUZZ IN NOW")')) continue;
       if (await visible(host, 'button[aria-label^="Answer "]')) {
         await answerRight(host, answerTo, 'button[aria-label^="Answer "]', /^Answer [A-H]: /);
@@ -172,7 +171,6 @@ async function playingHostEmptySeat() {
     await phoneAnswersRight(cal, answerTo);
     const wagerBox = 'input[aria-label="Final Showdown wager in dollars"]';
     const atFinal = await until(async () => {
-      await tap(cal.page, '[data-go-for-two] button:has-text("Take the points")');
       return visible(cal.page, wagerBox);
     }, 40000);
     if (!atFinal) throw new Error('the Final wager box never showed on the phone');

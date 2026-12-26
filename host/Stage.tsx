@@ -54,11 +54,10 @@ export default function Stage() {
     skipCategoryIntro,
     finalReveal,
     finalShownFor,
-    hailMaryLeader,
   } = useGame();
   // During the category reveal, columns not yet revealed show a blank header.
   const hiddenColumn = (catIdx: number) => Boolean(categoryIntro && catIdx >= categoryIntro.shown);
-  // Players at $0 or below sit out the Final Showdown (not with the Hail Mary rule on).
+  // Players at $0 or below sit out the Final Showdown.
   const sitsOut = (id: 'player' | 'player2' | 'analyst' | 'coach') => Boolean(contestants[id].sitsOutFinal);
   const nobodyPlays = activeContestantsList.every(sitsOut);
   // The host's lock button stays off until every wager box on this device has an amount.
@@ -200,7 +199,7 @@ export default function Stage() {
                   <p className={`text-xs sm:text-sm text-slate-300 max-w-md ${nobodyPlays ? '' : 'short:hidden'}`}>
                     {nobodyPlays
                       ? 'Nobody has money in the bank, so nobody can play the Final Showdown. The scores stand.'
-                      : 'Lock in your cash wager based on your confidence in this championship category.' + (hailMaryLeader === undefined ? ' Players at $0 or below sit this one out.' : '')}
+                      : 'Lock in your cash wager based on your confidence in this championship category. Players at $0 or below sit this one out.'}
                   </p>
                   {/* The wager clock: when it runs out, every wager still open locks as entered ($0 for an empty box). */}
                   <div className="flex items-center gap-2 text-amber-300 text-sm sm:text-base font-black bg-slate-950/80 px-4 py-1 rounded-full border border-amber-600/60">
@@ -220,7 +219,6 @@ export default function Stage() {
                       <FinalWagerBox
                         label="Player 1 Final Showdown wager in dollars"
                         score={contestants.player.score}
-                        leaderScore={hailMaryLeader}
                         value={playerFinalWager}
                         onChange={setPlayerFinalWager}
                       />
@@ -251,8 +249,7 @@ export default function Stage() {
                         <FinalWagerBox
                           label="Player 2 Final Showdown wager in dollars"
                           score={contestants.player2.score}
-                          leaderScore={hailMaryLeader}
-                          value={player2FinalWager}
+                            value={player2FinalWager}
                           onChange={setPlayer2FinalWager}
                         />
                       </div>

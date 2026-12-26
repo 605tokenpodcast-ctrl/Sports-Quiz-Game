@@ -3,8 +3,6 @@
 export const SETTING_KEYS = {
   hostPlays: 'host_plays',
   readAloud: 'read_aloud',
-  footballRules: 'football_rules',
-  hailMary: 'hail_mary',
   categoryDraft: 'category_draft',
   aiLevel: 'quiz_ai_difficulty',
   answerMode: 'answer_mode',

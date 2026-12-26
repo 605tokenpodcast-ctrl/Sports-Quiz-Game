@@ -9,7 +9,6 @@ import {
   finalSitters,
   lineupOf,
   aiWrongAnswers,
-  hailMaryWager,
   maxFinalWager,
   readingSeconds,
   clueTimeUp,
@@ -162,6 +161,14 @@ check('the clock moves a clue from reading to buzzers to the answer', () => {
   assert.deepEqual(clueTimeUp(clue({phase: 'REVEALED'}), 12, now), {kind: 'done'});
 });
 
+check('a clue pays what is on its tile, also right after a rival missed it, and then it is over', () => {
+  const missed = resolveAnswer(clue(), 'coach', false, {kind: 'ai', answer: 'x'}, ctx);
+  const right = resolveAnswer({...missed, phase: 'ANSWERING', buzzedContestantId: 'player'}, 'player', true, {kind: 'player', answer: 'a'}, ctx);
+  assert.equal(right.phase, 'REVEALED');
+  assert.equal(right.feedbackText, `CORRECT! ${ctx.name} earned +$${clueStake(clue()).toLocaleString()} and won Board Control!`);
+  assert.equal(clueStake(right), clue().clue.value);
+});
+
 check('scores go up and down by the stake', () => {
   const c: Contestant = {id: 'player', name: 'Sam', shortName: 'P1', title: '', score: 1000, reaction: 'idle', correctCount: 0, wrongCount: 0, wager: 0};
   const right = scoreAnswer(c, 400, true, true);
@@ -189,37 +196,29 @@ check('wagers stay inside the limits', () => {
   assert.ok(playsFinal(200) && !playsFinal(0) && !playsFinal(-600), 'only players with money play the Final');
 });
 
-check('Hail Mary: who gets it and how much', () => {
-  assert.equal(hailMaryWager(4000, 10_000), 6001, 'doubling is not enough: $1 past the leader');
-  assert.equal(hailMaryWager(5000, 10_000), null, 'doubling ties the leader');
-  assert.equal(hailMaryWager(6000, 10_000), null);
-  assert.equal(hailMaryWager(10_000, 10_000), null, 'the leader');
-  assert.equal(hailMaryWager(0, 10_000), 10_001);
-  assert.equal(hailMaryWager(-800, 10_000), 10_801);
-  assert.equal(hailMaryWager(-800, -300), 501, 'nobody has money');
-  assert.equal(hailMaryWager(-300, -300), 1, 'a leader without money can still play for $1');
-  assert.equal(hailMaryWager(0, 0), 1);
-  for (const [score, leader] of [[4000, 10_000], [0, 700], [-2500, 12_345], [1, 3]]) {
-    assert.equal(score + hailMaryWager(score, leader)!, leader + 1);
-    assert.equal(clampFinalWager(99_999_999, score, leader), leader - score + 1, 'the host allows it and no more');
-    assert.equal(clampFinalWager(99_999_999, score), Math.max(0, score), 'not with the rule off');
+check('the Final is played for money in the bank, whoever is ahead', () => {
+  for (const score of [4000, 1, 0, -2500]) {
+    assert.equal(maxFinalWager(score), Math.max(0, score));
+    assert.equal(clampFinalWager(99_999_999, score), Math.max(0, score), 'nobody can bet more than their bank');
   }
-  assert.equal(clampFinalWager(99_999, 6000, 10_000), 6000, 'someone who can catch up bets their bank at most');
-  assert.equal(clampFinalWager(-5, -200, 900), 0);
-  assert.ok(playsFinal(0, true) && playsFinal(-900, true), 'everyone plays the Final');
-  assert.deepEqual(finalWagerAtLock('6001', 4000, {}, 10_000), {wager: 6001, sitsOut: false});
   assert.deepEqual(finalWagerAtLock('6001', 4000), {wager: 4000, sitsOut: false});
-  assert.deepEqual(finalWagerAtLock('500', -100, {away: true}, 900), {wager: 0, sitsOut: true});
+  assert.deepEqual(finalWagerAtLock('500', 900, {away: true}), {wager: 0, sitsOut: true});
+  for (let i = 0; i < 200; i++) {
+    const wager = aiFinalWager(2000, false);
+    assert.ok(wager >= 1600 && wager <= 2000, `an AI that is behind bets most of its bank and no more (${wager})`);
+  }
 });
 
-check('who sits the Final out follows the Hail Mary switch and the lineup', () => {
+check('who sits the Final out follows the scores', () => {
   const at = (score: number) => ({score, sitsOutFinal: score > 0}) as any; // whatever a save says does not count
-  const c = {player: at(900), player2: at(0), analyst: at(-200), coach: at(0)};
+  assert.deepEqual(finalSitters({player: at(900), player2: at(0), analyst: at(-200), coach: at(0)}).sort(), ['analyst', 'coach', 'player2']);
+  assert.deepEqual(finalSitters({player: at(1), player2: at(1), analyst: at(1), coach: at(1)}), []);
+});
+
+check('who is on the podium', () => {
   const all = lineupOf(true, {});
   assert.deepEqual(all, ['player', 'player2', 'analyst']);
-  assert.deepEqual(finalSitters(c, all, true), ['coach'], 'switched on: everyone at the table plays');
-  assert.deepEqual(finalSitters(c, all, false).sort(), ['analyst', 'coach', 'player2'], 'switched off: only money plays');
-  assert.deepEqual(finalSitters(c, lineupOf(true, {player2: ''}), true).sort(), ['coach', 'player2'], 'a seat nobody sat in stays out');
+  assert.deepEqual(lineupOf(true, {player2: ''}), ['player', 'analyst'], 'not a seat nobody sat in');
   assert.deepEqual(lineupOf(true, {player2: 'Ann'}), all, 'a player who is away stays on the podium');
   assert.deepEqual(lineupOf(false, {}), ['coach', 'player', 'analyst']);
 });
@@ -229,23 +228,6 @@ check('an AI never repeats an answer that is already crossed out', () => {
   assert.deepEqual(aiWrongAnswers(state), ['Eli Manning', 'Kurt Warner']);
   assert.deepEqual(aiWrongAnswers({...state, options: []}), ['Dan Marino'], 'typed games too');
   assert.deepEqual(aiWrongAnswers({...state, wrongPicks: undefined}).length, 3);
-});
-
-check('Hail Mary: an AI covers a lead with as little as it takes, and throws deep when that is its only way', () => {
-  // A leader's right answer wins whatever the rivals do, and $1 less would not be enough.
-  for (const [score, ...rivals] of [[10_000, 6000, 3000], [10_000, 2000, -500], [10_000, 9999, 9000], [5000, 2500, 0], [10_000, 5001, 4999]]) {
-    const wager = aiFinalWager(score, true, 0.5, rivals);
-    const best = Math.max(...rivals.map((r) => r + maxFinalWager(r, score)));
-    assert.equal(score + wager, best + 1, `${score} against ${rivals}`);
-    assert.ok(wager <= score);
-  }
-  assert.equal(aiFinalWager(10_000, true, 0.5, [2000, 1000]), 2, 'a runaway leader risks next to nothing');
-  assert.equal(aiFinalWager(8000, true, 0.5, [8000, 100]), 8000, 'tied for the lead: all in');
-  assert.equal(aiFinalWager(2000, false, 0.5, [10_000, 6000]), 8001);
-  assert.equal(aiFinalWager(-400, false, 0.5, [10_000, 6000]), 10_401);
-  assert.equal(aiFinalWager(6000, false, 0.5, [10_000, 100]), Math.floor(6000 * 0.9), 'one who can catch up bets as before');
-  assert.equal(aiFinalWager(-100, true, 0.5, [-300, -400]), 1);
-  assert.equal(aiFinalWager(10_000, true, 0.5), 6500, 'rule off: as before');
 });
 
 check('reading a clue aloud holds the buzzers until it is read', () => {

@@ -10,7 +10,6 @@ import {FinalChoices} from '../ui/shared';
 import {REACTION_EMOJI} from '../utils/reactions';
 import {useGame} from '../game/GameContext';
 import {recapMoney as money, resultHeadline} from '../game/recap';
-import GoForTwoOffer from '../ui/GoForTwoOffer';
 import CategoryDraft from '../ui/CategoryDraft';
 import {PickemCard, PickemPayoutBanner} from '../ui/Pickem';
 import {draftTurn} from '../game/types';
@@ -101,7 +100,6 @@ export default function PhoneScreen() {
     mySeat,
     joinWaiting,
     finalLocks,
-    hailMaryLeader,
     showToast,
     answerByVoice,
     finalAnswerByVoice,
@@ -110,7 +108,6 @@ export default function PhoneScreen() {
     categoryIntro,
     sendClientBuzz,
     sendReaction,
-    decideGoForTwo,
     draft,
     strikeDraftColumn,
     pickem,
@@ -272,7 +269,7 @@ export default function PhoneScreen() {
                   <span className="text-xs font-black text-amber-400 uppercase">{activeClue.clue.category}</span>
                   <span className="text-xs font-black text-amber-300 bg-blue-950 px-2 py-0.5 rounded border border-blue-700">
                     ${currentWorth(activeClue)}
-                    {activeClue.isBonusWager && <span className="ml-1 text-amber-400">{activeClue.goForTwo ? 'GO FOR TWO' : 'DAILY DOUBLE'}</span>}
+                    {activeClue.isBonusWager && <span className="ml-1 text-amber-400">DAILY DOUBLE</span>}
                   </span>
                 </div>
 
@@ -312,10 +309,6 @@ export default function PhoneScreen() {
                   {activeClue.feedbackText}
                 </div>
               </div>
-
-              {activeClue.goForTwo?.stage === 'offer' && activeClue.goForTwo.who === mySeat && (
-                <GoForTwoOffer clue={activeClue} onDecide={decideGoForTwo} />
-              )}
 
               {/* A. Reading Phase -> the buzzer is live but early. Tapping now locks this phone out
                   for a moment (as on TV), so waiting for the light beats tapping over and over. */}
@@ -587,7 +580,7 @@ export default function PhoneScreen() {
 
           {/* 4. Final Showdown for this phone's player: lock a wager, then lock an answer */}
           {gameState.status === 'PLAYING' && currentRound === 'FINAL_SHOWDOWN' && (() => {
-            const maxWager = maxFinalWager(contestants[mySeat].score, hailMaryLeader);
+            const maxWager = maxFinalWager(contestants[mySeat].score);
             const wagerLocked = Boolean(finalLocks.wager[mySeat]);
             const answerLocked = Boolean(finalLocks.answer[mySeat]);
             const sitOut = Boolean(contestants[mySeat].sitsOutFinal);
@@ -607,7 +600,7 @@ export default function PhoneScreen() {
                     ? 'Nobody has money in the bank, so there is no Final Showdown this time. The scores stand.'
                     : contestants[mySeat].joinedAtFinal
                     ? 'You joined too late for this Final Showdown. Watch the others!'
-                    : contestants[mySeat].score > 0 || hailMaryLeader !== undefined
+                    : contestants[mySeat].score > 0
                     ? 'Your phone was away when the wagers locked, so you sit out the Final Showdown. Your score stands.'
                     : 'You have no money in the bank, so you sit out the Final Showdown. Your score stands. Watch the others!'}
                 </div>
@@ -625,7 +618,6 @@ export default function PhoneScreen() {
                       <FinalWagerBox
                         label="Final Showdown wager in dollars"
                         score={contestants[mySeat].score}
-                        leaderScore={hailMaryLeader}
                         value={player2FinalWager}
                         onChange={(wager) => {
                           setPlayer2FinalWager(wager);

@@ -382,7 +382,7 @@ class GameAudio {
     });
   }
 
-  /** Stadium crowd roar for a pick-six or a big win: rising filtered noise plus an air horn. */
+  /** Stadium crowd roar for a big win: rising filtered noise plus an air horn. */
   playCrowdCheer() {
     const b = this.begin();
     if (!b) return;

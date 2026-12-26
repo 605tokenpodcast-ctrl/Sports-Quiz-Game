@@ -66,13 +66,6 @@ export default function HowToPlay() {
               </div>
 
               <div>
-                <strong className="text-amber-300">Football Scoring (on by default):</strong>
-                <p className="mt-0.5 text-slate-400">
-                  <strong>Pick-six:</strong> answer right after a rival missed the same clue and it pays <strong>1.5 times</strong>. <strong>Go for two:</strong> get a top-dollar tile right and you can take one more clue at the same level. Right doubles the tile, wrong costs half of it. <strong>Hail Mary:</strong> in the Final, a player who can't catch the leader by doubling their score, or has $0 or less, can wager enough to pass the leader's score by $1. A miss can take them below zero. Turn it off on the start screen.
-                </p>
-              </div>
-
-              <div>
                 <strong className="text-amber-300">Category Draft (optional):</strong>
                 <p className="mt-0.5 text-slate-400">
                   Turn it on at the start screen and each round deals 3 extra columns (2 in a Short Game). Before play, players take turns striking one, lowest score first, until a normal board is left.
@@ -96,7 +89,7 @@ export default function HowToPlay() {
               <div>
                 <strong className="text-amber-300">6. The Final Showdown:</strong>
                 <p className="mt-0.5 text-slate-400">
-                  Everyone with money in the bank wagers up to their whole score. Players at $0 or below sit the Final out and keep their score, unless Hail Mary is on.
+                  Everyone with money in the bank wagers up to their whole score. Players at $0 or below sit the Final out and keep their score.
                 </p>
               </div>
 

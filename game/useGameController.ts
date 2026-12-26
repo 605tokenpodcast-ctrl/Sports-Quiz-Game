@@ -23,13 +23,12 @@ import {
   ExternalBankInfo,
   QuestionClue,
   TriviaCategory,
-  goForTwoClue,
   BOARD_LAYOUTS,
   getPickemInfo,
 } from '../triviaData';
 import {aiPicks, clearSavedPicks, loadSavedPicks, pickemPayouts, PICKEM_BONUS, savePicks, type PickemPayout, type SavedPicks} from '../utils/pickem';
 import {useWakeLock} from '../utils/wakeLock';
-import {readSetting, SETTING_KEYS, readOnOff, writeOnOff, writeSetting} from '../utils/deviceSettings';
+import {readSetting, SETTING_KEYS, writeOnOff, writeSetting} from '../utils/deviceSettings';
 import {isVoiceSupported} from '../utils/VoiceAnswerButton';
 import {pickTalk, newAiLeader, TALK_GAP_MS, type Talk, type TalkEvent} from './trashTalk';
 import {buildHalftime, type Halftime} from './halftime';
@@ -93,12 +92,7 @@ import {
   clampDailyDoubleWager,
   clampFinalWager,
   clueStake,
-  goForTwoMissCost,
-  missCost,
-  earnsGoForTwo,
-  goForTwoFollowUp,
   placeDailyDoubles,
-  pickSixPayout,
   clueTimeUp,
   countdownForSync,
   countdownFromSync,
@@ -307,24 +301,6 @@ export function useGameController() {
     writeOnOff(SETTING_KEYS.readAloud, on);
   }, []);
 
-  // Football scoring: pick-six (1.5x for a right answer after someone else's miss) and go for two
-  // (a follow-up after a right answer on a top-dollar tile). On unless the host turns it off.
-  const [footballRules, setFootballRulesState] = useState(() => readSetting(SETTING_KEYS.footballRules) !== 'off');
-  const footballRulesRef = useRef(footballRules);
-  footballRulesRef.current = footballRules;
-  const setFootballRules = useCallback((on: boolean) => {
-    setFootballRulesState(on);
-    writeOnOff(SETTING_KEYS.footballRules, on);
-  }, []);
-  // Hail Mary, part of football scoring: a bigger Final wager for players who can't catch the leader
-  // otherwise (see hailMaryWager). On unless the host turns it off.
-  const [hailMary, setHailMaryState] = useState(() => readOnOff(SETTING_KEYS.hailMary, true));
-  const setHailMary = useCallback((on: boolean) => {
-    setHailMaryState(on);
-    writeOnOff(SETTING_KEYS.hailMary, on);
-  }, []);
-  // Phones and the stream screen: whether the host's game has it on.
-  const [syncedHailMary, setSyncedHailMary] = useState(false);
   // Category draft: each round deals a few extra columns and the players take turns striking
   // them until a normal board is left. Off unless the host turns it on.
   const [categoryDraft, setCategoryDraftState] = useState(() => readSetting(SETTING_KEYS.categoryDraft) === 'on');
@@ -346,9 +322,6 @@ export function useGameController() {
   const [pickemResult, setPickemResult] = useState<PickemPayout[] | null>(null);
   // Host: true once this match has paid out (or had nothing to pay). A resumed game never pays.
   const pickemPaidRef = useRef(true);
-
-  // Host: the follow-up waiting while a player decides whether to go for two (kept off the synced state).
-  const goForTwoRef = useRef<{clue: QuestionClue; stake: number} | null>(null);
 
   // How fast the host voice reads. Set on the host, and passed to the stream screen.
   const [voiceSpeed, setVoiceSpeedState] = useState<VoiceSpeed>(() => getVoiceSpeed());
@@ -640,10 +613,6 @@ export function useGameController() {
     if (deviceRole !== 'HOST') return syncedLineup;
     return lineupOf(isTwoPlayerMode || isClientConnected, awaySeats);
   }, [deviceRole, syncedLineup, isTwoPlayerMode, isClientConnected, awaySeats]);
-
-  /** Hail Mary: the best score in the game, or undefined while the rule is off. The Final's wager limits need it. */
-  const hailMaryOn = deviceRole === 'HOST' ? footballRules && hailMary : syncedHailMary;
-  const hailMaryLeader = hailMaryOn ? Math.max(...activeContestantsList.map((id) => contestants[id].score)) : undefined;
 
   // Final Showdown: which players have locked their wager and their answer.
   const [finalLocks, setFinalLocks] = useState<FinalLocks>(NO_FINAL_LOCKS);
@@ -1125,8 +1094,8 @@ export function useGameController() {
       next[id] = {...next[id], name, shortName, title, team: team ?? next[id].team};
     }
     // A Final in progress starts over at the wagers.
-    // Who sits it out is worked out again: the Hail Mary switch may have changed on the start screen.
-    const sitters = g.currentRound === 'FINAL_SHOWDOWN' ? finalSitters(next, lineupOf(g.isTwoPlayerMode || g.isClientConnected, away), hailMaryOn) : [];
+    // Who sits it out is worked out again from the scores: a game saved by an older version may have let everyone play.
+    const sitters = g.currentRound === 'FINAL_SHOWDOWN' ? finalSitters(next) : [];
     for (const id of Object.keys(next) as ContestantId[]) next[id] = {...next[id], sitsOutFinal: sitters.includes(id), joinedAtFinal: undefined};
     setContestants(next);
     commitClue(null);
@@ -1156,7 +1125,7 @@ export function useGameController() {
     setIsLeaderboardOpen(false);
     setIsTagEditorOpen(false);
     showToast('Game restored. Phones rejoin with the same room code.');
-  }, [savedGame, readAloud, generateOptions, showToast, hailMaryOn]);
+  }, [savedGame, readAloud, generateOptions, showToast]);
 
   /** Host: forget the saved game. Seats held for phones that haven't come back are freed. */
   const discardSavedGame = useCallback(() => {
@@ -1308,10 +1277,7 @@ export function useGameController() {
     const prev = activeClueRef.current;
     if (!prev || prev.phase !== 'ANSWERING' || prev.buzzedContestantId !== who) return;
     const stake = clueStake(prev);
-    const pickSix = correct && footballRulesRef.current ? pickSixPayout(prev, stake) : null;
-    const payout = pickSix ?? (correct ? stake : missCost(prev));
-    // A go-for-two follow-up is played like a Daily Double but doesn't count as one.
-    const dailyDouble = prev.isBonusWager && !prev.goForTwo;
+    const dailyDouble = prev.isBonusWager;
 
     if (correct) {
       gameAudio.playCoinPickup();
@@ -1322,82 +1288,35 @@ export function useGameController() {
       // Whoever answers correctly gets control of the board.
       setActiveSelector(who);
       setBigPlay((b) =>
-        b && b.amount >= payout ? b : {who, amount: payout, dailyDouble, category: prev.clue.category}
+        b && b.amount >= stake ? b : {who, amount: stake, dailyDouble, category: prev.clue.category}
       );
     } else {
       gameAudio.playErrorBuzz();
       // The crowd groans at a miss on one of the board's top-dollar tiles.
       if (!prev.isBonusWager && prev.clue.value >= roundMaxClue * 0.8) gameAudio.playGroan();
     }
-    sayAfterAnswer(who, correct, payout);
+    sayAfterAnswer(who, correct, stake);
     if (who === 'player') {
       const before = contestantsRef.current.player.score;
       setMatchStats((ms) =>
         correct
-          ? {...ms, playerCorrect: ms.playerCorrect + 1, highestScore: Math.max(ms.highestScore, before + payout)}
+          ? {...ms, playerCorrect: ms.playerCorrect + 1, highestScore: Math.max(ms.highestScore, before + stake)}
           : {...ms, playerWrong: ms.playerWrong + 1}
       );
     }
     // Daily Doubles have no buzz race, so they don't count toward Quick Draw.
     const awardHow = {buzzMs: prev.isBonusWager ? undefined : prev.buzzMs, byVoice: how.kind === 'player' && how.byVoice};
     setContestants((c) =>
-      updateStreaks({...c, [who]: trackAnswer(scoreAnswer(c[who], payout, correct, dailyDouble), correct, prev.clue, awardHow)}, who, correct)
+      updateStreaks({...c, [who]: trackAnswer(scoreAnswer(c[who], stake, correct, dailyDouble), correct, prev.clue, awardHow)}, who, correct)
     );
 
     const name = contestantsRef.current[who]?.name || (how.kind === 'ai' ? 'Opponent' : 'Player');
     const logged = clueLogRef.current.find((c) => c.id === prev.clue.id);
     if (logged) (correct ? logged.right : logged.wrong).push(name);
-    let next = resolveAnswer(prev, who, correct, how, {name, buzzerSeats, now: Date.now()});
-    if (pickSix) {
-      next = {...next, pickSix: true, feedbackText: `🏈 PICK-SIX! ${name} jumped on the miss for +$${pickSix.toLocaleString()}!`};
-    }
-    if (correct && footballRulesRef.current && earnsGoForTwo(prev, roundMaxClue, isHumanSeat(who))) {
-      const played = clueLogRef.current.map((c) => ({id: c.id, correctAnswer: c.answer}) as QuestionClue);
-      const followUp = goForTwoClue(prev.clue, [...round1Board, ...round2Board].flatMap((c) => c.clues).concat(finalClue ?? [], played));
-      if (followUp) {
-        goForTwoRef.current = {clue: followUp, stake};
-        next = {
-          ...next,
-          ...startCountdown(TIMES.goForTwoOffer, Date.now()),
-          goForTwo: {who, stage: 'offer'},
-          feedbackText: `${next.feedbackText} GO FOR TWO? One more like it: right pays $${stake.toLocaleString()} more, wrong costs $${goForTwoMissCost(stake).toLocaleString()}.`,
-        };
-      }
-    }
-    commitClue(next);
+    commitClue(resolveAnswer(prev, who, correct, how, {name, buzzerSeats, now: Date.now()}));
   };
   const applyAnswerRef = useRef(applyAnswer);
   applyAnswerRef.current = applyAnswer;
-
-  // Go for two: the player who earned it says yes or no. A phone asks the host.
-  const decideGoForTwo = (accept: boolean, seat: ContestantId = 'player') => {
-    if (deviceRole === 'CLIENT') {
-      p2pRef.current?.send({type: 'CLIENT_GO_FOR_TWO', accept});
-      return;
-    }
-    if (deviceRole !== 'HOST') return;
-    const prev = activeClueRef.current;
-    if (!prev || prev.goForTwo?.stage !== 'offer' || prev.goForTwo.who !== seat) return;
-    const offer = goForTwoRef.current;
-    goForTwoRef.current = null;
-    const now = Date.now();
-    if (!accept || !offer) {
-      // Back to the board right away.
-      commitClue({...prev, ...startCountdown(0.4, now), goForTwo: undefined});
-      return;
-    }
-    gameAudio.playPowerupChime();
-    setAnsweredClueIds((ids) => new Set([...ids, prev.clue.id]));
-    setMatchStats((ms) => ({...ms, totalQuestions: ms.totalQuestions + 1}));
-    const clue = {...offer.clue, value: offer.stake};
-    const name = contestantsRef.current[seat]?.name || seatLabel(seat);
-    setContestants((c) => ({...c, [seat]: {...c[seat], reaction: 'answering'}}));
-    commitClue(
-      goForTwoFollowUp(prev, clue, {who: seat, name, stake: offer.stake, options: generateOptions(clue, answerMode), clock: dailyDoubleClock(clue, now)})
-    );
-  };
-  const decideGoForTwoRef = useRef(decideGoForTwo);
-  decideGoForTwoRef.current = decideGoForTwo;
 
   // Host: a person answered (Player 1 here, or a friend's phone).
   const handleContestantSubmitAnswer = (answer: string, answeringId: 'player' | RemoteSeat, spokenGuesses?: string[]) => {
@@ -1559,10 +1478,6 @@ export function useGameController() {
             if (isReactionEmoji(msg.emoji)) showReaction(msg.emoji, seat);
             break;
 
-          case 'CLIENT_GO_FOR_TWO':
-            decideGoForTwoRef.current(Boolean(msg.accept), seat);
-            break;
-
           case 'CLIENT_TEAM': {
             const team = teamByCode(String(msg.team || ''))?.code;
             setContestants((c) => ({...c, [seat]: {...c[seat], team}}));
@@ -1639,7 +1554,7 @@ export function useGameController() {
 
           case 'CLIENT_FINAL_WAGER': {
             if (finalShowdownPhase !== 'WAGER' || finalLocks.wager[seat]) break;
-            const wager = clampFinalWager(msg.wager, contestants[seat]?.score || 0, hailMaryLeader);
+            const wager = clampFinalWager(msg.wager, contestants[seat]?.score || 0);
             if (seat === 'player') setPlayerFinalWager(wager);
             else if (seat === 'player2') setPlayer2FinalWager(wager);
             else setPlayer3FinalWager(wager);
@@ -1720,8 +1635,6 @@ export function useGameController() {
           if (s.finalShowdownPhase) setFinalShowdownPhase(s.finalShowdownPhase);
           if (s.finalTimer) setFinalTimer(countdownFromSync(s.finalTimer, Date.now()));
           if (s.finalLocks) setFinalLocks(s.finalLocks);
-          // Only the live message carries it: the one with the boards and settings must not switch it off.
-          if (s.hailMary !== undefined) setSyncedHailMary(Boolean(s.hailMary));
           if (s.finalOptions) setFinalOptions(s.finalOptions);
           if (s.readAloud !== undefined) setReadAloudState(s.readAloud);
           if (s.voiceSpeed) {
@@ -1744,7 +1657,7 @@ export function useGameController() {
         }
       }
     },
-    [deviceRole, handleContestantBuzz, handleContestantSubmitAnswer, activeSelector, selectClue, showToast, contestants, currentRound, roundMaxClue, finalShowdownPhase, finalLocks, hailMaryLeader]
+    [deviceRole, handleContestantBuzz, handleContestantSubmitAnswer, activeSelector, selectClue, showToast, contestants, currentRound, roundMaxClue, finalShowdownPhase, finalLocks]
   );
 
   // The connection lives as long as the room. It reads the latest handler through a ref
@@ -1898,7 +1811,6 @@ export function useGameController() {
         finalShowdownPhase,
         finalTimer: countdownForSync(finalTimer, Date.now()),
         finalLocks,
-        hailMary: hailMaryOn,
         lineup: activeContestantsList,
         bigPlay,
         aiPickingTile,
@@ -1929,7 +1841,6 @@ export function useGameController() {
     finalShowdownPhase,
     finalTimer,
     finalLocks,
-    hailMaryOn,
     remoteSeats,
     screenCount,
     stripCount,
@@ -2429,7 +2340,7 @@ export function useGameController() {
     if (phase === 'READING') {
       speak(spokenClue(clue, shownClueText(activeClue)), () => openBuzzersAfterReadingRef.current(clue.id));
     } else if (phase === 'ANSWERING' && activeClue.isBonusWager) {
-      if (activeClue.bonusWagerLocked) speak([{text: activeClue.goForTwo ? 'Going for two!' : 'Here is your Daily Double.', hype: true}, clue.clue]);
+      if (activeClue.bonusWagerLocked) speak([{text: 'Here is your Daily Double.', hype: true}, clue.clue]);
     } else if (phase === 'ANSWERING') {
       stopSpeaking();
     } else if (phase === 'REVEALED' && clue.correctAnswer) {
@@ -2577,8 +2488,8 @@ export function useGameController() {
       setPlayer3FinalWager(null);
       pausedFinalRef.current = clocksPaused;
       setFinalTimer(clocksPaused ? frozenCountdown(TIMES.finalWager) : startCountdown(TIMES.finalWager, Date.now()));
-      // Players with no money sit the Final out (unless the Hail Mary rule lets them in): their wager and answer count as locked from the start.
-      const sitters = finalSitters(contestants, activeContestantsList, hailMaryOn);
+      // Players with no money sit the Final out: their wager and answer count as locked from the start.
+      const sitters = finalSitters(contestants);
       setContestants((c) => {
         const next = {...c};
         for (const id of Object.keys(c) as ContestantId[]) next[id] = {...c[id], sitsOutFinal: sitters.includes(id)};
@@ -2588,7 +2499,7 @@ export function useGameController() {
       setFinalLocks({wager: {...locked}, answer: {...locked}});
       setFinalOptions(finalClue ? generateOptions(finalClue, answerMode) : []);
     }
-  }, [deviceRole, activeClue, currentRound, round1Board, round2Board, answeredClueIds, contestants, buzzerSeats, finalClue, answerMode, generateOptions, hailMaryOn, activeContestantsList]);
+  }, [deviceRole, activeClue, currentRound, round1Board, round2Board, answeredClueIds, contestants, buzzerSeats, finalClue, answerMode, generateOptions]);
 
   // Host: keep a copy of the game between clues, so a reload doesn't end it. A clue that was
   // open when the page reloaded goes back on the board, and a Final starts over at the wagers.
@@ -2691,9 +2602,7 @@ export function useGameController() {
         sitsOut: contestants[id].sitsOutFinal,
         away: isAwaySeat(awaySeats, id),
         locked: finalLocks.wager[id],
-      }, hailMaryLeader);
-    const rivals = (id: ContestantId) =>
-      hailMaryOn ? activeContestantsList.filter((other) => other !== id).map((other) => contestants[other].score) : undefined;
+      });
     const people = {
       player: person('player', playerFinalWager),
       player2: person('player2', player2FinalWager),
@@ -2704,11 +2613,11 @@ export function useGameController() {
       ...c,
       coach: {
         ...c.coach,
-        wager: c.coach.sitsOutFinal ? 0 : aiFinalWager(c.coach.score, c.coach.score === maxScore, Math.random(), rivals('coach')),
+        wager: c.coach.sitsOutFinal ? 0 : aiFinalWager(c.coach.score, c.coach.score === maxScore),
       },
       analyst: player3Human
         ? {...c.analyst, wager: people.analyst.wager, sitsOutFinal: people.analyst.sitsOut}
-        : {...c.analyst, wager: c.analyst.sitsOutFinal ? 0 : aiFinalWager(c.analyst.score, c.analyst.score === maxScore, Math.random(), rivals('analyst'))},
+        : {...c.analyst, wager: c.analyst.sitsOutFinal ? 0 : aiFinalWager(c.analyst.score, c.analyst.score === maxScore)},
       player: {...c.player, wager: people.player.wager, sitsOutFinal: people.player.sitsOut},
       player2: {...c.player2, wager: people.player2.wager, sitsOutFinal: people.player2.sitsOut},
     }));
@@ -2719,7 +2628,7 @@ export function useGameController() {
     setFinalShowdownPhase('CLUE');
     const reading = readAloud && finalClue ? readingSeconds(partsText(spokenFinal(finalClue)), 0, speechRate()) : 0;
     setFinalTimer(startCountdown(TIMES.final + reading, Date.now()));
-  }, [contestants, playerFinalWager, player2FinalWager, player3FinalWager, player3Human, awaySeats, finalLocks, finalShowdownPhase, isTwoPlayerMode, isClientConnected, readAloud, finalClue, hailMaryOn, hailMaryLeader, activeContestantsList]);
+  }, [contestants, playerFinalWager, player2FinalWager, player3FinalWager, player3Human, awaySeats, finalLocks, finalShowdownPhase, isTwoPlayerMode, isClientConnected, readAloud, finalClue]);
   const confirmFinalWagersRef = useRef(confirmFinalWagers);
   confirmFinalWagersRef.current = confirmFinalWagers;
 
@@ -3296,12 +3205,6 @@ export function useGameController() {
     recapAwardsList,
     shareRecap,
     exportShowNotes,
-    footballRules,
-    setFootballRules,
-    hailMary,
-    setHailMary,
-    hailMaryLeader,
-    decideGoForTwo,
     categoryDraft,
     setCategoryDraft,
     draft,

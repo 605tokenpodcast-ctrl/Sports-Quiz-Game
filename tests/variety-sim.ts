@@ -154,7 +154,7 @@ for (let n = 1; n <= GAMES; n++) {
     }
   }
 
-  // Play it: every tile is opened, some top tiles get a go-for-two follow-up, then the Final.
+  // Play it: every tile is opened, then the Final.
   const show = (q: Clue) => {
     T.markQuestionsSeen([q.id]);
     if (q.people?.length) T.markCluePeopleSeen(q);
@@ -169,13 +169,6 @@ for (let n = 1; n <= GAMES; n++) {
         if (!remembered) T.rememberGameColumns(boards.flat().map((c) => c.id));
         remembered = true;
         played.push(q);
-      }
-      if (Math.random() < 0.28) {
-        const followUp = T.goForTwoClue(col.clues[col.clues.length - 1], boards.flat().flatMap((c) => c.clues).concat(played), Math.random);
-        if (followUp) {
-          show(followUp);
-          played.push(followUp);
-        }
       }
     }
   }

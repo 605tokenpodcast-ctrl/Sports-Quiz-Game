@@ -99,7 +99,6 @@ try {
   while (Date.now() < deadline && !(await host.locator('[data-draft="CHAMPIONSHIP"]').count())) {
     if (await visible(host, 'text=PLAY AGAIN')) break;
     for (const p of [host, phone]) {
-      await tap(p, '[data-go-for-two] button:has-text("Take the points")');
       await tap(p, 'button:has-text("LOCK IN WAGER & REVEAL CLUE")');
       await tap(p, 'button:has-text("CONFIRM $")');
       await tap(p, 'button:has-text("BUZZ IN NOW")');

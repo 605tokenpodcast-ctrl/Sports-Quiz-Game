@@ -34,7 +34,6 @@ export type P2PMessage =
   | { type: 'JOIN_DENIED' }
   // A player's emoji reaction (phone to host), passed on by the host to every screen.
   | { type: 'CLIENT_REACTION'; emoji: string }
-  | { type: 'CLIENT_GO_FOR_TWO'; accept: boolean }
   | { type: 'CLIENT_DRAFT_STRIKE'; categoryId: string }
   | { type: 'CLIENT_PICKEM'; gameId: string | null; team: string | null; lockIn?: boolean }
   | { type: 'REACTION'; emoji: string; seat: string; id: number }
