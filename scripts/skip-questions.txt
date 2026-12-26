@@ -15,12 +15,6 @@ nfl_ea0fea82de91 # Devin Hester called a defensive back
 nfl_4c27104583d6 # Devin Hester called a defensive back
 nfl_2f296703f088 # Willie Parker: the nickname hint gives away his first name
 nfl_7ff0f1a8b611 # Junior Seau: the wrong answer "Aaron Jones" reads as today's running back
-nfl_c29e146109e1 # Roethlisberger sacked 47 times in 2008, "the most": officially 46, Cassel had 47
-nfl_59d97d8437b6 # Roethlisberger sacked 50 times in 2009, "the most": officially tied with Rodgers
-nfl_23b9a610b21e # Kitna's 21 interceptions in 2007, "the most": officially a three-way tie at 20
-nfl_aa10d897d2a1 # Kitna sacked 48 times in 2007: officially 51
-nfl_7038d90f4858 # David Carr sacked 50 times in 2004: officially 49
-nfl_125170ec9058 # Matt Forte, 64 catches in 2008: officially 63
-nfl_87991f912106 # Le'Veon Bell, 86 catches in 2017: officially 85
+nfl_c29e146109e1 # Roethlisberger, most sacked in 2008: Matt Cassel was, officially (47 to 46)
 nfl_504e6de11821 # 2005 Buccaneers quarterback: Brian Griese, a wrong answer, started for them too
 nfl_c81527e04951 # 2015 Texans quarterback: Mallett and Yates started for them too

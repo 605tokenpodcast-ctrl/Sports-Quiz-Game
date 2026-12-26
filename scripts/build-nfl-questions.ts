@@ -25,7 +25,7 @@ import { fillGrader, grader, handWrittenFinal, type Grade, type Group } from './
 import { fairChoices, learnTeams, People, type ChoiceContext } from './choices';
 import { download, DownloadError } from './download';
 import { seasonHistory, type SeasonHistory } from './history';
-import { fixArticles, roughSacks, roughYards } from './wording';
+import { COUNT_LEAD, PICK_LEAD, SACKED_LEAD, SACK_LEAD, fixArticles, roughCount, roughSacks, roughYards } from './wording';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = join(ROOT, '.cache', 'nflverse');
@@ -1012,12 +1012,12 @@ async function main() {
   // ---- Season stat leaders ------------------------------------------------
   const statDefs = [
     { col: 'passing_yards', label: 'passing yards', gap: 25, cat: 'passing_leaders', title: 'Air It Out', base: 2 },
-    { col: 'passing_tds', label: 'touchdown passes', gap: 1, cat: 'passing_leaders', title: 'Air It Out', base: 2 },
+    { col: 'passing_tds', label: 'touchdown passes', gap: COUNT_LEAD, cat: 'passing_leaders', title: 'Air It Out', base: 2 },
     { col: 'rushing_yards', label: 'rushing yards', gap: 15, cat: 'rushing_leaders', title: 'Ground and Pound', base: 2 },
-    { col: 'rushing_tds', label: 'rushing touchdowns', gap: 1, cat: 'rushing_leaders', title: 'Ground and Pound', base: 3 },
+    { col: 'rushing_tds', label: 'rushing touchdowns', gap: COUNT_LEAD, cat: 'rushing_leaders', title: 'Ground and Pound', base: 3 },
     { col: 'receiving_yards', label: 'receiving yards', gap: 15, cat: 'receiving_leaders', title: 'Catch of the Day', base: 2 },
-    { col: 'receptions', label: 'catches', gap: 1, cat: 'receiving_leaders', title: 'Catch of the Day', base: 3 },
-    { col: 'receiving_tds', label: 'touchdown catches', gap: 1, cat: 'receiving_leaders', title: 'Catch of the Day', base: 3 },
+    { col: 'receptions', label: 'catches', gap: COUNT_LEAD, cat: 'receiving_leaders', title: 'Catch of the Day', base: 3 },
+    { col: 'receiving_tds', label: 'touchdown catches', gap: COUNT_LEAD, cat: 'receiving_leaders', title: 'Catch of the Day', base: 3 },
   ];
   /** "Broncos quarterback" from a stats row, when the team code is known. */
   const whoTag = (r: Row, s: number, forSacks = false) => {
@@ -1056,17 +1056,17 @@ async function main() {
       if (!top) continue;
       const leader = top[0].player_display_name;
       const value = num(top[0][d.col]);
-      // Yardage is added up from play-by-play and can be a few yards off the official figure.
-      const said = d.col.endsWith('_yards') ? roughYards(value) : fmt(value);
+      // Added up from play-by-play, so a few yards or a catch off the official figure: never the exact number.
+      const said = d.col.endsWith('_yards') ? roughYards(value) : roughCount(value);
       const others = top.slice(1, 8).map((r) => r.player_display_name);
       if (!live && shortRival(top, d.col, s)) continue;
       if (live) {
         add(category('this_season', `${s} Season So Far`, ''), `lead_${s}_${d.col}_now_${top[0].player_id}`,
-          `Through Week ${latestFullWeek} of ${s}, this ${whoTag(top[0], s)} leads the NFL with ${said} ${d.label}.`, leader,
+          `Through Week ${latestFullWeek} of ${s}, this ${whoTag(top[0], s)} leads the NFL ${said ? `with ${said}` : 'in'} ${d.label}.`, leader,
           pickDistractors(leader, others, [], `l${s}${d.col}`), d.base, nameAliases(leader));
       } else {
         add(category(d.cat, d.title, `Single-season NFL leaders in ${d.label} and more, 1999 to now.`),
-          `lead_${s}_${d.col}`, pick(`lead${s}${d.col}`, isShort(top[0], s) ? [
+          `lead_${s}_${d.col}`, pick(`lead${s}${d.col}`, isShort(top[0], s) || !said ? [
             `This ${whoTag(top[0], s)} led the NFL in ${d.label} in ${s}.`,
             `Nobody had more ${d.label} in ${s} than this ${whoTag(top[0], s)}.`,
           ] : [
@@ -1089,9 +1089,9 @@ async function main() {
       const top = leaders(d.cat === 'passing_leaders' ? passers : rows.filter((r) => r.player_display_name && r.position), (r) => num(r[d.col]), d.gap);
       if (!top || num(top[1][d.col]) - num(top[2][d.col]) < d.gap || top.slice(0, 6).some((r) => isShort(r, s))) continue;
       const [first, second] = top.map((r) => r.player_display_name);
-      const value = num(top[1][d.col]);
+      const said = d.col.endsWith('_yards') ? roughYards(num(top[1][d.col])) : roughCount(num(top[1][d.col]));
       add(category(d.cat, d.title, ''), `second_${s}_${d.col}`, pick(`second${s}${d.col}`, [
-        `Only ${first} finished ${s} with more ${d.label} than this ${whoTag(top[1], s)}, who had ${d.col.endsWith('_yards') ? roughYards(value) : value}.`,
+        `Only ${first} finished ${s} with more ${d.label} than this ${whoTag(top[1], s)}${said ? `, who had ${said}` : ''}.`,
         `${first} led the league in ${d.label} in ${s}, and this ${whoTag(top[1], s)} was the runner-up.`,
       ]), second, pickDistractors(second, top.slice(2, 9).map((r) => r.player_display_name), [], `second${s}${d.col}`), ageDifficulty(s, lastComplete, d.base + 1), nameAliases(second));
     }
@@ -1102,9 +1102,9 @@ async function main() {
         `No tight end had more receiving yards in ${s} than this ${who}, who finished with ${roughYards(n)}.`,
         `Linebackers couldn't run with this ${who} in ${s}: he led the league's tight ends with ${roughYards(n)} yards.`,
       ] },
-      { pos: 'RB', col: 'receptions', gap: 1, near: 20, clues: (who: string, n: number) => [
-        `No running back caught more passes in ${s} than this ${who}, who had ${n}.`,
-        `This ${who} was his quarterback's best friend in ${s}, with ${n} catches, the most by any back in the league.`,
+      { pos: 'RB', col: 'receptions', gap: COUNT_LEAD, near: 20, clues: (who: string, n: number) => [
+        `No running back caught more passes in ${s} than this ${who}, who had ${roughCount(n)}.`,
+        `This ${who} was his quarterback's best friend in ${s}, with ${roughCount(n)} catches, the most by any back in the league.`,
       ] },
     ]) {
       const top = leaders(rows.filter((r) => r.player_display_name && posGroup(posIn(r, s)) === d.pos && posGroup(r.position) === d.pos), (r) => num(r[d.col]), d.gap);
@@ -1114,16 +1114,16 @@ async function main() {
         pickDistractors(player, top.slice(1, 8).map((r) => r.player_display_name), [], `catch${d.pos}${s}`), ageDifficulty(s, lastComplete, 3), nameAliases(player));
     }
     for (const d of [
-      { key: 'intlead', col: 'passing_interceptions', near: 6, clues: (who: string, n: number) => [
-        `Defenses loved seeing this ${who} in ${s}: his ${n} interceptions were the most thrown by anyone.`,
-        `This ${who} threw ${n} passes to the wrong team in ${s}, the most in the NFL.`,
+      { key: 'intlead', col: 'passing_interceptions', gap: COUNT_LEAD, near: 6, clues: (who: string, n: number) => [
+        `Defenses loved seeing this ${who} in ${s}: nobody in the league threw more interceptions.`,
+        `This ${who} threw${roughCount(n) ? ` ${roughCount(n)}` : ''} passes to the wrong team in ${s}, the most in the NFL.`,
       ] },
-      { key: 'sacked', col: 'sacks_suffered', near: 9, clues: (who: string, n: number) => [
-        `No passer hit the turf more often in ${s} than this ${who}, sacked ${n} times.`,
-        `This ${who} spent ${s} running for his life: he was sacked ${n} times, the most in the NFL.`,
+      { key: 'sacked', col: 'sacks_suffered', gap: SACKED_LEAD, near: 9, clues: (who: string, n: number) => [
+        `No passer hit the turf more often in ${s} than this ${who}, sacked ${roughCount(n)} times.`,
+        `This ${who} spent ${s} running for his life: he was sacked ${roughCount(n)} times, the most in the NFL.`,
       ] },
     ]) {
-      const top = leaders(passers, (r) => num(r[d.col]), 1);
+      const top = leaders(passers, (r) => num(r[d.col]), d.gap);
       // A rival whose team is missing a game might really be ahead.
       if (!top || isShort(top[0], s) || top.slice(1, 8).some((r) => isShort(r, s) && num(top[0][d.col]) - num(r[d.col]) <= d.near)) continue;
       const player = top[0].player_display_name;
@@ -2093,8 +2093,8 @@ async function main() {
   /** The seasons each player led the league in something, by player id. A close or incomplete race is left out. */
   const ledLeague = new Map<string, { label: string; years: number[] }[]>();
   for (const [col, label, gap] of [
-    ['passing_yards', 'passing yards', 25], ['passing_tds', 'touchdown passes', 1], ['rushing_yards', 'rushing yards', 25], ['rushing_tds', 'rushing touchdowns', 1],
-    ['receiving_yards', 'receiving yards', 25], ['receptions', 'catches', 1], ['receiving_tds', 'touchdown catches', 1], ['def_sacks', 'sacks', 1], ['def_interceptions', 'interceptions', 1],
+    ['passing_yards', 'passing yards', 25], ['passing_tds', 'touchdown passes', COUNT_LEAD], ['rushing_yards', 'rushing yards', 25], ['rushing_tds', 'rushing touchdowns', COUNT_LEAD],
+    ['receiving_yards', 'receiving yards', 25], ['receptions', 'catches', COUNT_LEAD], ['receiving_tds', 'touchdown catches', COUNT_LEAD], ['def_sacks', 'sacks', SACK_LEAD], ['def_interceptions', 'interceptions', PICK_LEAD],
   ] as [string, string, number][]) {
     for (const [s, rows] of statsBySeason) {
       if (s > lastComplete) continue;
@@ -2663,9 +2663,9 @@ async function main() {
   // ---- Defense Wins Championships -----------------------------------------
   const defCat = category('defense_wins', 'Defense Wins Championships', 'Sack artists, ball hawks and the stingiest defenses of each season.');
   const defDefs = [
-    { col: 'def_sacks', gap: 0.5, base: 2, clues: (who: string, v: string, s: number) => [`This ${who} led the NFL with ${v} sacks in ${s}.`, `Quarterbacks saw far too much of this ${who} in ${s}: ${v} sacks, the most in the NFL.`] },
-    { col: 'def_interceptions', gap: 1, base: 3, clues: (who: string, v: string, s: number) => [`This ${who} led the NFL with ${v} interceptions in ${s}.`, `This ${who} was the league's top ball hawk in ${s}, picking off ${v} passes.`] },
-    { col: 'def_fumbles_forced', gap: 1, base: 4, clues: (who: string, v: string, s: number) => [`This ${who} forced ${v} fumbles in ${s}, the most in the NFL.`, `Ball carriers beware: this ${who} punched out a league-high ${v} fumbles in ${s}.`] },
+    { col: 'def_sacks', gap: SACK_LEAD, base: 2, clues: (who: string, v: string, s: number) => [`This ${who} led the NFL with ${v} sacks in ${s}.`, `Quarterbacks saw far too much of this ${who} in ${s}: ${v} sacks, the most in the NFL.`] },
+    { col: 'def_interceptions', gap: PICK_LEAD, base: 3, clues: (who: string, _: string, s: number) => [`This ${who} led the NFL in interceptions in ${s}.`, `This ${who} was the league's top ball hawk in ${s}: nobody picked off more passes.`] },
+    { col: 'def_fumbles_forced', gap: COUNT_LEAD, base: 4, clues: (who: string, _: string, s: number) => [`This ${who} led the NFL in forced fumbles in ${s}.`, `Ball carriers beware: nobody in the NFL punched out more fumbles in ${s} than this ${who}.`] },
   ];
   for (const [s, rows] of statsBySeason) {
     if (!rows.length || s > lastComplete) continue;
@@ -2675,7 +2675,7 @@ async function main() {
       const leader = top[0].player_display_name;
       if (shortRival(top, d.col, s)) continue;
       // Half a sack either way is common between this source and the record book.
-      const v = d.col === 'def_sacks' ? roughSacks(num(top[0][d.col])) : fmt(num(top[0][d.col]));
+      const v = roughSacks(num(top[0][d.col]));
       const what = d.col === 'def_sacks' ? 'sacks' : d.col === 'def_interceptions' ? 'interceptions' : 'forced fumbles';
       const who = whoTag(top[0], s, d.col === 'def_sacks');
       add(defCat, `deflead_${s}_${d.col}`, isShort(top[0], s) ? `This ${who} led the NFL in ${what} in ${s}.` : pick(`def${s}${d.col}`, d.clues(who, v, s)), leader,

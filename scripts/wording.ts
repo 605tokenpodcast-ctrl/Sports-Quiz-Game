@@ -49,3 +49,17 @@ export function roughYards(yards: number): string {
  * is 16.5 here and 17 in the record book): "more than 16" for 16.5 and for 17.
  */
 export const roughSacks = (sacks: number): string => `more than ${Math.ceil(sacks) - 1}`;
+
+/** A count added up from play-by-play is one to three off the official one (Jon Kitna was sacked 51 times in
+    2007, not 48), so "the most in the league" from such counts needs a lead no miscount can turn around. */
+export const COUNT_LEAD = 3;
+/** Sacks taken are the worst of them: Matt Cassel has 44 for 2008 here and 47, the league high, in the record book. */
+export const SACKED_LEAD = 5;
+/** Sacks and interceptions made are closer: nine careers in ten add up to the official total within half a sack or a pick. */
+export const SACK_LEAD = 1.5;
+export const PICK_LEAD = 2;
+
+/** Such a count as a round floor that holds either way: 48 is "more than 40", 64 "more than 60". '' when too small to be worth saying. */
+export function roughCount(n: number): string {
+  return n >= 20 ? `more than ${Math.floor((n - COUNT_LEAD - 1) / 5) * 5}` : '';
+}
