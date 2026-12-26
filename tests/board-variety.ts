@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {tsImport} from 'tsx/esm/api';
+import {liveColumns} from './live-columns';
 
 const store: Record<string, string> = {};
 (globalThis as any).window = globalThis;
@@ -134,8 +135,23 @@ console.log("ok   the last game saved by an older version counts; junk and month
 
 // ---- The current columns: on the board while they are new, never repeated ----
 T.setDealDate(day(7, 4));
-for (const [round, id] of [['round1Board', T.CURRENT_CATEGORY_IDS.ROUND_1], ['round2Board', T.CURRENT_CATEGORY_IDS.ROUND_2]] as const) {
+const live = liveColumns(bank);
+for (const [round, id, inBank] of [['round1Board', T.CURRENT_CATEGORY_IDS.ROUND_1, live.thisWeek], ['round2Board', T.CURRENT_CATEGORY_IDS.ROUND_2, live.season]] as const) {
   T.resetSeenQuestions();
+  if (!inBank) {
+    for (let g = 0; g < 30; g++) {
+      const s = T.createFullGameSession('MEDIUM');
+      assert.ok(!columns(s).includes(id), `${id} is out of season`);
+      assert.ok(s[round].length === 6 && s[round].every((c) => c.clues.length === 5), `a board with holes without ${id}`);
+      T.markQuestionsSeen(clues(s).map((q) => q.id));
+    }
+    console.log(`ok   ${id} is not in this bank (out of season): 30 boards full without it. Skipped: how it comes and goes`);
+    continue;
+  }
+  // Early in a season the column is short: it can't be on more boards than it has fair ladders for.
+  const byLevel = [0, 0, 0, 0, 0, 0];
+  for (const q of T.getActiveCategories().find((c) => c.id === id)?.clues ?? []) byLevel[q.difficulty]++;
+  const least = Math.max(1, Math.min(5, countLadders(byLevel, [1, 2, 3, 4, 5])));
   const seen = new Set<string>();
   let on = 0;
   let off = 0;
@@ -153,7 +169,7 @@ for (const [round, id] of [['round1Board', T.CURRENT_CATEGORY_IDS.ROUND_1], ['ro
       T.markQuestionsSeen([q.id]);
     }
   }
-  assert.ok(on >= 5 && off > 0, `${id}: on ${on} boards, off ${off}`);
+  assert.ok(on >= least && off > 0, `${id}: on ${on} boards (expected at least ${least}), off ${off}`);
   // The Tuesday refresh: with new clues it is back. (Here: the same clues, never seen.)
   T.resetSeenQuestions();
   assert.ok(columns(T.createFullGameSession('MEDIUM')).includes(id));
@@ -161,7 +177,8 @@ for (const [round, id] of [['round1Board', T.CURRENT_CATEGORY_IDS.ROUND_1], ['ro
 }
 
 // ---- Round 1 only keeps clear of what Round 2's current column really asks ----
-{
+if (!live.thisWeek) console.log('skip This Week clues that can never be dealt: the column is out of season');
+else {
   T.resetSeenQuestions();
   const week = T.getActiveCategories().find((c) => c.id === T.CURRENT_CATEGORY_IDS.ROUND_1)!;
   const never = new Set(week.clues.map((q) => q.id));

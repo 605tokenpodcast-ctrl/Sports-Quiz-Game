@@ -1,6 +1,7 @@
 // Sanity checks on the built NFL bank, run before the weekly refresh publishes it,
 // so a change in the nflverse data can't quietly put wrong or broken questions live.
 import { readFileSync } from 'node:fs';
+import { liveColumns } from './live-columns';
 
 const bank = JSON.parse(readFileSync(new URL('../public/questions/nfl.json', import.meta.url), 'utf8'));
 (globalThis as any).fetch = async () => ({ ok: true, json: async () => bank });
@@ -32,14 +33,17 @@ const REQUIRED_COLUMNS: Record<string, number> = {
   nfl_rookie_report: 120, nfl_fantasy_studs: 130, nfl_suitcase_club: 120, nfl_common_thread: 210, nfl_frozen_tundra: 80,
   nfl_show_me_the_money: 180,
 };
-// Columns about the season being played. They are only there once that many of its weeks are in the
-// bank ("2026 season, Week 15"), and not at all between the Super Bowl and the next Week 1 ("2026 season").
-const LIVE_COLUMNS: Record<string, { fromWeek: number; min: number }> = {
-  nfl_this_week: { fromWeek: 1, min: 12 },
-  nfl_head_coaches: { fromWeek: 1, min: 40 },
-  nfl_stadiums: { fromWeek: 1, min: 35 },
-  nfl_stars_now: { fromWeek: 1, min: 60 },
-  nfl_this_season: { fromWeek: 4, min: 30 },
+// Columns about the season being played. The bank's header says when they belong in it (`live`, see
+// tests/live-columns.ts): then each must be there and full, and otherwise none may be.
+const live = liveColumns(bank);
+const liveWeek = Number(String(bank.dataThrough).match(/^\d{4} season, Week (\d+)$/)?.[1] ?? 0);
+const LIVE_COLUMNS: Record<string, { on: boolean; min: number }> = {
+  nfl_this_week: { on: live.thisWeek, min: 12 },
+  nfl_head_coaches: { on: live.thisWeek, min: 40 },
+  nfl_stadiums: { on: live.thisWeek, min: 35 },
+  nfl_stars_now: { on: live.thisWeek, min: 60 },
+  // Few players have big enough totals after three weeks.
+  nfl_this_season: { on: live.season, min: bank.live && liveWeek < 4 ? 10 : 30 },
 };
 // Two columns the builder no longer makes (December 2026: neither could fill a ladder, so Mr. Irrelevant's
 // few known names went to Draft Steals and Waiver Wire's best to This Week). Older banks still have them.
@@ -48,15 +52,28 @@ const OPTIONAL_COLUMNS = new Set(['nfl_waiver_wire', 'nfl_mr_irrelevant']);
 const handWritten: { id: string; title: string; clues: unknown[] }[] =
   JSON.parse(readFileSync(new URL('../scripts/data/legends.json', import.meta.url), 'utf8')).categories;
 
-const liveWeek = Number(String(bank.dataThrough).match(/^\d{4} season, Week (\d+)$/)?.[1] ?? 0);
 const sizeOf = (id: string) => byId.get(id)?.entries.length ?? 0;
 const needs = (id: string, min: number, why = '') => {
   if (!byId.has(id)) fail(`column ${id} is missing${why}`);
   else if (sizeOf(id) < min) fail(`column ${id} has only ${sizeOf(id)} questions, expected at least ${min}${why}`);
 };
-if (!/^\d{4} season(, Week \d+)?$/.test(String(bank.dataThrough))) fail(`can't tell which week the bank is from: "${bank.dataThrough}"`);
+if (!/^\d{4} season(, Week [1-9]\d?)?$/.test(String(bank.dataThrough))) fail(`can't tell which week the bank is from: "${bank.dataThrough}"`);
 for (const [id, min] of Object.entries(REQUIRED_COLUMNS)) needs(id, min);
-for (const [id, c] of Object.entries(LIVE_COLUMNS)) if (liveWeek >= c.fromWeek) needs(id, c.min, ` (the bank is from Week ${liveWeek})`);
+for (const [id, c] of Object.entries(LIVE_COLUMNS)) {
+  if (c.on) needs(id, c.min, ` (the bank is in season: ${bank.dataThrough})`);
+  else if (byId.has(id)) fail(`column ${id} is in the bank, but its header says it is out of season`);
+}
+// The header must be right too, or a builder that lost track of the season would excuse its own missing
+// columns. It has to agree with the week the bank is from, and with the calendar on the day it was built:
+// Week 1 is over by September 20 in any year, and the Super Bowl is played in February.
+if (bank.live) {
+  if (live.thisWeek !== liveWeek >= 1 || live.season !== liveWeek >= 3) fail(`the header says ${JSON.stringify(live)}, but the bank is from "${bank.dataThrough}"`);
+  const built = String(bank.generatedAt).slice(5, 10);
+  if ((built >= '09-20' || built <= '01-31') && !live.thisWeek) fail(`built on ${bank.generatedAt}, in mid-season, without the columns about the season`);
+  if (built >= '03-01' && built <= '08-31' && live.thisWeek) fail(`built on ${bank.generatedAt}, in the offseason, with the columns about the season`);
+}
+const out = Object.entries(LIVE_COLUMNS).filter(([, c]) => !c.on).map(([id]) => id);
+if (out.length) console.log(`note: out of season (${bank.dataThrough}), so not asked for and checked to be absent: ${out.join(', ')}`);
 for (const c of handWritten) needs(`nfl_${c.id}`, Math.floor(c.clues.length * 0.9), ` (${c.clues.length} clues in legends.json)`);
 const known = new Set([...Object.keys(REQUIRED_COLUMNS), ...Object.keys(LIVE_COLUMNS), ...OPTIONAL_COLUMNS, ...handWritten.map((c) => `nfl_${c.id}`)]);
 for (const c of cats) if (!known.has(c.id)) fail(`column ${c.id} (${c.title}) is new: add it to REQUIRED_COLUMNS in tests/question-bank.ts with the fewest questions it may hold`);

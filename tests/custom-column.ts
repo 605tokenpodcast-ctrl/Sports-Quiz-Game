@@ -1,6 +1,7 @@
 // Your own column from a Google Sheet: links, CSV, and the column landing on the Round 1 board.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {liveColumns} from './live-columns';
 
 const store: Record<string, string> = {};
 (globalThis as any).window = globalThis;
@@ -101,7 +102,11 @@ assert.equal(changed, 0, `${changed} coded games changed with the host's sheet`)
 console.log("ok   the host's sheet changes no episode code's boards, nor the Daily Drive");
 
 // A sheet of exactly five clues that asks for the same stars as the season's column still gets its place.
-const season = T.getActiveCategories().find((c) => c.id === T.CURRENT_CATEGORY_IDS.ROUND_2)!;
+// Out of season it shares its answers with the quarterbacks of the playoffs instead.
+const inSeason = liveColumns(bank).season;
+const rivalId = inSeason ? T.CURRENT_CATEGORY_IDS.ROUND_2 : 'nfl_playoff_qbs';
+const season = T.getActiveCategories().find((c) => c.id === rivalId);
+assert.ok(season, `${rivalId} is not in the bank`);
 const stars = [...new Set(season.clues.map((q) => q.correctAnswer))];
 for (let g = 0; g < 40; g++) {
   T.setCustomColumn(own(Array.from({length: 5}, (_, i) => stars[(g * 5 + i) % stars.length])));
@@ -111,7 +116,7 @@ for (let g = 0; g < 40; g++) {
   const answers = [...s.round1Board, ...s.round2Board].flatMap((c) => c.clues.map((q) => T.normalizeAnswer(q.correctAnswer)));
   assert.equal(new Set(answers).size, answers.length, 'no answer twice');
 }
-console.log("ok   a five-clue sheet is on every Round 1 board, also when it shares answers with the season's column, and in a draft");
+console.log(`ok   a five-clue sheet is on every Round 1 board, also when it shares answers with ${inSeason ? "the season's column" : 'the playoff quarterbacks (the season column is not in this bank)'}, and in a draft`);
 
 // The Wrong columns are optional. An answer the bank has nothing like gets the sheet's other answers as
 // wrong choices, on the board too, and a town is not offered among football players.

@@ -38,33 +38,22 @@ const ANCHORS: [string, string, string, number, number][] = [
   // The four tiles that were most off their price when each column was cut into fifths.
   ['nfl_stadiums', 'Lambeau Field', '', 1, 1],
   ['nfl_colleges_modern', 'Boston College', 'Luke Kuechly', 3, 4],
-  ['nfl_colleges_modern', 'BYU', 'Puka Nacua', 2, 3],
   ['nfl_mr_irrelevant', 'New York Giants', 'Larry Wanke', 5, 5],
   // Gimmes.
   ['nfl_super_bowl', 'Tom Brady', '', 1, 2],
-  ['nfl_super_bowl', 'Patrick Mahomes', '', 1, 1],
-  ['nfl_conference_title', 'Kansas City Chiefs', 'Patrick Mahomes', 1, 1],
   ['nfl_comeback_kings', 'New England Patriots', 'Super Bowl LI', 1, 2],
-  ['nfl_playoff_qbs', 'Aaron Rodgers', '2011', 1, 1],
-  ['nfl_passing_leaders', 'Patrick Mahomes', '', 1, 2],
   ['nfl_playoff_heroes', 'Tom Brady', 'Super Bowl', 1, 1],
   ['nfl_who_am_i', 'Tom Brady', '', 1, 2],
-  ['nfl_who_am_i', 'Patrick Mahomes', '', 1, 2],
   ['nfl_draft_steals', 'Tom Brady', '', 1, 2],
-  ['nfl_drafted_by_2010s', 'Kansas City Chiefs', 'Patrick Mahomes', 1, 1],
   ['nfl_drafted_by_1980s', 'Detroit Lions', 'Barry Sanders', 1, 2],
   ['nfl_number_one_picks', 'Peyton Manning', '', 1, 2],
   ['nfl_division_champs', 'New England Patriots', 'Tom Brady', 1, 1],
   ['nfl_coaching_carousel', 'Philadelphia Eagles', 'Andy Reid', 1, 2],
-  ['nfl_defense_wins', 'T.J. Watt', 'sacks in 2021', 1, 2],
-  ['nfl_show_me_the_money', 'Patrick Mahomes', '', 1, 1],
   // In between.
   ['nfl_who_am_i', 'Larry Allen', '', 3, 4],
-  ['nfl_mr_irrelevant', 'San Francisco 49ers', 'Brock Purdy', 1, 2],
   ['nfl_records', 'Cleveland Browns', '0-16', 1, 2],
   ['nfl_rushing_leaders', 'Adrian Peterson', '2012', 1, 2],
   ['nfl_receiving_leaders', 'Randy Moss', '2007', 1, 2],
-  ['nfl_blockbuster_trades', 'Los Angeles Rams', 'Matthew Stafford', 1, 3],
   ['nfl_combine', 'Chris Johnson', '4.24', 2, 3],
   ['nfl_colleges_classic', 'Oklahoma State', 'Barry Sanders', 2, 3],
   ['nfl_passing_leaders', 'Matt Schaub', '2009', 3, 5],
@@ -96,23 +85,38 @@ const LADDER_ANCHORS: [string, string, string, number, number][] = !bank.ladders
   ['nfl_passing_leaders', 'David Carr', '76 times', 4, 5],
   ['nfl_division_champs', 'Jacksonville Jaguars', '12-4 in 2005', 4, 5],
   ['nfl_thanksgiving', 'Randy Moss', '2000', 1, 2],
-  ['nfl_combine', 'Myles Garrett', '4.64', 1, 2],
-  ['nfl_draft_steals', 'San Francisco 49ers', 'Brock Purdy', 1, 2],
 ];
-// These columns are about the season being played: their clues come and go, and so may the ones here.
+// Clues that come and go: those of the columns about the season being played, and those about men who still
+// play. A player's level follows his form and his fame, and a clue goes when he gets too famous for it
+// ("Puka Nacua / BYU") or stops playing. So none of these has to exist, and the ranges hold all year.
 const LIVE: [string, string, string, number, number][] = [
   ['nfl_head_coaches', 'Kansas City Chiefs', 'Andy Reid', 1, 1],
   ['nfl_head_coaches', 'Andy Reid', 'Kansas City Chiefs', 1, 1],
   ['nfl_stars_now', 'Kansas City Chiefs', 'Patrick Mahomes', 1, 1],
+  ['nfl_colleges_modern', 'BYU', 'Puka Nacua', 1, 3],
+  ['nfl_super_bowl', 'Patrick Mahomes', '', 1, 1],
+  ['nfl_conference_title', 'Kansas City Chiefs', 'Patrick Mahomes', 1, 1],
+  ['nfl_playoff_qbs', 'Aaron Rodgers', '2011', 1, 1],
+  ['nfl_passing_leaders', 'Patrick Mahomes', '', 1, 2],
+  ['nfl_who_am_i', 'Patrick Mahomes', '', 1, 2],
+  ['nfl_drafted_by_2010s', 'Kansas City Chiefs', 'Patrick Mahomes', 1, 1],
+  ['nfl_defense_wins', 'T.J. Watt', 'sacks in 2021', 1, 2],
+  ['nfl_show_me_the_money', 'Patrick Mahomes', '', 1, 1],
+  ['nfl_mr_irrelevant', 'San Francisco 49ers', 'Brock Purdy', 1, 3],
+  ['nfl_blockbuster_trades', 'Los Angeles Rams', 'Matthew Stafford', 1, 3],
+  ['nfl_combine', 'Myles Garrett', '4.64', 1, 2],
+  ['nfl_draft_steals', 'San Francisco 49ers', 'Brock Purdy', 1, 3],
 ];
 
 const wrong: string[] = [];
+const gone: string[] = [];
 let checked = 0;
 for (const [list, mustExist] of [[ANCHORS, true], [LADDER_ANCHORS, true], [LIVE, false]] as const)
   for (const [column, answer, words, low, high] of list) {
-    // The stadium column is one of the live ones: it is only there during a season.
+    // The stadium column is one of the live ones: it is only there during a season (tests/question-bank.ts sees to that).
     const hits = (columns.get(column) ?? []).filter((e) => e.answer === answer && e.clue.includes(words));
     if (!hits.length && mustExist && columns.has(column)) wrong.push(`${column}: no clue with "${words}" and the answer ${answer}`);
+    if (!hits.length && !mustExist) gone.push(`${column} ${words || answer}`);
     for (const e of hits) {
       checked++;
       if (e.difficulty < low || e.difficulty > high) wrong.push(`${column}: level ${e.difficulty}, expected ${low}-${high}: ${e.clue} -> ${e.answer}`);
@@ -122,4 +126,7 @@ for (const [list, mustExist] of [[ANCHORS, true], [LADDER_ANCHORS, true], [LIVE,
 const purdy = /Purdy/;
 for (const e of columns.get('nfl_mr_irrelevant') ?? []) if (!purdy.test(e.clue) && e.difficulty < 4) wrong.push(`Mr. Irrelevant at level ${e.difficulty}: ${e.clue}`);
 assert.deepEqual(wrong, []);
+if (gone.length) console.log(`note: ${gone.length} of the ${LIVE.length} anchors that come and go are not in this bank: ${gone.join('; ')}`);
+// Some always go; if most have, the words looked for no longer match the clues.
+assert.ok(gone.length <= LIVE.length / 2, 'most of the anchors about active players are gone');
 console.log(`ok   ${ANCHORS.length + LADDER_ANCHORS.length + LIVE.length} anchors (${checked} clues in ${new Set([...ANCHORS, ...LIVE].map((a) => a[0])).size} columns) sit at the level a fan would give them`);
