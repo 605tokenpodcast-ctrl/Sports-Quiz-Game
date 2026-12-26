@@ -14,6 +14,7 @@ import DailyDrive from './DailyDrive';
 import {useState} from 'react';
 import {readSetting, writeSetting, SETTING_KEYS} from '../utils/deviceSettings';
 import InstallAppLink from '../ui/InstallAppLink';
+import UpdateReady from '../ui/UpdateReady';
 
 export default function StartMenu() {
   const {
@@ -94,6 +95,8 @@ export default function StartMenu() {
                 'Loading the NFL question bank...'
               )}
             </p>
+
+            <UpdateReady />
 
             {/* A game this device was hosting: pick it back up after a reload or a quit. */}
             {savedGame && (

@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {Download, X} from 'lucide-react';
 import {getInstallState, onInstallChange, promptInstall} from '../utils/installApp';
 
@@ -9,7 +9,12 @@ import {getInstallState, onInstallChange, promptInstall} from '../utils/installA
 export default function InstallAppLink() {
   const [state, setState] = useState(getInstallState);
   const [showSteps, setShowSteps] = useState(false);
+  const stepsRef = useRef<HTMLDivElement>(null);
   useEffect(() => onInstallChange(() => setState(getInstallState())), []);
+  // The link is the last thing on a long menu, so the steps would open below the edge of the screen.
+  useEffect(() => {
+    if (showSteps) stepsRef.current?.scrollIntoView({block: 'nearest'});
+  }, [showSteps]);
 
   if (state.installed) return null;
 
@@ -33,6 +38,7 @@ export default function InstallAppLink() {
       </button>
       {showSteps && (
         <div
+          ref={stepsRef}
           role="note"
           className="relative mt-1 w-full max-w-sm rounded-xl border border-slate-600 bg-slate-900/95 px-3 py-2 pr-10 text-[11px] leading-snug text-slate-200">
           <button
@@ -44,7 +50,8 @@ export default function InstallAppLink() {
           </button>
           {state.platform === 'ios' ? (
             <>
-              Tap the <b>Share</b> button, then <b>Add to Home Screen</b>.
+              Tap the <b>Share</b> button, then <b>Add to Home Screen</b>. If voice answers don't work in the app, play in
+              Safari instead.
             </>
           ) : (
             <>

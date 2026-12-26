@@ -6,6 +6,7 @@ import {IMG_TROPHY, SeasonTable} from '../ui/shared';
 import {useGame} from '../game/GameContext';
 import {PickemCard} from '../ui/Pickem';
 import {Confetti} from '../ui/fx';
+import UpdateReady from '../ui/UpdateReady';
 
 export default function ResultsOverlay() {
   const {
@@ -215,6 +216,7 @@ export default function ResultsOverlay() {
                 <span>VIEW LEADERBOARD STANDINGS</span>
               </button>
 
+              <UpdateReady />
               <button
                 autoFocus
                 onClick={startMatch}

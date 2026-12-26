@@ -7,7 +7,8 @@
  * Screen steps instead. Nothing shows once the game runs as an installed app.
  *
  * The service worker (public/sw.js) is only registered in the published build, so the dev
- * server and the browser tests never run against a saved copy.
+ * server and the other browser tests never run against a saved copy, and only on the host's
+ * page: a friend's phone or the stream screen would download the question bank for nothing.
  */
 
 interface InstallPromptEvent extends Event {
@@ -74,7 +75,8 @@ export function setUpInstallApp(): void {
     deferred = null;
     notify();
   });
-  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  const isHostPage = !/[?#&]role=/.test(window.location.search + window.location.hash);
+  if (import.meta.env.PROD && isHostPage && 'serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js', {updateViaCache: 'none'}).catch(() => {});
     });
