@@ -139,6 +139,11 @@ export default function PhoneScreen() {
       if (pageRef.current) pageRef.current.scrollTop = 0;
     }, [gameState.status, currentRound, finalShowdownPhase, activeClue?.clue.id]);
     const isClueObscured = Boolean(activeClue?.isBonusWager && !activeClue.bonusWagerLocked);
+    // A long clue (a Who Am I? with every hint up runs to nearly 300 characters) leaves the buzzer less room on a small
+    // phone: there it gives way, so that it is never off the bottom of the screen. Sized by the whole clue, not by what
+    // is up so far, so that the buzzer does not shrink under a thumb as the hints come up. How wide a phone's own font
+    // runs decides how many lines a clue takes, so the full-size buzzer is kept for clues with room to spare.
+    const buzzerHeight = (activeClue?.clue.clue.length ?? 0) > 140 ? 'min-h-[26vh]' : 'min-h-[38vh]';
 
     return (
       <div ref={pageRef} className="fixed inset-0 overflow-y-auto bg-slate-950 text-white font-sans flex flex-col justify-between p-3 sm:p-4 short:p-2 select-none touch-manipulation">
@@ -322,7 +327,7 @@ export default function PhoneScreen() {
                     setTooEarly(true);
                     window.setTimeout(() => setTooEarly(false), EARLY_BUZZ_LOCKOUT_MS + 150);
                   }}
-                  className={`w-full min-h-[38vh] short:min-h-[140px] py-8 px-4 rounded-[2rem] border-2 text-center flex flex-col items-center justify-center gap-2 transition-colors ${
+                  className={`w-full ${buzzerHeight} short:min-h-[140px] py-8 px-4 rounded-[2rem] border-2 text-center flex flex-col items-center justify-center gap-2 transition-colors ${
                     tooEarly ? 'anim-shake bg-rose-700 border-rose-300' : 'bg-rose-950/70 border-rose-600'
                   }`}>
                   <Clock className="w-8 h-8 text-rose-300" />
@@ -346,7 +351,7 @@ export default function PhoneScreen() {
                       }}
                       aria-label="Buzz in"
                       style={{background: `radial-gradient(circle at 50% 40%, ${myColors.accent}, ${myColors.deep})`}}
-                      className="w-full min-h-[38vh] short:min-h-[140px] rounded-[2rem] text-white font-black text-2xl tracking-widest uppercase shadow-[0_0_40px_rgba(251,191,36,0.35)] border-4 border-white active:scale-95 transition-transform flex flex-col items-center justify-center gap-3 cursor-pointer [text-shadow:0_2px_4px_rgba(0,0,0,0.8)]">
+                      className={`w-full ${buzzerHeight} short:min-h-[140px] rounded-[2rem] text-white font-black text-2xl tracking-widest uppercase shadow-[0_0_40px_rgba(251,191,36,0.35)] border-4 border-white active:scale-95 transition-transform flex flex-col items-center justify-center gap-3 cursor-pointer [text-shadow:0_2px_4px_rgba(0,0,0,0.8)]`}>
                       <span className="relative w-28 h-28 short:w-16 short:h-16 flex items-center justify-center">
                         <TimerRing c={activeClue} className="absolute inset-0 w-full h-full" color="#ffffff" />
                         <Zap className="w-14 h-14 short:w-8 short:h-8 fill-white text-white drop-shadow-lg animate-pulse" />

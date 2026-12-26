@@ -60,8 +60,19 @@ const MADE_UP_CLUE = 'This quarterback threw for more than 300 yards in the conf
 const bankClues = JSON.parse(readFileSync(new URL('../public/questions/nfl.json', import.meta.url), 'utf8')).categories.flatMap((c) => c.entries);
 const longest = bankClues.reduce((a, b) => (b.clue.length > a.clue.length ? b : a));
 const LONG_CLUE = longest.clue.length > MADE_UP_CLUE.length ? longest.clue : MADE_UP_CLUE;
-// The longest Who Am I?, as its hints: with all of them up the phone shows the whole clue under a "Hint 4 of 4" line.
-const LONG_HINTS = bankClues.filter((q) => q.hints?.length > 1).reduce((a, b) => (!a || b.clue.length > a.clue.length ? b : a), null)?.hints;
+// Who Am I? clues as their hints, the longest of every 20 characters, shortest first. With all of its hints up a
+// phone shows the whole clue under a "Hint 4 of 4" line, and the buzzer gives way to a long one: whichever lengths
+// get the full-size buzzer, one of these is the tightest fit.
+const HINTED = Object.values(
+  bankClues.filter((q) => q.hints?.length > 1).reduce((bands, q) => {
+    const band = Math.floor(q.clue.length / 20);
+    if (!bands[band] || q.clue.length > bands[band].clue.length) bands[band] = q;
+    return bands;
+  }, {}),
+).map((q) => q.hints);
+const LONG_HINTS = HINTED.at(-1);
+/** The room left under each buzzer that was checked, to say how close the closest was. */
+const spareRoom = [];
 const CHOICES = ['Tom Brady', 'Joe Montana', 'Patrick Mahomes', 'Ben Roethlisberger', 'Aaron Rodgers', 'Peyton Manning', 'Drew Brees', 'Russell Wilson'];
 let saved = null; // a saved Full Game, the starting point for the screens below
 
@@ -182,6 +193,7 @@ async function playerPhone(size) {
   report(`${size.name} phone: name`, await outOfView(page, 'JOIN AS Ann'));
   await show('pick a tile, Full Game', {});
   await show('pick a tile, Short Game', {round1Board: saved.round1Board.slice(0, 5).map((c) => ({...c, clues: c.clues.slice(0, 3)}))});
+  await show('wait for the light', {activeClue: open({phase: 'READING', buzzedContestantId: null})}, {button: 'WAIT FOR THE LIGHT'});
   await show('buzzer', {activeClue: open({phase: 'BUZZER_OPEN', buzzedContestantId: null})}, {button: 'TAP TO BUZZ IN!'});
   await show('Daily Double wager', {activeClue: open({isBonusWager: true, phase: 'READING', buzzedContestantId: null})});
   await show('go for two', {activeClue: open({phase: 'REVEALED', goForTwo: {stage: 'offer', who: 'player2', stake: 1000}})});
@@ -193,9 +205,31 @@ async function playerPhone(size) {
   });
   await show('8 choices', {answerMode: 'HARD', activeClue: open({options: CHOICES})});
   if (LONG_HINTS) {
-    const whoAmI = {...tile, clue: LONG_HINTS.join(' '), hints: LONG_HINTS};
-    await show('Who Am I? buzzer, every hint up', {activeClue: open({clue: whoAmI, hintsShown: LONG_HINTS.length, phase: 'BUZZER_OPEN', buzzedContestantId: null})}, {button: 'TAP TO BUZZ IN!'});
-    await show('Who Am I? 8 choices, every hint up', {answerMode: 'HARD', activeClue: open({clue: whoAmI, hintsShown: LONG_HINTS.length, options: CHOICES})});
+    const whoAmI = (hints, over) => open({clue: {...tile, clue: hints.join(' '), hints}, hintsShown: hints.length, ...over});
+    const buzzer = () => page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.includes('TAP TO BUZZ IN!'))?.getBoundingClientRect().toJSON());
+    // Fonts differ from one phone (and one test machine) to the next by a line or so of a long clue, which is enough
+    // to push a buzzer that only just fits off the screen: upright, it keeps this much room under it.
+    const spare = (name) => async () => {
+      const r = await buzzer();
+      if (!r || size.height <= 500) return [];
+      const room = Math.round(size.height - r.bottom);
+      spareRoom.push({room, where: `${size.name} ${name}`});
+      return room < 30 ? [`only ${room}px to spare under the buzzer`] : [];
+    };
+    for (const hints of HINTED) {
+      const name = `Who Am I? buzzer, every hint up, ${hints.join(' ').length} characters`;
+      await show(name, {activeClue: whoAmI(hints, {phase: 'BUZZER_OPEN', buzzedContestantId: null})}, {button: 'TAP TO BUZZ IN!', extra: spare(name)});
+    }
+    const allUp = (await buzzer())?.height;
+    // The buzzer is sized by the whole clue, so that it does not shrink under a thumb as the hints come up.
+    await show('Who Am I? buzzer, first hint up', {activeClue: whoAmI(LONG_HINTS, {hintsShown: 1, phase: 'BUZZER_OPEN', buzzedContestantId: null})}, {
+      button: 'TAP TO BUZZ IN!',
+      extra: async () => {
+        const one = (await buzzer())?.height;
+        return one === allUp ? [] : [`the buzzer is ${one}px tall with one hint up and ${allUp}px with them all up`];
+      },
+    });
+    await show('Who Am I? 8 choices, every hint up', {answerMode: 'HARD', activeClue: whoAmI(LONG_HINTS, {options: CHOICES})});
   }
   await show('typed answer', {answerMode: 'EXPERT', activeClue: open({options: []})});
   await show('Final wager', {...final, finalShowdownPhase: 'WAGER', finalOptions: []}, {button: 'LOCK WAGER'});
@@ -262,6 +296,8 @@ try {
     await hostFinal(size, 'HARD');
     await playerPhone(size);
   }
+  const tightest = spareRoom.sort((a, b) => a.room - b.room)[0];
+  if (tightest) console.log(`     tightest fit: ${tightest.room}px under the buzzer (${tightest.where})`);
 } finally {
   await browser.close();
   await server.close();
