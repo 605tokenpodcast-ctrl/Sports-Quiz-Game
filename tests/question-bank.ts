@@ -88,15 +88,19 @@ for (const c of cats) {
 
 // ---- Every column a board uses has tiles to put on it --------------------------------
 // A board column is a ladder from level 1 to 5. A column may run short at one end of it (nobody's
-// first guess is a coach hired in 2003), but not at both, and not in the middle: levels 1 to 4 or 2 to 5.
+// first guess is a coach hired in 2003), but not at both, and not in the middle: levels 2 to 4 hold at
+// least four clues each, and level 1 or level 5 at least two (the dealer puts a clue one level off on a
+// row, and a column a clue or two from the old limit of four must not stop a weekly refresh:
+// Ground and Pound moves between 3 and 5 hardest clues over a year).
 if (bank.ladders) {
   const FEWEST = 4;
+  const FEWEST_AT_AN_END = 2;
   // Columns that change with the season being played: a quiet week must not stop the weekly refresh.
   const loose = new Set([...Object.keys(LIVE_COLUMNS), ...OPTIONAL_COLUMNS, 'nfl_drafted_by_2020s']);
   for (const c of cats) {
     if (loose.has(c.id)) continue;
     const at = [1, 2, 3, 4, 5].map((l) => (c.entries as any[]).filter((e) => e.difficulty === l).length);
-    const full = (levels: number[]) => levels.every((l) => at[l - 1] >= FEWEST);
+    const full = (levels: number[]) => levels.every((l) => at[l - 1] >= (l === 1 || l === 5 ? FEWEST_AT_AN_END : FEWEST));
     if (!full([1, 2, 3, 4]) && !full([2, 3, 4, 5])) fail(`${c.title} has clues for only part of the ladder (levels 1 to 5: ${at.join('/')})`);
   }
   // Turkey Day once offered the Las Vegas Raiders as an answer to 2018.
