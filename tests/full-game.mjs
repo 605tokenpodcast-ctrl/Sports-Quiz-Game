@@ -86,6 +86,18 @@ try {
     console.log(ok ? `ok   show notes download (${notes.split('\n- ').length - 1} clues listed)` : 'FAIL show notes did not download');
     if (!ok) failed = true;
 
+    // Left open on the results while new questions came out: the player is told, and nothing closes by itself.
+    await page.route('**/build-files.json', (route) => route.fulfill({json: {entry: 'assets/index-newer000.js', bank: '2099-01-01T00:00:00.000Z', files: []}}));
+    await page.evaluate(() => {
+      const now = Date.now.bind(Date);
+      Date.now = () => now() + 3600000;
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    const update = await page.waitForSelector('text=New questions are ready', {timeout: 5000}).then(() => page.locator('button:has-text("Tap to update")').innerText()).catch(() => '');
+    const updateOk = update.includes('This closes the results.') && (await visible('text=PLAY AGAIN'));
+    console.log(updateOk ? 'ok   the results screen says when new questions are ready' : `FAIL no update button on the results: ${update}`);
+    if (!updateOk) failed = true;
+
     // Pick'em: pick every home team, lock, and the next game starts with $500 a right pick.
     await page.click('[data-open-pickem]');
     const games = await page.locator('[data-pickem] button:has-text("(home)")').count();
@@ -98,7 +110,9 @@ try {
     const banner = await page.waitForSelector('[data-pickem-payout]', {timeout: 8000}).then((el) => el.innerText()).catch(() => '');
     const paidOk = /3 of 3 right\s*\+\$1,500/.test(banner);
     console.log(paidOk ? 'ok   the next game pays the right picks (+$1,500)' : `FAIL pick'em payout: ${banner.replace(/\n/g, ' ')}`);
-    if (!pickOk || !paidOk) failed = true;
+    const offeredInGame = await page.locator('text=Tap to update').count();
+    if (offeredInGame) console.log('FAIL the update button shows during a game');
+    if (!pickOk || !paidOk || offeredInGame) failed = true;
   }
   for (const step of ['round 2', 'daily double', 'buzz', 'answer', 'final wager', 'final submit']) {
     if (!seen.has(step)) console.log(`FAIL never saw: ${step}`);
