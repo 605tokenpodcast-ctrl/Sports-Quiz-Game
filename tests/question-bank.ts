@@ -1,10 +1,11 @@
 // Sanity checks on the built NFL bank, run before the weekly refresh publishes it,
 // so a change in the nflverse data can't quietly put wrong or broken questions live.
 import { readFileSync } from 'node:fs';
+import { liveColumns } from './live-columns';
 
 const bank = JSON.parse(readFileSync(new URL('../public/questions/nfl.json', import.meta.url), 'utf8'));
 (globalThis as any).fetch = async () => ({ ok: true, json: async () => bank });
-const { loadExternalQuestionBank } = await import('../triviaEngine');
+const { getChampionshipFinalClues, loadExternalQuestionBank } = await import('../triviaEngine');
 const { getFreshFinalShowdownClue } = await import('../triviaData');
 await loadExternalQuestionBank();
 
@@ -22,40 +23,57 @@ if (bank.questionCount < 2500) fail(`only ${bank.questionCount} questions`);
 // This list turns that into a failed weekly refresh instead of a published bank.
 // A new builder column must be added here, or the check below fails.
 const REQUIRED_COLUMNS: Record<string, number> = {
-  nfl_super_bowl: 40, nfl_super_bowl_details: 80, nfl_conference_title: 80, nfl_records: 200, nfl_playoff_qbs: 230,
+  nfl_super_bowl: 40, nfl_super_bowl_details: 80, nfl_conference_title: 80, nfl_records: 200, nfl_playoff_qbs: 95,
   nfl_passing_leaders: 30, nfl_rushing_leaders: 30, nfl_receiving_leaders: 45,
   nfl_prime_time: 90, nfl_highlight_reel: 260, nfl_comeback_kings: 130, nfl_playoff_heroes: 90, nfl_monster_games: 65,
-  nfl_thanksgiving: 50, nfl_number_one_picks: 65, nfl_mr_irrelevant: 30, nfl_who_am_i: 420,
-  nfl_drafted_by_1980s: 100, nfl_drafted_by_1990s: 100, nfl_drafted_by_2000s: 100, nfl_drafted_by_2010s: 120, nfl_drafted_by_2020s: 25,
-  nfl_colleges_classic: 250, nfl_colleges_modern: 200, nfl_draft_steals: 120, nfl_combine: 15,
-  nfl_blockbuster_trades: 90, nfl_division_champs: 115, nfl_coaching_carousel: 250, nfl_defense_wins: 55,
+  nfl_thanksgiving: 50, nfl_number_one_picks: 65, nfl_who_am_i: 160,
+  nfl_drafted_by_1980s: 50, nfl_drafted_by_1990s: 65, nfl_drafted_by_2000s: 40, nfl_drafted_by_2010s: 60, nfl_drafted_by_2020s: 25,
+  nfl_colleges_classic: 85, nfl_colleges_modern: 95, nfl_draft_steals: 80, nfl_combine: 15,
+  nfl_blockbuster_trades: 90, nfl_division_champs: 115, nfl_coaching_carousel: 250, nfl_defense_wins: 40,
   nfl_rookie_report: 120, nfl_fantasy_studs: 130, nfl_suitcase_club: 120, nfl_common_thread: 210, nfl_frozen_tundra: 80,
   nfl_show_me_the_money: 180,
 };
-// Columns about the season being played. They are only there once that many of its weeks are in the
-// bank ("2026 season, Week 15"), and not at all between the Super Bowl and the next Week 1 ("2026 season").
-const LIVE_COLUMNS: Record<string, { fromWeek: number; min: number }> = {
-  nfl_this_week: { fromWeek: 1, min: 12 },
-  nfl_head_coaches: { fromWeek: 1, min: 40 },
-  nfl_stadiums: { fromWeek: 1, min: 35 },
-  nfl_stars_now: { fromWeek: 1, min: 60 },
-  nfl_this_season: { fromWeek: 4, min: 30 },
+// Columns about the season being played. The bank's header says when they belong in it (`live`, see
+// tests/live-columns.ts): then each must be there and full, and otherwise none may be.
+const live = liveColumns(bank);
+const liveWeek = Number(String(bank.dataThrough).match(/^\d{4} season, Week (\d+)$/)?.[1] ?? 0);
+const LIVE_COLUMNS: Record<string, { on: boolean; min: number }> = {
+  nfl_this_week: { on: live.thisWeek, min: 12 },
+  nfl_head_coaches: { on: live.thisWeek, min: 40 },
+  nfl_stadiums: { on: live.thisWeek, min: 35 },
+  nfl_stars_now: { on: live.thisWeek, min: 60 },
+  // Few players have big enough totals after three weeks.
+  nfl_this_season: { on: live.season, min: bank.live && liveWeek < 4 ? 10 : 30 },
 };
-// Waiver Wire comes from Sleeper, which can't always be reached: the one column that may be missing.
-const OPTIONAL_COLUMNS = new Set(['nfl_waiver_wire']);
+// Two columns the builder no longer makes (December 2026: neither could fill a ladder, so Mr. Irrelevant's
+// few known names went to Draft Steals and Waiver Wire's best to This Week). Older banks still have them.
+const OPTIONAL_COLUMNS = new Set(['nfl_waiver_wire', 'nfl_mr_irrelevant']);
 // The hand-written columns must keep nearly every clue that is in their file.
 const handWritten: { id: string; title: string; clues: unknown[] }[] =
   JSON.parse(readFileSync(new URL('../scripts/data/legends.json', import.meta.url), 'utf8')).categories;
 
-const liveWeek = Number(String(bank.dataThrough).match(/^\d{4} season, Week (\d+)$/)?.[1] ?? 0);
 const sizeOf = (id: string) => byId.get(id)?.entries.length ?? 0;
 const needs = (id: string, min: number, why = '') => {
   if (!byId.has(id)) fail(`column ${id} is missing${why}`);
   else if (sizeOf(id) < min) fail(`column ${id} has only ${sizeOf(id)} questions, expected at least ${min}${why}`);
 };
-if (!/^\d{4} season(, Week \d+)?$/.test(String(bank.dataThrough))) fail(`can't tell which week the bank is from: "${bank.dataThrough}"`);
+if (!/^\d{4} season(, Week [1-9]\d?)?$/.test(String(bank.dataThrough))) fail(`can't tell which week the bank is from: "${bank.dataThrough}"`);
 for (const [id, min] of Object.entries(REQUIRED_COLUMNS)) needs(id, min);
-for (const [id, c] of Object.entries(LIVE_COLUMNS)) if (liveWeek >= c.fromWeek) needs(id, c.min, ` (the bank is from Week ${liveWeek})`);
+for (const [id, c] of Object.entries(LIVE_COLUMNS)) {
+  if (c.on) needs(id, c.min, ` (the bank is in season: ${bank.dataThrough})`);
+  else if (byId.has(id)) fail(`column ${id} is in the bank, but its header says it is out of season`);
+}
+// The header must be right too, or a builder that lost track of the season would excuse its own missing
+// columns. It has to agree with the week the bank is from, and with the calendar on the day it was built:
+// Week 1 is over by September 20 in any year, and the Super Bowl is played in February.
+if (bank.live) {
+  if (live.thisWeek !== liveWeek >= 1 || live.season !== liveWeek >= 3) fail(`the header says ${JSON.stringify(live)}, but the bank is from "${bank.dataThrough}"`);
+  const built = String(bank.generatedAt).slice(5, 10);
+  if ((built >= '09-20' || built <= '01-31') && !live.thisWeek) fail(`built on ${bank.generatedAt}, in mid-season, without the columns about the season`);
+  if (built >= '03-01' && built <= '08-31' && live.thisWeek) fail(`built on ${bank.generatedAt}, in the offseason, with the columns about the season`);
+}
+const out = Object.entries(LIVE_COLUMNS).filter(([, c]) => !c.on).map(([id]) => id);
+if (out.length) console.log(`note: out of season (${bank.dataThrough}), so not asked for and checked to be absent: ${out.join(', ')}`);
 for (const c of handWritten) needs(`nfl_${c.id}`, Math.floor(c.clues.length * 0.9), ` (${c.clues.length} clues in legends.json)`);
 const known = new Set([...Object.keys(REQUIRED_COLUMNS), ...Object.keys(LIVE_COLUMNS), ...OPTIONAL_COLUMNS, ...handWritten.map((c) => `nfl_${c.id}`)]);
 for (const c of cats) if (!known.has(c.id)) fail(`column ${c.id} (${c.title}) is new: add it to REQUIRED_COLUMNS in tests/question-bank.ts with the fewest questions it may hold`);
@@ -65,6 +83,33 @@ for (const c of cats) {
     // Raw data leaking into clues: "Wyoming; Reedley", "NA", "undefined".
     if (/;|\bNA\b|undefined|NaN/.test(e.clue)) fail(`${c.title}: raw data in clue: ${e.clue}`);
     if (!e.answer.trim()) fail(`${c.title}: empty answer: ${e.clue}`);
+  }
+}
+
+// ---- Every column a board uses has tiles to put on it --------------------------------
+// A board column is a ladder from level 1 to 5. A column may run short at one end of it (nobody's
+// first guess is a coach hired in 2003), but not at both, and not in the middle: levels 2 to 4 hold at
+// least four clues each, and level 1 or level 5 at least two (the dealer puts a clue one level off on a
+// row, and a column a clue or two from the old limit of four must not stop a weekly refresh:
+// Ground and Pound moves between 3 and 5 hardest clues over a year).
+if (bank.ladders) {
+  const FEWEST = 4;
+  const FEWEST_AT_AN_END = 2;
+  // Columns that change with the season being played: a quiet week must not stop the weekly refresh.
+  const loose = new Set([...Object.keys(LIVE_COLUMNS), ...OPTIONAL_COLUMNS, 'nfl_drafted_by_2020s']);
+  for (const c of cats) {
+    if (loose.has(c.id)) continue;
+    const at = [1, 2, 3, 4, 5].map((l) => (c.entries as any[]).filter((e) => e.difficulty === l).length);
+    const full = (levels: number[]) => levels.every((l) => at[l - 1] >= (l === 1 || l === 5 ? FEWEST_AT_AN_END : FEWEST));
+    if (!full([1, 2, 3, 4]) && !full([2, 3, 4, 5])) fail(`${c.title} has clues for only part of the ladder (levels 1 to 5: ${at.join('/')})`);
+  }
+  // Turkey Day once offered the Las Vegas Raiders as an answer to 2018.
+  const firstSeason: [string, number][] = [['Las Vegas Raiders', 2020], ['Los Angeles Chargers', 2017], ['Los Angeles Rams', 2016], ['Washington Football Team', 2020], ['Washington Commanders', 2022]];
+  const lastSeason: [string, number][] = [['Oakland Raiders', 2019], ['San Diego Chargers', 2016], ['St. Louis Rams', 2015], ['Washington Redskins', 2019], ['Washington Football Team', 2021]];
+  for (const e of (byId.get('nfl_thanksgiving')?.entries ?? []) as any[]) {
+    const year = Number(e.clue.match(/Thanksgiving (\d{4})/)?.[1]);
+    if (!year) fail(`Turkey Day: no year: ${e.clue}`);
+    for (const t of [e.answer, ...e.distractors]) if (firstSeason.some(([n, y]) => n === t && year < y) || lastSeason.some(([n, y]) => n === t && year > y)) fail(`Turkey Day: the ${t} in ${year}: ${e.clue}`);
   }
 }
 
@@ -253,12 +298,94 @@ for (const c of cats) {
 }
 
 // Finals come from the big-game categories, never draft rounds, colleges or jersey numbers.
+const POOR_FINAL = /lasted until this round|played (?:his|their) college ball|jersey number|shipped|in this stadium|in this building|final score/;
+const LINEMAN_RESUME = /^This [\w.&' ]*?(?:tackle|guard|center|nose tackle|offensive lineman) was (?:a |an |the )/;
 for (let i = 0; i < 300; i++) {
   const f = getFreshFinalShowdownClue(new Set(), new Set());
-  if (/^Round \d+$/.test(f.correctAnswer) || /lasted until this round|played his college ball|jersey number|shipped/.test(f.clue)) {
+  if (/^Round \d+$/.test(f.correctAnswer) || POOR_FINAL.test(f.clue)) {
     fail(`poor Final: ${f.clue}`);
     break;
   }
+}
+
+// A bank whose levels mean the same in every column also says which clues are big and famous enough
+// for a Final (`final: true`). Check every one of them, not a sample.
+if (bank.levels === 'absolute') {
+  const finals = getChampionshipFinalClues();
+  const answers = new Set(finals.map((f) => f.correctAnswer));
+  const split = new Map<string, number>();
+  for (const f of finals) {
+    split.set(f.category, (split.get(f.category) ?? 0) + 1);
+    const kind = f.kind ?? '';
+    if (['number', 'score', 'year', 'college', 'stadium'].includes(kind) || /^[\d\s-]+$|^Round \d/.test(f.correctAnswer)) fail(`a Final whose answer is a ${kind || 'number'}: ${f.clue} => ${f.correctAnswer}`);
+    if (POOR_FINAL.test(f.clue)) fail(`poor Final: ${f.clue}`);
+    if (f.categoryId === 'nfl_who_am_i' && LINEMAN_RESUME.test(f.clue) && !/defensive tackle/.test(f.clue)) fail(`a lineman's draft resume as a Final: ${f.clue} => ${f.correctAnswer}`);
+    if (f.difficulty < 2 || f.difficulty > 4) fail(`a Final at level ${f.difficulty}: ${f.clue}`);
+  }
+  for (const who of ['Michael Carter', 'Ron Stone']) if (answers.has(who)) fail(`${who} is not a household name, but is a Final`);
+  if (finals.length < 100) fail(`only ${finals.length} bank clues are fit for a Final, expected at least 100`);
+  if (split.size < 6) fail(`Finals come from only ${split.size} columns`);
+  console.log(`Finals from the bank: ${finals.length} (${[...split].map(([title, n]) => `${title.toLowerCase()} ${n}`).join(', ')})`);
+}
+
+// Draft and college lookups were 41% of the bank once: they may not creep back over a quarter of it.
+if (byId.get('nfl_who_am_i')?.entries.some((e) => /^I /.test(e.clue))) {
+  const lookups = cats.filter((c) => /^nfl_(drafted_by_|colleges_|draft_steals$|number_one_picks$|common_thread$)/.test(c.id));
+  const share = lookups.reduce((n, c) => n + c.entries.length, 0) / bank.questionCount;
+  if (share > 0.25) fail(`draft and college clues are ${(100 * share).toFixed(0)}% of the bank, a quarter at most`);
+  for (const c of lookups) if (/drafted_by|colleges/.test(c.id) && c.entries.length > 220) fail(`${c.title} has ${c.entries.length} questions, 200 or so at most`);
+  // Pro Bowls are a career's: "8 Pro Bowls with the Falcons" was wrong for Deion Sanders.
+  for (const c of lookups) for (const e of c.entries) if (/Pro Bowls with the/.test(e.clue)) fail(`${c.title}: Pro Bowls credited to one team: ${e.clue}`);
+}
+
+// Frozen Tundra and Under Center must not give their answers away or lean on one name.
+{
+  const cold = (byId.get('nfl_frozen_tundra')?.entries ?? []) as { clue: string; answer: string }[];
+  if (cold.some((e) => /this quarterback/.test(e.clue))) {
+    const answers = new Map<string, number>();
+    for (const e of cold) {
+      answers.set(e.answer, (answers.get(e.answer) ?? 0) + 1);
+      if (/\b1 degrees/.test(e.clue)) fail(`Frozen Tundra: wrong plural: ${e.clue}`);
+      // One man is named at most, the loser: "beat Peyton Manning and the Colts".
+      if (/[A-Z][\w.'-]+ and this team/.test(e.clue)) fail(`Frozen Tundra: the clue names the winner's quarterback: ${e.clue}`);
+      if (/this quarterback/.test(e.clue) && /: [\w ]+ \d+, [\w ]+ \d+/.test(e.clue)) fail(`Frozen Tundra: the clue names the winner: ${e.clue}`);
+    }
+    for (const [who, n] of answers) if (n > cold.length * 0.1) fail(`Frozen Tundra: ${who} is ${n} of ${cold.length} answers`);
+  }
+  const center = byId.get('nfl_playoff_qbs')?.entries ?? [];
+  if (center.some((e) => /under center/.test(e.clue))) {
+    for (const e of center) if (/^He started \d+ games at quarterback/.test(e.clue)) fail(`Under Center: a bare lookup: ${e.clue}`);
+    // Carson Palmer started that playoff game and was hurt on his first pass; the game rows name his backup.
+    if (center.some((e) => /2005 Bengals/.test(e.clue) && e.answer === 'Jon Kitna')) fail('Under Center: Carson Palmer started the 2005 Bengals playoff game');
+    if (!center.some((e) => /Carson Wentz/.test(e.clue) && /Super Bowl LII/.test(e.clue) && e.answer === 'Nick Foles')) fail('Under Center: the Nick Foles clue is missing');
+  }
+}
+
+// Who Am I? is told in hints, each one a different fact, and the last one says the position and the team.
+// Only names a table can come up with: no deep cuts to speak of.
+{
+  const who = (byId.get('nfl_who_am_i')?.entries ?? []) as { clue: string; answer: string; hints?: string[]; difficulty: number }[];
+  if (who.some((e) => /^I /.test(e.clue))) {
+    for (const e of who) {
+      const h = e.hints ?? [];
+      if (h.length < 3 || h.length > 5 || new Set(h).size !== h.length) fail(`Who Am I?: ${h.length} hints: ${e.clue}`);
+      if (h.join(' ') !== e.clue) fail(`Who Am I?: the hints don't add up to the clue: ${e.clue}`);
+      if (h.slice(0, -1).some((x) => x.length > 130)) fail(`Who Am I?: a hint too long to read in time: ${e.clue}`);
+      const last = e.answer.replace(/ (Jr\.|Sr\.|I{2,3}|IV)$/, '').split(' ').pop()!;
+      if (new RegExp(`\\b${last}\\b`).test(e.clue)) fail(`Who Am I?: the clue says his name: ${e.clue} => ${e.answer}`);
+    }
+    const deep = who.filter((e) => e.difficulty === 5).length;
+    if (deep > who.length * 0.05) fail(`Who Am I? has ${deep} deep cuts`);
+  }
+}
+
+// The hand-written Finals are the best: at least 60% of the time while there are unseen ones.
+{
+  const draws = 3000;
+  let byHand = 0;
+  for (let i = 0; i < draws; i++) if (getFreshFinalShowdownClue(new Set(), new Set()).id.startsWith('final_')) byHand++;
+  if (byHand / draws < 0.6) fail(`only ${((100 * byHand) / draws).toFixed(0)}% of Finals are hand-written`);
+  console.log(`Hand-written Finals: ${((100 * byHand) / draws).toFixed(0)}% of ${draws} draws`);
 }
 
 if (problems.length) {

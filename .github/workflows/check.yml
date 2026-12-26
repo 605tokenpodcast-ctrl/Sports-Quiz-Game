@@ -19,6 +19,9 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm test
+      # 100 simulated game nights: column rotation, repeats and tile levels (not part of npm test,
+      # so the weekly question refresh and the publish step don't depend on its thin margins).
+      - run: npm run test:variety-sim
       - run: npm run build
 
   # Plays the game in a headless browser: a full game, a game hosted from a laptop with three

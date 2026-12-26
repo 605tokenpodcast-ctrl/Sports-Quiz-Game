@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { download, DownloadError } from '../scripts/download';
-import { fixArticles, roughSacks, roughYards, takesAn } from '../scripts/wording';
+import { fixArticles, roughCount, roughSacks, roughYards, takesAn } from '../scripts/wording';
 
 // ---- Downloads ---------------------------------------------------------------
 {
@@ -140,6 +140,14 @@ import { fixArticles, roughSacks, roughYards, takesAn } from '../scripts/wording
   assert.equal(roughSacks(17), 'more than 16');
   assert.equal(roughSacks(22.5), 'more than 22');
   assert.equal(roughSacks(8), 'more than 7');
+
+  // Counts from play-by-play, one to three off: Kitna's sacks in 2007 (51 officially), Forte's 2008 catches (63), Bell's 2017 (85).
+  assert.equal(roughCount(48), 'more than 40');
+  assert.equal(roughCount(64), 'more than 60');
+  assert.equal(roughCount(86), 'more than 80');
+  assert.equal(roughCount(50), 'more than 45');
+  assert.equal(roughCount(13), '');
+  for (let n = 20; n < 160; n++) assert.ok(Number(roughCount(n).split(' ').pop()) < n - 3, `${n} said as "${roughCount(n)}"`);
 }
 
 console.log('builder facts: ok');

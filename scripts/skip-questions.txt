@@ -1,3 +1,16 @@
 # Question ids to leave out of the bank, one per line (the "nfl_..." ids from public/questions/nfl.json).
 # Questions flagged with the game's Bad question button are also collected from the owner's
 # "Bad questions" GitHub issues by the weekly refresh, so this file is only for ones added by hand.
+
+# Found wrong or doubtful by the fact audit of December 2026, and not (yet) put right by a rule:
+nfl_eed51dd6cb92 # Willis McGahee: hurt his knee in January 2003, could not run before the draft
+nfl_baa1ed15ac57 # Donte' Stallworth, "the fastest man at the 2002 Combine": contradicts the record books
+nfl_bc406f60b7e2 # Steve McNair, "a career with the Oilers": he made his name as a Titan
+nfl_2c75f8c12c7c # Derrick Mason, "a career with the Oilers": he made his name as a Titan
+nfl_154ae51f350d # Devin Hester called a defensive back
+nfl_d6ebe1d824d8 # Devin Hester called a defensive back
+nfl_ea0fea82de91 # Devin Hester called a defensive back
+nfl_4c27104583d6 # Devin Hester called a defensive back
+nfl_2f296703f088 # Willie Parker: the nickname hint gives away his first name
+nfl_7ff0f1a8b611 # Junior Seau: the wrong answer "Aaron Jones" reads as today's running back
+nfl_c29e146109e1 # Roethlisberger, most sacked in 2008: Matt Cassel was, officially (47 to 46)
