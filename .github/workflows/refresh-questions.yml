@@ -31,7 +31,9 @@ jobs:
           echo "Leaving out $(wc -l < .cache/skip-ids.txt) flagged questions"
       - run: npm run questions
       # Stop here, before publishing, if the new bank has wrong or broken questions.
-      - run: npm run test:bank
+      # Every check that reads the bank (columns, levels, answer choices, answer judging) runs before the
+      # new questions are committed, so a bad refresh fails here and last week's questions stay live.
+      - run: npm test
       - name: Commit updated questions
         run: |
           git config user.name "github-actions[bot]"

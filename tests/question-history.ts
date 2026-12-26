@@ -108,7 +108,7 @@ for (let g = 1; g <= 60; g++) {
   ids.forEach((id) => played.add(id));
   T.markQuestionsSeen(ids);
 }
-// (The small weekly and season columns are put on every board, so they repeat first.)
+assert.ok(!firstRepeat || firstRepeat > 40, `a question came back in game ${firstRepeat}`);
 console.log(`ok   60 games in a row all fill; first repeated question in game ${firstRepeat || 'none'} (bank of ${all.length})`);
 
 // Reset clears it all.

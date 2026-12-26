@@ -215,6 +215,9 @@ export function spokenText(text: string): string {
           ? `${a} and ${b}${t ? ` and ${t}` : ''}`
           : `${a} to ${b}${t ? ` to ${t}` : ''}`
       )
+      // "-$5,000" and "-5,000": the minus is said. A dash after a word or number is not one.
+      .replace(/(^|[\s(])[-\u2212]\$(\d[\d,]*)/g, '$1minus $2 dollars')
+      .replace(/(^|[\s(])[-\u2212](?=\d)/g, '$1minus ')
       // Years, but not counts like "1600 yards".
       .replace(/\b(19\d\d|20\d\d)\b(?!\s*(?:yards?|points?|receptions?|catches|carries|attempts|passes|tackles|sacks|yds|pts))/g,
         (y) => spokenYear(Number(y)))
@@ -279,6 +282,9 @@ export const sampleLine = (): SpeechPart[] => [
 
 /** "$1,200" reads as "1,200" in every voice; the dollar sign alone does not read well. */
 export const spokenMoney = (amount: number) => amount.toLocaleString();
+
+/** A total or a wager in words. Voices skip the minus in "-5,000", or read it as a dash. */
+export const spokenDollars = (amount: number) => `${amount < 0 ? 'minus ' : ''}${Math.abs(amount).toLocaleString('en-US')} dollars`;
 
 /** A short, varied host line for the answer reveal. */
 /** What the host voice says when a player's run of right answers reaches 3, 5, 7 ... (empty otherwise). */

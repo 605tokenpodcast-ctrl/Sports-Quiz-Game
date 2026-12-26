@@ -2,7 +2,7 @@
 // Usage: npm run test:leaderboard
 import assert from 'node:assert/strict';
 import {recordSeasonGame, getSeason} from '../utils/season';
-import {leaderboardBackup, restoreLeaderboardBackup, type LeaderboardEntry} from '../utils/leaderboard';
+import {leaderboardBackup, restoreLeaderboardBackup, scoreToCelebrate, type LeaderboardEntry} from '../utils/leaderboard';
 
 let failed = 0;
 const check = (name: string, fn: () => void) => {
@@ -52,6 +52,16 @@ check('restoring twice adds nothing and keeps the top 10', () => {
   assert.equal(board.length, 10);
   assert.ok(board.some((e) => e.id === 'new'), 'scores already on the device stay');
   assert.equal(board[0].score, 900);
+});
+
+check('a record banner needs money and an earlier score to beat', () => {
+  assert.equal(scoreToCelebrate(9000, []), null, 'the first game beats nobody');
+  assert.equal(scoreToCelebrate(-5000, [-9000]), null, 'a loss below zero is no record');
+  assert.equal(scoreToCelebrate(0, [-100]), null);
+  assert.equal(scoreToCelebrate(100, [900, 400]), null, 'last on the board');
+  assert.deepEqual(scoreToCelebrate(1000, [900, 400]), {rank: 1, isHighScore: true});
+  assert.deepEqual(scoreToCelebrate(900, [900, 400]), {rank: 2, isHighScore: false}, 'matching the best is not a new best');
+  assert.equal(scoreToCelebrate(5, [...Array(10).fill(10), 1]), null, 'outside the top 10');
 });
 
 check('other files are refused', () => {

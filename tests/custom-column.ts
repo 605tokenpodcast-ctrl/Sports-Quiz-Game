@@ -1,6 +1,7 @@
 // Your own column from a Google Sheet: links, CSV, and the column landing on the Round 1 board.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {liveColumns} from './live-columns';
 
 const store: Record<string, string> = {};
 (globalThis as any).window = globalThis;
@@ -79,6 +80,69 @@ console.log('ok   the column is on every Round 1 board (full and short), never R
 const coded = T.dealWith(seededRandom('CODE-1'), () => T.createFullGameSession('MEDIUM'));
 assert.ok(![...coded.round1Board, ...coded.round2Board].some((c) => c.id === C.CUSTOM_COLUMN_ID));
 console.log('ok   an episode code leaves the column out, so every device deals the same game');
+
+// Nor may the sheet change what the bank's clues are about: names only the sheet knows
+// ("Monday Night" looks like a person, and many clues say it) once changed half the coded games.
+const codes = Array.from({length: 30}, (_, i) => `${i % 3 ? 'F' : 'S'}-TAG${i}`);
+const day = '2026-12-25';
+const dealAll = () => [
+  ...codes.map((code) => {
+    const s = T.dealWith(seededRandom(code), () => T.createFullGameSession('MEDIUM', code.startsWith('S') ? 'SHORT' : 'FULL'));
+    return JSON.stringify([s.round1Board, s.round2Board].map((b) => b.map((c) => [c.id, c.clues.map((q) => q.id)])).concat([[s.finalClue.id]] as any));
+  }),
+  JSON.stringify(T.dailyDriveClues(day).map((q) => q.id)),
+];
+const entry = (answer: string, i: number) => ({id: `own_${i}`, clue: 'Our host likes this one.', answer, distractors: ['Aa', 'Bb', 'Cc'], difficulty: (i % 5) + 1});
+const own = (answers: string[]) => ({id: C.CUSTOM_COLUMN_ID, title: 'Ours', description: '', sport: 'NFL' as const, entries: answers.map(entry)});
+T.setCustomColumn(null);
+const without = dealAll();
+T.setCustomColumn(own(['Super Bowl', 'Monday Night', 'Pro Bowl', 'Hall of Fame', 'Regular Season']));
+const changed = dealAll().filter((game, i) => game !== without[i]).length;
+assert.equal(changed, 0, `${changed} coded games changed with the host's sheet`);
+console.log("ok   the host's sheet changes no episode code's boards, nor the Daily Drive");
+
+// A sheet of exactly five clues that asks for the same stars as the season's column still gets its place.
+// Out of season it shares its answers with the quarterbacks of the playoffs instead.
+const inSeason = liveColumns(bank).season;
+const rivalId = inSeason ? T.CURRENT_CATEGORY_IDS.ROUND_2 : 'nfl_playoff_qbs';
+const season = T.getActiveCategories().find((c) => c.id === rivalId);
+assert.ok(season, `${rivalId} is not in the bank`);
+const stars = [...new Set(season.clues.map((q) => q.correctAnswer))];
+for (let g = 0; g < 40; g++) {
+  T.setCustomColumn(own(Array.from({length: 5}, (_, i) => stars[(g * 5 + i) % stars.length])));
+  const s = T.createFullGameSession('MEDIUM', 'FULL', g % 2 ? 3 : 0);
+  const col = s.round1Board.find((c) => c.id === C.CUSTOM_COLUMN_ID);
+  assert.equal(col?.clues.length, 5, `game ${g + 1}: the host's column lost its place to a clue with the same answer`);
+  const answers = [...s.round1Board, ...s.round2Board].flatMap((c) => c.clues.map((q) => T.normalizeAnswer(q.correctAnswer)));
+  assert.equal(new Set(answers).size, answers.length, 'no answer twice');
+}
+console.log(`ok   a five-clue sheet is on every Round 1 board, also when it shares answers with ${inSeason ? "the season's column" : 'the playoff quarterbacks (the season column is not in this bank)'}, and in a draft`);
+
+// The Wrong columns are optional. An answer the bank has nothing like gets the sheet's other answers as
+// wrong choices, on the board too, and a town is not offered among football players.
+{
+  const answers = ['Pizza', '12th Man', 'Week 3', 'South Dakota State', 'Sioux Falls', 'Snoop Dogg', 'Dallas Cowboys', 'Tom Brady', '2021'];
+  const players = new Set(T.getActiveCategories().flatMap((c) => c.clues).filter((q) => T.kindOfClue(q) === 'person').map((q) => q.correctAnswer));
+  const noWrong = (list: string[]) => T.setCustomColumn(C.columnFromRows([['Clue', 'Answer'], ...list.map((a, i) => [`Clue number ${'abcdefghij'[i]}`, a])], 'Mine'));
+  const optionsOf = (q: any, list: string[]) => {
+    for (const mode of ['STANDARD', 'HARD'] as const) {
+      const options = T.buildQuestionOptions(q, mode);
+      assert.ok(options.length >= Math.min(4, list.length), `${q.correctAnswer} has ${options.length} choices in ${mode}: ${options.join(', ')}`);
+      assert.equal(new Set(options.map(T.normalizeAnswer)).size, options.length, 'no choice twice');
+      assert.equal(options.filter((o) => T.normalizeAnswer(o) === T.normalizeAnswer(q.correctAnswer)).length, 1);
+      if (q.correctAnswer === 'Sioux Falls') for (const o of options) assert.ok(list.includes(o) || !players.has(o), `Sioux Falls is offered with ${o}`);
+      if (q.correctAnswer === 'Dallas Cowboys') assert.ok(options.every((o) => T.answerKind(o) === 'team'), 'a team still gets teams');
+      if (q.correctAnswer === '2021') assert.ok(options.every((o) => /^\d{4}$/.test(o)), 'a year still gets years');
+    }
+  };
+  for (const list of [answers, ['Pizza', '12th Man', 'Sioux Falls'], ['Pizza', '2021', '2022', '2023'], ['Sioux Falls', 'Dallas Cowboys', 'Green Bay Packers', '7']]) {
+    noWrong(list);
+    for (const q of T.getActiveCategories().find((c) => c.id === C.CUSTOM_COLUMN_ID)!.clues) optionsOf(q, list);
+  }
+  noWrong(answers);
+  for (let g = 0; g < 10; g++) for (const q of T.createFullGameSession('MEDIUM').round1Board.find((c) => c.id === C.CUSTOM_COLUMN_ID)!.clues) optionsOf(q, answers);
+}
+console.log('ok   a sheet without wrong answers still gives every clue a set of choices');
 
 T.setCustomColumn(null);
 assert.ok(!T.createFullGameSession('MEDIUM').round1Board.some((c) => c.id === C.CUSTOM_COLUMN_ID));

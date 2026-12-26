@@ -2,6 +2,7 @@
 import {useMemo} from 'react';
 import {generateQRCodeMatrix} from '../utils/qrCode';
 import type {SeasonRow} from '../utils/season';
+import {recapMoney as money} from '../game/recap';
 
 export const IMG_STUDIO = 'assets/images/bg_studio_arena.png';
 export const IMG_TROPHY = 'assets/images/icon_trophy_gold.png';
@@ -135,8 +136,8 @@ export function SeasonTable({rows, big = false}: {rows: SeasonRow[]; big?: boole
               <td className={`${cell} font-black`}>{r.name}</td>
               <td className={`${cell} text-right`}>{r.wins}</td>
               <td className={`${cell} text-right`}>{r.games}</td>
-              <td className={`${cell} text-right font-mono`}>${r.money.toLocaleString()}</td>
-              <td className={`${cell} text-right font-mono`}>${r.bestScore.toLocaleString()}</td>
+              <td className={`${cell} text-right font-mono`}>{money(r.money)}</td>
+              <td className={`${cell} text-right font-mono`}>{money(r.bestScore)}</td>
               <td className={`${cell} text-right`}>{r.finalsPlayed ? `${r.finalsRight}/${r.finalsPlayed}` : '-'}</td>
             </tr>
           ))}

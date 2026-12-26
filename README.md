@@ -51,9 +51,9 @@ npm run questions -- --history    # also rebuilds scripts/data/history.json (see
   touchdowns and returns, Hail Marys, last-second winners and biggest comebacks, boiled down from
   play-by-play (Highlight Reel, Comeback Kings). Finished seasons never change, so the weekly
   build only reads play-by-play for a season the file doesn't have yet.
-- **Fantasy.** Fantasy Studs comes from each season's fantasy points. Waiver Wire is the week's
-  most-added players from Sleeper's public trending list; if Sleeper can't be reached the column
-  is left out until the next build.
+- **Fantasy.** Fantasy Studs comes from each season's fantasy points. This Week in the NFL
+  includes a few of the week's most-added players from Sleeper's public trending list; if Sleeper
+  can't be reached they are left out until the next build.
 - **Show Me the Money** uses nflverse's contract history (from Over the Cap).
 - **Hand-written columns.** Legends & Lore and Greatest Hits live in `scripts/data/legends.json`
   (clue, answer, wrong answers, level 1 to 5). The builder folds them in with the levels as written.
@@ -66,8 +66,9 @@ link and a title. The sheet's first row needs **Clue** and **Answer**; **Wrong 1
 again each time the game opens, and episode codes leave it out (`npm run test:custom`).
 
 The **Refresh NFL questions** GitHub Action does this every Tuesday, which keeps the
-"this week" and "this season" categories current. Every game has one current column on
-each board: **This Week in the NFL** in Round 1 and the **season so far** in Round 2.
+"this week" and "this season" categories current. Each board has one current
+column: **This Week in the NFL** in Round 1 and the **season so far** in Round 2. A group that has
+seen too much of one to fill it with new clues gets another column there until the next refresh.
 
 **Question freshness.** Every device remembers each question it was shown and the day it was
 shown (utils/questionHistory.ts). When a phone joins, it hands its history to the host and gets
@@ -79,7 +80,9 @@ Episode codes ignore history so every listener gets the same boards.
 **Variety from game to game** (`npm run test:variety`):
 - People wait too. Whoever a shown clue was about is held back for 3 weeks, while a clue about
   someone else fits, so the same star doesn't come up every game.
-- The last game's columns sit the next game out (on the device that hosted it).
+- The columns of the last two games go to the back of the line (on the device that hosted them),
+  and columns with more unseen clues left come up more often.
+- `npx tsx tests/variety-sim.ts` plays 100 games of one group and checks the numbers.
 - Columns follow the calendar. In its window a column is dealt first, up to two a board: Turkey
   Day in Thanksgiving week, playoff and Super Bowl columns in January and early February, the
   combine in late February, contracts and trades in free agency, draft columns in late April,
@@ -166,8 +169,11 @@ answers, plus a link (`?daily=1`) that opens that day's drive.
 
 - **Football Scoring** (start screen, on by default). **Pick-six:** a right answer right after a
   rival missed the same clue pays 1.5 times. **Go for two:** a player who gets a top-dollar tile
-  right can take a harder follow-up about the same person (or from the same column). Right doubles
-  the tile, wrong gives it back. AI players never go for two.
+  right can take one more clue from the same column at the same level. Right doubles the tile, wrong
+  costs half of it. AI players never go for two.
+- **Hail Mary** (its own switch under Football Scoring, on by default). In the Final, a player who
+  can't catch the leader by doubling their score, or has $0 or less, can wager enough to finish $1
+  ahead of the leader's score. A miss costs that much and can take them below zero.
 - **Category Draft** (start screen, off by default). Each round deals 3 extra columns (2 in a short
   game) and the players take turns striking one, lowest score first, on their own phones. AI players
   strike after a moment, and a person who takes longer than 20 seconds gets one struck for them. Not
@@ -179,8 +185,9 @@ answers, plus a link (`?daily=1`) that opens that day's drive.
 
 ## Final Showdown
 
-Like on TV, only players with money in the bank play the Final Showdown. Anyone at $0 or
-below sits it out and keeps their score. If nobody has money, the scores stand.
+With **Hail Mary** on, everyone plays the Final Showdown. With it off it goes like on TV: only
+players with money in the bank play, anyone at $0 or below sits it out and keeps their score, and
+if nobody has money the scores stand.
 
 ## Answering by voice
 
