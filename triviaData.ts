@@ -14,6 +14,9 @@ import {
   dealHostColumn,
   generateSmartDistractors,
   keepAnswersOutOfChoices,
+  withoutAnswersOf,
+  choiceKey,
+  kindOfClue,
   shuffleWith,
   getActiveCategories,
   getChampionshipFinalClues,
@@ -39,6 +42,7 @@ import {
   tagWithBank,
 } from './triviaEngine';
 import {seededRandom} from './utils/episode';
+import {flaggedIds} from './utils/badQuestions';
 
 // Hand-written Final Showdown questions. Hard questions from the main bank join them at game time.
 const RAW_FINAL_SHOWDOWN_QUESTIONS: QuestionClue[] = [
@@ -537,25 +541,47 @@ function namesAnswerOf(clue: QuestionClue, other: QuestionClue): boolean {
 /**
  * Go for two: a follow-up to a clue just answered, from the same column at the same level. When
  * the column has none left it is one level up, then one level down, then another column's at the
- * same level. Neither clue names the other's answer, and nothing on the boards or already played comes up.
+ * same level. `avoid` is every other clue of this game (the boards, the Final, follow-ups already
+ * played): the follow-up shares no answer or person with them, names none of their answers and offers
+ * none as a wrong choice. A clue the group saw lately only comes up when there is no other, and one
+ * the host flagged as bad never does.
  */
 export function goForTwoClue(clue: QuestionClue, avoid: QuestionClue[], random: () => number = Math.random): QuestionClue | null {
-  const avoidIds = new Set([clue.id, ...avoid.map((q) => q.id)]);
-  const avoidAnswers = new Set([clue, ...avoid].map((q) => normalizeAnswer(q.correctAnswer)));
-  const ok = (q: QuestionClue) =>
-    !avoidIds.has(q.id) && !q.hints?.length && !avoidAnswers.has(normalizeAnswer(q.correctAnswer)) &&
+  const game = [clue, ...avoid];
+  const flagged = flaggedIds();
+  const avoidIds = new Set(game.map((q) => q.id));
+  // By choiceKey, so a franchise under another of its names is the same answer (St. Louis Rams, Los Angeles Rams).
+  const answerKey = (q: QuestionClue) => choiceKey(q.correctAnswer, kindOfClue(q));
+  const avoidAnswers = new Set(game.map(answerKey));
+  const used = new Set<string>();
+  for (const q of game) markClueUsed(q, used);
+  const allowed = (q: QuestionClue) =>
+    !avoidIds.has(q.id) && !flagged.has(q.id) && !q.hints?.length && !avoidAnswers.has(answerKey(q)) &&
     !namesAnswerOf(clue, q) && !namesAnswerOf(q, clue);
   const level = clue.difficulty;
-  const cats = getActiveCategories().filter((c) => c.id !== 'nfl_custom_column');
-  const column = (cats.find((c) => c.id === clue.categoryId)?.clues ?? []).filter(ok);
-  const from = (clues: QuestionClue[], d: number) => clues.filter((q) => q.difficulty === d);
-  let pool: QuestionClue[] = [];
-  for (const d of [level, level + 1, level - 1]) if (!pool.length) pool = from(column, d);
-  const others = pool.length ? [] : cats.filter((c) => c.id !== clue.categoryId).flatMap((c) => c.clues).filter((q) => Math.abs(q.difficulty - level) <= 1 && ok(q));
-  for (const d of [level, level + 1, level - 1]) if (!pool.length) pool = from(others, d);
+  const near = getActiveCategories()
+    .filter((c) => c.id !== 'nfl_custom_column')
+    .flatMap((c) => c.clues)
+    .filter((q) => Math.abs(q.difficulty - level) <= 1 && allowed(q));
+  const pick = (fits: (q: QuestionClue) => boolean): QuestionClue[] => {
+    const pool = near.filter(fits);
+    for (const sameColumn of [true, false]) {
+      for (const d of [level, level + 1, level - 1]) {
+        const found = pool.filter((q) => (q.categoryId === clue.categoryId) === sameColumn && q.difficulty === d);
+        if (found.length) return found;
+      }
+    }
+    return [];
+  };
+  const apart = (q: QuestionClue) => !clueOverlaps(q, used);
+  let pool = pick((q) => apart(q) && !isRecentlySeen(q.id));
+  // Everything that fits was seen lately: the one seen longest ago.
+  if (!pool.length) pool = freshFirst(pick(apart)).slice(0, 1);
+  // Nothing keeps clear of the whole game: at least never an answer of it, nor anything the clue just played gives away.
+  if (!pool.length) pool = freshFirst(pick(() => true)).slice(0, 1);
   if (!pool.length) return null;
   const q = pool[Math.floor(random() * pool.length)];
-  return {...q, isBonusWager: false};
+  return {...withoutAnswersOf(q, game), isBonusWager: false};
 }
 
 /** How often the Final is a hand-written one while the group has some it hasn't seen lately. */
@@ -677,7 +703,7 @@ export function buildQuestionOptions(clue: QuestionClue, mode: 'STANDARD' | 'HAR
   if (mode === 'EXPERT') return [];
 
   const neededDistractorCount = mode === 'HARD' ? 7 : 3;
-  const smartDistractors = generateSmartDistractors(
+  const smartDistractors = clue.sheetChoices ? clue.distractors : generateSmartDistractors(
     clue.correctAnswer,
     clue.sport,
     clue.category,

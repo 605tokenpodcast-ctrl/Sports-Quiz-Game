@@ -1,6 +1,7 @@
 // Picking the host voice and splitting clues for reading aloud.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {finalRevealLine} from '../game/narration';
 import {pronounce, pronunciationList} from '../utils/pronunciation';
 import {answerLine, splitSentences, spokenText, spokenYear, voiceScore} from '../utils/speech';
 
@@ -135,6 +136,16 @@ check('the whole question bank reads quickly, with no "&" left', () => {
   // A clue is a fraction of a millisecond; the whole bank (~40,000 lines) well under a second.
   assert.ok(ms < 1500, `bank took ${ms.toFixed(0)}ms`);
   console.log(`    ${texts.length} lines in ${ms.toFixed(0)}ms`);
+});
+
+check('negative money is said as minus so many dollars', () => {
+  assert.equal(spokenText('Your bank: -$5,000.'), 'Your bank: minus 5,000 dollars.');
+  assert.equal(spokenText('a total of -5,000'), 'a total of minus 5,000');
+  assert.equal(spokenText('He ran for -3 yards'), 'He ran for minus 3 yards');
+  assert.equal(spokenText('a 23-16 win'), 'a 23 to 16 win');
+  assert.equal(spokenText('the 1998-2003 Rams'), spokenText('the 1998-2003 Rams').replace('minus', ''), 'a range is not a minus');
+  const line = finalRevealLine({name: 'Ann', finalAnswer: 'Tom Brady', finalCorrect: false, wager: 5501, score: -6001} as any);
+  assert.equal(spokenText(line), 'Ann wrote Tom Brady. Sorry, no. The wager: 5,501 dollars, for a total of minus 6,001 dollars.');
 });
 
 if (failed) {

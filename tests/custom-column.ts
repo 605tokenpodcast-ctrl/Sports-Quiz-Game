@@ -113,6 +113,32 @@ for (let g = 0; g < 40; g++) {
 }
 console.log("ok   a five-clue sheet is on every Round 1 board, also when it shares answers with the season's column, and in a draft");
 
+// The Wrong columns are optional. An answer the bank has nothing like gets the sheet's other answers as
+// wrong choices, on the board too, and a town is not offered among football players.
+{
+  const answers = ['Pizza', '12th Man', 'Week 3', 'South Dakota State', 'Sioux Falls', 'Snoop Dogg', 'Dallas Cowboys', 'Tom Brady', '2021'];
+  const players = new Set(T.getActiveCategories().flatMap((c) => c.clues).filter((q) => T.kindOfClue(q) === 'person').map((q) => q.correctAnswer));
+  const noWrong = (list: string[]) => T.setCustomColumn(C.columnFromRows([['Clue', 'Answer'], ...list.map((a, i) => [`Clue number ${'abcdefghij'[i]}`, a])], 'Mine'));
+  const optionsOf = (q: any, list: string[]) => {
+    for (const mode of ['STANDARD', 'HARD'] as const) {
+      const options = T.buildQuestionOptions(q, mode);
+      assert.ok(options.length >= Math.min(4, list.length), `${q.correctAnswer} has ${options.length} choices in ${mode}: ${options.join(', ')}`);
+      assert.equal(new Set(options.map(T.normalizeAnswer)).size, options.length, 'no choice twice');
+      assert.equal(options.filter((o) => T.normalizeAnswer(o) === T.normalizeAnswer(q.correctAnswer)).length, 1);
+      if (q.correctAnswer === 'Sioux Falls') for (const o of options) assert.ok(list.includes(o) || !players.has(o), `Sioux Falls is offered with ${o}`);
+      if (q.correctAnswer === 'Dallas Cowboys') assert.ok(options.every((o) => T.answerKind(o) === 'team'), 'a team still gets teams');
+      if (q.correctAnswer === '2021') assert.ok(options.every((o) => /^\d{4}$/.test(o)), 'a year still gets years');
+    }
+  };
+  for (const list of [answers, ['Pizza', '12th Man', 'Sioux Falls'], ['Pizza', '2021', '2022', '2023'], ['Sioux Falls', 'Dallas Cowboys', 'Green Bay Packers', '7']]) {
+    noWrong(list);
+    for (const q of T.getActiveCategories().find((c) => c.id === C.CUSTOM_COLUMN_ID)!.clues) optionsOf(q, list);
+  }
+  noWrong(answers);
+  for (let g = 0; g < 10; g++) for (const q of T.createFullGameSession('MEDIUM').round1Board.find((c) => c.id === C.CUSTOM_COLUMN_ID)!.clues) optionsOf(q, answers);
+}
+console.log('ok   a sheet without wrong answers still gives every clue a set of choices');
+
 T.setCustomColumn(null);
 assert.ok(!T.createFullGameSession('MEDIUM').round1Board.some((c) => c.id === C.CUSTOM_COLUMN_ID));
 console.log('ok   removing the column takes it off the board');

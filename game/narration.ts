@@ -1,13 +1,13 @@
 // What the host voice says: the lines read aloud for clues, the Final Showdown and the category reveal.
 import type {QuestionClue} from '../triviaData';
-import {spokenMoney, type SpeechPart} from '../utils/speech';
+import {spokenDollars, spokenMoney, type SpeechPart} from '../utils/speech';
 import type {Contestant, RoundType} from './types';
 
 /** What the host voice says as a player's Final Showdown result is revealed. */
 export const finalRevealLine = (c: Contestant) =>
   `${c.name} wrote ${c.finalAnswer && c.finalAnswer !== '(No Answer)' ? c.finalAnswer : 'nothing'}. ${
     c.finalCorrect ? "That's right!" : 'Sorry, no.'
-  } The wager: ${c.wager.toLocaleString('en-US')} dollars, for a total of ${c.score.toLocaleString('en-US')}.`;
+  } The wager: ${spokenDollars(c.wager)}, for a total of ${spokenDollars(c.score)}.`;
 
 /** What the host voice says for each column in a round's category reveal (the first line opens the round). */
 export const categoryIntroLines = (round: RoundType, board: {title: string; description?: string}[]): string[] =>

@@ -35,6 +35,36 @@ export function earnsGoForTwo(prev: ActiveClueState, roundMaxClue: number, human
 }
 
 /**
+ * The follow-up a player goes for two on, as the open clue. It is built from scratch and takes only the
+ * tile's place on the board from the clue before it, so nothing else of that clue (a rival's crossed-out
+ * answer, its hints, who was locked out) can carry over.
+ */
+export function goForTwoFollowUp(
+  tile: ActiveClueState,
+  clue: QuestionClue,
+  {who, name, stake, options, clock}: {who: ContestantId; name: string; stake: number; options: string[]; clock: Countdown}
+): ActiveClueState {
+  return {
+    ...clock,
+    clue,
+    catIndex: tile.catIndex,
+    clueIndex: tile.clueIndex,
+    phase: 'ANSWERING',
+    buzzedContestantId: who,
+    buzzerLockout: {coach: false, player: false, analyst: false, player2: false},
+    options,
+    isBonusWager: true,
+    bonusSelectingPlayerId: who,
+    bonusWagerInput: stake,
+    bonusWagerLocked: true,
+    selectedOption: null,
+    typedInput: '',
+    goForTwo: {who, stage: 'playing'},
+    feedbackText: `🏈 GOING FOR TWO! ${name} plays a follow-up for $${stake.toLocaleString()}.`,
+  };
+}
+
+/**
  * A missed go-for-two costs this share of what a right one pays. The follow-up is as hard as the
  * top-dollar tile that earned it and people get about 4 in 10 of those right, so at even money
  * going for two lost money over a night. 1 is even money.
@@ -211,6 +241,9 @@ export const hailMaryWager = (score: number, leaderScore: number): number | null
 
 /** Only players with money in the bank play the Final Showdown (the TV rule); the rest sit it out, unless the Hail Mary rule is on. */
 export const playsFinal = (score: number, hailMary = false) => hailMary || score > 0;
+/** The seats that sit the Final out when it starts. The Hail Mary rule lets everyone in the lineup play. */
+export const finalSitters = (contestants: Record<ContestantId, Contestant>, lineup: ContestantId[], hailMary: boolean): ContestantId[] =>
+  (Object.keys(contestants) as ContestantId[]).filter((id) => !playsFinal(contestants[id].score, hailMary && lineup.includes(id)));
 /** The Final Showdown lets a player bet up to their whole score, or a Hail Mary. */
 export const maxFinalWager = (score: number, leaderScore?: number) =>
   (leaderScore === undefined ? null : hailMaryWager(score, leaderScore)) ?? Math.max(0, score);
@@ -283,6 +316,13 @@ export const seatsInPlay = (shared: boolean, away: AwaySeats): ContestantId[] =>
   shared ? (['player', 'player2', 'analyst'] as ContestantId[]).filter((id) => !isAwaySeat(away, id)) : ['player', 'coach', 'analyst'];
 
 /**
+ * The podium: against the AI players, or everyone sharing the game. A seat nobody sat in (its phone
+ * left the lobby before the start) is left out until a phone takes it.
+ */
+export const lineupOf = (shared: boolean, away: AwaySeats): ContestantId[] =>
+  shared ? (['player', 'player2', 'analyst'] as ContestantId[]).filter((id) => !isEmptySeat(away, id)) : ['coach', 'player', 'analyst'];
+
+/**
  * The people who go on the leaderboard and the season table: everyone who played, whether or
  * not their phone is there at the end, but not a seat nobody sat in.
  */
@@ -309,6 +349,10 @@ export function readingSeconds(text: string, minimum: number, rate = 1.2): numbe
  */
 /** A choice another player already got wrong on this clue: shown greyed out and can't be picked again. */
 export const isRuledOut = (option: string, clue: ActiveClueState): boolean => (clue.wrongPicks ?? []).some((w) => isSameChoice(w, option));
+
+/** What an AI player can say when it gets the clue wrong: a choice everyone else can see that nobody has tried yet. */
+export const aiWrongAnswers = (state: ActiveClueState): string[] =>
+  (state.options.length ? state.options.filter((o) => !isRightChoice(o, state.clue)) : state.clue.distractors).filter((o) => !isRuledOut(o, state));
 
 export const isRightChoice = (option: string, clue: QuestionClue): boolean => isSameChoice(option, clue.correctAnswer);
 

@@ -34,7 +34,7 @@ import {isVoiceSupported} from '../utils/VoiceAnswerButton';
 import {pickTalk, newAiLeader, TALK_GAP_MS, type Talk, type TalkEvent} from './trashTalk';
 import {buildHalftime, type Halftime} from './halftime';
 import {savedTeam, saveTeam, teamByCode} from './teams';
-import {cleanPhoneName, isUnnamed, seatName} from './names';
+import {cleanPhoneName, isUnnamed, nameKey, seatName} from './names';
 import {newRoomCode, normalizeRoomCode} from '../utils/roomCode';
 import {categoryIntroLines, finalRevealLine, partsText, spokenClue, spokenFinal} from './narration';
 import {draftDailyDoubles, needsDraft, openColumns, startDraft, strikeColumn} from './draft';
@@ -96,6 +96,7 @@ import {
   goForTwoMissCost,
   missCost,
   earnsGoForTwo,
+  goForTwoFollowUp,
   placeDailyDoubles,
   pickSixPayout,
   clueTimeUp,
@@ -106,7 +107,7 @@ import {
   isFinalAnswerRight,
   isRightChoice,
   pauseCountdown,
-  playsFinal,
+  finalSitters,
   readingSeconds,
   resolveAnswer,
   resumeCountdown,
@@ -126,7 +127,7 @@ import {
   shownClueText,
   currentWorth,
 } from './rules';
-import {earliestBuzz, emptySeatsAtStart, isRuledOut, finalWagerAtLock, isAwaySeat, isEmptySeat, mayAnswer, peopleWhoPlayed, pendingWagerStep, seatsInPlay} from './rules';
+import {aiWrongAnswers, earliestBuzz, emptySeatsAtStart, isRuledOut, finalWagerAtLock, isAwaySeat, lineupOf, mayAnswer, peopleWhoPlayed, pendingWagerStep, seatsInPlay} from './rules';
 import {
   AnswerFormat,
   GameLength,
@@ -637,11 +638,7 @@ export function useGameController() {
   // The podium lineup. A stream screen and a phone show whatever the host shows.
   const activeContestantsList = useMemo(() => {
     if (deviceRole !== 'HOST') return syncedLineup;
-    if (isTwoPlayerMode || isClientConnected) {
-      // A seat nobody sat in (its phone left the lobby before the start) is left out until a phone takes it.
-      return (['player', 'player2', 'analyst'] as ContestantId[]).filter((id) => !isEmptySeat(awaySeats, id));
-    }
-    return ['coach', 'player', 'analyst'] as ContestantId[];
+    return lineupOf(isTwoPlayerMode || isClientConnected, awaySeats);
   }, [deviceRole, syncedLineup, isTwoPlayerMode, isClientConnected, awaySeats]);
 
   /** Hail Mary: the best score in the game, or undefined while the rule is off. The Final's wager limits need it. */
@@ -724,6 +721,12 @@ export function useGameController() {
     (newTag?: string) => {
       const candidate = (newTag !== undefined ? newTag : tagEditorInput).trim();
       const clean = candidate.slice(0, 18) || 'Champion';
+      // Two people under one name would share a season row, so a phone's name is not free to take.
+      const onPhones = [...Object.values(remoteSeatsRef.current).map((s) => contestantsRef.current[s].name), ...Object.values(awaySeatsRef.current)];
+      if (hostPlays && onPhones.some((name) => name && nameKey(name) === nameKey(clean))) {
+        showToast(`Someone on a phone is already called "${clean}". Pick another name.`);
+        return;
+      }
       setPlayerName(clean);
       setLastPlayerName(clean);
       if (typeof window !== 'undefined') {
@@ -1116,10 +1119,17 @@ export function useGameController() {
     // The third seat stays its player's while their phone isn't back yet (a game saved by an older
     // version had handed it to Stats Riley).
     if (away.analyst) next.analyst = {...next.analyst, name: away.analyst, shortName: 'P3', title: 'Online Challenger'};
+    // A phone that is already back may have changed its name on the start screen, and can't once the game is on.
+    for (const id of Object.values(remoteSeatsRef.current)) {
+      const {name, shortName, title, team} = contestantsRef.current[id];
+      next[id] = {...next[id], name, shortName, title, team: team ?? next[id].team};
+    }
+    // A Final in progress starts over at the wagers.
+    // Who sits it out is worked out again: the Hail Mary switch may have changed on the start screen.
+    const sitters = g.currentRound === 'FINAL_SHOWDOWN' ? finalSitters(next, lineupOf(g.isTwoPlayerMode || g.isClientConnected, away), hailMaryOn) : [];
+    for (const id of Object.keys(next) as ContestantId[]) next[id] = {...next[id], sitsOutFinal: sitters.includes(id), joinedAtFinal: undefined};
     setContestants(next);
     commitClue(null);
-    // A Final in progress starts over at the wagers.
-    const sitters = g.currentRound === 'FINAL_SHOWDOWN' ? (Object.keys(next) as ContestantId[]).filter((id) => next[id].sitsOutFinal) : [];
     const locked = Object.fromEntries(sitters.map((id) => [id, true]));
     setFinalLocks({wager: {...locked}, answer: {...locked}});
     setFinalShowdownPhase('WAGER');
@@ -1146,7 +1156,7 @@ export function useGameController() {
     setIsLeaderboardOpen(false);
     setIsTagEditorOpen(false);
     showToast('Game restored. Phones rejoin with the same room code.');
-  }, [savedGame, readAloud, generateOptions, showToast]);
+  }, [savedGame, readAloud, generateOptions, showToast, hailMaryOn]);
 
   /** Host: forget the saved game. Seats held for phones that haven't come back are freed. */
   const discardSavedGame = useCallback(() => {
@@ -1343,7 +1353,7 @@ export function useGameController() {
     }
     if (correct && footballRulesRef.current && earnsGoForTwo(prev, roundMaxClue, isHumanSeat(who))) {
       const played = clueLogRef.current.map((c) => ({id: c.id, correctAnswer: c.answer}) as QuestionClue);
-      const followUp = goForTwoClue(prev.clue, [...round1Board, ...round2Board].flatMap((c) => c.clues).concat(played));
+      const followUp = goForTwoClue(prev.clue, [...round1Board, ...round2Board].flatMap((c) => c.clues).concat(finalClue ?? [], played));
       if (followUp) {
         goForTwoRef.current = {clue: followUp, stake};
         next = {
@@ -1382,27 +1392,9 @@ export function useGameController() {
     const clue = {...offer.clue, value: offer.stake};
     const name = contestantsRef.current[seat]?.name || seatLabel(seat);
     setContestants((c) => ({...c, [seat]: {...c[seat], reaction: 'answering'}}));
-    commitClue({
-      ...prev,
-      ...dailyDoubleClock(clue, now),
-      clue,
-      phase: 'ANSWERING',
-      buzzedContestantId: seat,
-      buzzMs: undefined,
-      buzzerLockout: {coach: false, player: false, analyst: false, player2: false},
-      options: generateOptions(clue, answerMode),
-      isBonusWager: true,
-      bonusSelectingPlayerId: seat,
-      bonusWagerInput: offer.stake,
-      bonusWagerLocked: true,
-      selectedOption: null,
-      typedInput: '',
-      hintsShown: undefined,
-      stakeAtBuzz: undefined,
-      pickSix: undefined,
-      goForTwo: {who: seat, stage: 'playing'},
-      feedbackText: `🏈 GOING FOR TWO! ${name} plays a follow-up for $${offer.stake.toLocaleString()}.`,
-    });
+    commitClue(
+      goForTwoFollowUp(prev, clue, {who: seat, name, stake: offer.stake, options: generateOptions(clue, answerMode), clock: dailyDoubleClock(clue, now)})
+    );
   };
   const decideGoForTwoRef = useRef(decideGoForTwo);
   decideGoForTwoRef.current = decideGoForTwo;
@@ -1432,7 +1424,7 @@ export function useGameController() {
         id !== seat &&
         (taken.includes(id as RemoteSeat) || Boolean(awaySeatsRef.current[id as RemoteSeat]) || id === 'coach' || id === 'analyst' || (id === 'player' && hostPlaysRef.current))
     );
-    return seatName(wanted, seatLabel(seat).slice(1), others.map((id) => contestantsRef.current[id].name));
+    return seatName(wanted, seatLabel(seat).slice(1), others.map((id) => (id === 'player' && hostPlaysRef.current ? playerNameRef.current : awaySeatsRef.current[id as RemoteSeat] || contestantsRef.current[id].name)));
   };
 
   // P2P Message Dispatcher for Host & Client
@@ -1526,6 +1518,7 @@ export function useGameController() {
           const label = seatLabel(seat);
           // A seat nobody sat in (marked '') is taken like any free seat: only a dropped friend is "back".
           const rejoined = Boolean(away[seat]);
+          const late = away[seat] === '' && gameStatusRef.current === 'PLAYING' && currentRound === 'FINAL_SHOWDOWN';
           // A phone coming back keeps the name it had (including a " 2" added to tell two Friends apart).
           const wanted = (rejoined && away[seat]) || cleanPhoneName(msg.playerName) || `Friend (${label})`;
           // Two phones with the same name get their seat added, so the scoreboard tells them apart.
@@ -1542,7 +1535,7 @@ export function useGameController() {
           gameAudio.playConfirmSelect();
           setContestants((prev) => ({
             ...prev,
-            [seat]: {...prev[seat], name, shortName: label, title: 'Online Challenger', team: teamByCode(msg.team)?.code},
+            [seat]: {...prev[seat], name, shortName: label, title: 'Online Challenger', team: teamByCode(msg.team)?.code, ...(late ? {joinedAtFinal: true} : {})},
           }));
           return;
         }
@@ -1727,7 +1720,8 @@ export function useGameController() {
           if (s.finalShowdownPhase) setFinalShowdownPhase(s.finalShowdownPhase);
           if (s.finalTimer) setFinalTimer(countdownFromSync(s.finalTimer, Date.now()));
           if (s.finalLocks) setFinalLocks(s.finalLocks);
-          setSyncedHailMary(Boolean(s.hailMary));
+          // Only the live message carries it: the one with the boards and settings must not switch it off.
+          if (s.hailMary !== undefined) setSyncedHailMary(Boolean(s.hailMary));
           if (s.finalOptions) setFinalOptions(s.finalOptions);
           if (s.readAloud !== undefined) setReadAloudState(s.readAloud);
           if (s.voiceSpeed) {
@@ -1938,6 +1932,7 @@ export function useGameController() {
     hailMaryOn,
     remoteSeats,
     screenCount,
+    stripCount,
     activeContestantsList,
     bigPlay,
     aiPickingTile,
@@ -2393,9 +2388,7 @@ export function useGameController() {
     const timer = setTimeout(() => {
       const clue = activeClue.clue;
       // A wrong AI answer is one of the choices everyone else can see.
-      const wrongChoices = activeClue.options.length
-        ? activeClue.options.filter((o) => !isRightChoice(o, clue))
-        : clue.distractors;
+      const wrongChoices = aiWrongAnswers(activeClue);
       const answer = isCorrect
         ? clue.correctAnswer
         : wrongChoices[Math.floor(Math.random() * wrongChoices.length)] || 'no idea';
@@ -2585,7 +2578,7 @@ export function useGameController() {
       pausedFinalRef.current = clocksPaused;
       setFinalTimer(clocksPaused ? frozenCountdown(TIMES.finalWager) : startCountdown(TIMES.finalWager, Date.now()));
       // Players with no money sit the Final out (unless the Hail Mary rule lets them in): their wager and answer count as locked from the start.
-      const sitters = (Object.keys(contestants) as ContestantId[]).filter((id) => !playsFinal(contestants[id].score, hailMaryOn && activeContestantsList.includes(id)));
+      const sitters = finalSitters(contestants, activeContestantsList, hailMaryOn);
       setContestants((c) => {
         const next = {...c};
         for (const id of Object.keys(c) as ContestantId[]) next[id] = {...c[id], sitsOutFinal: sitters.includes(id)};
@@ -3006,7 +2999,7 @@ export function useGameController() {
   }, [activeContestantsList, contestants, difficulty, gameLength, answerMode, episodeCode, showToast]);
 
   // Pick'em: the host opens next week's picks on the results screen. AI players pick right away.
-  const pickemName = (id: ContestantId) => (contestantsRef.current[id]?.name || '').replace(/\s*\(P\d\)$/, '').trim().toLowerCase();
+  const pickemName = (id: ContestantId) => nameKey(contestantsRef.current[id]?.name || '');
   const openPickem = () => {
     if (deviceRole !== 'HOST') return;
     const info = getPickemInfo();
