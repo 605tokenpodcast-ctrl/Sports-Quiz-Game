@@ -76,7 +76,6 @@ async function play(skipHalftime) {
         continue;
       }
       if (sawHalftime) break;
-      if (await tap('[data-go-for-two] button:has-text("Take the points")')) continue;
       if (await tap('button:has-text("BUZZ IN NOW")')) continue;
       if (await visible('button[aria-label^="Answer "]')) {
         const clue = await page.locator('.anim-clue-in p').first().innerText().catch(() => '');

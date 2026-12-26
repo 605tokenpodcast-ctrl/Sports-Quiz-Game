@@ -196,7 +196,6 @@ async function playerPhone(size) {
   await show('wait for the light', {activeClue: open({phase: 'READING', buzzedContestantId: null})}, {button: 'WAIT FOR THE LIGHT'});
   await show('buzzer', {activeClue: open({phase: 'BUZZER_OPEN', buzzedContestantId: null})}, {button: 'TAP TO BUZZ IN!'});
   await show('Daily Double wager', {activeClue: open({isBonusWager: true, phase: 'READING', buzzedContestantId: null})});
-  await show('go for two', {activeClue: open({phase: 'REVEALED', goForTwo: {stage: 'offer', who: 'player2', stake: 1000}})});
   await show('4 choices, one ruled out', {activeClue: open({wrongPicks: ['joe montana']})}, {
     extra: () => page.evaluate(() => {
       const off = [...document.querySelectorAll('button[aria-label^="Answer: "]')].filter((b) => b.disabled).map((b) => b.textContent);

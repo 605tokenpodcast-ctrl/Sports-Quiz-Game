@@ -136,17 +136,15 @@ export function TimerRing({c, className = '', color = '#fbbf24'}: {c: Countdown;
   );
 }
 
-export type SplashKind = 'DAILY_DOUBLE' | 'GO_FOR_TWO' | 'PICK_SIX';
+export type SplashKind = 'DAILY_DOUBLE';
 
 const SPLASH: Record<SplashKind, {title: string; sub: string; from: string; to: string}> = {
   DAILY_DOUBLE: {title: 'DAILY DOUBLE!', sub: 'Name your wager', from: '#f59e0b', to: '#b45309'},
-  GO_FOR_TWO: {title: 'GOING FOR TWO!', sub: 'One more from the same column', from: '#10b981', to: '#047857'},
-  PICK_SIX: {title: 'PICK-SIX!', sub: 'Jumped on the miss', from: '#ef4444', to: '#9f1239'},
 };
 
 /**
- * Watches the open clue and returns a splash to show when a Daily Double opens, a player
- * goes for two, or a pick-six pays out. `sound`: play its sting here (the host and stream screen).
+ * Watches the open clue and returns a splash to show when a Daily Double opens.
+ * `sound`: play its sting here (the host and stream screen).
  */
 export function useSplash(clue: ActiveClueState | null, sound = false): SplashKind | null {
   const [splash, setSplash] = useState<SplashKind | null>(null);
@@ -154,23 +152,10 @@ export function useSplash(clue: ActiveClueState | null, sound = false): SplashKi
   useEffect(() => {
     if (!clue) return;
     const id = clue.clue.id;
-    let kind: SplashKind | null = null;
-    if (clue.pickSix && !seen.current.has(`${id}:six`)) {
-      seen.current.add(`${id}:six`);
-      kind = 'PICK_SIX';
-    } else if (clue.goForTwo?.stage === 'playing' && !seen.current.has(`${id}:two`)) {
-      seen.current.add(`${id}:two`);
-      kind = 'GO_FOR_TWO';
-    } else if (clue.isBonusWager && !clue.goForTwo && !clue.bonusWagerLocked && !seen.current.has(`${id}:dd`)) {
-      seen.current.add(`${id}:dd`);
-      kind = 'DAILY_DOUBLE';
-    }
-    if (!kind) return;
-    if (sound) {
-      if (kind === 'PICK_SIX') gameAudio.playCrowdCheer();
-      else gameAudio.playDailyDouble();
-    }
-    setSplash(kind);
+    if (!clue.isBonusWager || clue.bonusWagerLocked || seen.current.has(id)) return;
+    seen.current.add(id);
+    if (sound) gameAudio.playDailyDouble();
+    setSplash('DAILY_DOUBLE');
     const t = window.setTimeout(() => setSplash(null), 1700);
     // A wager locked while the splash is up re-runs this effect before the timer fires. Take the
     // splash down then: cancelling only the timer left it over the clue and the board for good.
@@ -178,7 +163,7 @@ export function useSplash(clue: ActiveClueState | null, sound = false): SplashKi
       window.clearTimeout(t);
       setSplash(null);
     };
-  }, [clue?.clue.id, clue?.pickSix, clue?.goForTwo?.stage, clue?.isBonusWager, clue?.bonusWagerLocked, sound]);
+  }, [clue?.clue.id, clue?.isBonusWager, clue?.bonusWagerLocked, sound]);
   return splash;
 }
 

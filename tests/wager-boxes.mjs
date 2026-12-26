@@ -6,7 +6,7 @@
 //    amount is clamped when it is locked;
 //  - the Final Showdown box starts empty (not at the whole bank), LOCK IN is off until an amount
 //    is entered, and there are quick buttons for $0, half and all in;
-//  - a player too far behind gets a HAIL MARY button, and the Final is played for that amount.
+//  - a player at $0 or below sits the Final out and keeps their score, and the others play it.
 // Usage: node tests/wager-boxes.mjs   (needs Chromium for Playwright)
 import {createRequire} from 'node:module';
 import {createServer} from 'vite';
@@ -141,7 +141,6 @@ async function boxes(lastTry) {
       const body = await page.locator('body').innerText();
       if (body.includes('THE FINAL SHOWDOWN')) break; // the human sits out, or nobody plays
       if (await tap('[data-halftime] button:has-text("Start Round 2")')) continue;
-      if (await tap('[data-go-for-two] button:has-text("Take the points")')) continue;
       if (await tap(LOCK)) continue; // a second Daily Double
       if (await tap('button:has-text("BUZZ IN NOW")')) continue;
       if (await visible('button[aria-label^="Answer "]')) {
@@ -157,11 +156,6 @@ async function boxes(lastTry) {
       return false;
     }
 
-    // At $0 or below the human plays a Hail Mary (checked on its own), and there is no bank to go all in with.
-    if (!(await page.locator('text=/\\(Bank: \\$[1-9]/').count())) {
-      if (lastTry) check(false, 'the human reached the Final Showdown with money in the bank');
-      return false;
-    }
     const bankText = await page.locator('text=/\\(Bank: \\$[\\d,]+\\)/').first().innerText();
     const bank = Number(bankText.match(/Bank: \$([\d,]+)/)[1].replace(/,/g, ''));
     check((await finalBox.inputValue()) === '', `the Final wager box starts empty with $${bank} in the bank (it shows "${await finalBox.inputValue()}")`);
@@ -203,8 +197,8 @@ async function boxes(lastTry) {
   }
 }
 
-/** HAIL MARY: a saved game put at the Final with the human in the red, picked up again. */
-async function hailMary() {
+/** A saved game put at the Final with the human in the red, picked up again: they sit it out, like on TV. */
+async function inTheRed() {
   const {ctx, page} = await newGame();
   try {
     await page.waitForFunction(() => localStorage.getItem('sportsarena_saved_game'), null, {timeout: 10000});
@@ -214,38 +208,22 @@ async function hailMary() {
       if (!g) return;
       g.currentRound = 'FINAL_SHOWDOWN';
       g.contestants.player.score = -500;
+      g.contestants.player.sitsOutFinal = false; // as a game saved by an older version can have it
       g.contestants.coach.score = 5000;
       g.contestants.analyst.score = 2000;
       localStorage.setItem('sportsarena_saved_game', JSON.stringify(g));
     });
     await page.reload();
     await page.click('text=RESUME GAME', {timeout: 15000});
-    const box = page.locator('input[aria-label="Player 1 Final Showdown wager in dollars"]');
-    await box.waitFor({timeout: 10000});
-    check(await page.locator('text=(Bank: -$500)').first().isVisible().catch(() => false), 'a player with -$500 plays the Final, and the bank reads -$500');
-    const hail = page.locator('[data-hail-mary] button');
-    check(/HAIL MARY \$5,501/.test(await hail.innerText().catch(() => '')), 'HAIL MARY offers $5,501 against a leader with $5,000');
-    await box.fill('99999');
-    check((await box.inputValue()) === '5501', `typing more stops at the Hail Mary (it shows "${await box.inputValue()}")`);
-    await box.fill('');
-    await hail.click();
-    check((await box.inputValue()) === '5501', `HAIL MARY fills in its amount (it shows "${await box.inputValue()}")`);
-    for (const [width, height] of [[360, 640], [640, 360]]) {
-      await page.setViewportSize({width, height});
-      await sleep(300);
-      await hail.scrollIntoViewIfNeeded();
-      const b = await hail.boundingBox();
-      check(b && b.x >= 0 && b.x + b.width <= width && b.height >= 44, `HAIL MARY fits a ${width}x${height} phone`);
-      if (process.env.SHOT) await page.screenshot({path: `${process.env.SHOT}-${width}.png`});
-    }
+    const out = await page.waitForSelector('text=Sits out (-$500)', {timeout: 10000}).then(() => true, () => false);
+    check(out, 'a player with -$500 sits the Final out');
+    check((await page.locator('[data-final-wager]').count()) === 0, 'and gets no wager box');
     await page.locator(LOCK).click({timeout: 3000});
-    await page.waitForSelector('button:has-text("SUBMIT FINAL ANSWER")', {timeout: 5000});
-    await page.locator('button:has(span:text-matches("^[A-H]$"))').first().click({timeout: 3000});
-    await page.click('button:has-text("SUBMIT FINAL ANSWER")');
-    const result = await page
-      .waitForSelector('text=/^[+-]\\$5,501$/', {timeout: 30000})
-      .then(() => true, () => false);
-    check(result, 'the Final was played for the $5,501 Hail Mary');
+    // The two AI players play it, and the player in the red keeps their score.
+    const over = await page.waitForSelector('button:has-text("PLAY AGAIN")', {timeout: 90000}).then(() => true, () => false);
+    check(over, 'the others play the Final to its end');
+    const body = await page.locator('body').innerText();
+    check(/-\$500\b/.test(body), 'the player in the red finishes with -$500');
   } finally {
     await ctx.close();
   }
@@ -253,7 +231,7 @@ async function hailMary() {
 
 try {
   await quickLock();
-  await hailMary();
+  await inTheRed();
   // The human answers everything right, but can still end Round 2 with no money: play again then.
   for (let attempt = 1; attempt <= 3; attempt++) if (await boxes(attempt === 3)) break;
   check(errors.length === 0, `no page errors${errors.length ? `: ${errors.join(' | ')}` : ''}`);

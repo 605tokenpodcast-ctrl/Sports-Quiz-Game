@@ -15,64 +15,9 @@ export const TIMES = {
   showAnswer: 3, // how long the answer stays up after a miss
   final: 30, // answering the Final Showdown
   finalWager: 60, // entering Final Showdown wagers (two people share one device in pass-and-play)
-  goForTwoOffer: 7, // deciding whether to go for two
 };
 
-// --- Football scoring: pick-six and go for two ------------------------------------------
-
-/** A right answer right after an opponent missed the same clue pays this much more. */
-export const PICK_SIX_MULTIPLIER = 1.5;
-
-/** What a right answer pays with the pick-six bonus, or null when it doesn't apply. */
-export function pickSixPayout(prev: ActiveClueState, stake: number): number | null {
-  if (prev.isBonusWager || !Object.values(prev.buzzerLockout).some(Boolean)) return null;
-  return Math.round((stake * PICK_SIX_MULTIPLIER) / 10) * 10;
-}
-
-/** Whether a right answer on this clue earns the offer to go for two. */
-export function earnsGoForTwo(prev: ActiveClueState, roundMaxClue: number, humanAnswered: boolean): boolean {
-  return humanAnswered && !prev.isBonusWager && !prev.goForTwo && prev.clue.value >= roundMaxClue;
-}
-
-/**
- * The follow-up a player goes for two on, as the open clue. It is built from scratch and takes only the
- * tile's place on the board from the clue before it, so nothing else of that clue (a rival's crossed-out
- * answer, its hints, who was locked out) can carry over.
- */
-export function goForTwoFollowUp(
-  tile: ActiveClueState,
-  clue: QuestionClue,
-  {who, name, stake, options, clock}: {who: ContestantId; name: string; stake: number; options: string[]; clock: Countdown}
-): ActiveClueState {
-  return {
-    ...clock,
-    clue,
-    catIndex: tile.catIndex,
-    clueIndex: tile.clueIndex,
-    phase: 'ANSWERING',
-    buzzedContestantId: who,
-    buzzerLockout: {coach: false, player: false, analyst: false, player2: false},
-    options,
-    isBonusWager: true,
-    bonusSelectingPlayerId: who,
-    bonusWagerInput: stake,
-    bonusWagerLocked: true,
-    selectedOption: null,
-    typedInput: '',
-    goForTwo: {who, stage: 'playing'},
-    feedbackText: `🏈 GOING FOR TWO! ${name} plays a follow-up for $${stake.toLocaleString()}.`,
-  };
-}
-
-/**
- * A missed go-for-two costs this share of what a right one pays. The follow-up is as hard as the
- * top-dollar tile that earned it and people get about 4 in 10 of those right, so at even money
- * going for two lost money over a night. 1 is even money.
- */
-export const GO_FOR_TWO_MISS_SHARE = 0.5;
-export const goForTwoMissCost = (stake: number) => Math.round(stake * GO_FOR_TWO_MISS_SHARE);
-/** What a wrong answer takes off the score. */
-export const missCost = (prev: ActiveClueState) => (prev.goForTwo?.stage === 'playing' ? goForTwoMissCost(clueStake(prev)) : clueStake(prev));
+// --- Buzzing ----------------------------------------------------------------------------
 
 /**
  * Buzzing while the clue is still being read locks that player out for this long, as on TV,
@@ -228,27 +173,14 @@ export function pendingWagerStep(waitedMs: number, awayMs: number | null): 'wait
   return waitedMs > HOST_WAGER_LOCK_MS ? 'offer-lock' : 'wait';
 }
 
-/**
- * Hail Mary (part of football scoring): what a player who can't catch the leader by doubling their
- * score, or has $0 or less, may wager in the Final, so a right answer puts them $1 ahead of where
- * the leader stands now. Null when it doesn't apply.
- */
-export const hailMaryWager = (score: number, leaderScore: number): number | null =>
-  score <= 0 || score * 2 < leaderScore ? Math.max(score, leaderScore) - score + 1 : null;
-
-// In the functions below `leaderScore` is the best score in the game when the Hail Mary rule is
-// on, and undefined when it is off.
-
-/** Only players with money in the bank play the Final Showdown (the TV rule); the rest sit it out, unless the Hail Mary rule is on. */
-export const playsFinal = (score: number, hailMary = false) => hailMary || score > 0;
-/** The seats that sit the Final out when it starts. The Hail Mary rule lets everyone in the lineup play. */
-export const finalSitters = (contestants: Record<ContestantId, Contestant>, lineup: ContestantId[], hailMary: boolean): ContestantId[] =>
-  (Object.keys(contestants) as ContestantId[]).filter((id) => !playsFinal(contestants[id].score, hailMary && lineup.includes(id)));
-/** The Final Showdown lets a player bet up to their whole score, or a Hail Mary. */
-export const maxFinalWager = (score: number, leaderScore?: number) =>
-  (leaderScore === undefined ? null : hailMaryWager(score, leaderScore)) ?? Math.max(0, score);
-export const clampFinalWager = (wager: number, score: number, leaderScore?: number) =>
-  Math.max(0, Math.min(maxFinalWager(score, leaderScore), Math.round(Number(wager)) || 0));
+/** Only players with money in the bank play the Final Showdown (the TV rule); the rest sit it out. */
+export const playsFinal = (score: number) => score > 0;
+/** The seats that sit the Final out when it starts. */
+export const finalSitters = (contestants: Record<ContestantId, Contestant>): ContestantId[] =>
+  (Object.keys(contestants) as ContestantId[]).filter((id) => !playsFinal(contestants[id].score));
+/** The Final Showdown lets a player bet up to their whole score. */
+export const maxFinalWager = (score: number) => Math.max(0, score);
+export const clampFinalWager = (wager: number, score: number) => Math.max(0, Math.min(maxFinalWager(score), Math.round(Number(wager)) || 0));
 
 /**
  * What a person takes into the Final when the wagers lock (by the host, or when the wager clock
@@ -259,29 +191,14 @@ export const clampFinalWager = (wager: number, score: number, leaderScore?: numb
 export function finalWagerAtLock(
   entered: string | number,
   score: number,
-  seat: {sitsOut?: boolean; away?: boolean; locked?: boolean} = {},
-  leaderScore?: number
+  seat: {sitsOut?: boolean; away?: boolean; locked?: boolean} = {}
 ): {wager: number; sitsOut: boolean} {
   if (seat.sitsOut || (seat.away && !seat.locked)) return {wager: 0, sitsOut: true};
-  return {wager: clampFinalWager(Number(entered), score, leaderScore), sitsOut: false};
+  return {wager: clampFinalWager(Number(entered), score), sitsOut: false};
 }
 
-/**
- * The leader protects some of the lead; everyone else goes big. `rivals` are the other players'
- * scores when the Hail Mary rule is on: then a leader wagers just enough to stay $1 ahead with a
- * right answer whatever a rival does, and an AI with no other way to win throws the Hail Mary.
- */
-export function aiFinalWager(score: number, isLeader: boolean, random = Math.random(), rivals?: number[]): number {
-  if (!playsFinal(score, Boolean(rivals))) return 0;
-  if (rivals?.length) {
-    const leaderScore = Math.max(score, ...rivals);
-    if (score === leaderScore) {
-      const rivalsBest = Math.max(...rivals.map((r) => r + maxFinalWager(r, leaderScore)));
-      return clampFinalWager(rivalsBest - score + 1, score, leaderScore);
-    }
-    const hailMary = hailMaryWager(score, leaderScore);
-    if (hailMary !== null) return hailMary;
-  }
+/** The leader protects some of the lead; everyone else goes big. */
+export function aiFinalWager(score: number, isLeader: boolean, random = Math.random()): number {
   const bank = maxFinalWager(score);
   return isLeader ? Math.floor(bank * 0.65) : Math.floor(bank * (0.8 + random * 0.2));
 }
@@ -542,7 +459,7 @@ export function resolveAnswer(
           ? `${ctx.name} said "${how.answer}" (Incorrect). Correct was: ${right}`
           : how.kind === 'timeout'
           ? `Time expired! Correct answer: ${right}`
-          : `INCORRECT! (-$${missCost(prev).toLocaleString()}) Correct answer: ${right}`,
+          : `INCORRECT! (-$${stake}) Correct answer: ${right}`,
     };
   }
 

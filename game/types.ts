@@ -91,14 +91,6 @@ export interface ActiveClueState extends Countdown {
   hintsShown?: number;
   /** What the clue is worth to the player who buzzed in, fixed when they buzzed (it drops as hints appear). */
   stakeAtBuzz?: number;
-  /**
-   * Go for two: after a right answer on a top-dollar tile the player may take a follow-up
-   * ('offer' while they decide). The follow-up is played like a Daily Double for the tile's value
-   * ('playing'): right doubles the tile, wrong costs half of it.
-   */
-  goForTwo?: {who: ContestantId; stage: 'offer' | 'playing'};
-  /** A right answer here paid the pick-six bonus. */
-  pickSix?: boolean;
   /** Wrong answers given on this clue, shown crossed out at the reveal. */
   wrongPicks?: string[];
 }
