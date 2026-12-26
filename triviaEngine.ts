@@ -42,6 +42,8 @@ export interface QuestionClue {
    * Finals) gets the engine's best guess, see kindOfClue().
    */
   kind?: AnswerKind;
+  /** The host's own column: the wrong answers come from the sheet, since the bank knows nothing like this answer. Never padded from the bank. */
+  sheetChoices?: boolean;
   /** The question builder says it is big and famous enough for the Final Showdown. */
   final?: boolean;
 }
@@ -517,7 +519,9 @@ export function getAllCompiledCategories(): TriviaCategory[] {
       const signature = `${spec.id}__${idx}__${cleanAnswer}__${raw.difficulty}`;
       const id = raw.id || `q_${createDeterministicHash(signature)}`;
       const kind = kindFor(cleanAnswer, raw.kind, isCollege);
-      const distractors = generateSmartDistractors(cleanAnswer, spec.sport, spec.title, isCollege ? raw.distractors.map(collegeName) : raw.distractors, raw.clue, kind, id);
+      const padded = generateSmartDistractors(cleanAnswer, spec.sport, spec.title, isCollege ? raw.distractors.map(collegeName) : raw.distractors, raw.clue, kind, id);
+      const fromSheet = spec.id === customColumnId ? sheetWrongAnswers(spec, raw, cleanAnswer, kind, padded, id) : null;
+      const distractors = fromSheet ?? padded;
 
       clues.push({
         id,
@@ -531,6 +535,7 @@ export function getAllCompiledCategories(): TriviaCategory[] {
         sport: spec.sport,
         difficulty: raw.difficulty,
         kind,
+        ...(fromSheet ? {sheetChoices: true} : {}),
         ...(raw.final === true ? {final: true} : {}),
         ...(raw.hints && raw.hints.length > 1 ? {hints: raw.hints.map(sanitizeQuestionClue)} : {}),
       });
@@ -549,6 +554,26 @@ export function getAllCompiledCategories(): TriviaCategory[] {
   tagSubjects(result, cluesTaggedWithBank);
   COMPILED_CACHE = result;
   return result;
+}
+
+/**
+ * Wrong answers for a clue of the host's own column that the bank can't help with: too few choices
+ * ("Pizza"), or a name nobody in the bank has, so it may as well be a town ("Sioux Falls" next to
+ * Art Monk). They come from the sheet: the clue's own wrong answers first, then the sheet's other
+ * answers. Null when the bank's wrong answers will do.
+ */
+function sheetWrongAnswers(spec: CategorySpec, raw: CategorySpec['entries'][number], answer: string, kind: AnswerKind, padded: string[], seed: string): string[] | null {
+  const inBank = (name: string) =>
+    allChoiceSets().byName.has(name) || PERSON_BANKS.some((bank) => bank.some((p) => normalizeAnswer(p) === normalizeAnswer(name)));
+  const own = raw.distractors.map(sanitizeAnswerChoice);
+  const strangers = kind === 'person' && ![answer, ...own].some(inBank);
+  if (padded.length >= 3 && !strangers) return null;
+  const others = shuffleWith([...new Set(spec.entries.map((e) => sanitizeAnswerChoice(e.answer)))], seededRandom(`sheet|${seed}`));
+  // Answers of another kind (a year for a town) only make up the numbers.
+  const alike = others.filter((o) => !kindsClash(kind, answerKind(o)));
+  const wrong = generateSmartDistractors(answer, spec.sport, spec.title, [...own, ...alike], raw.clue, 'other', seed);
+  for (const o of others) if (wrong.length < 3 && normalizeAnswer(o) !== normalizeAnswer(answer) && !wrong.includes(o)) wrong.push(o);
+  return wrong.slice(0, 7);
 }
 
 /**
@@ -995,7 +1020,9 @@ export function withoutAnswersOf(q: QuestionClue, others: QuestionClue[]): Quest
   const kind = kindOfClue(q);
   const avoid = new Set(others.filter((o) => o.id !== q.id).map((o) => choiceKey(o.correctAnswer, kindOfClue(o))));
   if (/^Round \d+$/.test(q.correctAnswer) || !q.distractors.some((d) => avoid.has(choiceKey(d, kind)))) return q;
-  const distractors = generateSmartDistractors(q.correctAnswer, q.sport, q.category, q.distractors, q.clue, kind, q.id, avoid);
+  const distractors = q.sheetChoices
+    ? q.distractors.filter((d) => !avoid.has(choiceKey(d, kind)))
+    : generateSmartDistractors(q.correctAnswer, q.sport, q.category, q.distractors, q.clue, kind, q.id, avoid);
   // Better a wrong choice from the board than too few of them.
   for (const d of q.distractors) if (distractors.length < q.distractors.length && !distractors.includes(d)) distractors.push(d);
   return { ...q, distractors };

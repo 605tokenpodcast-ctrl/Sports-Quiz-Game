@@ -703,7 +703,7 @@ export function buildQuestionOptions(clue: QuestionClue, mode: 'STANDARD' | 'HAR
   if (mode === 'EXPERT') return [];
 
   const neededDistractorCount = mode === 'HARD' ? 7 : 3;
-  const smartDistractors = generateSmartDistractors(
+  const smartDistractors = clue.sheetChoices ? clue.distractors : generateSmartDistractors(
     clue.correctAnswer,
     clue.sport,
     clue.category,
