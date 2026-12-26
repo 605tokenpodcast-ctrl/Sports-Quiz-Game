@@ -359,7 +359,9 @@ function add(
   difficulty: number,
   aliases: string[] = [answer],
   /** Given by hand (scripts/data/legends.json); otherwise worked out from what the builder knows. */
-  givenKind?: string
+  givenKind?: string,
+  /** People who are never a wrong answer here, because the clue fits them too (see ClueFacts). */
+  fitsToo: string[] = []
 ) {
   // Questions flagged as bad in a game (see SKIP_IDS) are left out, and so is anything the data has no answer for.
   if (SKIP_IDS.has(hashId(key)) || !answer || !answer.trim()) return;
@@ -376,7 +378,7 @@ function add(
   const kind = givenKind && ANSWER_KINDS.includes(givenKind) ? (givenKind as AnswerKind) : kindOfAnswer(cat, answer, aliases.map((a) => a.trim()));
   // The hand-written columns (scripts/data/legends.json) come with wrong answers picked by hand.
   distractors = choiceFacts && !key.startsWith('hand_')
-    ? fairChoices(choiceFacts, { clue, categoryId: cat.id, season: choiceFacts.season }, hashId(key), answer, kind, distractors)
+    ? fairChoices(choiceFacts, { clue, categoryId: cat.id, season: choiceFacts.season, fitsToo }, hashId(key), answer, kind, distractors)
     : distractors.slice(0, 7);
   cat.entries.push({
     id: hashId(key),
@@ -924,6 +926,8 @@ async function main() {
   // Only seasons with something to say about them: a rookie, a man in a new uniform, a last hurrah, the end
   // of a long wait, a Super Bowl. "He started 14 games for a 10-6 team" was a lookup, and is gone.
   const qbCat = category('playoff_qbs', 'Under Center', 'Rookies, backups, new arrivals and last hurrahs: quarterbacks with a playoff season to remember.');
+  // Brian Griese started six games for the 2005 Buccaneers: beside Chris Simms he is no wrong answer.
+  const startedFor = (s: number, code: string) => [...new Set(played.filter((g) => num(g.season) === s && sideOf(g, code)).map((g) => g[`${sideOf(g, code)}_qb_name`]).filter(Boolean))];
   const qbStarts = new Map<string, { s: number; code: string; post: string }[]>();
   for (const g of [...played].sort((a, b) => a.gameday.localeCompare(b.gameday))) for (const side of ['home', 'away']) {
     const id = g[`${side}_qb_id`];
@@ -956,7 +960,7 @@ async function main() {
         add(qbCat, `qbrelief_${s}_${code}`, pick(`qbrelief${s}${code}`, [
           `${top[0]} started ${top[1]} games for the ${s} ${nick}, but this quarterback got the call when the playoffs began. ${end}`,
           `${top[0]} was the ${nick} starter ${top[1]} times in ${s}, but this quarterback started their playoff opener. ${end}`,
-        ]), inPlayoffs, pickDistractors(inPlayoffs, [], allQbs.filter((n) => n !== top[0]), `qbr${s}${code}`), 3, nameAliases(inPlayoffs));
+        ]), inPlayoffs, pickDistractors(inPlayoffs, [], allQbs.filter((n) => n !== top[0]), `qbr${s}${code}`), 3, nameAliases(inPlayoffs), undefined, startedFor(s, code));
       }
       if (top[1] < 9 || (second && second[1] >= top[1] - 2) || inPlayoffs !== top[0]) continue; // only clear-cut starters
       const id = qbIdOf(top[0], s, code), starts = qbStarts.get(id) ?? [];
@@ -1006,7 +1010,7 @@ async function main() {
     if ((toldQb.get(q.qb) ?? 0) >= 4) continue;
     toldQb.set(q.qb, (toldQb.get(q.qb) ?? 0) + 1);
     const allQbs = [...new Set(regGames.filter((g) => num(g.season) === q.s).flatMap((g) => [g.home_qb_name, g.away_qb_name]).filter(Boolean))];
-    add(qbCat, `qb_${q.s}_${q.code}`, q.clue, q.qb, pickDistractors(q.qb, [], allQbs, `qb${q.s}${q.code}`), ageDifficulty(q.s, lastComplete, 2), nameAliases(q.qb));
+    add(qbCat, `qb_${q.s}_${q.code}`, q.clue, q.qb, pickDistractors(q.qb, [], allQbs, `qb${q.s}${q.code}`), ageDifficulty(q.s, lastComplete, 2), nameAliases(q.qb), undefined, startedFor(q.s, q.code));
   }
 
   // ---- Season stat leaders ------------------------------------------------

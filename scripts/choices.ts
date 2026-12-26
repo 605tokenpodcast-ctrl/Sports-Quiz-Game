@@ -33,7 +33,13 @@ const SAID: [RegExp, string[]][] = [
 ];
 
 /** The season being played, for clues that say "this season" or "Week 14" and no year. */
-export interface ClueFacts { clue: string; categoryId: string; season: number }
+export interface ClueFacts {
+  clue: string;
+  categoryId: string;
+  season: number;
+  /** People the clue fits too, or nearly (the other quarterbacks who started for that team that season): never a wrong answer. */
+  fitsToo?: string[];
+}
 
 /** The seasons a clue is about, first and last, or null when it names none. */
 export function seasonsOf({ clue, categoryId, season }: ClueFacts): [number, number] | null {
@@ -214,7 +220,7 @@ export function fairChoices(ctx: ChoiceContext, facts: ClueFacts, id: string, an
     (kind === 'stadium' && Boolean(ctx.stadiumId(a)) && ctx.stadiumId(a) === ctx.stadiumId(b));
   const out: string[] = [];
   const take = (names: string[]) => {
-    for (const n of names) if (out.length < count && !same(n, answer) && !out.some((o) => same(o, n))) out.push(n);
+    for (const n of names) if (out.length < count && !same(n, answer) && !facts.fitsToo?.some((f) => samePerson(f, n)) && !out.some((o) => same(o, n))) out.push(n);
   };
 
   if (kind === 'team') {

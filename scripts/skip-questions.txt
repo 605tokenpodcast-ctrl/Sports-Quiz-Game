@@ -16,5 +16,3 @@ nfl_4c27104583d6 # Devin Hester called a defensive back
 nfl_2f296703f088 # Willie Parker: the nickname hint gives away his first name
 nfl_7ff0f1a8b611 # Junior Seau: the wrong answer "Aaron Jones" reads as today's running back
 nfl_c29e146109e1 # Roethlisberger, most sacked in 2008: Matt Cassel was, officially (47 to 46)
-nfl_504e6de11821 # 2005 Buccaneers quarterback: Brian Griese, a wrong answer, started for them too
-nfl_c81527e04951 # 2015 Texans quarterback: Mallett and Yates started for them too
