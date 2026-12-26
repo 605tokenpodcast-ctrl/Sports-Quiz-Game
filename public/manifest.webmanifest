@@ -1,0 +1,16 @@
+{
+  "name": "Sports Arena Quiz",
+  "short_name": "Arena Quiz",
+  "description": "An NFL trivia game show for phones. Play with up to 3 friends, or take on two AI opponents.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "categories": ["games", "sports", "entertainment"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

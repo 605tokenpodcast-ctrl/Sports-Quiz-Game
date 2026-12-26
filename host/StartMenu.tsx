@@ -13,6 +13,7 @@ import PreShowCheck from './PreShowCheck';
 import DailyDrive from './DailyDrive';
 import {useState} from 'react';
 import {readSetting, writeSetting, SETTING_KEYS} from '../utils/deviceSettings';
+import InstallAppLink from '../ui/InstallAppLink';
 
 export default function StartMenu() {
   const {
@@ -522,6 +523,7 @@ export default function StartMenu() {
                 <span>Rules & Database</span>
               </button>
             </div>
+            <InstallAppLink />
           </div>
         </MenuOverlay>
       )}

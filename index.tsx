@@ -1,6 +1,9 @@
 import './index.css';
 import {createRoot} from 'react-dom/client';
 import App from './App';
+import {setUpInstallApp} from './utils/installApp';
+
+setUpInstallApp();
 
 const root = createRoot(document.getElementById('root')!);
 

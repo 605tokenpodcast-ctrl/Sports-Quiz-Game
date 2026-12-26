@@ -111,6 +111,18 @@ npx peerjs --port 9000
 VITE_PEER_HOST=localhost VITE_PEER_PORT=9000 VITE_PEER_SECURE=false npm run dev
 ```
 
+## Installing it as an app
+
+The start screen has an **Install as an app** link at the bottom. On Android it opens the browser's
+install prompt; on iPhone it shows the Share > Add to Home Screen steps. The installed game has its
+own icon and opens without the browser bar. Friends can still join by QR code without installing.
+
+An installed copy never gets stuck on an old game: `public/sw.js` asks the site for the page and the
+questions every time, and only uses its saved copy when there is no connection or the site is down.
+It saves each release's files together (`build-files.json`, written by `vite.config.ts`), so a game
+under way isn't broken by a new release. It only runs in the published build, not in `npm run dev`.
+`npm run test:install` checks all of this against a real build.
+
 ## Streaming or recording
 
 Open **Invite Phones** on the host and copy the **Stream Screen** link (it ends in
