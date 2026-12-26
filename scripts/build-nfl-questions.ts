@@ -2408,18 +2408,18 @@ async function main() {
   }
 
   // ---- Combine -------------------------------------------------------------
-  const combineCat = category('combine', 'Speed Kills', 'The stars and the forgotten sprinters who ran the fastest 40s at the NFL Scouting Combine.');
+  // The file mixes Combine runs with pro days and unofficial watches (Von Miller's 4.42 was 4.53 at the
+  // Combine; Michael Vick ran at his pro day), so no clue says where a time was run or that it was the best.
+  const combineCat = category('combine', 'Speed Kills', 'The stars and the forgotten sprinters who ran the fast 40s before the draft.');
   for (const y of [...new Set(combine.map((c) => num(c.season)))]) {
     const runs = combine.filter((c) => num(c.season) === y && !isNaN(num(c.forty))).sort((a, b) => num(a.forty) - num(b.forty));
     if (runs.length < 8 || num(runs[0].forty) === num(runs[1].forty)) continue;
     const p = runs[0];
     let drafted = '';
     try { drafted = p.draft_team && p.draft_team !== 'NA' ? `, later drafted by the ${nickname(teamName(p.draft_team, y))},` : ''; } catch { drafted = ''; }
-    // COVID canceled the 2021 Combine, so that year's times are from pro days.
-    const where = y === 2021 ? `of any 2021 draft prospect (the Combine was canceled that year)` : `at the ${y} Combine`;
     add(combineCat, `forty_${y}`, pick(`forty${y}`, [
-      `This ${p.school ? `${p.school} ` : ''}${posWord(p.pos)}${drafted} ran the fastest 40 ${where}: ${num(p.forty).toFixed(2)} seconds.`,
-      `A ${num(p.forty).toFixed(2)}-second 40-yard dash made this ${p.school ? `${p.school} ` : ''}${posWord(p.pos)}${drafted} the fastest man ${where}.`,
+      `This ${p.school ? `${p.school} ` : ''}${posWord(p.pos)}${drafted} was clocked at ${num(p.forty).toFixed(2)} seconds in the 40-yard dash before the ${y} draft.`,
+      `The stopwatch said ${num(p.forty).toFixed(2)} when this ${p.school ? `${p.school} ` : ''}${posWord(p.pos)}${drafted} ran his 40 before the ${y} draft.`,
     ]), p.player_name,
       pickDistractors(p.player_name, runs.slice(1, 8).map((r) => r.player_name), [], `f${y}`), ageDifficulty(y, latestDraft, 3), nameAliases(p.player_name));
   }
@@ -2441,8 +2441,8 @@ async function main() {
     const team = nickname(teamName(d.team, num(d.season)));
     const rivals = notable.filter((x) => x !== d && posGroup(x.position) === posGroup(d.position) && Math.abs(num(x.season) - y) <= 6).map((x) => x.pfr_player_name);
     add(combineCat, `fast_${c.pfr_id}`, pick(`fast${c.pfr_id}`, [
-      `This ${pos}${from} ran the 40 in ${time.toFixed(2)} seconds${size} at the ${y} Combine. The ${team} drafted him, and he ${joinAnd(feats)}.`,
-      `The stopwatch said ${time.toFixed(2)} when this ${pos}${from} ran his 40${size} at the ${y} Combine. A ${team} draft pick, he ${joinAnd(feats)}.`,
+      `This ${pos}${from} was clocked at ${time.toFixed(2)} seconds in the 40-yard dash${size} before the ${y} draft. The ${team} drafted him, and he ${joinAnd(feats)}.`,
+      `The stopwatch said ${time.toFixed(2)} when this ${pos}${from} ran his 40${size} before the ${y} draft. A ${team} draft pick, he ${joinAnd(feats)}.`,
     ]), player, pickDistractors(player, shuffle(rivals, `fast${c.pfr_id}`), [], `fast${player}`), 2, nameAliases(player));
   }
 
