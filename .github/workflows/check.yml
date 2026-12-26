@@ -26,7 +26,13 @@ jobs:
 
   # Plays the game in a headless browser: a full game, a game hosted from a laptop with three
   # phones, a phone dropping and coming back, the host reloading, and the phone layouts.
+  # In two halves side by side: together they take about 24 minutes. Put a new test in the shorter half
+  # (test:browser:1 and test:browser:2 in package.json).
   browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        half: [1, 2]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -38,4 +44,4 @@ jobs:
       # The browser tests need a browser and a local PeerJS server, which the game itself doesn't.
       - run: npm i --no-save peer@1 playwright@1
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:browser
+      - run: npm run test:browser:${{ matrix.half }}
