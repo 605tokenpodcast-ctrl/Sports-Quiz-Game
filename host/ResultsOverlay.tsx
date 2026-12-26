@@ -6,6 +6,7 @@ import {IMG_TROPHY, SeasonTable} from '../ui/shared';
 import {useGame} from '../game/GameContext';
 import {PickemCard} from '../ui/Pickem';
 import {Confetti} from '../ui/fx';
+import UpdateReady from '../ui/UpdateReady';
 import {recapMoney as money, resultHeadline} from '../game/recap';
 
 export default function ResultsOverlay() {
@@ -218,6 +219,7 @@ export default function ResultsOverlay() {
                 <span>VIEW LEADERBOARD STANDINGS</span>
               </button>
 
+              <UpdateReady />
               <button
                 onClick={startMatch}
                 className="min-w-[48px] min-h-[44px] w-full py-2.5 rounded-full bg-slate-950 hover:bg-slate-800 border border-slate-700 text-white font-black text-xs sm:text-sm shadow-md transition-transform active:scale-95 flex items-center justify-center gap-2">

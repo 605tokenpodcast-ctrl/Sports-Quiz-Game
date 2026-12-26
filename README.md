@@ -114,6 +114,26 @@ npx peerjs --port 9000
 VITE_PEER_HOST=localhost VITE_PEER_PORT=9000 VITE_PEER_SECURE=false npm run dev
 ```
 
+## Installing it as an app
+
+The start screen has an **Install as an app** link at the bottom. On Android it opens the browser's
+install prompt (or the menu steps, if the browser isn't ready to offer it yet); on iPhone it shows the
+Share > Add to Home Screen steps. The installed game has its own icon and opens without the browser
+bar. Friends can still join by QR code without installing, and their phones download nothing extra.
+
+An installed copy never gets stuck on an old game:
+
+- `public/sw.js` asks the site for the page and the questions every time it opens. It only uses its
+  saved copy when the site can't be reached or answers with an error.
+- An app left open for days would still hold last week's questions, so the start screen and the
+  results show **New questions are ready. Tap to update** (`ui/UpdateReady.tsx`). It never shows during
+  a game and nothing reloads by itself.
+- Each release's files are saved together (`build-files.json`, written by `vite.config.ts`), so a game
+  under way isn't broken by a new release.
+
+The worker only runs in the published build, not in `npm run dev`. `npm run test:install` checks all of
+this against a real build.
+
 ## Streaming or recording
 
 Open **Invite Phones** on the host and copy the **Stream Screen** link (it ends in
