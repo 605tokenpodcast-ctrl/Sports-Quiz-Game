@@ -20,12 +20,13 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { collegeAliases, collegeName } from '../colleges';
+import { FINAL_CATEGORY_IDS } from '../triviaEngine';
 import { bigPlays, clockText, comebacks, PBP_COLUMNS, type BigPlay, type Play } from './big-plays';
 import { fillGrader, grader, handWrittenFinal, type Grade, type Group } from './grading';
 import { fairChoices, learnTeams, People, type ChoiceContext } from './choices';
 import { download, DownloadError } from './download';
 import { seasonHistory, type SeasonHistory } from './history';
-import { fixArticles, roughSacks, roughYards } from './wording';
+import { COUNT_LEAD, PICK_LEAD, SACKED_LEAD, SACK_LEAD, fixArticles, roughCount, roughSacks, roughYards } from './wording';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = join(ROOT, '.cache', 'nflverse');
@@ -359,7 +360,9 @@ function add(
   difficulty: number,
   aliases: string[] = [answer],
   /** Given by hand (scripts/data/legends.json); otherwise worked out from what the builder knows. */
-  givenKind?: string
+  givenKind?: string,
+  /** People who are never a wrong answer here, because the clue fits them too (see ClueFacts). */
+  fitsToo: string[] = []
 ) {
   // Questions flagged as bad in a game (see SKIP_IDS) are left out, and so is anything the data has no answer for.
   if (SKIP_IDS.has(hashId(key)) || !answer || !answer.trim()) return;
@@ -376,7 +379,7 @@ function add(
   const kind = givenKind && ANSWER_KINDS.includes(givenKind) ? (givenKind as AnswerKind) : kindOfAnswer(cat, answer, aliases.map((a) => a.trim()));
   // The hand-written columns (scripts/data/legends.json) come with wrong answers picked by hand.
   distractors = choiceFacts && !key.startsWith('hand_')
-    ? fairChoices(choiceFacts, { clue, categoryId: cat.id, season: choiceFacts.season }, hashId(key), answer, kind, distractors)
+    ? fairChoices(choiceFacts, { clue, categoryId: cat.id, season: choiceFacts.season, fitsToo }, hashId(key), answer, kind, distractors)
     : distractors.slice(0, 7);
   cat.entries.push({
     id: hashId(key),
@@ -625,8 +628,35 @@ async function main() {
       (1999 + i <= lastComplete ? loadCsv : loadCsvIfExists)(`stats_player_reg_${1999 + i}.csv`, `${RELEASES}/stats_player/stats_player_reg_${1999 + i}.csv`)
     ),
   ]);
+  // Who is on a roster right now: each team's own latest week (in the playoffs the teams that are out
+  // stop at Week 18 while the others go on, and a league-wide latest week would empty their rosters),
+  // without the players it has cut or who have retired.
+  const teamWeek = new Map<string, number>();
+  for (const r of rosters) teamWeek.set(r.team, Math.max(teamWeek.get(r.team) ?? 0, num(r.week) || 0));
+  const rosterNow = new Map(
+    rosters.filter((r) => (num(r.week) || 0) === teamWeek.get(r.team) && !['CUT', 'RET'].includes(r.status)).map((r) => [r.gsis_id, r]),
+  );
   const statsBySeason = new Map<number, Row[]>();
   seasonStats.forEach((rows, i) => statsBySeason.set(1999 + i, rows));
+  // The season being played, counted from the weekly rows. The season file gives a traded player's whole
+  // total to his newest team, and by Friday it holds Thursday's game of a week the clues call unfinished
+  // ("Through Week 15"). So a season total here stops at the last full week, and `forTeam` has what each
+  // player did for each team ("id|team", by the week's own team code).
+  const SO_FAR = ['passing_yards', 'passing_tds', 'rushing_yards', 'rushing_tds', 'receiving_yards', 'receptions', 'receiving_tds', 'def_sacks', 'def_interceptions'];
+  const forTeam = new Map<string, Row>();
+  if (currentSeason !== lastComplete && weekStats.length) {
+    const soFar = new Map<string, Row>();
+    for (const w of weekStats) {
+      if (!w.player_id || w.season_type !== 'REG' || num(w.week) > latestFullWeek) continue;
+      for (const [totals, key] of [[soFar, w.player_id], [forTeam, `${w.player_id}|${w.team}`]] as [Map<string, Row>, string][]) {
+        const t = totals.get(key) ?? {};
+        for (const c of SO_FAR) t[c] = String((num(t[c]) || 0) + (num(w[c]) || 0));
+        totals.set(key, t);
+      }
+    }
+    const none = Object.fromEntries(SO_FAR.map((c) => [c, '0']));
+    statsBySeason.set(currentSeason, (statsBySeason.get(currentSeason) ?? []).map((r) => ({ ...r, ...(soFar.get(r.player_id) ?? none) })));
+  }
   // Season rosters for every finished season since 1980 (linemen included), used to find the
   // team each player spent most of his career with.
   const ROSTER_FROM = 1980;
@@ -910,6 +940,8 @@ async function main() {
   // Only seasons with something to say about them: a rookie, a man in a new uniform, a last hurrah, the end
   // of a long wait, a Super Bowl. "He started 14 games for a 10-6 team" was a lookup, and is gone.
   const qbCat = category('playoff_qbs', 'Under Center', 'Rookies, backups, new arrivals and last hurrahs: quarterbacks with a playoff season to remember.');
+  // Brian Griese started six games for the 2005 Buccaneers: beside Chris Simms he is no wrong answer.
+  const startedFor = (s: number, code: string) => [...new Set(played.filter((g) => num(g.season) === s && sideOf(g, code)).map((g) => g[`${sideOf(g, code)}_qb_name`]).filter(Boolean))];
   const qbStarts = new Map<string, { s: number; code: string; post: string }[]>();
   for (const g of [...played].sort((a, b) => a.gameday.localeCompare(b.gameday))) for (const side of ['home', 'away']) {
     const id = g[`${side}_qb_id`];
@@ -942,7 +974,7 @@ async function main() {
         add(qbCat, `qbrelief_${s}_${code}`, pick(`qbrelief${s}${code}`, [
           `${top[0]} started ${top[1]} games for the ${s} ${nick}, but this quarterback got the call when the playoffs began. ${end}`,
           `${top[0]} was the ${nick} starter ${top[1]} times in ${s}, but this quarterback started their playoff opener. ${end}`,
-        ]), inPlayoffs, pickDistractors(inPlayoffs, [], allQbs.filter((n) => n !== top[0]), `qbr${s}${code}`), 3, nameAliases(inPlayoffs));
+        ]), inPlayoffs, pickDistractors(inPlayoffs, [], allQbs.filter((n) => n !== top[0]), `qbr${s}${code}`), 3, nameAliases(inPlayoffs), undefined, startedFor(s, code));
       }
       if (top[1] < 9 || (second && second[1] >= top[1] - 2) || inPlayoffs !== top[0]) continue; // only clear-cut starters
       const id = qbIdOf(top[0], s, code), starts = qbStarts.get(id) ?? [];
@@ -992,18 +1024,18 @@ async function main() {
     if ((toldQb.get(q.qb) ?? 0) >= 4) continue;
     toldQb.set(q.qb, (toldQb.get(q.qb) ?? 0) + 1);
     const allQbs = [...new Set(regGames.filter((g) => num(g.season) === q.s).flatMap((g) => [g.home_qb_name, g.away_qb_name]).filter(Boolean))];
-    add(qbCat, `qb_${q.s}_${q.code}`, q.clue, q.qb, pickDistractors(q.qb, [], allQbs, `qb${q.s}${q.code}`), ageDifficulty(q.s, lastComplete, 2), nameAliases(q.qb));
+    add(qbCat, `qb_${q.s}_${q.code}`, q.clue, q.qb, pickDistractors(q.qb, [], allQbs, `qb${q.s}${q.code}`), ageDifficulty(q.s, lastComplete, 2), nameAliases(q.qb), undefined, startedFor(q.s, q.code));
   }
 
   // ---- Season stat leaders ------------------------------------------------
   const statDefs = [
     { col: 'passing_yards', label: 'passing yards', gap: 25, cat: 'passing_leaders', title: 'Air It Out', base: 2 },
-    { col: 'passing_tds', label: 'touchdown passes', gap: 1, cat: 'passing_leaders', title: 'Air It Out', base: 2 },
+    { col: 'passing_tds', label: 'touchdown passes', gap: COUNT_LEAD, cat: 'passing_leaders', title: 'Air It Out', base: 2 },
     { col: 'rushing_yards', label: 'rushing yards', gap: 15, cat: 'rushing_leaders', title: 'Ground and Pound', base: 2 },
-    { col: 'rushing_tds', label: 'rushing touchdowns', gap: 1, cat: 'rushing_leaders', title: 'Ground and Pound', base: 3 },
+    { col: 'rushing_tds', label: 'rushing touchdowns', gap: COUNT_LEAD, cat: 'rushing_leaders', title: 'Ground and Pound', base: 3 },
     { col: 'receiving_yards', label: 'receiving yards', gap: 15, cat: 'receiving_leaders', title: 'Catch of the Day', base: 2 },
-    { col: 'receptions', label: 'catches', gap: 1, cat: 'receiving_leaders', title: 'Catch of the Day', base: 3 },
-    { col: 'receiving_tds', label: 'touchdown catches', gap: 1, cat: 'receiving_leaders', title: 'Catch of the Day', base: 3 },
+    { col: 'receptions', label: 'catches', gap: COUNT_LEAD, cat: 'receiving_leaders', title: 'Catch of the Day', base: 3 },
+    { col: 'receiving_tds', label: 'touchdown catches', gap: COUNT_LEAD, cat: 'receiving_leaders', title: 'Catch of the Day', base: 3 },
   ];
   /** "Broncos quarterback" from a stats row, when the team code is known. */
   const whoTag = (r: Row, s: number, forSacks = false) => {
@@ -1042,17 +1074,17 @@ async function main() {
       if (!top) continue;
       const leader = top[0].player_display_name;
       const value = num(top[0][d.col]);
-      // Yardage is added up from play-by-play and can be a few yards off the official figure.
-      const said = d.col.endsWith('_yards') ? roughYards(value) : fmt(value);
+      // Added up from play-by-play, so a few yards or a catch off the official figure: never the exact number.
+      const said = d.col.endsWith('_yards') ? roughYards(value) : roughCount(value);
       const others = top.slice(1, 8).map((r) => r.player_display_name);
       if (!live && shortRival(top, d.col, s)) continue;
       if (live) {
         add(category('this_season', `${s} Season So Far`, ''), `lead_${s}_${d.col}_now_${top[0].player_id}`,
-          `Through Week ${latestFullWeek} of ${s}, this ${whoTag(top[0], s)} leads the NFL with ${said} ${d.label}.`, leader,
+          `Through Week ${latestFullWeek} of ${s}, this ${whoTag(top[0], s)} leads the NFL ${said ? `with ${said}` : 'in'} ${d.label}.`, leader,
           pickDistractors(leader, others, [], `l${s}${d.col}`), d.base, nameAliases(leader));
       } else {
         add(category(d.cat, d.title, `Single-season NFL leaders in ${d.label} and more, 1999 to now.`),
-          `lead_${s}_${d.col}`, pick(`lead${s}${d.col}`, isShort(top[0], s) ? [
+          `lead_${s}_${d.col}`, pick(`lead${s}${d.col}`, isShort(top[0], s) || !said ? [
             `This ${whoTag(top[0], s)} led the NFL in ${d.label} in ${s}.`,
             `Nobody had more ${d.label} in ${s} than this ${whoTag(top[0], s)}.`,
           ] : [
@@ -1075,9 +1107,9 @@ async function main() {
       const top = leaders(d.cat === 'passing_leaders' ? passers : rows.filter((r) => r.player_display_name && r.position), (r) => num(r[d.col]), d.gap);
       if (!top || num(top[1][d.col]) - num(top[2][d.col]) < d.gap || top.slice(0, 6).some((r) => isShort(r, s))) continue;
       const [first, second] = top.map((r) => r.player_display_name);
-      const value = num(top[1][d.col]);
+      const said = d.col.endsWith('_yards') ? roughYards(num(top[1][d.col])) : roughCount(num(top[1][d.col]));
       add(category(d.cat, d.title, ''), `second_${s}_${d.col}`, pick(`second${s}${d.col}`, [
-        `Only ${first} finished ${s} with more ${d.label} than this ${whoTag(top[1], s)}, who had ${d.col.endsWith('_yards') ? roughYards(value) : value}.`,
+        `Only ${first} finished ${s} with more ${d.label} than this ${whoTag(top[1], s)}${said ? `, who had ${said}` : ''}.`,
         `${first} led the league in ${d.label} in ${s}, and this ${whoTag(top[1], s)} was the runner-up.`,
       ]), second, pickDistractors(second, top.slice(2, 9).map((r) => r.player_display_name), [], `second${s}${d.col}`), ageDifficulty(s, lastComplete, d.base + 1), nameAliases(second));
     }
@@ -1088,9 +1120,9 @@ async function main() {
         `No tight end had more receiving yards in ${s} than this ${who}, who finished with ${roughYards(n)}.`,
         `Linebackers couldn't run with this ${who} in ${s}: he led the league's tight ends with ${roughYards(n)} yards.`,
       ] },
-      { pos: 'RB', col: 'receptions', gap: 1, near: 20, clues: (who: string, n: number) => [
-        `No running back caught more passes in ${s} than this ${who}, who had ${n}.`,
-        `This ${who} was his quarterback's best friend in ${s}, with ${n} catches, the most by any back in the league.`,
+      { pos: 'RB', col: 'receptions', gap: COUNT_LEAD, near: 20, clues: (who: string, n: number) => [
+        `No running back caught more passes in ${s} than this ${who}, who had ${roughCount(n)}.`,
+        `This ${who} was his quarterback's best friend in ${s}, with ${roughCount(n)} catches, the most by any back in the league.`,
       ] },
     ]) {
       const top = leaders(rows.filter((r) => r.player_display_name && posGroup(posIn(r, s)) === d.pos && posGroup(r.position) === d.pos), (r) => num(r[d.col]), d.gap);
@@ -1100,16 +1132,16 @@ async function main() {
         pickDistractors(player, top.slice(1, 8).map((r) => r.player_display_name), [], `catch${d.pos}${s}`), ageDifficulty(s, lastComplete, 3), nameAliases(player));
     }
     for (const d of [
-      { key: 'intlead', col: 'passing_interceptions', near: 6, clues: (who: string, n: number) => [
-        `Defenses loved seeing this ${who} in ${s}: his ${n} interceptions were the most thrown by anyone.`,
-        `This ${who} threw ${n} passes to the wrong team in ${s}, the most in the NFL.`,
+      { key: 'intlead', col: 'passing_interceptions', gap: COUNT_LEAD, near: 6, clues: (who: string, n: number) => [
+        `Defenses loved seeing this ${who} in ${s}: nobody in the league threw more interceptions.`,
+        `This ${who} threw${roughCount(n) ? ` ${roughCount(n)}` : ''} passes to the wrong team in ${s}, the most in the NFL.`,
       ] },
-      { key: 'sacked', col: 'sacks_suffered', near: 9, clues: (who: string, n: number) => [
-        `No passer hit the turf more often in ${s} than this ${who}, sacked ${n} times.`,
-        `This ${who} spent ${s} running for his life: he was sacked ${n} times, the most in the NFL.`,
+      { key: 'sacked', col: 'sacks_suffered', gap: SACKED_LEAD, near: 9, clues: (who: string, n: number) => [
+        `No passer hit the turf more often in ${s} than this ${who}, sacked ${roughCount(n)} times.`,
+        `This ${who} spent ${s} running for his life: he was sacked ${roughCount(n)} times, the most in the NFL.`,
       ] },
     ]) {
-      const top = leaders(passers, (r) => num(r[d.col]), 1);
+      const top = leaders(passers, (r) => num(r[d.col]), d.gap);
       // A rival whose team is missing a game might really be ahead.
       if (!top || isShort(top[0], s) || top.slice(1, 8).some((r) => isShort(r, s) && num(top[0][d.col]) - num(r[d.col]) <= d.near)) continue;
       const player = top[0].player_display_name;
@@ -1436,18 +1468,24 @@ async function main() {
         { col: 'def_sacks', label: 'sacks', min: 4 },
         { col: 'def_interceptions', label: 'interceptions', min: 3 },
       ];
-      for (const code of new Set(seasonSoFar.map((r) => r.recent_team).filter(Boolean))) {
+      for (const code of new Set([...forTeam.keys()].map((k) => k.split('|')[1]).filter(Boolean))) {
         let team = '';
         try { team = teamName(code, cs); } catch { continue; }
-        const teamRows = seasonSoFar.filter((r) => r.recent_team === code);
+        // What he did for this team, not his season total: a player traded in October left his old numbers
+        // behind, and one who has gone still leads the team he put them up for.
+        const teamRows = seasonSoFar.filter((r) => forTeam.has(`${r.player_id}|${code}`)).map((r) => ({ ...r, ...forTeam.get(`${r.player_id}|${code}`)! }));
         for (const d of teamLeaderDefs) {
-          const top = leaders(teamRows, (r) => num(r[d.col]), 1);
+          // A tie writes no clue, and nor does a yardage race within a few yards (see roughYards).
+          const top = leaders(teamRows, (r) => num(r[d.col]), d.col.endsWith('_yards') ? 10 : 1);
           const sacks = d.col === 'def_sacks';
           if (!top || num(top[0][d.col]) < d.min) continue;
           const p = top[0];
           const pool = leaders(seasonSoFar, (r) => num(r[d.col]), 0) ?? [];
+          // The Raiders' leading passer may be a Viking by December: say so, or the clue reads like a mistake.
+          const home = rosterNow.get(p.player_id)?.team;
+          const gone = !home || franchise(home) !== franchise(code);
           add(thisCat, `teamlead_${cs}_${code}_${d.col}_now_${p.player_id}`,
-            `Through Week ${latestFullWeek}, this ${sacks ? rusherWord(p, cs) : d.col === 'def_interceptions' ? defenderWord(p, cs) : posWord(posIn(p, cs))} leads the ${team} with ${d.col.endsWith('_yards') ? roughYards(num(p[d.col])) : sacks ? roughSacks(num(p[d.col])) : fmt(num(p[d.col]))} ${d.label}.`, p.player_display_name,
+            `Through Week ${latestFullWeek}, this ${gone ? 'since-departed ' : ''}${sacks ? rusherWord(p, cs) : d.col === 'def_interceptions' ? defenderWord(p, cs) : posWord(posIn(p, cs))} ${gone ? 'still ' : ''}leads the ${team} with ${d.col.endsWith('_yards') ? roughYards(num(p[d.col])) : sacks ? roughSacks(num(p[d.col])) : fmt(num(p[d.col]))} ${d.label}.`, p.player_display_name,
             pickDistractors(
               p.player_display_name,
               top.slice(1, 3).filter((r) => posGroup(r.position) === posGroup(p.position)).map((r) => r.player_display_name),
@@ -1455,7 +1493,7 @@ async function main() {
               `tl${code}${d.col}`
             ),
             // A team's leader who is also near the top of the league is easier to name.
-            (() => { const r = pool.indexOf(p); return r >= 0 && r < 6 ? 1 : r >= 0 && r < 16 ? 2 : r >= 0 && r < 28 ? 3 : 4; })(),
+            (() => { const r = pool.findIndex((x) => x.player_id === p.player_id); return r >= 0 && r < 6 ? 1 : r >= 0 && r < 16 ? 2 : r >= 0 && r < 28 ? 3 : 4; })(),
             nameAliases(p.player_display_name));
         }
       }
@@ -1534,14 +1572,6 @@ async function main() {
     // Star players this season: which team they play for.
     const seasonRows = statsBySeason.get(cs) ?? [];
     const stars = [...seasonRows].sort((a, b) => num(b.fantasy_points_ppr) - num(a.fantasy_points_ppr)).slice(0, 100);
-    // Who is on a roster right now: each team's own latest week (in the playoffs the teams that are out
-    // stop at Week 18 while the others go on, and a league-wide latest week would empty their rosters),
-    // without the players it has cut or who have retired.
-    const teamWeek = new Map<string, number>();
-    for (const r of rosters) teamWeek.set(r.team, Math.max(teamWeek.get(r.team) ?? 0, num(r.week) || 0));
-    const rosterNow = new Map(
-      rosters.filter((r) => (num(r.week) || 0) === teamWeek.get(r.team) && !['CUT', 'RET'].includes(r.status)).map((r) => [r.gsis_id, r]),
-    );
     const playersCat = category('stars_now', 'Stars of Today', 'Which team the league\'s top players suit up for this season.');
     for (const [rank, p] of stars.entries()) {
       const r = rosterNow.get(p.player_id);
@@ -1562,7 +1592,7 @@ async function main() {
     const defenders = new Map<string, { p: Row; doing: string[] }>();
     for (const d of [
       { col: 'def_sacks', take: 28, min: 5, doing: (n: number, w: string) => [`${w} {name}, who has ${roughSacks(n)} sacks through Week ${latestFullWeek}, wears this team's uniform in ${cs}.`, `Quarterbacks facing this team in ${cs} have to find ${w} {name}, who has ${roughSacks(n)} sacks through Week ${latestFullWeek}.`] },
-      { col: 'def_interceptions', take: 14, min: 3, doing: (n: number, w: string) => [`${w} {name}, who has picked off ${n} passes through Week ${latestFullWeek}, plays for this team in ${cs}.`, `Throw at your own risk: ${w} {name} has ${n} interceptions for this team through Week ${latestFullWeek} of ${cs}.`] },
+      { col: 'def_interceptions', take: 14, min: 3, doing: (n: number, w: string) => [`${w} {name}, who has picked off ${n} passes through Week ${latestFullWeek}, plays for this team in ${cs}.`, `Throw at your own risk: ${w} {name}, who has ${n} interceptions through Week ${latestFullWeek} of ${cs}, plays for this team.`] },
     ]) {
       for (const p of [...seasonRows].filter((r) => num(r[d.col]) >= d.min).sort((a, b) => num(b[d.col]) - num(a[d.col])).slice(0, d.take)) {
         if (!defenders.has(p.player_id)) defenders.set(p.player_id, { p, doing: d.doing(num(p[d.col]), d.col === 'def_sacks' ? rusherWord(p, cs) : defenderWord(p, cs)) });
@@ -1570,7 +1600,7 @@ async function main() {
     }
     for (const [id, { p, doing }] of defenders) {
       const r = rosterNow.get(id);
-      if (!r || !r.team || franchise(r.team) !== franchise(p.recent_team)) continue; // his numbers may be from another team
+      if (!r || !r.team) continue; // his numbers may be from another team, so no wording above says "for this team"
       const team = teamName(r.team, cs);
       add(playersCat, `stardef_${cs}_${id}_${r.team}`, cap(pick(`sd${id}`, doing).replace('{name}', p.player_display_name)), team,
         pickDistractors(team, [], allTeamsNow, `sd${id}`), 3, teamAliases(team));
@@ -2089,8 +2119,8 @@ async function main() {
   /** The seasons each player led the league in something, by player id. A close or incomplete race is left out. */
   const ledLeague = new Map<string, { label: string; years: number[] }[]>();
   for (const [col, label, gap] of [
-    ['passing_yards', 'passing yards', 25], ['passing_tds', 'touchdown passes', 1], ['rushing_yards', 'rushing yards', 25], ['rushing_tds', 'rushing touchdowns', 1],
-    ['receiving_yards', 'receiving yards', 25], ['receptions', 'catches', 1], ['receiving_tds', 'touchdown catches', 1], ['def_sacks', 'sacks', 1], ['def_interceptions', 'interceptions', 1],
+    ['passing_yards', 'passing yards', 25], ['passing_tds', 'touchdown passes', COUNT_LEAD], ['rushing_yards', 'rushing yards', 25], ['rushing_tds', 'rushing touchdowns', COUNT_LEAD],
+    ['receiving_yards', 'receiving yards', 25], ['receptions', 'catches', COUNT_LEAD], ['receiving_tds', 'touchdown catches', COUNT_LEAD], ['def_sacks', 'sacks', SACK_LEAD], ['def_interceptions', 'interceptions', PICK_LEAD],
   ] as [string, string, number][]) {
     for (const [s, rows] of statsBySeason) {
       if (s > lastComplete) continue;
@@ -2110,10 +2140,22 @@ async function main() {
     if ((num(g.home_score) > num(g.away_score)) === (side === 'home')) b.wins++;
     bowlStarts.set(g[`${side}_qb_id`], b);
   }
-  const currentNick = new Map(rosters.filter((r) => r.gsis_id && r.team).map((r) => [r.gsis_id, nickname(teamName(r.team, currentSeason))]));
+  // "I'm with the Steelers now" only while a season is being played, and only for a man on a roster this
+  // week (Aaron Rodgers was cut in Week 12 and his row stayed). In February "now" is anybody's guess.
+  const playing = currentSeason !== lastComplete && latestFullWeek >= 1;
+  const currentNick = new Map(playing ? [...rosterNow.values()].filter((r) => r.team).map((r) => [r.gsis_id, nickname(teamName(r.team, currentSeason))]) : []);
+  // The franchises that had a player in a season, for "since 2014" and "I'm back": not the rows of men who had retired.
+  const heldIn = new Map<string, Set<string>>();
+  [...pastRosters.map((rows, i) => [ROSTER_FROM + i, rows] as [number, Row[]]), [currentSeason, currentSeason > lastComplete ? rosters : []] as [number, Row[]]].forEach(([s, rows]) => {
+    for (const r of rows) {
+      if (!r.gsis_id || !r.team || r.status === 'RET') continue;
+      const key = `${r.gsis_id}|${s}`;
+      heldIn.set(key, (heldIn.get(key) ?? new Set<string>()).add(franchiseOfName(teamName(r.team, s))));
+    }
+  });
   // The draft lists a few stars at a position nobody knows them by.
   const KNOWN_AS: Record<string, string> = { 'Devin Hester': 'return man', 'Cordarrelle Patterson': 'return man', 'Jahri Evans': 'guard' };
-  const currentTeam = new Map(rosters.filter((r) => r.gsis_id && r.team).map((r) => [r.gsis_id, franchiseOfName(teamName(r.team, currentSeason))]));
+  const currentTeam = new Map(playing ? [...rosterNow.values()].filter((r) => r.team).map((r) => [r.gsis_id, franchiseOfName(teamName(r.team, currentSeason))]) : []);
   const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
   const countWord = (n: number) => COUNT_WORDS[n] ?? String(n);
   // The jersey a player wore for his main team, when its rosters agree on it ("0" and blanks are gaps in the data).
@@ -2144,6 +2186,9 @@ async function main() {
     const stops = [...seasonsWith.get(d.gsis_id)!.entries()].sort((a, b) => b[1].n - a[1].n);
     const now = currentTeam.get(d.gsis_id);
     const active = !!now && num(d.to) >= lastComplete;
+    // On no roster we can vouch for, but he played last season or this one: he may be back next week, or
+    // may have retired, so his hints have to be true either way.
+    const maybe = !active && (!!now || num(d.to) >= lastComplete);
     const say = (kind: string, options: string[]) => pick(`who${kind}${pid}`, options);
     const have = active ? "I've" : 'I';
     const hints: { kind: string; text: string }[] = [];
@@ -2168,7 +2213,7 @@ async function main() {
 
     const shirt = [...(shirts.get(`${d.gsis_id}|${stops[0][0]}`)?.entries() ?? [])].sort((a, b) => b[1] - a[1]);
     const shirtSeasons = shirt.reduce((n, [, k]) => n + k, 0);
-    if (shirt.length && shirt[0][1] >= 4 && shirt[0][1] >= 0.8 * shirtSeasons && (!active || num(rosters.find((r) => r.gsis_id === d.gsis_id)?.jersey_number ?? '') === num(shirt[0][0]))) hints.push({ kind: 'shirt', text: active ? `I wear No. ${shirt[0][0]}.` : say('shirt', [`My number was ${shirt[0][0]}.`, `I wore No. ${shirt[0][0]}.`]) });
+    if (shirt.length && shirt[0][1] >= 4 && shirt[0][1] >= 0.8 * shirtSeasons && (!active || num(rosters.find((r) => r.gsis_id === d.gsis_id)?.jersey_number ?? '') === num(shirt[0][0]))) hints.push({ kind: 'shirt', text: active ? `I wear No. ${shirt[0][0]}.` : maybe ? `I wore No. ${shirt[0][0]} for most of my career.` : say('shirt', [`My number was ${shirt[0][0]}.`, `I wore No. ${shirt[0][0]}.`]) });
 
     const led = [...(ledLeague.get(d.gsis_id) ?? [])].sort((a, b) => b.years.length - a.years.length)[0];
     if (led) hints.push({ kind: 'season', text: say('season', [
@@ -2176,7 +2221,18 @@ async function main() {
 `The league leader in ${led.label} in ${joinAnd(led.years.slice(0, 3).map(String))}? That was me.`,
     ]) });
 
-    const best = bestGame.get(d.gsis_id);
+    // The team in his last hint: the one he made his name with, or the only one he had. Not one he beat
+    // on his big day ("5 touchdowns to beat the Vikings. You know me best as a Vikings quarterback"): then
+    // it is the team he did that for, if he was there three seasons, and otherwise the big day is left out.
+    const star = mainTeam(d);
+    let homeTeam = stops.length === 1 || star ? stops[0] : undefined;
+    let best = bestGame.get(d.gsis_id);
+    if (best && homeTeam && franchiseOfName(teamName(best.g.home_team === best.r.team ? best.g.away_team : best.g.home_team, num(best.g.season))) === homeTeam[0]) {
+      const bigDayFor = franchiseOfName(teamName(best.r.team, num(best.g.season)));
+      const there = stops.find(([f, x]) => f === bigDayFor && x.n >= 3);
+      if (there) homeTeam = there;
+      else best = undefined;
+    }
     // The game-by-game stats start in 1999: for an older star only a day that was big by any measure.
     if (best && best.big >= (y >= 1999 ? 45 : 55)) {
       // Short enough to read in the four seconds before the next hint.
@@ -2215,13 +2271,29 @@ async function main() {
     const shown = [opener[0], ...middle.slice(0, 2)].sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
 
     // The giveaway: position and team.
-    const star = mainTeam(d);
-    const only = stops.length === 1 && (!now || now === stops[0][0]);
-    const mine = only || star ? wornMost(stops[0][1]) : '';
-    const last = only ? (active ? `I've been a ${mine} ${pos} since ${y}.` : say('last', [`I spent my whole NFL career as a ${mine} ${pos}.`, `In the NFL I played ${pos} for the ${mine} and nobody else.`]))
-      : mine && active && now !== stops[0][0] ? `I made my name as a ${mine} ${pos}, and I'm with the ${currentNick.get(d.gsis_id)} now.`
+    const mine = homeTeam ? wornMost(homeTeam[1]) : '';
+    const heldBy = (s: number) => heldIn.get(`${d.gsis_id}|${s}`);
+    const seasons = Array.from({ length: Math.max(0, (active ? currentSeason : lastComplete) - y + 1) }, (_, i) => y + i);
+    const elsewhere = (s: number) => [...(heldBy(s) ?? [])].some((f) => f !== homeTeam?.[0]);
+    const only = stops.length === 1 && (!active || (now === stops[0][0] && !elsewhere(currentSeason)));
+    // He left and came back (Zach Ertz, an Eagle again in 2026): a season with others only, after his first here.
+    const back = active && now === homeTeam?.[0] && seasons.some((s) => s < currentSeason && elsewhere(s) && !heldBy(s)!.has(now!) && seasons.some((x) => x < s && heldBy(x)?.has(now!)));
+    const retired = !active && !maybe;
+    // The teams of a man with no one team: the three he had longest, and always the one he is with now.
+    const teams = stops.map(([f, x]) => ({ f, nick: f === now ? currentNick.get(d.gsis_id)! : wornMost(x) }));
+    if (active && !teams.some((t) => t.f === now)) teams.push({ f: now!, nick: currentNick.get(d.gsis_id)! });
+    // Another team earlier this season counts for "among others" (Kirk Cousins, a Raider until November).
+    if (currentSeason > lastComplete) for (const f of heldBy(currentSeason) ?? []) if (!teams.some((t) => t.f === f)) teams.push({ f, nick: f });
+    const listed = teams.slice(0, 3);
+    if (active && !listed.some((t) => t.f === now)) listed.splice(2, 1, teams.find((t) => t.f === now)!);
+    const last = only && active && seasons.every((s) => heldBy(s)?.has(now!)) ? `I've been a ${mine} ${pos} since ${y}.`
+      // A gap in his seasons (Aaron Donald sat out 2025) rules out "since".
+      : only && active ? `In the NFL I've played ${pos} for the ${mine} and nobody else.`
+      : only && retired ? say('last', [`I spent my whole NFL career as a ${mine} ${pos}.`, `In the NFL I played ${pos} for the ${mine} and nobody else.`])
+      : back ? `I made my name as a ${mine} ${pos}, and now I'm back with them.`
+      : mine && active && now !== homeTeam![0] ? `I made my name as a ${mine} ${pos}, and I'm with the ${currentNick.get(d.gsis_id)} now.`
       : mine ? say('last', [`You know me best as a ${mine} ${pos}.`, `I made my name as a ${mine} ${pos}.`])
-      : `I ${active ? 'have played' : 'played'} ${pos} for the ${joinAnd(stops.slice(0, 3).map(([, x]) => wornMost(x)))}${stops.length > 3 ? ', among others' : ''}.`;
+      : `I ${retired ? 'played' : 'have played'} ${pos} for the ${joinAnd(listed.map((t) => t.nick))}${teams.length > 3 ? ', among others' : ''}.`;
     const peers = whoStars.filter((x) => x !== d && x.pfr_player_name !== player && posGroup(x.position) === group).sort((a, b) => Math.abs(num(a.season) - y) - Math.abs(num(b.season) - y)).slice(0, 12).map((x) => x.pfr_player_name);
     const text = [...shown.map((h) => h.text), last].map((h) => fixArticles(h));
     const count = whoCat.entries.length;
@@ -2241,18 +2313,22 @@ async function main() {
   // drafted, where he went to college, or who the late-round star was. The last can go deeper: the
   // clue describes him and he is the answer.
   const DRAFT_FAME = 1, COLLEGE_FAME = 1, STEAL_FAME = 1.5;
-  // Draft-day trades: the later pick of the same draft a team gave up when it moved up to take him.
-  const movedUpFrom = (d: Row): number => {
+  // Draft-day trades: did the team move up to take him? Only when he was the best pick it got in the trade
+  // and the best one it sent came later in the same round: Seattle got No. 154 (Richard Sherman) in a trade
+  // down from No. 57. The numbers of the picks sent are not always right in the file, so no clue states them.
+  const movedUpFor = (d: Row): boolean => {
     const mine = (t: Row, side: string) => t[side] && franchise(t[side]) === franchise(d.team);
     const got = trades.find((t) => t.season === d.season && t.pick_season === d.season && num(t.pick_number) === num(d.pick) && mine(t, 'received'));
-    const gave = got ? trades.filter((t) => t.trade_id === got.trade_id && t.pick_season === d.season && mine(t, 'gave') && num(t.pick_number) > num(d.pick) && num(t.pick_round) === num(d.round)) : [];
-    return gave.length ? Math.min(...gave.map((t) => num(t.pick_number))) : 0;
+    if (!got) return false;
+    const best = (side: string) => trades.filter((t) => t.trade_id === got.trade_id && t.pick_season === d.season && num(t.pick_number) > 0 && mine(t, side))
+      .sort((a, b) => num(a.pick_number) - num(b.pick_number))[0];
+    const sent = best('gave');
+    return !!sent && num(best('received').pick_number) === num(d.pick) && num(sent.pick_number) > num(d.pick) && num(sent.pick_round) === num(d.round);
   };
   /** What was going on when the team made its pick, for the clues that ask which team it was: '' when there's nothing to tell. */
   const draftStory = (d: Row, who: string): string => {
     const y = num(d.season), at = num(d.pick), pos = posWord(d.position);
-    const up = movedUpFrom(d);
-    if (up) return `This team traded up from No. ${up} to No. ${at} in the ${y} draft to get ${who}.`;
+    if (movedUpFor(d)) return `This team traded up to No. ${at} in the ${y} draft to get ${who}.`;
     if (num(d.round) >= 3) return pick(`story${d.pfr_player_id}${y}`, [
       `${at - 1} players were gone in ${y} before this team took a chance on ${who}.`,
       cap(`${who} was still there at pick No. ${at} in ${y}, and this team ended his wait.`),
@@ -2362,18 +2438,18 @@ async function main() {
   }
 
   // ---- Combine -------------------------------------------------------------
-  const combineCat = category('combine', 'Speed Kills', 'The stars and the forgotten sprinters who ran the fastest 40s at the NFL Scouting Combine.');
+  // The file mixes Combine runs with pro days and unofficial watches (Von Miller's 4.42 was 4.53 at the
+  // Combine; Michael Vick ran at his pro day), so no clue says where a time was run or that it was the best.
+  const combineCat = category('combine', 'Speed Kills', 'The stars and the forgotten sprinters who ran the fast 40s before the draft.');
   for (const y of [...new Set(combine.map((c) => num(c.season)))]) {
     const runs = combine.filter((c) => num(c.season) === y && !isNaN(num(c.forty))).sort((a, b) => num(a.forty) - num(b.forty));
     if (runs.length < 8 || num(runs[0].forty) === num(runs[1].forty)) continue;
     const p = runs[0];
     let drafted = '';
     try { drafted = p.draft_team && p.draft_team !== 'NA' ? `, later drafted by the ${nickname(teamName(p.draft_team, y))},` : ''; } catch { drafted = ''; }
-    // COVID canceled the 2021 Combine, so that year's times are from pro days.
-    const where = y === 2021 ? `of any 2021 draft prospect (the Combine was canceled that year)` : `at the ${y} Combine`;
     add(combineCat, `forty_${y}`, pick(`forty${y}`, [
-      `This ${p.school ? `${p.school} ` : ''}${posWord(p.pos)}${drafted} ran the fastest 40 ${where}: ${num(p.forty).toFixed(2)} seconds.`,
-      `A ${num(p.forty).toFixed(2)}-second 40-yard dash made this ${p.school ? `${p.school} ` : ''}${posWord(p.pos)}${drafted} the fastest man ${where}.`,
+      `This ${p.school ? `${p.school} ` : ''}${posWord(p.pos)}${drafted} was clocked at ${num(p.forty).toFixed(2)} seconds in the 40-yard dash before the ${y} draft.`,
+      `The stopwatch said ${num(p.forty).toFixed(2)} when this ${p.school ? `${p.school} ` : ''}${posWord(p.pos)}${drafted} ran his 40 before the ${y} draft.`,
     ]), p.player_name,
       pickDistractors(p.player_name, runs.slice(1, 8).map((r) => r.player_name), [], `f${y}`), ageDifficulty(y, latestDraft, 3), nameAliases(p.player_name));
   }
@@ -2395,8 +2471,8 @@ async function main() {
     const team = nickname(teamName(d.team, num(d.season)));
     const rivals = notable.filter((x) => x !== d && posGroup(x.position) === posGroup(d.position) && Math.abs(num(x.season) - y) <= 6).map((x) => x.pfr_player_name);
     add(combineCat, `fast_${c.pfr_id}`, pick(`fast${c.pfr_id}`, [
-      `This ${pos}${from} ran the 40 in ${time.toFixed(2)} seconds${size} at the ${y} Combine. The ${team} drafted him, and he ${joinAnd(feats)}.`,
-      `The stopwatch said ${time.toFixed(2)} when this ${pos}${from} ran his 40${size} at the ${y} Combine. A ${team} draft pick, he ${joinAnd(feats)}.`,
+      `This ${pos}${from} was clocked at ${time.toFixed(2)} seconds in the 40-yard dash${size} before the ${y} draft. The ${team} drafted him, and he ${joinAnd(feats)}.`,
+      `The stopwatch said ${time.toFixed(2)} when this ${pos}${from} ran his 40${size} before the ${y} draft. A ${team} draft pick, he ${joinAnd(feats)}.`,
     ]), player, pickDistractors(player, shuffle(rivals, `fast${c.pfr_id}`), [], `fast${player}`), 2, nameAliases(player));
   }
 
@@ -2629,9 +2705,9 @@ async function main() {
   // ---- Defense Wins Championships -----------------------------------------
   const defCat = category('defense_wins', 'Defense Wins Championships', 'Sack artists, ball hawks and the stingiest defenses of each season.');
   const defDefs = [
-    { col: 'def_sacks', gap: 0.5, base: 2, clues: (who: string, v: string, s: number) => [`This ${who} led the NFL with ${v} sacks in ${s}.`, `Quarterbacks saw far too much of this ${who} in ${s}: ${v} sacks, the most in the NFL.`] },
-    { col: 'def_interceptions', gap: 1, base: 3, clues: (who: string, v: string, s: number) => [`This ${who} led the NFL with ${v} interceptions in ${s}.`, `This ${who} was the league's top ball hawk in ${s}, picking off ${v} passes.`] },
-    { col: 'def_fumbles_forced', gap: 1, base: 4, clues: (who: string, v: string, s: number) => [`This ${who} forced ${v} fumbles in ${s}, the most in the NFL.`, `Ball carriers beware: this ${who} punched out a league-high ${v} fumbles in ${s}.`] },
+    { col: 'def_sacks', gap: SACK_LEAD, base: 2, clues: (who: string, v: string, s: number) => [`This ${who} led the NFL with ${v} sacks in ${s}.`, `Quarterbacks saw far too much of this ${who} in ${s}: ${v} sacks, the most in the NFL.`] },
+    { col: 'def_interceptions', gap: PICK_LEAD, base: 3, clues: (who: string, _: string, s: number) => [`This ${who} led the NFL in interceptions in ${s}.`, `This ${who} was the league's top ball hawk in ${s}: nobody picked off more passes.`] },
+    { col: 'def_fumbles_forced', gap: COUNT_LEAD, base: 4, clues: (who: string, _: string, s: number) => [`This ${who} led the NFL in forced fumbles in ${s}.`, `Ball carriers beware: nobody in the NFL punched out more fumbles in ${s} than this ${who}.`] },
   ];
   for (const [s, rows] of statsBySeason) {
     if (!rows.length || s > lastComplete) continue;
@@ -2641,7 +2717,7 @@ async function main() {
       const leader = top[0].player_display_name;
       if (shortRival(top, d.col, s)) continue;
       // Half a sack either way is common between this source and the record book.
-      const v = d.col === 'def_sacks' ? roughSacks(num(top[0][d.col])) : fmt(num(top[0][d.col]));
+      const v = roughSacks(num(top[0][d.col]));
       const what = d.col === 'def_sacks' ? 'sacks' : d.col === 'def_interceptions' ? 'interceptions' : 'forced fumbles';
       const who = whoTag(top[0], s, d.col === 'def_sacks');
       add(defCat, `deflead_${s}_${d.col}`, isShort(top[0], s) ? `This ${who} led the NFL in ${what} in ${s}.` : pick(`def${s}${d.col}`, d.clues(who, v, s)), leader,
@@ -2989,7 +3065,7 @@ async function main() {
     }
     for (const e of cat.entries) {
       delete e.grade;
-      if (handWrittenFinal(e.difficulty, e.answer)) e.final = true;
+      if (FINAL_CATEGORY_IDS.has(cat.id) && handWrittenFinal(e.difficulty, e.answer)) e.final = true;
       if (e.kind) continue;
       // Nobody placed it. A legend from before the data ("Vince Lombardi") reads like a name and
       // is left for the game to guess, so his last name still counts; anything else is a phrase.

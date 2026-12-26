@@ -33,7 +33,13 @@ const SAID: [RegExp, string[]][] = [
 ];
 
 /** The season being played, for clues that say "this season" or "Week 14" and no year. */
-export interface ClueFacts { clue: string; categoryId: string; season: number }
+export interface ClueFacts {
+  clue: string;
+  categoryId: string;
+  season: number;
+  /** People the clue fits too, or nearly (the other quarterbacks who started for that team that season): never a wrong answer. */
+  fitsToo?: string[];
+}
 
 /** The seasons a clue is about, first and last, or null when it names none. */
 export function seasonsOf({ clue, categoryId, season }: ClueFacts): [number, number] | null {
@@ -48,10 +54,14 @@ export function seasonsOf({ clue, categoryId, season }: ClueFacts): [number, num
 }
 
 /** The position groups a clue gives away with "this ... linebacker", or null. */
-function groupsSaid(clue: string): string[] | null {
-  const said = clue.match(/\b(?:this|the)\b(?:(?!\bthis\b)[^.,;:]){0,60}/gi) ?? [];
-  // "this Rams quarterback" beats anyone else's position the clue also mentions.
-  for (const part of said.filter((s) => /^this/i.test(s))) for (const [re, groups] of SAID) if (re.test(part)) return groups;
+function groupsSaid({ clue, categoryId }: ClueFacts): string[] | null {
+  // Who Am I? ends with the position ("I made my name as a Saints receiver") and has no "this": without it
+  // Michael Thomas was taken for the safety of that name, and got seven defensive backs beside him.
+  const said = categoryId === 'nfl_who_am_i' ? clue.trim().split(/[.?!]["”]?\s+/).slice(-1)
+    // "this Rams quarterback" beats anyone else's position the clue also mentions.
+    // Fantasy Studs says "The No. 1 fantasy receiver of 2019" instead.
+    : (clue.replace(/\bNo\. (?=\d)/g, 'No ').match(/\b(?:this|the)\b(?:(?!\bthis\b)[^.,;:]){0,60}/gi) ?? []).filter((s) => /^(?:this|the No 1 fantasy)\b/i.test(s));
+  for (const part of said) for (const [re, groups] of SAID) if (re.test(part)) return groups;
   return null;
 }
 const ABOUT_COACH = /\bcoach|sideline|took over|\bhired|\bfired|replac|\breins\b/i;
@@ -135,7 +145,7 @@ export class People {
   /** The person a clue is after and the position groups a fair wrong answer has, or null when the data doesn't know him. */
   subject(facts: ClueFacts, answer: string): { who: Someone; groups: string[]; seasons: [number, number] | null } | null {
     const seasons = seasonsOf(facts);
-    const said = groupsSaid(facts.clue);
+    const said = groupsSaid(facts);
     const coach = !said && ABOUT_COACH.test(facts.clue) ? this.find(answer, ['COACH'], seasons) : undefined;
     const who = coach?.groups.includes('COACH') ? coach : this.find(answer, said, seasons);
     if (!who) return null;
@@ -214,7 +224,7 @@ export function fairChoices(ctx: ChoiceContext, facts: ClueFacts, id: string, an
     (kind === 'stadium' && Boolean(ctx.stadiumId(a)) && ctx.stadiumId(a) === ctx.stadiumId(b));
   const out: string[] = [];
   const take = (names: string[]) => {
-    for (const n of names) if (out.length < count && !same(n, answer) && !out.some((o) => same(o, n))) out.push(n);
+    for (const n of names) if (out.length < count && !same(n, answer) && !facts.fitsToo?.some((f) => samePerson(f, n)) && !out.some((o) => same(o, n))) out.push(n);
   };
 
   if (kind === 'team') {
