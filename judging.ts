@@ -109,6 +109,11 @@ export function judgeWords(raw: string): string[] {
     out.push(w);
   }
   if (out.length > 1 && (out[0] === 'a' || out[0] === 'an')) out.shift();
+  // A sequel or a king's number at the end reads the same in Roman numerals and digits:
+  // "Spider-Man III" is "Spider-Man 3", "Rocky 3" is "Rocky III". Only a numeral of two or
+  // more letters, so the "I" of "The King and I" and the "X" of "Malcolm X" stay words.
+  const last = out[out.length - 1];
+  if (out.length > 1 && last.length > 1 && /^[ivxlc]+$/.test(last) && romanNumber(last)) out[out.length - 1] = String(romanNumber(last));
   return out;
 }
 
@@ -166,7 +171,11 @@ function readings(raw: string): string[][] {
   const said = judgeWords(raw);
   if (!said.length) return [];
   const plain = withoutPhrasing(said);
-  return plain.length === said.length ? [said] : [said, plain];
+  const out = plain.length === said.length ? [said] : [said, plain];
+  // "Mt. Everest" is Mount Everest. Read both ways, because "mt" can also be "M&T"
+  // ("mt bank stadium"), and that has to keep counting too.
+  for (const words of [...out]) if (words.includes('mt')) out.push(words.map((w) => (w === 'mt' ? 'mount' : w)));
+  return out;
 }
 
 // ===========================================================================
@@ -872,9 +881,17 @@ function isOtherName(input: string[], names: string[][], threshold: number): boo
   });
 }
 
+const NOT_THE_LAST_NAME: Record<string, Set<string>> = table({
+  mspacman: new Set(['pacman']),
+  ladymacbeth: new Set(['macbeth']),
+});
+
 function accepts(input: string[], target: Target, threshold: number): boolean {
   const typed = input.join('');
   if (typed === target.exact) return true;
+  // A title in front of a name that is someone else: "Pac-Man" is not Ms. Pac-Man, and
+  // "Macbeth" is not Lady Macbeth, even though a last name alone usually counts.
+  if (NOT_THE_LAST_NAME[target.exact]?.has(typed)) return false;
   if (target.numbers) {
     if (isOtherName(input, target.otherNames, threshold)) return true;
     const said = numbersAsDigits(input).filter((w) => !isDigits(w));

@@ -831,6 +831,14 @@ const EVERYDAY_WORD = 3;
  * answer elsewhere. Its `mentions` are the other answers it names ("Titanic", "Paris"), and
  * people it calls by their last name. A clue and one that names its answer never share a game.
  */
+/** True when the word at `at` is followed, with only a space between, by another capitalized word. */
+function titledBeforeName(clue: string, parts: RegExpMatchArray[], at: number): boolean {
+  const next = parts[at + 1];
+  if (!next || !/^[A-Z]/.test(next[0])) return false;
+  const end = parts[at].index! + parts[at][0].length;
+  return /^\s+$/.test(clue.slice(end, next.index));
+}
+
 function tagWrittenClues(all: QuestionClue[]): void {
   interface Name {words: string[]; norm: string; person: string | null; everyday: boolean}
   const names = new Map<string, Name>();
@@ -862,6 +870,9 @@ function tagWrittenClues(all: QuestionClue[]): void {
         if (name.norm === own) continue;
         if (whole) {
           if (!name.words.every((w, k) => words[at + k] === w) || (name.everyday && !isName[at])) continue;
+          // "Prince Akeem" and "Prince Humperdinck" are other people, not the singer Prince:
+          // a one-word name followed by another capitalized word is a title in front of that name.
+          if (name.person && name.words.length === 1 && titledBeforeName(q.clue, parts, at)) continue;
           if (name.person) people.add(name.person);
           else mentions.add(name.norm);
         } else if (isName[at]) mentions.add(name.norm);

@@ -171,7 +171,7 @@ The name sounds like space rocks, but it's really about whether you'll need an u
 This field is on shaky ground: its experts study earthquakes. | Seismology | Geology; Volcanology; Meteorology; Hydrology; Paleontology; Mineralogy; Ecology
 Watch closely: this is the study of clocks and how to keep time. | Horology | Astrology; Chronology; Ornithology; Oncology; Tribology; Archaeology; Numerology
 Homework in this field involves grapes, barrels and a lot of careful sipping. | Oenology | Mixology; Ecology; Zoology; Cardiology; Horology; Etymology; Entomology | enology; oinology
-These experts can tell you everything about flags, and why the best ones are simple. | Vexillology | Heraldry; Philately; Numismatics; Cryptology; Typography; Ethnology; Symbology
+These experts can tell you everything about banners and ensigns, and why the best designs are simple. | Vexillology | Heraldry; Philately; Numismatics; Cryptology; Typography; Ethnology; Symbology
 
 == Laying Down the Law | Laws and principles, some more serious than others.
 "Anything that can go wrong will go wrong" is how this gloomy rule is usually put. | Murphy's Law | Moore's Law; Parkinson's Law; Ohm's Law; Peter Principle; Occam's Razor; Newton's First Law; Godwin's Law
@@ -213,7 +213,7 @@ Archimedes said that with one of these, and a place to stand, he could move the 
 There's one at the top of every flagpole, and window washers trust several with their lives. | Pulley | Lever; Wedge; Screw; Inclined plane; Spring; Gear; Crank | pulleys
 An axe head is one, a doorstop is one, and so is a slice of cheese. | Wedge | Lever; Pulley; Screw; Inclined plane; Wheel and axle; Gear; Spring
 A playground slide is one, and the pyramid builders probably dragged their blocks up another. | Inclined plane | Lever; Pulley; Screw; Wedge; Wheel and axle; Gear; Crank | ramp
-Unwind it and it's really just a long ramp wrapped around a post, and Archimedes used one to lift water. | Screw | Lever; Pulley; Wedge; Spring; Wheel and axle; Gear; Crank
+Unwind it and it's really just a long ramp wrapped around a post, and an ancient Greek inventor used one to lift water. | Screw | Lever; Pulley; Wedge; Spring; Wheel and axle; Gear; Crank
 
 == Star Power | Celebrities of deep space.
 Not even light can escape from this, but in 2019 astronomers showed us a picture of one. | Black hole | Supernova; Quasar; Nebula; Wormhole; White dwarf; Comet; Pulsar

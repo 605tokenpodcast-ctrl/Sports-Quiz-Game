@@ -194,7 +194,7 @@ A carpenter, a lumberjack and a magician with a brave assistant all use this too
 A grandfather clock is full of these toothed wheels, and so is your ten-speed bike. | Gears | Springs; Pulleys; Jewels; Levers; Hinges; Magnets; Bearings | gear; cogs; cogwheels; sprockets
 A dressmaker cuts cloth with these, and their zigzag teeth keep the edges from fraying. | Pinking shears | Seam ripper; Thimble; Bobbin; Hedge clippers; Tweezers; Rotary cutter; Knitting needles | pinking scissors; zigzag scissors
 
-== Rock Paper Scissors Lizard | Every answer is a throw in the game, Spock version included.
+== On the Count of Three | Every answer is a throw in the game, Spock version included.
 It's the traditional gift for a first wedding anniversary, and it always runs out while you're printing. | Paper | Rock; Scissors; Lizard; Spock; Fire; Water; Dynamite
 Put "The" in front of it and you've got a nickname for both Alcatraz and Dwayne Johnson. | Rock | Paper; Scissors; Lizard; Spock; Fire; Water; Dynamite | the rock
 Johnny Depp had these for hands in 1990, which was wonderful for hedges and bad for hugs. | Scissors | Rock; Paper; Lizard; Spock; Fire; Water; Dynamite
@@ -244,7 +244,7 @@ This breezy Italian hello and goodbye began in Venice as a way to say "I'm your 
 In New Zealand you'll hear this Maori hello, which literally wishes you good health. | Kia ora | Bula; Aloha; Talofa; G'day; Haka; Malo; Hangi
 
 == Animals Speak Abroad | What the animal says depends on the country. Name the animal.
-It says "guau guau" in Spain and "wan wan" in Japan, and both mean the mail is here. | Dog | Cat; Duck; Goose; Donkey; Parrot; Sheep; Monkey | dogs; a dog
+It says "guau guau" in Spain and "wan wan" in Japan, the way this animal barks in each language. | Dog | Cat; Duck; Goose; Donkey; Parrot; Sheep; Monkey | dogs; a dog
 It wakes up France with "cocorico" and Germany with "kikeriki." | Rooster | Duck; Owl; Turkey; Crow; Dove; Peacock; Goose | roosters; cock; chicken; a rooster; cockerel
 It says "nyan" in Japan, where little statues of one wave a paw for good luck. | Cat | Dog; Rabbit; Fox; Mouse; Crane; Panda; Turtle | cats; a cat; kitten
 It says "groin groin" in France and "buu buu" in Japan, usually from a puddle of mud. | Pig | Cow; Goat; Horse; Frog; Bear; Hippo; Sheep | pigs; a pig; hog
