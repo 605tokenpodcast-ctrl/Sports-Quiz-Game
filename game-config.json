@@ -1,6 +1,6 @@
 {
   "questionTimeLimit": 12,
-  "buzzerLightDelay": 3.6,
+  "buzzerLightDelay": 4.6,
   "aiReflexSpeedMultiplier": 1.0,
   "fuzzyMatchThreshold": 0.75
 }
