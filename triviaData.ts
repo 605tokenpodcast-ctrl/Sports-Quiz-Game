@@ -13,9 +13,11 @@ import {
   dealColumnAhead,
   dealHostColumn,
   generateSmartDistractors,
+  fillersFrom,
   keepAnswersOutOfChoices,
   shuffleWith,
   getActiveCategories,
+  getActiveTopic,
   getChampionshipFinalClues,
   clueOverlaps,
   markClueUsed,
@@ -538,9 +540,9 @@ export function getFreshFinalShowdownClue(
 ): QuestionClue {
   // Hand-written finals plus the bank clues that are fit for one (see getChampionshipFinalClues).
   const byId = new Map<string, QuestionClue>();
+  const topic = getActiveTopic();
   for (const q of [...FINAL_SHOWDOWN_QUESTIONS, ...getChampionshipFinalClues()]) {
-    if (q.sport !== 'NFL') continue;
-    byId.set(q.id, q);
+    if (q.sport === topic) byId.set(q.id, q);
   }
   const finalPool = byId.size > 0 ? [...byId.values()] : FINAL_SHOWDOWN_QUESTIONS;
 
@@ -646,7 +648,7 @@ export function buildQuestionOptions(clue: QuestionClue, mode: 'STANDARD' | 'HAR
   const neededDistractorCount = mode === 'HARD' ? 7 : 3;
   const smartDistractors = clue.sheetChoices ? clue.distractors : generateSmartDistractors(
     clue.correctAnswer,
-    clue.sport,
+    fillersFrom(clue.categoryId, clue.sport),
     clue.category,
     clue.distractors,
     clue.clue,

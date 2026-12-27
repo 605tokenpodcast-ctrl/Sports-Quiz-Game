@@ -18,12 +18,16 @@ import {
   rememberGameColumns,
   getTotalAvailableQuestionCount,
   getTotalCategoryCount,
-  loadExternalQuestionBank,
+  getUnusedCategoryCount,
+  loadedBankInfo,
+  loadTopicBank,
+  setActiveTopic,
   resetSeenQuestions,
   ExternalBankInfo,
   QuestionClue,
   TriviaCategory,
   BOARD_LAYOUTS,
+  categoryFamily,
   getPickemInfo,
 } from '../triviaData';
 import {aiPicks, clearSavedPicks, loadSavedPicks, pickemPayouts, PICKEM_BONUS, savePicks, type PickemPayout, type SavedPicks} from '../utils/pickem';
@@ -37,7 +41,8 @@ import {cleanPhoneName, isUnnamed, nameKey, seatName} from './names';
 import {newRoomCode, normalizeRoomCode} from '../utils/roomCode';
 import {categoryIntroLines, finalRevealLine, partsText, spokenClue, spokenFinal} from './narration';
 import {draftDailyDoubles, needsDraft, openColumns, startDraft, strikeColumn} from './draft';
-import {newEpisodeCode, normalizeEpisodeCode, episodeLength, seededRandom} from '../utils/episode';
+import {newEpisodeCode, normalizeEpisodeCode, episodeLength, episodeTopic, seededRandom} from '../utils/episode';
+import {aiTitle, topicFrom, TOPICS, type GameTopic} from './topics';
 import {P2PConnectionManager, P2PMessage} from '../utils/p2pSync';
 import {exportHistory, mergeHistory} from '../utils/questionHistory';
 import {rememberStumper, showNotesMarkdown, stumperOf, stumperOfTheWeek, type LoggedClue} from '../utils/showNotes';
@@ -227,6 +232,7 @@ export function useGameController() {
   const [leaderboardFilterTier, setLeaderboardFilterTier] = useState<TriviaTier>('MEDIUM');
   const [leaderboardFilterFormat, setLeaderboardFilterFormat] = useState<AnswerFormat>('STANDARD');
   const [leaderboardFilterLength, setLeaderboardFilterLength] = useState<GameLength>('FULL');
+  const [leaderboardFilterTopic, setLeaderboardFilterTopic] = useState<GameTopic>('NFL');
   const [leaderboardRefreshCounter, setLeaderboardRefreshCounter] = useState(0);
   // Podcast season standings (host device), shown on the leaderboard and the stream screen's results.
   const [seasonRows, setSeasonRows] = useState<SeasonRow[]>(() => seasonStandings(getSeason()));
@@ -245,6 +251,7 @@ export function useGameController() {
     tier: TriviaTier;
     format: AnswerFormat;
     length: GameLength;
+    topic: GameTopic;
   } | null>(null);
 
   // Game setup options
@@ -265,6 +272,29 @@ export function useGameController() {
     if (deviceRole === 'HOST') writeSetting(SETTING_KEYS.answerMode, answerMode);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [answerMode]);
+  // The question mode: football, Pop Culture or Classic. The host's last pick is remembered. An
+  // episode code or a link (?mode=pop) picks it too, and phones and stream screens get it from the host.
+  const [topic, setTopicState] = useState<GameTopic>(() => {
+    if (typeof window === 'undefined') return 'NFL';
+    const params = new URLSearchParams(window.location.search);
+    const code = normalizeEpisodeCode(params.get('episode') || '');
+    // A Daily Drive link that names no mode is football's, from before there were others.
+    const inLink = params.get('mode')?.toLowerCase() ?? (params.get('daily') === '1' ? 'nfl' : null);
+    const first = code ? episodeTopic(code) : topicFrom(inLink ?? readSetting(SETTING_KEYS.questionMode));
+    setActiveTopic(first);
+    return first;
+  });
+  const topicRef = useRef(topic);
+  topicRef.current = topic;
+  /** Plays this mode from now on (host), or shows it (a phone or stream screen, told by the host). */
+  const applyTopic = useCallback((next: GameTopic) => {
+    setActiveTopic(next); // The question engine deals from one mode at a time.
+    setTopicState(next);
+  }, []);
+  // Each mode has a board look of its own (index.css).
+  useEffect(() => {
+    document.documentElement.dataset.topic = topic;
+  }, [topic]);
   // Full: 6 categories x 5 clues per round. Short: 5 categories x 3 clues per round.
   const [gameLength, setGameLengthState] = useState<GameLength>(() => {
     const code = normalizeEpisodeCode(new URLSearchParams(window.location.search).get('episode') || '');
@@ -275,15 +305,33 @@ export function useGameController() {
   const setEpisodeCode = useCallback((input: string) => {
     const code = normalizeEpisodeCode(input);
     setEpisodeCodeState(code);
-    if (code) setGameLengthState(episodeLength(code));
-  }, []);
-  const makeEpisodeCode = useCallback(() => setEpisodeCodeState(newEpisodeCode(gameLength)), [gameLength]);
+    if (code) {
+      setGameLengthState(episodeLength(code));
+      applyTopic(episodeTopic(code));
+    }
+  }, [applyTopic]);
+  const makeEpisodeCode = useCallback(() => setEpisodeCodeState(newEpisodeCode(gameLength, topic)), [gameLength, topic]);
   // Changing the game length drops a code made for the other length.
   const setGameLength = useCallback((length: GameLength) => {
     setGameLengthState(length);
     writeSetting(SETTING_KEYS.gameLength, length);
     setEpisodeCodeState((code) => (code && episodeLength(code) !== length ? '' : code));
   }, []);
+  /** Host: picks the question mode on the start screen, and remembers it. A code made for another mode is dropped. */
+  const setTopic = useCallback((next: GameTopic) => {
+    // A game and its results keep the mode they were played in.
+    if (gameStatusRef.current !== 'START') return;
+    applyTopic(next);
+    writeSetting(SETTING_KEYS.questionMode, next);
+    setEpisodeCodeState((code) => (code && episodeTopic(code) !== next ? '' : code));
+    // The link that opened the page has had its say: a reload keeps this pick.
+    const link = new URL(window.location.href);
+    const old = episodeTopic(normalizeEpisodeCode(link.searchParams.get('episode') || ''));
+    if (link.searchParams.has('episode') && old !== next) link.searchParams.delete('episode');
+    link.searchParams.delete('mode');
+    link.searchParams.delete('daily');
+    if (link.href !== window.location.href) window.history.replaceState(null, '', link);
+  }, [applyTopic]);
   const [isTwoPlayerMode, setIsTwoPlayerMode] = useState(false);
   // Whether this host device also plays as Player 1. Off, it only hosts (a laptop on the
   // stream) and all three players are on phones, with the first phone to join as P1.
@@ -358,26 +406,32 @@ export function useGameController() {
     return Array.from({length: rows}, (_, i) => i);
   }, [currentRound, round1Board, round2Board]);
 
-  // NFL question bank, built weekly from nflverse data
+  // The mode's question bank. Each mode has its own, loaded when the mode is first picked.
   const [bankInfo, setBankInfo] = useState<ExternalBankInfo | null>(null);
   // A game can't start until the bank is in: the built-in questions only fill half a Round 1
   // board and no Round 2 board at all.
   const [bankStatus, setBankStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
   const loadBank = useCallback(() => {
-    setBankStatus('loading');
-    loadExternalQuestionBank().then((info) => {
-      if (info) setBankInfo(info);
+    const wanted = topicRef.current;
+    const have = loadedBankInfo(wanted);
+    setBankInfo(have);
+    setBankStatus(have ? 'ready' : 'loading');
+    if (have) return;
+    loadTopicBank(wanted).then((info) => {
+      // The host may have picked another mode in the meantime.
+      if (topicRef.current !== wanted) return;
+      setBankInfo(info);
       setBankStatus(info ? 'ready' : 'failed');
     });
   }, []);
 
-  // Only the host deals questions. Phones and the stream screen never load the bank, which
-  // saves them a 1.4 MB download and the work of preparing 4,000 questions as they join.
+  // Only the host deals questions. Phones and the stream screen never load a bank, which
+  // saves them the download and the work of preparing thousands of questions as they join.
   useEffect(() => {
-    if (deviceRole !== 'HOST' || bankInfo) return;
-    loadBank();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deviceRole]);
+    if (deviceRole === 'HOST') loadBank();
+  }, [deviceRole, topic, loadBank]);
+  // A render between picking a mode and the effect above still has the last mode's bank.
+  const bankReady = bankStatus === 'ready' && loadedBankInfo(topic) !== null;
 
   // Keep screens on in a room: a phone that locks mid-game drops out, and a host that sleeps freezes everyone.
   useWakeLock(deviceRole !== 'HOST' ? p2pStatus !== 'error' : gameState.status === 'PLAYING' || isClientConnected);
@@ -385,18 +439,22 @@ export function useGameController() {
   // Anti-repeat question statistics
   const seenQuestionsCount = useMemo(() => {
     return getSeenQuestionsCount();
-  }, [seenCountRefresh, gameState.status, currentRound]);
+  }, [seenCountRefresh, gameState.status, currentRound, topic]);
   const heldBackQuestionsCount = useMemo(() => {
     return getHeldBackCount();
-  }, [seenCountRefresh, gameState.status, currentRound]);
+  }, [seenCountRefresh, gameState.status, currentRound, topic]);
+  // Pop Culture and Classic throw a category away once it has been played: how many are left.
+  const unusedCategoryCount = useMemo(() => {
+    return getUnusedCategoryCount();
+  }, [seenCountRefresh, gameState.status, currentRound, bankInfo, topic]);
 
   const totalQuestionCount = useMemo(() => {
     return getTotalAvailableQuestionCount();
-  }, [bankInfo]);
+  }, [bankInfo, topic]);
 
   const totalCategoryCount = useMemo(() => {
     return getTotalCategoryCount();
-  }, [bankInfo]);
+  }, [bankInfo, topic]);
 
   // Control of the Board
   const [activeSelector, setActiveSelector] = useState<ContestantId>('player');
@@ -409,7 +467,7 @@ export function useGameController() {
       id: 'coach',
       name: 'Coach Dave',
       shortName: 'Coach',
-      title: 'Gridiron Tactician',
+      title: aiTitle('coach', topic),
       score: 0,
       reaction: 'idle',
       correctCount: 0,
@@ -432,7 +490,7 @@ export function useGameController() {
       id: 'analyst',
       name: 'Stats Riley',
       shortName: 'Riley',
-      title: 'Analytics Guru',
+      title: aiTitle('analyst', topic),
       score: 0,
       reaction: 'idle',
       correctCount: 0,
@@ -811,7 +869,7 @@ export function useGameController() {
     // Set Final Clue from deduplicated session
     setFinalClue(session.finalClue);
     setSeenCountRefresh((c) => c + 1);
-  }, [difficulty, gameLength, episodeCode, bankInfo, categoryDraft]);
+  }, [difficulty, gameLength, episodeCode, bankInfo, categoryDraft, topic]);
 
   // AI reflex and accuracy configuration
   const aiConfig = useMemo(() => aiSettings(difficulty), [difficulty]);
@@ -959,7 +1017,7 @@ export function useGameController() {
 
   // Initialize and start match
   const startMatch = useCallback(() => {
-    if (bankStatus !== 'ready') return;
+    if (!bankReady) return;
     gameAudio.playConfirmSelect();
     initializeBoards();
     setCurrentRound('ROUND_1');
@@ -978,7 +1036,7 @@ export function useGameController() {
         id: 'coach',
         name: 'Coach Dave',
         shortName: 'Coach',
-        title: 'Gridiron Tactician',
+        title: aiTitle('coach', topic),
         score: 0,
         reaction: 'idle',
         correctCount: 0,
@@ -1001,7 +1059,7 @@ export function useGameController() {
         id: 'analyst',
         name: player3Human ? prev.analyst.name : 'Stats Riley',
         shortName: player3Human ? 'P3' : 'Riley',
-        title: player3Human ? 'Online Challenger' : 'Analytics Guru',
+        title: player3Human ? 'Online Challenger' : aiTitle('analyst', topic),
         score: 0,
         reaction: 'idle',
         correctCount: 0,
@@ -1057,7 +1115,7 @@ export function useGameController() {
     setIsInviteModalOpen(false);
     setIsLeaderboardOpen(false);
     setIsTagEditorOpen(false);
-  }, [initializeBoards, isTwoPlayerMode, isClientConnected, playerName, player3Human, readAloud, hostPlays, bankStatus]);
+  }, [initializeBoards, isTwoPlayerMode, isClientConnected, playerName, player3Human, readAloud, hostPlays, bankReady, topic]);
 
   /** Host: pick the saved game back up where the last clue ended. */
   const resumeSavedGame = useCallback(() => {
@@ -1076,6 +1134,7 @@ export function useGameController() {
     setDifficulty(g.difficulty);
     setAnswerMode(g.answerMode);
     setGameLengthState(g.gameLength);
+    applyTopic(topicFrom(g.topic));
     setEpisodeCodeState(g.episodeCode);
     setIsTwoPlayerMode(g.isTwoPlayerMode);
     setIsClientConnected(g.isClientConnected);
@@ -1125,7 +1184,7 @@ export function useGameController() {
     setIsLeaderboardOpen(false);
     setIsTagEditorOpen(false);
     showToast('Game restored. Phones rejoin with the same room code.');
-  }, [savedGame, readAloud, generateOptions, showToast]);
+  }, [savedGame, readAloud, generateOptions, showToast, applyTopic]);
 
   /** Host: forget the saved game. Seats held for phones that haven't come back are freed. */
   const discardSavedGame = useCallback(() => {
@@ -1250,6 +1309,9 @@ export function useGameController() {
   };
 
   // Score an answer to the open clue (a person's, an AI's, or a timeout) and move the clue on.
+  // What an AI player's specialties go by: football's columns by id, the hand-written modes' by family.
+  const aiSubject = (clue: QuestionClue) => (topic === 'NFL' || !clue.categoryId ? clue.categoryId : categoryFamily(clue.categoryId));
+
   // An AI player says something after an answer: about its own, a person's miss, or taking the lead.
   const sayAfterAnswer = (who: ContestantId, correct: boolean, payout: number) => {
     const now = Date.now();
@@ -1266,7 +1328,7 @@ export function useGameController() {
     else if (ai.includes(who as 'coach' | 'analyst')) [speaker, event] = [who as 'coach' | 'analyst', correct ? 'right' : 'wrong'];
     else if (!correct) [speaker, event] = [ai[Math.floor(Math.random() * ai.length)], 'rival_wrong'];
     if (!speaker) return;
-    const text = pickTalk(speaker, event);
+    const text = pickTalk(speaker, event, Math.random, topic);
     if (!text) return;
     const line: Talk = {who: speaker, name: before[speaker].name, text, at: now};
     talkRef.current = line;
@@ -1642,6 +1704,7 @@ export function useGameController() {
             setVoiceSpeedState(s.voiceSpeed);
           }
           if (s.gameLength) setGameLength(s.gameLength);
+          if (s.topic) applyTopic(topicFrom(s.topic));
           if (s.season) setSeasonRows(s.season);
           if (s.lineup) setSyncedLineup(s.lineup);
           if (s.bigPlay !== undefined) setBigPlay(s.bigPlay);
@@ -1790,10 +1853,11 @@ export function useGameController() {
         readAloud,
         voiceSpeed,
         gameLength,
+        topic,
         season: seasonRows.slice(0, 8),
       },
     });
-  }, [deviceRole, round1Board, round2Board, difficulty, answerMode, finalClue, finalOptions, finalClueOut, finalShowdownPhase === 'RESULTS' && !finalReveal, remoteSeats, readAloud, voiceSpeed, gameLength, screenCount, stripCount, seasonRows, resync]);
+  }, [deviceRole, round1Board, round2Board, difficulty, answerMode, finalClue, finalOptions, finalClueOut, finalShowdownPhase === 'RESULTS' && !finalReveal, remoteSeats, readAloud, voiceSpeed, gameLength, topic, screenCount, stripCount, seasonRows, resync]);
 
   useEffect(() => {
     if (deviceRole !== 'HOST' || !p2pRef.current) return;
@@ -2006,7 +2070,7 @@ export function useGameController() {
     draftRef.current = null;
     setDraft(null);
     gameAudio.playConfirmSelect();
-    showToast('🏈 Draft is in. Let\'s play!');
+    showToast(`${TOPICS[topicRef.current].emoji} Draft is in. Let's play!`);
   };
   const strikeDraftColumnRef = useRef(strikeDraftColumn);
   strikeDraftColumnRef.current = strikeDraftColumn;
@@ -2229,7 +2293,7 @@ export function useGameController() {
     // Each AI decides once per clue whether it knows this one: it only buzzes when it thinks so,
     // and harder clues outside its specialty make that less likely.
     const {clue} = activeClue;
-    const chance = (who: 'coach' | 'analyst') => aiCorrectChance(who === 'coach' ? aiConfig.coachAcc : aiConfig.analystAcc, who, clue.difficulty, clue.categoryId);
+    const chance = (who: 'coach' | 'analyst') => aiCorrectChance(who === 'coach' ? aiConfig.coachAcc : aiConfig.analystAcc, who, clue.difficulty, aiSubject(clue));
     const knows = (who: 'coach' | 'analyst') => Math.random() < aiBuzzChance(chance(who), aiConfig.eagerness);
     const coachCanBuzz = !isTwoPlayerMode && !isClientConnected && !activeClue.buzzerLockout.coach && knows('coach');
     const analystCanBuzz = !player3Human && !activeClue.buzzerLockout.analyst && knows('analyst');
@@ -2292,7 +2356,7 @@ export function useGameController() {
 
     const isCoach = buzzedId === 'coach';
     const clueNow = activeClue.clue;
-    const accuracy = aiCorrectChance(isCoach ? aiConfig.coachAcc : aiConfig.analystAcc, buzzedId, clueNow.difficulty, clueNow.categoryId);
+    const accuracy = aiCorrectChance(isCoach ? aiConfig.coachAcc : aiConfig.analystAcc, buzzedId, clueNow.difficulty, aiSubject(clueNow));
     const isCorrect = Math.random() < accuracy;
     const thinkTime = 1400 + Math.random() * 1200;
 
@@ -2526,6 +2590,7 @@ export function useGameController() {
       difficulty,
       answerMode,
       gameLength,
+      topic,
       episodeCode,
       isTwoPlayerMode,
       isClientConnected,
@@ -2641,7 +2706,7 @@ export function useGameController() {
       // Everyone who played, but not a seat nobody sat in.
       const humans = peopleWhoPlayed(activeContestantsList, player3Human, awaySeats);
 
-      const earlier = getLeaderboard(opp, tier, format, gameLength).map((e) => e.score);
+      const earlier = getLeaderboard(opp, tier, format, gameLength, topic).map((e) => e.score);
 
       for (const id of humans) {
         const c = contestants[id];
@@ -2657,18 +2722,19 @@ export function useGameController() {
             questionsAnswered: attempts,
             dailyDoublesWon: c.bonusHits || 0,
           },
-          gameLength
+          gameLength,
+          topic
         );
       }
       const best = [...humans].sort((a, b) => finalScores[b] - finalScores[a])[0];
       const banner = best && scoreToCelebrate(finalScores[best], earlier);
       if (banner) {
-        setHighScoreCelebration({...banner, score: finalScores[best], name: contestants[best].name, opponent: opp, tier, format, length: gameLength});
+        setHighScoreCelebration({...banner, score: finalScores[best], name: contestants[best].name, opponent: opp, tier, format, length: gameLength, topic});
         if (banner.isHighScore) gameAudio.playVictoryFanfare();
       }
       setLeaderboardRefreshCounter((c) => c + 1);
     },
-    [currentOpponentMode, difficulty, answerMode, gameLength, playerName, contestants, activeContestantsList, awaySeats, player3Human, hostPlays]
+    [currentOpponentMode, difficulty, answerMode, gameLength, topic, playerName, contestants, activeContestantsList, awaySeats, player3Human, hostPlays]
   );
 
   // Final Showdown Resolution (Host)
@@ -2847,8 +2913,8 @@ export function useGameController() {
     [activeContestantsList, contestants, bigPlay, finalClue?.correctAnswer]
   );
   const recapAwardsList = useMemo(
-    () => recapAwards(activeContestantsList.map((id) => contestants[id])),
-    [activeContestantsList, contestants]
+    () => recapAwards(activeContestantsList.map((id) => contestants[id]), topic),
+    [activeContestantsList, contestants, topic]
   );
   const shareRecap = useCallback(async () => {
     const formats: Record<AnswerMode, string> = {STANDARD: '4-Choice', HARD: '8-Choice', EXPERT: 'Typed', VOICE: 'Mic Only'};
@@ -2859,6 +2925,7 @@ export function useGameController() {
         standings: activeContestantsList.map((id) => contestants[id]).sort((a, b) => b.score - a.score),
         moments: recapMomentsList,
         awards: recapAwardsList,
+        topic,
         mode: `${gameLength === 'SHORT' ? 'Short' : 'Full'} Game · ${formats[answerMode]} · ${level}${vsAI}`,
         date: new Date(),
         url: `${window.location.origin}${window.location.pathname}`,
@@ -2868,14 +2935,14 @@ export function useGameController() {
     } catch {
       showToast('Could not make the recap card on this device.');
     }
-  }, [activeContestantsList, contestants, recapMomentsList, recapAwardsList, difficulty, gameLength, answerMode, showToast]);
+  }, [activeContestantsList, contestants, recapMomentsList, recapAwardsList, difficulty, gameLength, topic, answerMode, showToast]);
 
   // The stumper of a finished game is kept for the week's pick, once per game.
   useEffect(() => {
     if (deviceRole !== 'HOST' || stumperSavedRef.current) return;
     if (gameState.status !== 'VICTORY' && gameState.status !== 'GAME_OVER') return;
     stumperSavedRef.current = true;
-    rememberStumper(stumperOf(clueLogRef.current));
+    rememberStumper(stumperOf(clueLogRef.current), Date.now(), topicRef.current);
   }, [deviceRole, gameState.status]);
 
   // Show notes: every clue, who got it, the scores and the stumpers, as Markdown. Copied and downloaded.
@@ -2885,10 +2952,11 @@ export function useGameController() {
     const date = new Date();
     const text = showNotesMarkdown({
       date,
+      topic,
       mode: `${gameLength === 'SHORT' ? 'Short' : 'Full'} Game · ${formats[answerMode]} · ${level}`,
       standings: activeContestantsList.map((id) => contestants[id]).sort((a, b) => b.score - a.score).map((c) => ({name: c.name, score: c.score})),
       log: clueLogRef.current,
-      weekStumper: stumperOfTheWeek(),
+      weekStumper: stumperOfTheWeek(undefined, topic),
       episodeCode: episodeCode || undefined,
     });
     let copied = false;
@@ -2905,7 +2973,7 @@ export function useGameController() {
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch {}
     showToast(copied ? '✓ Show notes copied and saved to your downloads' : '✓ Show notes saved to your downloads');
-  }, [activeContestantsList, contestants, difficulty, gameLength, answerMode, episodeCode, showToast]);
+  }, [activeContestantsList, contestants, difficulty, gameLength, topic, answerMode, episodeCode, showToast]);
 
   // Pick'em: the host opens next week's picks on the results screen. AI players pick right away.
   const pickemName = (id: ContestantId) => nameKey(contestantsRef.current[id]?.name || '');
@@ -3032,9 +3100,10 @@ export function useGameController() {
       leaderboardFilterOpponent,
       leaderboardFilterTier,
       leaderboardFilterFormat,
-      leaderboardFilterLength
+      leaderboardFilterLength,
+      leaderboardFilterTopic
     );
-  }, [leaderboardFilterOpponent, leaderboardFilterTier, leaderboardFilterFormat, leaderboardFilterLength, leaderboardRefreshCounter]);
+  }, [leaderboardFilterOpponent, leaderboardFilterTier, leaderboardFilterFormat, leaderboardFilterLength, leaderboardFilterTopic, leaderboardRefreshCounter]);
 
   // Player's personal best in currently selected category
   const myBestRecord = useMemo(() => {
@@ -3051,9 +3120,10 @@ export function useGameController() {
       setLeaderboardFilterOpponent(opp || currentOpponentMode);
       setLeaderboardFilterTier(tier || (difficulty as TriviaTier));
       setLeaderboardFilterFormat(format || (answerMode as AnswerFormat));
+      setLeaderboardFilterTopic(topic);
       setIsLeaderboardOpen(true);
     },
-    [currentOpponentMode, difficulty, answerMode]
+    [currentOpponentMode, difficulty, answerMode, topic]
   );
 
 
@@ -3096,6 +3166,8 @@ export function useGameController() {
     setLeaderboardFilterFormat,
     leaderboardFilterLength,
     setLeaderboardFilterLength,
+    leaderboardFilterTopic,
+    setLeaderboardFilterTopic,
     setLeaderboardRefreshCounter,
     highScoreCelebration,
     difficulty,
@@ -3104,6 +3176,8 @@ export function useGameController() {
     setAnswerMode,
     gameLength,
     setGameLength,
+    topic,
+    setTopic,
     episodeCode,
     setEpisodeCode,
     makeEpisodeCode,
@@ -3119,10 +3193,11 @@ export function useGameController() {
     boardColsClass,
     boardRowIndexes,
     bankInfo,
-    bankStatus,
+    bankStatus: bankStatus === 'ready' && !bankReady ? ('loading' as const) : bankStatus,
     loadBank,
     seenQuestionsCount,
     heldBackQuestionsCount,
+    unusedCategoryCount,
     totalQuestionCount,
     totalCategoryCount,
     activeSelector,

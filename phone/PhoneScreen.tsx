@@ -7,7 +7,8 @@ import {ContestantId, isOpenAnswerMode, seatLabel} from '../game/types';
 import {maxDailyDoubleWager, maxFinalWager, EARLY_BUZZ_LOCKOUT_MS, shownClueText, currentWorth, hintCount, isRuledOut} from '../game/rules';
 import VoiceAnswerButton, {isVoiceSupported} from '../utils/VoiceAnswerButton';
 import {FinalChoices} from '../ui/shared';
-import {REACTION_EMOJI} from '../utils/reactions';
+import {reactionsFor} from '../utils/reactions';
+import {TOPICS} from '../game/topics';
 import {useGame} from '../game/GameContext';
 import {recapMoney as money, resultHeadline} from '../game/recap';
 import CategoryDraft from '../ui/CategoryDraft';
@@ -70,6 +71,7 @@ export default function PhoneScreen() {
   // The name question is open until it is answered, and again after a tap on Change.
   const [askName, setAskName] = React.useState(true);
   const {
+    topic,
     setDeviceRole,
     roomCode,
     p2pStatus,
@@ -227,9 +229,7 @@ export default function PhoneScreen() {
                     ? 'This game has already started. Waiting for the host to let you in.'
                     : p2pStatus !== 'connected'
                       ? 'Looking for the game...'
-                      : askName
-                        ? 'You have a seat. Tell the others who you are.'
-                        : 'You are in! Waiting for the host to pick the settings and start the game.'}
+                      : `You are in! Tonight it's ${TOPICS[topic].label} ${TOPICS[topic].emoji}. ${askName ? 'Tell the others who you are.' : 'Waiting for the host to start the game.'}`}
               </p>
               {p2pStatus !== 'error' &&
                 (askName ? (
@@ -747,7 +747,7 @@ export default function PhoneScreen() {
             Hidden while this phone is answering, so a stray tap can't land on one. */}
         {gameState.status !== 'START' && !isPlayer2Buzzed && !isDailyDoubleForMe && (
           <div className="relative z-10 w-full mb-1.5 flex justify-center gap-2 short:hidden" aria-label="Reactions">
-            {REACTION_EMOJI.map((e) => (
+            {reactionsFor(topic).map((e) => (
               <button
                 key={e}
                 onClick={() => sendReaction(e)}

@@ -1,14 +1,19 @@
 /**
- * Sports Arena Quiz question engine (NFL only).
+ * Sports Arena Quiz question engine.
  *
- * Questions come from public/questions/nfl.json (hand-written columns included) plus banks
- * loaded at runtime (public/questions/nfl.json, built weekly from nflverse data).
+ * Each question mode (game/topics.ts) has a bank of its own, loaded at runtime: football from
+ * public/questions/nfl.json (built weekly from nflverse data, hand-written columns included),
+ * Pop Culture from pop.json and Classic from classic.json (written by hand, see
+ * scripts/topic-columns.ts). One mode is active at a time and everything here deals from it alone.
  *
  * Within one game no question, category or answer repeats, and questions this
  * group has seen recently are held back (see utils/questionHistory.ts).
  */
 
-export type SportTag = 'NFL';
+import type {GameTopic} from './game/topics';
+
+/** The question mode a clue belongs to. */
+export type SportTag = GameTopic;
 
 export interface QuestionClue {
   id: string;
@@ -245,7 +250,8 @@ export function choiceKey(answer: string, kind: AnswerKind): string {
 
 // Which clues list a name, as the answer or a wrong answer. Made when a clue first needs padding.
 interface ChoiceSet { column: string; kind: AnswerKind; year: number; names: string[] }
-let choiceSets: { sets: ChoiceSet[]; byName: Map<string, number[]> } | null = null;
+interface ChoiceSets { sets: ChoiceSet[]; byName: Map<string, number[]> }
+let choiceSets: ChoiceSets | null = null;
 const yearIn = (text: string) => Number(text.match(/\b(?:19[2-9]|20[0-4])\d\b/)?.[0] ?? 0);
 
 function allChoiceSets() {
@@ -292,6 +298,20 @@ function bankFillers(names: string[], kind: AnswerKind, category: string, clueTe
   return out;
 }
 
+/** Every name of this kind a column of the active mode lists, as an answer or a wrong answer. */
+function columnNames(category: string, kind: AnswerKind): string[] {
+  const own = allChoiceSets().sets.filter((set) => set.kind === kind && set.column.toUpperCase() === category.toUpperCase());
+  return [...new Set(own.flatMap((set) => set.names))];
+}
+
+/** Whether one name is the other, or a shorter form of it ("Reebok Pumps" and "Reebok Pump", "Amenhotep" and "Amenhotep IV"). */
+function soundsTheSame(a: string, b: string): boolean {
+  const wordsOf = (s: string) => new Set(s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f']/g, '').split(/[^a-z0-9]+/).filter((w) => w && !/^(the|a|an)$/.test(w)).map((w) => w.replace(/s$/, '')));
+  const [x, y] = [wordsOf(a), wordsOf(b)];
+  const [small, big] = x.size <= y.size ? [x, y] : [y, x];
+  return small.size > 0 && [...small].every((w) => big.has(w));
+}
+
 const PERSON_BANKS = [PEER_BANKS.nfl_qb, PEER_BANKS.nfl_rb, PEER_BANKS.nfl_wr_te, PEER_BANKS.nfl_defense, PEER_BANKS.nfl_coaches];
 
 /**
@@ -299,7 +319,8 @@ const PERSON_BANKS = [PEER_BANKS.nfl_qb, PEER_BANKS.nfl_rb, PEER_BANKS.nfl_wr_te
  * Padding is always the same kind as the answer. When no same-kind filler makes sense
  * (a draft round) the question simply shows fewer options.
  * The same clue (`seed`, its id) gets the same padding on every device. `avoid` holds answers that
- * must not be offered, by choiceKey: the other answers on the board.
+ * must not be offered, by choiceKey: the other answers on the board. `otherNames` are the answer's own
+ * other names, which are not wrong answers either.
  */
 export function generateSmartDistractors(
   correctAnswer: string,
@@ -309,7 +330,8 @@ export function generateSmartDistractors(
   clueText = '',
   knownKind?: AnswerKind,
   seed = `${correctAnswer}|${clueText}`,
-  avoid: ReadonlySet<string> = new Set()
+  avoid: ReadonlySet<string> = new Set(),
+  otherNames: string[] = []
 ): string[] {
   const cleanCorrect = sanitizeAnswerChoice(correctAnswer);
   const target = normalizeAnswer(cleanCorrect);
@@ -340,8 +362,9 @@ export function generateSmartDistractors(
   existingDistractors.forEach((d) => {
     const cleanD = sanitizeAnswerChoice(d);
     if (!cleanD || isTaken(cleanD)) return;
-    // Drop a wrong answer of a different kind (a name offered for a "how many" question).
-    if (kindsClash(kind, answerKind(cleanD))) return;
+    // Drop a wrong answer of a different kind (a name offered for a "how many" question). Outside
+    // football the kind of a name can't be told from its spelling ("1984" is a novel, "Eagles" a band).
+    if (sport === 'NFL' && kindsClash(kind, answerKind(cleanD))) return;
     take(cleanD);
     curated.push(cleanD);
   });
@@ -354,7 +377,12 @@ export function generateSmartDistractors(
   if (kind === 'score') return [...curated, ...scoresAround(cleanCorrect, missing, random, (score) => taken.has(normalizeAnswer(score)))];
 
   let pool: string[] = [];
-  if (kind === 'team') {
+  if (sport !== 'NFL') {
+    // The other names of this column, which are about the same sort of thing.
+    pool = columnNames(category, kind);
+    // Nobody checked those against this clue: "Polaris" is no wrong answer for the North Star.
+    for (const name of pool) if ([cleanCorrect, ...otherNames].some((right) => soundsTheSame(name, right))) taken.add(normalizeAnswer(name));
+  } else if (kind === 'team') {
     pool = PEER_BANKS.nfl_teams;
   } else if (kind === 'person') {
     // Prefer the bank the answer or its wrong answers come from (tight ends with tight ends).
@@ -363,13 +391,14 @@ export function generateSmartDistractors(
       bank,
       hits: bank.filter((p) => known.has(normalizeAnswer(p))).length,
     })).sort((a, b) => b.hits - a.hits);
-    pool = ranked[0].hits > 0 ? ranked[0].bank : PERSON_BANKS.slice(0, 4).flat();
+    // A name on the host's own sheet that no football list knows gets no football players in the other modes.
+    pool = ranked[0].hits > 0 ? ranked[0].bank : activeTopic === 'NFL' ? PERSON_BANKS.slice(0, 4).flat() : [];
   }
 
   const out = [...curated];
   for (const peer of [...bankFillers([cleanCorrect, ...curated], kind, category, clueText, random), ...shuffleWith(pool, random)]) {
     if (out.length >= 7) break;
-    if (isTaken(peer) || namedInClue(peer) || kindsClash(kind, answerKind(peer))) continue;
+    if (isTaken(peer) || namedInClue(peer) || (sport === 'NFL' && kindsClash(kind, answerKind(peer)))) continue;
     take(peer);
     out.push(peer);
   }
@@ -385,6 +414,8 @@ export interface CategorySpec {
   title: string;
   sport: SportTag;
   description: string;
+  /** Columns of one family never share a board (a bank built for football has its own list, see categoryFamily). */
+  family?: string;
   entries: {
     id?: string;
     clue: string;
@@ -402,21 +433,33 @@ import { collegeName, collegeAliases } from './colleges';
 import { flaggedIds } from './utils/badQuestions';
 import { seededRandom } from './utils/episode';
 import { numbersAround, scoresAround } from './utils/spread';
-import {today, freshestFirst, heldBackCount, isHeldBack, markShown, resetHistory, shownCount, isPersonHeldBack, markPeopleShown, markAnswersShown, wasAnswerLately, recentGameColumns, lastGameAnswers, lastShownDay, rememberColumns} from './utils/questionHistory';
+import { TOPICS } from './game/topics';
+import {today, freshestFirst, heldBackCount, isHeldBack, markShown, resetHistory, shownCount, isPersonHeldBack, markPeopleShown, markAnswersShown, wasAnswerLately, recentGameColumns, lastGameAnswers, lastShownDay, categoryUsedDay, rememberColumns} from './utils/questionHistory';
 
 /** Questions the host flagged as bad, left out of games on this device (not for episode codes, which must match everywhere). */
 const flaggedHere = (): Set<string> => (gameRandomSource || typeof localStorage === 'undefined' ? new Set() : flaggedIds());
 
 // ===========================================================================
-// RUNTIME QUESTION BANKS (THE GAME IS NFL ONLY)
+// RUNTIME QUESTION BANKS, ONE FOR EACH QUESTION MODE
 // ===========================================================================
 
-// Categories loaded at runtime, such as the NFL bank built from nflverse data
-// by scripts/build-nfl-questions.ts and refreshed every week.
-const EXTERNAL_SPECS: CategorySpec[] = [];
+// The columns loaded for each mode, such as the NFL bank built from nflverse data by
+// scripts/build-nfl-questions.ts and refreshed every week.
+const BANKS: Record<GameTopic, CategorySpec[]> = {NFL: [], POP: [], CLASSIC: []};
+// The hand-written Finals a bank brings with it (football's live in triviaData.ts).
+const BANK_FINALS: Record<GameTopic, BankFinal[]> = {NFL: [], POP: [], CLASSIC: []};
+const BANK_INFO = new Map<GameTopic, ExternalBankInfo>();
+let activeTopic: GameTopic = 'NFL';
+// The active mode's columns: the only ones the game deals, counts, or takes wrong answers from.
+let EXTERNAL_SPECS = BANKS.NFL;
 let COMPILED_CACHE: TriviaCategory[] | null = null;
 // What each answer in the loaded banks is, where a bank says so ("Lambeau Field" -> stadium).
 let KNOWN_KINDS = new Map<string, AnswerKind>();
+// What was compiled for the modes that aren't on, so that switching back takes no time.
+const COMPILED_BEFORE = new Map<GameTopic, {result: TriviaCategory[]; finals: QuestionClue[]; kinds: Map<string, AnswerKind>; choices: ChoiceSets | null}>();
+
+/** A hand-written Final in a bank file, with a category of its own. */
+type BankFinal = CategorySpec['entries'][number] & {id: string; category: string};
 
 export interface ExternalBankInfo {
   questionCount: number;
@@ -441,27 +484,63 @@ export interface PickemInfo {
   results: Record<string, string>;
 }
 let pickemInfo: PickemInfo | null = null;
-/** The pick'em games and results from the question bank, once it has loaded. */
-export const getPickemInfo = (): PickemInfo | null => pickemInfo;
+/** The pick'em games and results from the football bank, once it has loaded. The other modes have no pick'em. */
+export const getPickemInfo = (): PickemInfo | null => (activeTopic === 'NFL' ? pickemInfo : null);
+
+/** The question mode the game deals from. */
+export const getActiveTopic = (): GameTopic => activeTopic;
+
+/** Switches the question mode. The host's own column comes along; everything else is the new mode's own. */
+export function setActiveTopic(topic: GameTopic): void {
+  if (topic === activeTopic) return;
+  const own = customColumn;
+  if (own) setCustomColumn(null);
+  // Compiled with the host's own column in it, a mode has to be compiled again when that column moves.
+  else if (COMPILED_CACHE) COMPILED_BEFORE.set(activeTopic, {result: COMPILED_CACHE, finals: compiledFinals, kinds: KNOWN_KINDS, choices: choiceSets});
+  activeTopic = topic;
+  EXTERNAL_SPECS = BANKS[topic];
+  const before = COMPILED_BEFORE.get(topic);
+  COMPILED_CACHE = before?.result ?? null;
+  if (before) ({finals: compiledFinals, kinds: KNOWN_KINDS, choices: choiceSets} = before);
+  if (own) setCustomColumn(own);
+}
+
+/** What is known about a mode's bank once it has loaded, else null. */
+export const loadedBankInfo = (topic: GameTopic): ExternalBankInfo | null => BANK_INFO.get(topic) ?? null;
+
+/** Loads a mode's questions (once), without making it the active mode. Null when they never load. */
+export async function loadTopicBank(topic: GameTopic, attempts = 3): Promise<ExternalBankInfo | null> {
+  const have = loadedBankInfo(topic);
+  if (have) return have;
+  // Picked, left and picked again while it loads: that is one download, not two.
+  const loading = LOADING.get(topic) ?? loadExternalQuestionBank(TOPICS[topic].bank, attempts, topic).finally(() => LOADING.delete(topic));
+  LOADING.set(topic, loading);
+  return loading;
+}
+const LOADING = new Map<GameTopic, Promise<ExternalBankInfo | null>>();
 
 /**
  * Loads a question bank JSON file and adds its categories to the pool, trying a few times
  * on a flaky connection. Resolves null if it never loads (the game can't deal a full board
  * from the built-in questions alone, so the start menu waits for this).
  */
-export async function loadExternalQuestionBank(url = 'questions/nfl.json', attempts = 3): Promise<ExternalBankInfo | null> {
+export async function loadExternalQuestionBank(url = TOPICS.NFL.bank, attempts = 3, topic: GameTopic = 'NFL'): Promise<ExternalBankInfo | null> {
   for (let attempt = 1; attempt <= attempts; attempt++) {
     try {
       const res = await fetch(url, { cache: 'no-cache' });
       if (res.ok) {
         const bank = await res.json();
-        const known = new Set(EXTERNAL_SPECS.map((c) => c.id));
+        const known = new Set(BANKS[topic].map((c) => c.id));
         for (const c of bank.categories as CategorySpec[]) {
-          if (!known.has(c.id)) EXTERNAL_SPECS.push(c);
+          if (!known.has(c.id)) BANKS[topic].push(c);
         }
-        COMPILED_CACHE = null;
-        if (bank.pickem && Array.isArray(bank.pickem.games)) pickemInfo = bank.pickem;
-        return { questionCount: bank.questionCount, dataThrough: bank.dataThrough, generatedAt: bank.generatedAt };
+        if (Array.isArray(bank.finals)) BANK_FINALS[topic] = bank.finals;
+        if (topic === activeTopic) COMPILED_CACHE = null;
+        COMPILED_BEFORE.delete(topic);
+        if (topic === 'NFL' && bank.pickem && Array.isArray(bank.pickem.games)) pickemInfo = bank.pickem;
+        const info = { questionCount: bank.questionCount, dataThrough: bank.dataThrough, generatedAt: bank.generatedAt };
+        BANK_INFO.set(topic, info);
+        return info;
       }
     } catch (e) {}
     if (attempt < attempts) await new Promise((r) => setTimeout(r, 1000 * attempt));
@@ -471,17 +550,28 @@ export async function loadExternalQuestionBank(url = 'questions/nfl.json', attem
 
 /** The host's own column (from a Google Sheet, see utils/customColumn.ts), or null to remove it. */
 let customColumnId: string | null = null;
+let customColumn: CategorySpec | null = null;
 export function setCustomColumn(spec: CategorySpec | null): void {
   const at = EXTERNAL_SPECS.findIndex((c) => c.id === customColumnId);
   if (at >= 0) EXTERNAL_SPECS.splice(at, 1);
+  // It plays in whichever mode the host picks.
+  customColumn = spec && {...spec, sport: activeTopic};
   customColumnId = spec ? spec.id : null;
-  if (spec) EXTERNAL_SPECS.push(spec);
+  if (customColumn) EXTERNAL_SPECS.push(customColumn);
   COMPILED_CACHE = null;
 }
+/** Where a clue's extra wrong answers come from. The host's own column is football in every mode: "Dallas Cowboys" next to Pizza gives itself away. */
+export const fillersFrom = (categoryId: string | undefined, sport: SportTag): SportTag => (customColumnId !== null && categoryId === customColumnId ? 'NFL' : sport);
 
-/** Categories in play. The game is NFL only, so other sports in the old bank are skipped. */
+/** The active mode's categories. */
 export function getActiveCategories(): TriviaCategory[] {
-  return getAllCompiledCategories().filter((c) => c.sport === 'NFL');
+  return getAllCompiledCategories().filter((c) => c.sport === activeTopic);
+}
+
+/** The active mode's hand-written Finals that came with its bank (none for football, see triviaData.ts). */
+export function getBankFinals(): QuestionClue[] {
+  getAllCompiledCategories();
+  return compiledFinals;
 }
 
 /**
@@ -519,7 +609,7 @@ export function getAllCompiledCategories(): TriviaCategory[] {
       const signature = `${spec.id}__${idx}__${cleanAnswer}__${raw.difficulty}`;
       const id = raw.id || `q_${createDeterministicHash(signature)}`;
       const kind = kindFor(cleanAnswer, raw.kind, isCollege);
-      const padded = generateSmartDistractors(cleanAnswer, spec.sport, spec.title, isCollege ? raw.distractors.map(collegeName) : raw.distractors, raw.clue, kind, id);
+      const padded = generateSmartDistractors(cleanAnswer, fillersFrom(spec.id, spec.sport), spec.title, isCollege ? raw.distractors.map(collegeName) : raw.distractors, raw.clue, kind, id);
       const fromSheet = spec.id === customColumnId ? sheetWrongAnswers(spec, raw, cleanAnswer, kind, padded, id) : null;
       const distractors = fromSheet ?? padded;
 
@@ -551,7 +641,26 @@ export function getAllCompiledCategories(): TriviaCategory[] {
     });
   }
 
-  tagSubjects(result, cluesTaggedWithBank);
+  compiledFinals = BANK_FINALS[activeTopic].map((raw) => {
+    const kind = raw.kind ?? 'other';
+    const answer = sanitizeAnswerChoice(raw.answer);
+    return {
+      id: raw.id,
+      category: raw.category,
+      value: 0,
+      clue: sanitizeQuestionClue(raw.clue),
+      correctAnswer: answer,
+      distractors: generateSmartDistractors(answer, activeTopic, '', raw.distractors, raw.clue, kind, raw.id),
+      aliases: answerAliases(answer, raw.aliases ?? [], false, kind),
+      sport: activeTopic,
+      difficulty: 5,
+      kind,
+      final: true,
+    };
+  });
+
+  if (activeTopic === 'NFL') tagSubjects(result, cluesOutsideBank());
+  else tagWrittenClues([...result.flatMap((cat) => cat.clues), ...cluesOutsideBank()]);
   COMPILED_CACHE = result;
   return result;
 }
@@ -571,7 +680,7 @@ function sheetWrongAnswers(spec: CategorySpec, raw: CategorySpec['entries'][numb
   const others = shuffleWith([...new Set(spec.entries.map((e) => sanitizeAnswerChoice(e.answer)))], seededRandom(`sheet|${seed}`));
   // Answers of another kind (a year for a town) only make up the numbers.
   const alike = others.filter((o) => !kindsClash(kind, answerKind(o)));
-  const wrong = generateSmartDistractors(answer, spec.sport, spec.title, [...own, ...alike], raw.clue, 'other', seed);
+  const wrong = generateSmartDistractors(answer, 'NFL', spec.title, [...own, ...alike], raw.clue, 'other', seed);
   for (const o of others) if (wrong.length < 3 && normalizeAnswer(o) !== normalizeAnswer(answer) && !wrong.includes(o)) wrong.push(o);
   return wrong.slice(0, 7);
 }
@@ -693,11 +802,14 @@ const VENUE_ANSWER = /\b(Stadium|Field|Dome|Superdome|Coliseum)$|\bField at /;
 
 // Clues kept outside the bank (the hand-written Finals). They are tagged together with the bank,
 // so a board clue that names a Final's answer, or a Final that names a board answer, is seen.
-let cluesTaggedWithBank: QuestionClue[] = [];
-/** Gives the engine clues from outside the bank that need the same subject tags as the bank's clues. */
+let footballFinals: QuestionClue[] = [];
+let compiledFinals: QuestionClue[] = [];
+const cluesOutsideBank = (): QuestionClue[] => (activeTopic === 'NFL' ? footballFinals : compiledFinals);
+/** Gives the engine football clues from outside the bank that need the same subject tags as the bank's clues. */
 export function tagWithBank(clues: QuestionClue[]): void {
-  cluesTaggedWithBank = clues;
-  COMPILED_CACHE = null;
+  footballFinals = clues;
+  if (activeTopic === 'NFL') COMPILED_CACHE = null;
+  COMPILED_BEFORE.delete('NFL');
 }
 
 /** A name without its "Jr." or "III", the way a clue about someone else often writes it ("Odell Beckham"). */
@@ -709,6 +821,58 @@ function withoutNameSuffix(words: string[]): string[] {
 
 /** A clue's words in lower case, without punctuation: "the K-Gun offense" -> the, k, gun, offense. */
 const plainWords = (text: string): string[] => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+
+/** A one-word answer written in small letters in more clues than this is an everyday word ("Time", "Her"). */
+const EVERYDAY_WORD = 3;
+
+/**
+ * The same as tagSubjects for the hand-written modes, where every clue says what its answer is.
+ * A clue's `people` are the ones it is about: its answer, and anyone it names in full who is an
+ * answer elsewhere. Its `mentions` are the other answers it names ("Titanic", "Paris"), and
+ * people it calls by their last name. A clue and one that names its answer never share a game.
+ */
+function tagWrittenClues(all: QuestionClue[]): void {
+  interface Name {words: string[]; norm: string; person: string | null; everyday: boolean}
+  const names = new Map<string, Name>();
+  for (const q of all) {
+    const norm = normalizeAnswer(q.correctAnswer);
+    if (names.has(norm) || q.kind === 'number' || q.kind === 'year') continue;
+    const words = plainWords(q.correctAnswer.replace(/^(the|a|an)\s+/i, ''));
+    if (words.length) names.set(norm, {words, norm, person: q.kind === 'person' ? personKey(q.correctAnswer) : null, everyday: false});
+  }
+  const small = new Map<string, number>();
+  for (const q of all) for (const w of new Set(q.clue.match(/\b[a-z]+\b/g) ?? [])) small.set(w, (small.get(w) ?? 0) + 1);
+  const byWord = new Map<string, {name: Name; whole: boolean}[]>();
+  const index = (word: string, name: Name, whole: boolean) => byWord.set(word, [...(byWord.get(word) ?? []), {name, whole}]);
+  for (const name of names.values()) {
+    name.everyday = name.words.length === 1 && (small.get(name.words[0]) ?? 0) > EVERYDAY_WORD;
+    index(name.words[0], name, true);
+    if (name.person && name.words.length > 1) index(name.words.filter((w) => !isNameSuffix(w)).pop()!, name, false);
+  }
+  for (const q of all) {
+    const own = normalizeAnswer(q.correctAnswer);
+    const people = new Set<string>(q.kind === 'person' ? [personKey(q.correctAnswer)] : []);
+    const mentions = new Set<string>();
+    // The clue word by word, each with whether it is written with a capital in mid-sentence, as a name is.
+    const parts = [...q.clue.matchAll(/[A-Za-z0-9\u00c0-\u024f]+/g)];
+    const words = parts.map((m) => m[0].toLowerCase());
+    const isName = parts.map((m) => /^[A-Z0-9]/.test(m[0]) && m.index! > 0 && !/[.!?]["')]?\s+["'(]?$/.test(q.clue.slice(0, m.index)));
+    words.forEach((word, at) => {
+      for (const {name, whole} of byWord.get(word) ?? []) {
+        if (name.norm === own) continue;
+        if (whole) {
+          if (!name.words.every((w, k) => words[at + k] === w) || (name.everyday && !isName[at])) continue;
+          if (name.person) people.add(name.person);
+          else mentions.add(name.norm);
+        } else if (isName[at]) mentions.add(name.norm);
+      }
+    });
+    q.subjects = [...people];
+    q.people = q.subjects;
+    if (mentions.size) q.mentions = [...mentions];
+    else delete q.mentions;
+  }
+}
 
 /**
  * Fills in each clue's `subjects`: what it's about besides its answer, so one clue can't give
@@ -819,7 +983,8 @@ const CATEGORY_FAMILIES: [RegExp, string][] = [
   [/^nfl_(fantasy_studs|waiver_wire)$/, 'fantasy'],
   [/^nfl_(highlight_reel|comeback_kings)$/, 'big_plays'],
 ];
-export const categoryFamily = (id: string) => CATEGORY_FAMILIES.find(([re]) => re.test(id))?.[1] ?? id;
+export const categoryFamily = (id: string) =>
+  EXTERNAL_SPECS.find((c) => c.id === id)?.family ?? CATEGORY_FAMILIES.find(([re]) => re.test(id))?.[1] ?? id;
 
 // Columns that ask the same kind of question: at most one of each type per game, so round 2
 // doesn't bring back "which college did he play at?" or another Draft Day decade.
@@ -959,7 +1124,7 @@ export function dealWith<T>(random: (() => number) | null, deal: () => T): T {
 export function markQuestionsSeen(ids: string[]): void {
   markShown(ids);
   const wanted = new Set(ids);
-  const shown = [...getActiveCategories().flatMap((cat) => cat.clues), ...cluesTaggedWithBank].filter((q) => wanted.has(q.id));
+  const shown = [...getActiveCategories().flatMap((cat) => cat.clues), ...cluesOutsideBank()].filter((q) => wanted.has(q.id));
   shown.forEach(markCluePeopleSeen);
 }
 
@@ -976,7 +1141,7 @@ const dealtAnswers = new Map<string, string[]>();
 
 /** Remembers this game's columns (and their answers) on this device, so the next games it hosts deal different ones. */
 export function rememberGameColumns(ids: string[]): void {
-  rememberColumns(ids, ids.flatMap((id) => dealtAnswers.get(id) ?? []));
+  rememberColumns(ids, ids.flatMap((id) => dealtAnswers.get(id) ?? []), activeTopic);
 }
 
 export function resetSeenQuestions(): void {
@@ -984,11 +1149,23 @@ export function resetSeenQuestions(): void {
 }
 
 export function getSeenQuestionsCount(): number {
-  return shownCount();
+  return shownCount(activeTopic);
 }
 
 export function getHeldBackCount(): number {
-  return heldBackCount();
+  return heldBackCount(activeTopic);
+}
+
+/**
+ * In the hand-written modes a category is thrown away once the group has had a clue of it. The
+ * day that was, or undefined while it is unused. Football's columns are never used up: they are
+ * big, and refilled every week.
+ */
+const usedUpDay = (categoryId: string): number | undefined => (activeTopic !== 'NFL' && categoryId !== customColumnId ? categoryUsedDay(categoryId) : undefined);
+
+/** How many of the active mode's categories this group has never had a clue of (all of them for football, which refills its own). */
+export function getUnusedCategoryCount(): number {
+  return getActiveCategories().filter((c) => usedUpDay(c.id) === undefined).length;
 }
 
 export function fisherYatesShuffle<T>(items: T[]): T[] {
@@ -1022,7 +1199,7 @@ export function withoutAnswersOf(q: QuestionClue, others: QuestionClue[]): Quest
   if (/^Round \d+$/.test(q.correctAnswer) || !q.distractors.some((d) => avoid.has(choiceKey(d, kind)))) return q;
   const distractors = q.sheetChoices
     ? q.distractors.filter((d) => !avoid.has(choiceKey(d, kind)))
-    : generateSmartDistractors(q.correctAnswer, q.sport, q.category, q.distractors, q.clue, kind, q.id, avoid);
+    : generateSmartDistractors(q.correctAnswer, fillersFrom(q.categoryId, q.sport), q.category, q.distractors, q.clue, kind, q.id, avoid, q.aliases);
   // Better a wrong choice from the board than too few of them.
   for (const d of q.distractors) if (distractors.length < q.distractors.length && !distractors.includes(d)) distractors.push(d);
   return { ...q, distractors };
@@ -1179,7 +1356,7 @@ interface Avoid {
   flagged: Set<string>;
   lastAnswers: Set<string>;
 }
-const whatToAvoid = (): Avoid => ({flagged: flaggedHere(), lastAnswers: useHistory() ? lastGameAnswers() : new Set()});
+const whatToAvoid = (): Avoid => ({flagged: flaggedHere(), lastAnswers: useHistory() ? lastGameAnswers(activeTopic) : new Set()});
 
 /**
  * How many good ladders a column can still deal: from clues the group has never seen, and from
@@ -1408,27 +1585,32 @@ export function generateBoardForRound(
     // An episode code has to deal the same board on every device, on any day: no history, no calendar.
     line = fisherYatesShuffle(open);
   } else {
-    const games = recentGameColumns();
+    const games = recentGameColumns(activeTopic);
     // Columns whose good ladders are all of clues the group has seen before (back after their hold-back).
     const seenThrough = new Set<string>();
     // Drawn at random, a column's chances growing with the good ladders it has left, so big
     // columns nobody has seen come up more often than small ones nearly used up.
     const draw = new Map<string, number>();
+    // Hand-written categories this group has had, by the day they had them.
+    const usedUp = new Map<string, number>();
     for (const c of open) {
       lateness.set(c.id, (games[0]?.has(c.id) ? 2 : 0) + (games[1]?.has(c.id) ? 1 : 0));
       // Days since the group last saw anything of the column (a column it never saw has waited forever).
       const waited = today() - c.clues.reduce((last, q) => Math.max(last, lastShownDay(q.id) ?? -Infinity), -Infinity);
       const {unseen, fresh} = freshLadders(c, rows, avoid.flagged);
-      if (!fresh) dry.add(c.id);
+      const used = usedUpDay(c.id);
+      if (used !== undefined) usedUp.set(c.id, used);
+      if (!fresh || used !== undefined) dry.add(c.id);
       if (!unseen && waited < SEEN_THROUGH_DAYS) seenThrough.add(c.id);
       const weight = Math.min(MOST_LADDERS, Math.max(FEWEST_LADDERS, unseen || fresh)) * (games[2]?.has(c.id) ? THIRD_GAME_WEIGHT : 1) * Math.min(MOST_WAIT_BOOST, 1 + waited / WAIT_BOOST_DAYS);
       draw.set(c.id, -Math.log(1 - gameRandom()) / weight);
     }
     // The back of the line, from the front: columns the group has seen through, columns from the
     // game before last, columns from the last game, columns from both (a third game in a row),
-    // and behind them all the ones that have run dry.
-    const back = (c: TriviaCategory) => (dry.has(c.id) ? 8 : 0) + 2 * lateness.get(c.id)! + (seenThrough.has(c.id) ? 1 : 0);
-    line = [...open].sort((a, b) => back(a) - back(b) || draw.get(a.id)! - draw.get(b.id)!);
+    // and behind them all the ones that have run dry. Used-up categories are last of all, the
+    // one used longest ago first: they only come back when there is nothing else left.
+    const back = (c: TriviaCategory) => (usedUp.has(c.id) ? 16 : dry.has(c.id) ? 8 + 2 * lateness.get(c.id)! : 2 * lateness.get(c.id)!) + (seenThrough.has(c.id) ? 1 : 0);
+    line = [...open].sort((a, b) => back(a) - back(b) || (usedUp.get(a.id) ?? 0) - (usedUp.get(b.id) ?? 0) || draw.get(a.id)! - draw.get(b.id)!);
     // A column in season is dealt first, if it was not on the last two games. Shortest window
     // first: Super Bowl week's Super Bowl column beats the playoffs-long ones.
     const when = dealDate ?? new Date();
@@ -1484,6 +1666,8 @@ export const FINAL_CATEGORY_IDS = new Set([
 ]);
 
 export function getChampionshipFinalClues(): QuestionClue[] {
+  // The other modes' Finals are all written for the job.
+  if (activeTopic !== 'NFL') return getBankFinals();
   const allCategories = getActiveCategories().filter((c) => FINAL_CATEGORY_IDS.has(c.id));
   const clues: QuestionClue[] = [];
   const flagged = flaggedHere();

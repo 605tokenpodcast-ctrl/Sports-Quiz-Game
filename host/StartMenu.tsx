@@ -5,6 +5,7 @@ import {AIDifficulty, AnswerMode, RemoteSeat, seatLabel} from '../game/types';
 import {isVoiceSupported} from '../utils/VoiceAnswerButton';
 import {isSpeechSupported} from '../utils/speech';
 import {useGame} from '../game/GameContext';
+import {TOPICS, TOPIC_LIST, topicFrom} from '../game/topics';
 import {recapMoney as money} from '../game/recap';
 import {savedGameSummary} from '../utils/savedGame';
 import VoiceSettings from './VoiceSettings';
@@ -30,6 +31,8 @@ export default function StartMenu() {
     setAnswerMode,
     gameLength,
     setGameLength,
+    topic,
+    setTopic,
     episodeCode,
     setEpisodeCode,
     makeEpisodeCode,
@@ -40,6 +43,7 @@ export default function StartMenu() {
     bankStatus,
     loadBank,
     heldBackQuestionsCount,
+    unusedCategoryCount,
     totalQuestionCount,
     totalCategoryCount,
     contestants,
@@ -85,22 +89,51 @@ export default function StartMenu() {
               SPORTS ARENA SHOWDOWN
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 mb-3">
-              {bankInfo ? (
+              {!bankInfo ? (
+                `Loading the ${TOPICS[topic].label} questions...`
+              ) : topic === 'NFL' ? (
                 <>
                   Face off in NFL trivia with {totalQuestionCount.toLocaleString()} questions in {totalCategoryCount} categories, updated
                   through the {bankInfo.dataThrough}.
                 </>
               ) : (
-                'Loading the NFL question bank...'
+                <>
+                  {topic === 'POP' ? 'Movies, TV, music, games and fads from the 1980s to today' : 'Regular Jeopardy-style trivia on any subject'}:{' '}
+                  {totalCategoryCount} categories, thrown away as you play them, with new ones added every week.
+                </>
               )}
             </p>
+
+            {/* The question mode: each has its own questions, scores and history. */}
+            <div className="w-full mb-3 grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Question mode">
+              {TOPIC_LIST.map((t) => (
+                <button
+                  key={t.id}
+                  role="radio"
+                  aria-checked={topic === t.id}
+                  data-topic={t.slug}
+                  onClick={() => {
+                    gameAudio.playCrispClick();
+                    setTopic(t.id);
+                  }}
+                  className={`min-w-0 min-h-[64px] py-1.5 px-1 rounded-xl border-2 flex flex-col items-center justify-center transition-all ${
+                    topic === t.id
+                      ? 'bg-amber-500 text-slate-950 border-amber-200 shadow-md'
+                      : 'bg-slate-950/80 text-slate-200 border-slate-700 hover:border-amber-500'
+                  }`}>
+                  <span className="text-xl leading-none mb-0.5" aria-hidden>{t.emoji}</span>
+                  <span className="text-xs font-black leading-tight">{t.label}</span>
+                  <span className="text-[9px] leading-tight opacity-80">{t.blurb}</span>
+                </button>
+              ))}
+            </div>
 
             <UpdateReady />
 
             {/* A game this device was hosting: pick it back up after a reload or a quit. */}
             {savedGame && (
               <div className="w-full mb-3 p-3 rounded-xl border-2 border-emerald-500 bg-emerald-950/70 text-left">
-                <div className="text-xs font-black text-emerald-300 uppercase">Game in progress</div>
+                <div className="text-xs font-black text-emerald-300 uppercase">{TOPICS[topicFrom(savedGame.topic)].label} game in progress</div>
                 <div className="text-[11px] text-slate-200 mt-0.5">
                   {savedGameSummary(savedGame)}.{' '}
                   {(savedGame.isTwoPlayerMode || savedGame.isClientConnected ? (['player', 'player2', 'analyst'] as const) : (['player', 'coach', 'analyst'] as const))
@@ -263,9 +296,9 @@ export default function StartMenu() {
               }}
               disabled={bankStatus !== 'ready'}
               className="w-full mb-3 min-h-[44px] flex items-center justify-center gap-2 rounded-xl border border-blue-500/70 bg-blue-950/60 text-sm font-black text-blue-100 hover:border-amber-400 disabled:opacity-50">
-              📅 Daily Drive <span className="text-[11px] font-normal text-blue-200">5 questions, same for everyone today</span>
+              <span className="shrink-0">📅 Daily Drive</span> <span className="text-[11px] font-normal text-blue-200">5 {topic === 'NFL' ? '' : `${TOPICS[topic].label} `}questions, same for everyone today</span>
             </button>
-            {dailyOpen && bankStatus === 'ready' && <DailyDrive onClose={() => setDailyOpen(false)} />}
+            {dailyOpen && bankStatus === 'ready' && <DailyDrive key={topic} topic={topic} onClose={() => setDailyOpen(false)} />}
 
             <button
               onClick={() => {
@@ -375,7 +408,7 @@ export default function StartMenu() {
               </div>
               {episodeCode && (
                 <p className="text-[10px] text-slate-400 mt-1">
-                  Read this code on the show. Anyone who enters it (or opens the link with ?episode={episodeCode}) gets the same boards until Tuesday's question refresh.
+                  Read this code on the show. Anyone who enters it (or opens the link with ?episode={episodeCode}) gets the same boards until the {topic === 'NFL' ? "Tuesday question refresh" : 'next new categories come in'}.
                 </p>
               )}
             </div>
@@ -468,14 +501,19 @@ export default function StartMenu() {
             <div className="w-full mb-3 px-3 py-1.5 bg-emerald-950/70 border border-emerald-700/80 rounded-xl text-[11px] text-emerald-300 flex items-center justify-between">
               <div className="flex items-center gap-1.5 font-bold">
                 <Shield className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Question Freshness: On</span>
+                <span>{topic === 'NFL' ? 'Question Freshness: On' : 'Always new categories'}</span>
               </div>
-              <span className="font-mono text-slate-200">
-                {Math.min(heldBackQuestionsCount, totalQuestionCount).toLocaleString()} / {totalQuestionCount.toLocaleString()} held back
+              <span className="font-mono text-slate-200" data-freshness>
+                {topic === 'NFL'
+                  ? `${Math.min(heldBackQuestionsCount, totalQuestionCount).toLocaleString()} / ${totalQuestionCount.toLocaleString()} held back`
+                  : `${unusedCategoryCount} of ${totalCategoryCount} left`}
               </span>
             </div>
             <div className="w-full text-center text-[10px] text-emerald-400/90 font-medium mb-2">
-              Questions your group saw in the last 90 days are held back. Phones that join add what they've seen.
+              {topic === 'NFL'
+                ? 'Questions your group saw in the last 90 days are held back.'
+                : 'A category your group has played is thrown away and never comes back while there are others.'}{' '}
+              Phones that join add what they've seen.
             </div>
 
             {/* Secondary Buttons: Leaderboards, Phone Duel, Rules */}

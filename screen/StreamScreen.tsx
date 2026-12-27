@@ -13,6 +13,7 @@ import type {ContestantId} from '../game/types';
 import {isOnFire, shownClueText, currentWorth, hintCount} from '../game/rules';
 import {isSameChoice} from '../triviaData';
 import {useGame} from '../game/GameContext';
+import {TOPICS} from '../game/topics';
 import ReactionFloat from '../ui/ReactionFloat';
 import {AnimatedMoney, AnswerReveal, Confetti, ScoreFx, Splash, TalkBubble, TimerBar, seatColors, useSplash} from '../ui/fx';
 import HalftimeCard from '../ui/Halftime';
@@ -52,7 +53,7 @@ export default function StreamScreen() {
  * (`&bg=transparent`) or key it out (`&bg=green`). It makes no sound.
  */
 function ScoreStrip() {
-  const {gameState, currentRound, contestants, activeClue, activeSelector, activeContestantsList, reactions, roomCode} = useGame();
+  const {topic, gameState, currentRound, contestants, activeClue, activeSelector, activeContestantsList, reactions, roomCode} = useGame();
   const [backdrop] = useState(streamBackdrop);
   const keyColor = backdrop === 'green' ? CHROMA_GREEN : backdrop === 'transparent' ? 'transparent' : '#020617';
   useEffect(() => {
@@ -61,7 +62,7 @@ function ScoreStrip() {
   }, [keyColor]);
   const playing = gameState.status === 'PLAYING';
   const over = gameState.status === 'VICTORY' || gameState.status === 'GAME_OVER';
-  const round = !playing && !over ? 'NFL Trivia' : over ? 'Final scores' : currentRound === 'ROUND_1' ? 'Round 1' : currentRound === 'CHAMPIONSHIP' ? 'Round 2' : 'Final Showdown';
+  const round = !playing && !over ? TOPICS[topic].title : over ? 'Final scores' : currentRound === 'ROUND_1' ? 'Round 1' : currentRound === 'CHAMPIONSHIP' ? 'Round 2' : 'Final Showdown';
   const leader = Math.max(...activeContestantsList.map((id) => contestants[id].score));
   return (
     <div className="fixed inset-0 flex flex-col justify-end text-white font-sans select-none" style={{background: keyColor}} data-view="strip">
@@ -102,6 +103,7 @@ function ScoreStrip() {
 function FullStreamScreen() {
   const game = useGame();
   const {
+    topic,
     roomCode,
     p2pStatus,
     p2pDetail,
@@ -139,6 +141,8 @@ function FullStreamScreen() {
   const board = currentRound === 'ROUND_1' ? round1Board : round2Board;
   const playing = gameState.status === 'PLAYING';
   const over = gameState.status === 'VICTORY' || gameState.status === 'GAME_OVER';
+  const round = currentRound === 'ROUND_1' ? 'Round 1' : currentRound === 'CHAMPIONSHIP' ? 'Round 2' : 'Final Showdown';
+  const subtitle = !playing && !over ? TOPICS[topic].title : topic === 'NFL' ? round : `${TOPICS[topic].label} · ${round}`;
   const [backdrop] = useState(streamBackdrop);
   const keyed = backdrop !== 'normal';
   const keyColor = backdrop === 'green' ? CHROMA_GREEN : 'transparent';
@@ -192,7 +196,7 @@ function FullStreamScreen() {
           <div>
             <div className="text-2xl lg:text-3xl font-black text-amber-400 tracking-wider uppercase">Sports Arena Showdown</div>
             <div className="text-sm lg:text-base text-blue-200 font-bold uppercase">
-              {!playing && !over ? 'NFL Trivia' : currentRound === 'ROUND_1' ? 'Round 1' : currentRound === 'CHAMPIONSHIP' ? 'Round 2' : 'Final Showdown'}
+              {subtitle}
             </div>
           </div>
         </div>

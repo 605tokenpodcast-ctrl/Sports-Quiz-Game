@@ -46,10 +46,12 @@ const url = `http://127.0.0.1:${server.address().port}${BASE}`;
 const readJson = async (file) => JSON.parse(await readFile(join(dist, file), 'utf8'));
 const writeJson = (file, data) => writeFile(join(dist, file), JSON.stringify(data));
 
-/** Publishes the weekly refresh: a new question bank and nothing else. */
-async function publishQuestions(generatedAt) {
-  await writeJson('questions/nfl.json', {...(await readJson('questions/nfl.json')), generatedAt});
-  await writeJson('build-files.json', {...(await readJson('build-files.json')), bank: generatedAt});
+/** Publishes a weekly refresh of one question mode: its new bank and nothing else. */
+async function publishQuestions(generatedAt, topic = 'NFL') {
+  const file = `questions/${topic.toLowerCase()}.json`;
+  await writeJson(file, {...(await readJson(file)), generatedAt});
+  const build = await readJson('build-files.json');
+  await writeJson('build-files.json', {...build, banks: {...build.banks, [topic]: generatedAt}});
 }
 
 /** Publishes a release: every built file gets a new name and the old ones are gone, as on the real site. */
@@ -151,6 +153,10 @@ try {
   await resume(page);
   await page.waitForTimeout(1000);
   check('nothing to update: no button', (await page.locator('text=Tap to update').count()) === 0);
+  await publishQuestions('2030-01-05T00:00:00.000Z', 'POP');
+  await resume(page);
+  await page.waitForTimeout(1000);
+  check("another mode's new categories don't interrupt football", (await page.locator('text=Tap to update').count()) === 0);
   await publishQuestions('2030-01-08T00:00:00.000Z');
   await resume(page);
   check('left open past the weekly refresh: "New questions are ready"', await shows(page, 'text=New questions are ready', 8000));

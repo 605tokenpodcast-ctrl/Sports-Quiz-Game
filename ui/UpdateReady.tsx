@@ -2,6 +2,7 @@
 import {useEffect, useState} from 'react';
 import {RefreshCw} from 'lucide-react';
 import {useGame} from '../game/GameContext';
+import type {GameTopic} from '../game/topics';
 
 const openedAt = Date.now();
 
@@ -9,13 +10,13 @@ const openedAt = Date.now();
  * Asks the site what it has published (build-files.json, written by vite.config.ts) and
  * compares it with what this page is running.
  */
-async function findUpdate(bank?: string): Promise<'questions' | 'game' | null> {
+async function findUpdate(topic: GameTopic, bank?: string): Promise<'questions' | 'game' | null> {
   if (Date.now() - openedAt < 60_000) return null; // The page itself was only just fetched.
   try {
     const res = await fetch('build-files.json', {cache: 'no-cache'});
     if (!res.ok) return null;
-    const published: {entry: string; bank: string} = await res.json();
-    if (bank && published.bank > bank) return 'questions';
+    const published: {entry: string; banks: Record<GameTopic, string>} = await res.json();
+    if (bank && published.banks[topic] > bank) return 'questions';
     if (![...document.scripts].some((s) => s.src.endsWith(`/${published.entry}`))) return 'game';
   } catch {
     // No connection, or no list (npm run dev): nothing to offer.
@@ -30,7 +31,7 @@ async function findUpdate(bank?: string): Promise<'questions' | 'game' | null> {
  * nothing disappears by itself.
  */
 export default function UpdateReady() {
-  const {bankInfo, gameState, remoteSeats} = useGame();
+  const {topic, bankInfo, gameState, remoteSeats} = useGame();
   const [update, setUpdate] = useState<'questions' | 'game' | null>(null);
   const bank = bankInfo?.generatedAt;
 
@@ -38,7 +39,7 @@ export default function UpdateReady() {
     let mounted = true;
     const check = () => {
       if (document.visibilityState !== 'visible') return;
-      findUpdate(bank).then((found) => {
+      findUpdate(topic, bank).then((found) => {
         if (mounted && found) setUpdate(found);
       });
     };
@@ -48,7 +49,7 @@ export default function UpdateReady() {
       mounted = false;
       document.removeEventListener('visibilitychange', check);
     };
-  }, [bank]);
+  }, [topic, bank]);
 
   if (!update) return null;
   const notes = [

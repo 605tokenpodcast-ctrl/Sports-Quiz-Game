@@ -12,6 +12,12 @@
 // So is the person who was its answer, so the same star isn't the answer week after week.
 // And each device remembers the columns of the last three games it hosted, so the next ones deal
 // others, and the answers of the last one, so they wait a game too.
+//
+// The Pop Culture and Classic modes throw their questions away: once a clue of a category has been
+// shown, the whole category is used up for this group, for good, and a Final is asked once. (Only
+// when a group has played every last one do the oldest come back.)
+
+import {topicFrom, topicOfId, type GameTopic} from '../game/topics';
 
 const STORAGE_KEY = 'sports_arena_question_history_v1';
 // The old per-device list (no dates). Read once and folded in as seen today.
@@ -29,13 +35,22 @@ const PERSON = 'p:';
 /** And the people who were an answer, under this one ("a:tombrady"). */
 const ANSWER = 'a:';
 const isName = (id: string) => id.startsWith(PERSON) || id.startsWith(ANSWER);
+/** And the used-up categories of the hand-written modes, under this one ("c:pop_80s_action_heroes"). */
+const CATEGORY = 'c:';
+/** The category in the id of a hand-written clue ("pop_80s_action_heroes__1f0c22ab"), or null for anything else. */
+const categoryInId = (id: string): string | null => (topicOfId(id) !== 'NFL' && !id.startsWith('final_') && id.includes('__') ? id.split('__')[0] : null);
+/** What is thrown away once it has been shown: hand-written categories, their clues and Finals. */
+const isUsedUpOnce = (id: string) => topicOfId(id) !== 'NFL';
+/** How many days an entry is kept. A used-up category and a Final are remembered for good. */
+const keepDays = (id: string) => (isName(id) ? PEOPLE_HOLD_BACK_DAYS : isUsedUpOnce(id) && !categoryInId(id) ? Infinity : KEEP_DAYS);
 const LAST_COLUMNS_KEY = 'sports_arena_last_columns_v1';
 /** The last games' columns stop mattering after this many days. */
 const LAST_COLUMNS_DAYS = 30;
 /** How many games' columns a device remembers. */
 const GAMES_REMEMBERED = 3;
-/** A game this device hosted: the day, its columns, and its answers (normalized). */
+/** A game this device hosted: its mode, the day, its columns, and its answers (normalized). */
 interface RememberedGame {
+  topic: GameTopic;
   day: number;
   ids: string[];
   answers: string[];
@@ -97,9 +112,9 @@ function addShared(history: unknown): number {
   let changed = 0;
   for (const [dayKey, ids] of Object.entries(history as Record<string, unknown>)) {
     const day = Math.min(Number(dayKey), now); // a phone with its clock set ahead can't hold a question back forever
-    if (!Number.isFinite(day) || now - day > KEEP_DAYS || !Array.isArray(ids)) continue;
+    if (!Number.isFinite(day) || !Array.isArray(ids)) continue;
     for (const id of ids) {
-      if (typeof id !== 'string' || id.length > 64) continue;
+      if (typeof id !== 'string' || id.length > 64 || now - day > Math.max(KEEP_DAYS, keepDays(id))) continue;
       const had = lastShown.get(id);
       if (had === undefined || had < day) {
         lastShown.set(id, day);
@@ -115,7 +130,8 @@ export function markShown(ids: string[], now = Date.now()): void {
   hydrate();
   const day = today(now);
   let changed = false;
-  for (const id of ids) {
+  const categories = new Set(ids.map(categoryInId).filter((c): c is string => c !== null));
+  for (const id of [...ids, ...[...categories].map((c) => CATEGORY + c)]) {
     if (lastShown.get(id) === day) continue;
     lastShown.set(id, day);
     changed = true;
@@ -123,13 +139,13 @@ export function markShown(ids: string[], now = Date.now()): void {
   if (changed) save();
 }
 
-/** This device's history to hand to another device (only the last year). */
+/** This device's history to hand to another device (only the last year, and what is used up for good). */
 export function exportHistory(): SharedHistory {
   hydrate();
   const now = today();
   const out: SharedHistory = {};
   for (const [id, day] of lastShown) {
-    if (now - day > (isName(id) ? PEOPLE_HOLD_BACK_DAYS : KEEP_DAYS)) continue;
+    if (now - day > keepDays(id)) continue;
     (out[day] ||= []).push(id);
   }
   return out;
@@ -157,7 +173,7 @@ export function wasAnswerLately(name: string, now = today()): boolean {
   return day !== undefined && now - day < PEOPLE_HOLD_BACK_DAYS;
 }
 
-/** The games this device hosted lately, newest first (none that are too long ago or in the future). */
+/** The games of every mode this device hosted lately, newest first (none that are too long ago or in the future). */
 function rememberedGames(): RememberedGame[] {
   const strings = (list: unknown): string[] => (Array.isArray(list) ? list.filter((x): x is string => typeof x === 'string' && x.length <= 64) : []);
   try {
@@ -166,10 +182,9 @@ function rememberedGames(): RememberedGame[] {
     const games: unknown[] = saved && Array.isArray(saved.games) ? saved.games : saved && Array.isArray(saved.ids) ? [saved] : [];
     const now = today();
     return games
-      .filter((g): g is {day: unknown; ids: unknown; answers?: unknown} => Boolean(g) && typeof g === 'object')
-      .map((g) => ({day: Number(g.day), ids: strings(g.ids), answers: strings(g.answers)}))
-      .filter((g) => Number.isFinite(g.day) && g.day <= now && now - g.day <= LAST_COLUMNS_DAYS && g.ids.length > 0)
-      .slice(0, GAMES_REMEMBERED);
+      .filter((g): g is {topic?: unknown; day: unknown; ids: unknown; answers?: unknown} => Boolean(g) && typeof g === 'object')
+      .map((g) => ({topic: topicFrom(g.topic), day: Number(g.day), ids: strings(g.ids), answers: strings(g.answers)}))
+      .filter((g) => Number.isFinite(g.day) && g.day <= now && now - g.day <= LAST_COLUMNS_DAYS && g.ids.length > 0);
   } catch {}
   return [];
 }
@@ -179,21 +194,24 @@ function rememberedGames(): RememberedGame[] {
  * this as each clue opens, and a category draft strikes columns on the way, so a list that only
  * drops or adds columns to the newest game is that game again, not a new one.
  */
-export function rememberColumns(ids: string[], answers: string[] = []): void {
+export function rememberColumns(ids: string[], answers: string[] = [], topic: GameTopic = 'NFL'): void {
   if (!ids.length) return;
-  const games = rememberedGames();
+  const all = rememberedGames();
+  const games = all.filter((g) => g.topic === topic);
   const newest = games[0];
   const sameGame = newest && (ids.every((id) => newest.ids.includes(id)) || newest.ids.every((id) => ids.includes(id)));
   // A game picked up after a reload comes without its answers: keep the ones remembered before.
-  const game: RememberedGame = {day: today(), ids, answers: answers.length || !sameGame ? answers : newest.answers};
+  const game: RememberedGame = {topic, day: today(), ids, answers: answers.length || !sameGame ? answers : newest.answers};
   try {
-    storage()?.setItem(LAST_COLUMNS_KEY, JSON.stringify({games: [game, ...games.slice(sameGame ? 1 : 0)].slice(0, GAMES_REMEMBERED)}));
+    // Each mode remembers its own last games, so a football night in between changes nothing.
+    const kept = [game, ...games.slice(sameGame ? 1 : 0)].slice(0, GAMES_REMEMBERED);
+    storage()?.setItem(LAST_COLUMNS_KEY, JSON.stringify({games: [...kept, ...all.filter((g) => g.topic !== topic)]}));
   } catch {}
 }
 
-/** The columns of the last games this device hosted, newest first (up to three, none from long ago). */
-export function recentGameColumns(): Set<string>[] {
-  return rememberedGames().map((g) => new Set(g.ids));
+/** The columns of the last games of a mode this device hosted, newest first (up to three, none from long ago). */
+export function recentGameColumns(topic: GameTopic = 'NFL'): Set<string>[] {
+  return rememberedGames().filter((g) => g.topic === topic).slice(0, GAMES_REMEMBERED).map((g) => new Set(g.ids));
 }
 
 /** The columns of the last game played on this device (empty when that was long ago). */
@@ -201,9 +219,9 @@ export function lastGameColumns(): Set<string> {
   return recentGameColumns()[0] ?? new Set();
 }
 
-/** The answers (normalized) of the last game played on this device (empty when that was long ago). */
-export function lastGameAnswers(): Set<string> {
-  return new Set(rememberedGames()[0]?.answers ?? []);
+/** The answers (normalized) of the last game of a mode played on this device (empty when that was long ago). */
+export function lastGameAnswers(topic: GameTopic = 'NFL'): Set<string> {
+  return new Set(rememberedGames().find((g) => g.topic === topic)?.answers ?? []);
 }
 
 /** Adds another device's history to this one's and saves it. Returns how many questions it added or moved forward. */
@@ -220,27 +238,34 @@ export function lastShownDay(id: string): number | undefined {
   return lastShown.get(id);
 }
 
-/** True if the group was shown this question within HOLD_BACK_DAYS. */
+/** True if the group was shown this question within HOLD_BACK_DAYS, or ever, for one that is thrown away after use. */
 export function isHeldBack(id: string, now = today()): boolean {
   const day = lastShownDay(id);
-  return day !== undefined && now - day < HOLD_BACK_DAYS;
+  return day !== undefined && (isUsedUpOnce(id) || now - day < HOLD_BACK_DAYS);
 }
 
-/** How many questions this group has been shown (within the last year). */
-export function shownCount(): number {
+/** The day the group last had this hand-written category, or undefined while it is still unused. */
+export function categoryUsedDay(categoryId: string): number | undefined {
+  return lastShownDay(CATEGORY + categoryId);
+}
+
+const isQuestion = (id: string) => !isName(id) && !id.startsWith(CATEGORY);
+
+/** How many of a mode's questions this group has been shown (within the last year). */
+export function shownCount(topic: GameTopic = 'NFL'): number {
   hydrate();
   const now = today();
   let n = 0;
-  for (const [id, day] of lastShown) if (!isName(id) && now - day <= KEEP_DAYS) n++;
+  for (const [id, day] of lastShown) if (isQuestion(id) && topicOfId(id) === topic && now - day <= KEEP_DAYS) n++;
   return n;
 }
 
-/** How many questions are being held back right now. */
-export function heldBackCount(): number {
+/** How many of a mode's questions are being held back right now. */
+export function heldBackCount(topic: GameTopic = 'NFL'): number {
   hydrate();
   const now = today();
   let n = 0;
-  for (const [id, day] of lastShown) if (!isName(id) && now - day < HOLD_BACK_DAYS) n++;
+  for (const id of lastShown.keys()) if (isQuestion(id) && topicOfId(id) === topic && isHeldBack(id, now)) n++;
   return n;
 }
 

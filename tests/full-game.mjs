@@ -94,7 +94,7 @@ try {
     if (!ok) failed = true;
 
     // Left open on the results while new questions came out: the player is told, and nothing closes by itself.
-    await page.route('**/build-files.json', (route) => route.fulfill({json: {entry: 'assets/index-newer000.js', bank: '2099-01-01T00:00:00.000Z', files: []}}));
+    await page.route('**/build-files.json', (route) => route.fulfill({json: {entry: 'assets/index-newer000.js', banks: {NFL: '2099-01-01T00:00:00.000Z'}, files: []}}));
     await page.evaluate(() => {
       const now = Date.now.bind(Date);
       Date.now = () => now() + 3600000;

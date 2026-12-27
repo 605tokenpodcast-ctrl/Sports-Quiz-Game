@@ -1,5 +1,6 @@
 // What goes on the end-of-game recap card: the standings and a few best moments.
 import type {BigPlay, Contestant} from './types';
+import type {GameTopic} from './topics';
 
 const money = (n: number) => `${n < 0 ? '-' : ''}$${Math.abs(n).toLocaleString()}`;
 
@@ -84,7 +85,7 @@ const pct = (right: number, tries: number) => Math.round((right / tries) * 100);
  * End-of-game superlatives. Each needs enough plays to mean something, so a quiet game can
  * have fewer than four.
  */
-export function recapAwards(lineup: Contestant[]): RecapAward[] {
+export function recapAwards(lineup: Contestant[], topic: GameTopic = 'NFL'): RecapAward[] {
   const awards: RecapAward[] = [];
 
   // Quick Draw: fastest average buzz-in on clues they got right (at least 2), lower is better.
@@ -99,7 +100,7 @@ export function recapAwards(lineup: Contestant[]): RecapAward[] {
     awards.push({emoji: '🎯', title: 'Clutch Gene', winner: names(clutch.winners), detail: `+${money(clutch.value)} in the Final`});
   }
 
-  // NFL Historian: best on the two toughest rows (at least 2 tries, at least 1 right).
+  // NFL Historian (Deep Cuts in the other modes): best on the two toughest rows (at least 2 tries, at least 1 right).
   const historian = best(lineup, (c) =>
     (c.hardTries || 0) >= 2 && (c.hardRight || 0) > 0 ? pct(c.hardRight || 0, c.hardTries || 1) * 1000 + (c.hardRight || 0) : null
   );
@@ -107,7 +108,7 @@ export function recapAwards(lineup: Contestant[]): RecapAward[] {
     const c = historian.winners[0];
     awards.push({
       emoji: '📜',
-      title: 'NFL Historian',
+      title: topic === 'NFL' ? 'NFL Historian' : 'Deep Cuts',
       winner: names(historian.winners),
       detail: `${c.hardRight} of ${c.hardTries} on the toughest clues`,
     });

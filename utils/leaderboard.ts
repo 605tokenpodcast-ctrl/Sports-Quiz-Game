@@ -1,4 +1,5 @@
 import {getSeason, mergeSeason} from './season';
+import {TOPIC_LIST, type GameTopic} from '../game/topics';
 export type OpponentMode =
   | 'ROOKIE_AI'
   | 'PRO_AI'
@@ -55,9 +56,11 @@ export function getStorageKey(
   opponent: OpponentMode,
   tier: TriviaTier,
   format: AnswerFormat,
-  length: GameLength = 'FULL'
+  length: GameLength = 'FULL',
+  topic: GameTopic = 'NFL'
 ): string {
-  const suffix = length === 'SHORT' ? '_SHORT' : '';
+  // Football keeps the names it had before there were other modes.
+  const suffix = `${length === 'SHORT' ? '_SHORT' : ''}${topic === 'NFL' ? '' : `_${topic}`}`;
   return `sport_trivia_leaderboards_${opponent}_${tier}_${format}${suffix}`;
 }
 
@@ -80,11 +83,12 @@ export function getLeaderboard(
   opponent: OpponentMode,
   tier: TriviaTier,
   format: AnswerFormat,
-  length: GameLength = 'FULL'
+  length: GameLength = 'FULL',
+  topic: GameTopic = 'NFL'
 ): LeaderboardEntry[] {
   if (typeof window === 'undefined') return [];
   try {
-    const parsed = JSON.parse(localStorage.getItem(getStorageKey(opponent, tier, format, length)) || '[]');
+    const parsed = JSON.parse(localStorage.getItem(getStorageKey(opponent, tier, format, length, topic)) || '[]');
     if (!Array.isArray(parsed)) return [];
     return (parsed as LeaderboardEntry[])
       .filter((e) => !e.id.startsWith('seed_'))
@@ -110,9 +114,10 @@ export function recordLeaderboardEntry(
     questionsAnswered: number;
     dailyDoublesWon: number;
   },
-  length: GameLength = 'FULL'
+  length: GameLength = 'FULL',
+  topic: GameTopic = 'NFL'
 ): { rank: number; isTop10: boolean; isHighScore: boolean } {
-  const current = getLeaderboard(opponent, tier, format, length);
+  const current = getLeaderboard(opponent, tier, format, length, topic);
   const dateFormatted = new Date().toLocaleDateString(undefined, {
     month: 'short',
     day: 'numeric',
@@ -136,7 +141,7 @@ export function recordLeaderboardEntry(
 
   const top10 = updated.slice(0, 10);
   if (typeof window !== 'undefined') {
-    const key = getStorageKey(opponent, tier, format, length);
+    const key = getStorageKey(opponent, tier, format, length, topic);
     try {
       localStorage.setItem(key, JSON.stringify(top10));
       setLastPlayerName(entryData.playerName);
@@ -165,11 +170,12 @@ export function resetLeaderboardCategory(
   opponent: OpponentMode,
   tier: TriviaTier,
   format: AnswerFormat,
-  length: GameLength = 'FULL'
+  length: GameLength = 'FULL',
+  topic: GameTopic = 'NFL'
 ): void {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.removeItem(getStorageKey(opponent, tier, format, length));
+    localStorage.removeItem(getStorageKey(opponent, tier, format, length, topic));
   } catch (e) {}
 }
 
@@ -181,7 +187,7 @@ export function resetAllLeaderboards(): void {
   OPPONENT_OPTIONS.forEach((opp) => {
     TIER_OPTIONS.forEach((t) => {
       FORMAT_OPTIONS.forEach((f) => {
-        LENGTH_OPTIONS.forEach((l) => resetLeaderboardCategory(opp.id, t.id, f.id, l.id));
+        LENGTH_OPTIONS.forEach((l) => TOPIC_LIST.forEach((topic) => resetLeaderboardCategory(opp.id, t.id, f.id, l.id, topic.id)));
       });
     });
   });
@@ -262,7 +268,7 @@ export function downloadLeaderboardBackup(): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `nfl-quiz-leaderboards-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `quiz-leaderboards-${new Date().toISOString().slice(0, 10)}.json`;
   document.body.appendChild(a);
   a.click();
   a.remove();

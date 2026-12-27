@@ -2,11 +2,13 @@
 // final standings and best moments, drawn on a canvas and shared or saved as a PNG.
 import type {Contestant} from '../game/types';
 import {recapMoney, type RecapAward} from '../game/recap';
+import {TOPICS, type GameTopic} from '../game/topics';
 
 export interface RecapCardData {
   standings: Contestant[]; // highest score first
   moments: string[];
   awards?: RecapAward[];
+  topic: GameTopic;
   mode: string; // e.g. "Full Game · 4-Choice · Medium"
   date: Date;
   url: string;
@@ -65,7 +67,7 @@ export function drawRecapCard(data: RecapCardData): HTMLCanvasElement {
   ctx.fillStyle = '#bfdbfe';
   ctx.font = `600 34px ${FONT}`;
   const day = data.date.toLocaleDateString(undefined, {month: 'long', day: 'numeric', year: 'numeric'});
-  ctx.fillText(`NFL Trivia · ${day}`, W / 2, 185);
+  ctx.fillText(`${TOPICS[data.topic].title} · ${day}`, W / 2, 185);
   ctx.fillStyle = '#94a3b8';
   ctx.font = `500 28px ${FONT}`;
   ctx.fillText(data.mode, W / 2, 228);
@@ -161,7 +163,7 @@ export function drawRecapCard(data: RecapCardData): HTMLCanvasElement {
 export async function shareRecapCard(canvas: HTMLCanvasElement): Promise<'shared' | 'saved' | 'cancelled'> {
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('Could not draw the recap card');
-  const file = new File([blob], `nfl-quiz-recap-${new Date().toISOString().slice(0, 10)}.png`, {type: 'image/png'});
+  const file = new File([blob], `quiz-recap-${new Date().toISOString().slice(0, 10)}.png`, {type: 'image/png'});
   if (navigator.canShare?.({files: [file]})) {
     try {
       await navigator.share({files: [file], title: 'Sports Arena Showdown recap'});

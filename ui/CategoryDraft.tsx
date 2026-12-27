@@ -29,7 +29,7 @@ export default function CategoryDraft({
     <div className="w-full max-w-3xl mx-auto flex flex-col gap-3" data-draft={draft.round} role="region" aria-label="Category draft">
       <div className="text-center">
         <div className={`font-black text-amber-400 uppercase tracking-widest ${big ? 'text-3xl' : 'text-lg'}`}>
-          🏈 {draft.round === 'ROUND_1' ? 'Round 1' : 'Round 2'} draft
+          📋 {draft.round === 'ROUND_1' ? 'Round 1' : 'Round 2'} draft
         </div>
         <div className={`${big ? 'text-xl' : 'text-sm'} text-slate-200`} data-draft-turn={turn}>
           {mine ? <b className="text-emerald-300">Your pick: strike a column</b> : <><b>{contestants[turn]?.name}</b> is striking a column</>}

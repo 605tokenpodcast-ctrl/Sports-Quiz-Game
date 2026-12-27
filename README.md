@@ -1,7 +1,9 @@
 # Sports Arena Quiz
 
-An NFL trivia game show for phones. Up to 3 people can play on their own phones, or
-one person can play against two AI opponents (Coach Dave and Stats Riley).
+A trivia game show for phones, in the style of the TV classic. Up to 3 people can play on their own
+phones, or one person can play against two AI opponents (Coach Dave and Stats Riley). The start screen
+has three question modes, each with its own questions: **Football** (the NFL), **Pop Culture** (the
+1980s to today) and **Classic** (general knowledge).
 
 **Play it:** https://605tokenpodcast-ctrl.github.io/Sports-Quiz-Game/
 
@@ -30,7 +32,37 @@ Daily Double) to play a short game while testing.
 - `triviaData.ts`, `triviaEngine.ts`: loading questions, building boards, checking answers.
 - `utils/`, `ui/`: multiplayer connection, voice answers, sounds, leaderboard and other helpers.
 
-## Questions
+## Question modes
+
+One mode is on at a time (`game/topics.ts`), and each has its own question bank, Final Showdown clues,
+history of what was played, leaderboards, Daily Drive and stage. The device remembers the last one
+picked, `?mode=pop`, `?mode=classic` or `?mode=nfl` in the link picks one, and the phones that join
+play what the host picked. A saved game goes on in the mode it was started in.
+
+| Mode | Bank | Where the questions come from |
+|---|---|---|
+| Football | `public/questions/nfl.json` | built from NFL data every Tuesday (see "Football questions") |
+| Pop Culture | `public/questions/pop.json` | written by hand in `scripts/data/topics/pop/` |
+| Classic | `public/questions/classic.json` | written by hand in `scripts/data/topics/classic/` |
+
+**Categories are thrown away.** Pop Culture and Classic started with 400 categories each, with exactly one
+board column of five clues in every one. Once any clue of a category was shown, the whole category is used
+up on every device that was in the game, and it doesn't come back while there is one the group hasn't
+had (about 32 full games). The start screen counts what is left. Only when everything is used up do
+the ones played longest ago return. The same goes for the Finals.
+
+**New categories every week.** Claude writes new categories for both modes once a week, has them
+checked by someone who hasn't seen the answers, and publishes them with a pull request. How they are
+written and checked, and the file format, is in [scripts/data/topics/README.md](scripts/data/topics/README.md).
+After a change there:
+
+```sh
+npm run questions:topics   # checks the files and writes pop.json and classic.json
+npm run test:topics        # the same checks, plus hundreds of simulated games in both modes
+npm run test:modes         # plays them in a browser with a phone (needs peer, see below)
+```
+
+## Football questions
 
 `public/questions/nfl.json` holds about 6,800 NFL questions in about 40 columns, written as
 Jeopardy-style clues, generated from [nflverse](https://github.com/nflverse) data (CC BY 4.0).
@@ -168,7 +200,7 @@ to test the read-aloud voice and the buzzer sounds.
 
 **Daily Drive** (on the start screen) is five solo questions a day, one per level, the same for
 everyone that day. The result shows a streak and a Share button with green and red squares and no
-answers, plus a link (`?daily=1`) that opens that day's drive.
+answers, plus a link (`?daily=1&mode=nfl`) that opens that day's drive.
 
 ## Game show touches
 

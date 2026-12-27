@@ -1,0 +1,279 @@
+== Symbol Minded | Elements whose chemical symbols don't match their English names.
+Its symbol is Au, from the Latin aurum, and pirates would trade every other element for it. | Gold | Silver; Copper; Aluminum; Argon; Arsenic; Platinum; Iron
+Na na na na: its symbol sounds like a pop chorus, and with chlorine it makes table salt. | Sodium | Potassium; Nitrogen; Calcium; Magnesium; Neon; Nickel; Lithium
+Bananas are a famous source of this element, whose symbol is simply the letter K. | Potassium | Krypton; Calcium; Sodium; Magnesium; Phosphorus; Iron; Zinc
+Plumbers got their job title from the Latin word behind this metal's symbol, Pb. | Lead | Tin; Iron; Zinc; Platinum; Copper; Phosphorus; Mercury
+Its symbol, W, stands for wolfram, and this metal glowed inside old-fashioned light bulbs. | Tungsten | Titanium; Thallium; Tantalum; Chromium; Vanadium; Osmium; Molybdenum
+
+== Elements With a Namesake | Named for a person, a place, a planet or a god.
+Found in the debris of the first hydrogen bomb test, it honors the man behind E = mc squared. | Einsteinium | Curium; Bohrium; Fermium; Nobelium; Rutherfordium; Copernicium; Mendelevium
+This radioactive heavyweight was named for a planet that had been discovered just eight years earlier. | Uranium | Plutonium; Neptunium; Mercury; Radium; Thorium; Polonium; Cerium
+A Swedish chemist named this radioactive element for a hammer-swinging Norse god. | Thorium | Titanium; Promethium; Vanadium; Tantalum; Palladium; Niobium; Radium
+Scientists in Berkeley made this one in 1950 and named it for their sunny home state. | Californium | Berkelium; Americium; Lawrencium; Seaborgium; Curium; Livermorium; Tennessine
+Marie Curie named this element for her homeland, which wasn't on the map at the time. | Polonium | Radium; Francium; Curium; Germanium; Europium; Scandium; Lutetium
+
+== Kitchen Chemistry | Science you can find right next to the toaster.
+Pour vinegar on this white powder and a science fair volcano erupts. | Baking soda | Cornstarch; Flour; Salt; Powdered sugar; Gelatin; Yeast; Cocoa powder | sodium bicarbonate; bicarbonate of soda
+Unlike most liquids it gets bigger when it freezes, so don't forget a full bottle in the freezer. | Water | Olive oil; Honey; Rubbing alcohol; Corn syrup; Vegetable oil; Gasoline; Nail polish remover | h2o
+These tiny living fungi eat sugar and burp out gas, and that's why bread dough rises. | Yeast | Baking soda; Gluten; Cornstarch; Gelatin; Baking powder; Pectin; Egg whites
+This compound puts the fire in chili peppers, and milk puts it out better than water does. | Capsaicin | Caffeine; Gluten; Tannin; Citric acid; Menthol; Piperine; Lactose
+Named for a French chemist, this browning is what makes toast, steak and coffee smell so good. | Maillard reaction | Caramelization; Fermentation; Pasteurization; Emulsification; Evaporation; Leidenfrost effect; Hydrogenation | maillard
+
+== Getting Physical | The basics of physics, headband optional.
+It's why your phone falls down and never up, and on the moon you'd feel only a sixth of it. | Gravity | Friction; Magnetism; Inertia; Momentum; Air resistance; Static electricity; Buoyancy
+Ice has very little of this, which is great for hockey and terrible for the walk to the car. | Friction | Gravity; Inertia; Momentum; Tension; Density; Buoyancy; Torque
+The bus stops but you keep going: that's this, the habit things have of doing what they're already doing. | Inertia | Entropy; Friction; Torque; Tension; Velocity; Buoyancy; Relativity
+This upward push keeps a steel cruise ship afloat, and makes you feel lighter in the pool. | Buoyancy | Inertia; Torque; Momentum; Friction; Osmosis; Centripetal force; Magnetism
+A messy bedroom is everybody's favorite example of this, the slide of the universe toward disorder. | Entropy | Enthalpy; Inertia; Relativity; Momentum; Friction; Kinetic energy; Equilibrium
+
+== Planetary Dating Profiles | The planets describe themselves. You decide who's calling.
+"I already have the rings, and I'm so light I'd float in a big enough bathtub," says this planet. | Saturn | Jupiter; Uranus; Neptune; Mars; Venus; Mercury; Pluto
+"I'm cold, dusty and a little rusty, and I already have robots driving all over me," says this planet. | Mars | Jupiter; Uranus; Neptune; Saturn; Venus; Mercury; Pluto
+"I'm named for the goddess of love, and nobody is hotter," says this planet. | Venus | Jupiter; Uranus; Neptune; Saturn; Mars; Mercury; Pluto
+"I roll around the sun lying on my side, and I've heard all the jokes about my name," says this planet. | Uranus | Jupiter; Mars; Neptune; Saturn; Venus; Mercury; Pluto
+"Math found me before any telescope did, and I'm the last stop from the sun," says this planet. | Neptune | Jupiter; Mars; Uranus; Saturn; Venus; Mercury; Earth
+
+== Shoot for the Moons | Worlds that circle other worlds, starting with our own.
+The Sea of Tranquility is here, though there isn't a drop of water in it. | The Moon | Mars; Venus; Titan; Europa; Mercury; Pluto; Ganymede | moon; our moon; earth's moon
+NASA's Clipper left in 2024 to check out this icy moon of Jupiter, which likely hides an ocean. | Europa | Io; Ganymede; Callisto; Titan; Enceladus; Triton; Amalthea
+It's the most volcanic world in the solar system, and its name has just two letters. | Io | Ganymede; Callisto; Europa; Titan; Mimas; Triton; Charon
+Saturn's biggest moon has rain, rivers and lakes, but they're all made of liquid methane. | Titan | Enceladus; Mimas; Rhea; Iapetus; Triton; Europa; Ganymede
+Mars has two lumpy little moons. One is Deimos, and the other is this, named for fear. | Phobos | Charon; Triton; Eros; Hydra; Mimas; Oberon; Callisto
+
+== We Have Liftoff | Missions and machines that left the planet.
+Three men, eight days and one giant leap: that was this mission of July 1969. | Apollo 11 | Apollo 8; Apollo 13; Apollo 17; Gemini 7; Friendship 7; Skylab; Apollo 12
+An oxygen tank blew up on the way to the moon, and this 1970 crew got home on quick thinking and duct tape. | Apollo 13 | Apollo 11; Apollo 1; Apollo 8; Gemini 8; Skylab; Apollo 17; Apollo 10
+It went up with a flawed mirror, so in 1993 astronauts paid a visit and gave it glasses, more or less. | Hubble Space Telescope | James Webb Space Telescope; Skylab; Mir; Chandra Observatory; Kepler; Spitzer; Voyager 1 | hubble; hubble telescope
+Nothing made by humans has gone farther than this 1977 probe, which carries Chuck Berry on a gold record. | Voyager 1 | Pioneer 10; New Horizons; Cassini; Galileo; Sputnik; Viking 1; Voyager 2
+It flew past Pluto in 2015 with some ashes of the man who discovered Pluto on board. | New Horizons | Voyager 2; Cassini; Juno; Pioneer 11; Galileo; Dawn; Messenger
+
+== The Right Stuff | Name the space traveler.
+He got his pilot's license at 16, and at 38 he took the most famous step in history. | Neil Armstrong | Buzz Aldrin; John Glenn; Alan Shepard; Michael Collins; Jim Lovell; Gus Grissom; Pete Conrad | | p
+In 1983 she became the first American woman in space, with a last name made for the job. | Sally Ride | Mae Jemison; Christa McAuliffe; Eileen Collins; Judith Resnik; Valentina Tereshkova; Peggy Whitson; Kathryn Sullivan | | p
+"Let's go!" said this Soviet pilot in 1961, and 108 minutes later he was the most famous man on Earth. | Yuri Gagarin | Gherman Titov; Alexei Leonov; Vladimir Komarov; Sergei Korolev; Pavel Belyayev; Alan Shepard; John Glenn | | p
+This Canadian commander sang David Bowie's "Space Oddity" aboard the space station in 2013. | Chris Hadfield | Marc Garneau; Scott Kelly; Tim Peake; Julie Payette; Roberta Bondar; Luca Parmitano; Buzz Aldrin | commander hadfield | p
+On the first spacewalk, in 1965, his suit puffed up so much that he had to let air out to get back in. | Alexei Leonov | Yuri Gagarin; Ed White; Gherman Titov; Vladimir Komarov; Buzz Aldrin; Pavel Belyayev; Bruce McCandless | | p
+
+== Math Appeal | No calculator needed, and no partial credit.
+Fans celebrate this never-ending number every March 14, usually with dessert. | Pi | Infinity; Zero; Googol; Phi; Avogadro's number; Euler's number; Square root of two
+The Romans ran an empire without a numeral for this, which India's mathematicians made famous. | Zero | One; Five; Ten; Fifty; One hundred; Five hundred; One thousand
+Seven is one, 97 is one, and two is the only even member of this club. | Prime numbers | Square numbers; Odd numbers; Perfect numbers; Fractions; Mixed numbers; Negative numbers; Irrational numbers | primes; prime; prime number
+In The Wizard of Oz, the Scarecrow gets his brain and right away botches this rule about triangles. | Pythagorean theorem | Golden ratio; Quadratic formula; Law of averages; Fermat's Last Theorem; Law of cosines; Chain rule; Fibonacci sequence | pythagoras theorem
+1, 1, 2, 3, 5, 8: an Italian used rabbits to explain this list, and pinecones seem to know it too. | Fibonacci sequence | Golden ratio; Pascal's triangle; Times table; Geometric series; Magic square; Binary code; Prime numbers | fibonacci numbers; fibonacci
+
+== Get in Shape | Shapes, spotted out in the wild.
+Stop signs are this shape so drivers can recognize them even from behind. | Octagon | Hexagon; Pentagon; Decagon; Circle; Diamond; Heptagon; Square
+Bees build with it, snowflakes grow in it, and most wooden pencils are this shape at the end. | Hexagon | Octagon; Pentagon; Triangle; Square; Decagon; Trapezoid; Circle
+Kepler showed that planets don't go around the sun in perfect circles but in this squashed shape. | Ellipse | Parabola; Hyperbola; Spiral; Crescent; Rectangle; Helix; Figure eight | oval
+A doughnut is one and a bagel is another, and mathematicians have this short name for the shape. | Torus | Sphere; Cone; Cylinder; Ellipsoid; Prism; Pyramid; Helix
+Give a paper ribbon a half twist, tape the ends together, and you've made this loop with only one side. | Mobius strip | Klein bottle; Double helix; Figure eight; Slipknot; Pretzel; Cat's cradle; Hula hoop | mobius band; mobius loop
+
+== Do the Numbers | Every answer is a number. Count on it.
+It's the degrees in a right angle and the feet from home plate to first base. | 90 | 45; 60; 75; 80; 100; 120; 180 | ninety | n
+Water boils at this many degrees Fahrenheit at sea level, and Manhattan answers the phone with it. | 212 | 32; 100; 180; 202; 213; 300; 415 | two hundred twelve; two twelve | n
+It's the squares on a chessboard, and the big Crayola box with the sharpener in back. | 64 | 32; 48; 52; 72; 81; 96; 100 | sixty four | n
+It's the feet in a mile, which is why a magazine in Denver picked this number for its name. | 5,280 | 1,760; 3,280; 4,840; 5,000; 5,820; 6,076; 5,208 | | n
+It's the keys on a full-size piano and the official constellations in the sky. | 88 | 52; 64; 72; 76; 84; 96; 100 | eighty eight | n
+
+== Measure for Measure | Units people use to size things up.
+It sounds like a length of time, but it's a distance: almost six trillion miles. | Light-year | Parsec; Astronomical unit; Megahertz; Nautical mile; Leap year; Millennium; Eon | light year; lightyear
+Named for the seed of the carob tree, this unit tells you how much a diamond weighs. | Carat | Gram; Ounce; Grain; Dram; Facet; Pennyweight; Scruple
+A horse gets measured in these, each one equal to four inches. | Hands | Feet; Cubits; Paces; Furlongs; Lengths; Spans; Stones | hand
+Sailors once let out a rope and counted the bumps in it to get this unit of speed. | Knot | Mach; Fathom; League; Furlong; Bearing; Cable; Rod | knots
+Six feet of water make one of these, and as a verb it means to understand something deep. | Fathom | League; Furlong; Knot; Cubit; Yard; Chain; Gauge | fathoms
+
+== They Became a Unit | Scientists whose names ended up on the measuring equipment.
+We measure loudness in units named for this phone inventor, who also taught deaf students. | Alexander Graham Bell | Thomas Edison; Guglielmo Marconi; Samuel Morse; Heinrich Hertz; Elisha Gray; Philo Farnsworth; Emile Berliner | | p
+This Scotsman's better steam engine powered a revolution, and his name is on every light bulb box. | James Watt | Lord Kelvin; Alessandro Volta; Nikola Tesla; Michael Faraday; Robert Fulton; George Stephenson; Thomas Newcomen | | p
+Discs of metal and salty cloth, stacked in a pile, gave this Italian the first true battery in 1800. | Alessandro Volta | Luigi Galvani; Andre-Marie Ampere; Georg Ohm; Galileo Galilei; Evangelista Torricelli; Guglielmo Marconi; Enrico Fermi | | p
+This Swedish astronomer's temperature scale started out upside down, with water boiling at zero. | Anders Celsius | Daniel Fahrenheit; Lord Kelvin; Carl Linnaeus; Rene Reaumur; William Rankine; Tycho Brahe; Alfred Nobel | | p
+He proved that radio waves exist, said they were of no use at all, and wound up on every radio dial. | Heinrich Hertz | Guglielmo Marconi; Nikola Tesla; James Clerk Maxwell; Max Planck; Michael Faraday; Georg Ohm; Wilhelm Rontgen | | p
+
+== Who Made That? | Inventors to thank, or to blame.
+The Wizard of Menlo Park recited "Mary Had a Little Lamb" into his new phonograph in 1877. | Thomas Edison | Alexander Graham Bell; Nikola Tesla; Henry Ford; Emile Berliner; George Westinghouse; Guglielmo Marconi; Samuel Morse | | p
+He wanted people to answer his 1876 invention with "Ahoy!" Edison preferred "Hello," and we know who won that one. | Alexander Graham Bell | Guglielmo Marconi; Elisha Gray; Samuel Morse; Nikola Tesla; Emile Berliner; Lee de Forest; Cyrus Field | | p
+He saw fish freeze solid in seconds in Labrador, and went home to invent the frozen food aisle. | Clarence Birdseye | John Harvey Kellogg; Gail Borden; Milton Hershey; Henry Heinz; Oscar Mayer; Will Keith Kellogg; Percy Spencer | | p
+He patented a three-position traffic signal, and his safety hood saved workers from a Cleveland tunnel. | Garrett Morgan | Granville Woods; George Washington Carver; Lewis Latimer; Elijah McCoy; Eli Whitney; Frederick Jones; Benjamin Banneker | | p
+Riding a New York streetcar on a snowy day gave this Alabama woman the idea for windshield wipers. | Mary Anderson | Josephine Cochrane; Bette Nesmith Graham; Margaret Knight; Stephanie Kwolek; Marion Donovan; Ruth Wakefield; Madam C.J. Walker | | p
+
+== Happy Accidents | Inventions and discoveries nobody meant to make.
+A melted candy bar in an engineer's pocket led to this kitchen appliance in the 1940s. | Microwave oven | Toaster; Blender; Slow cooker; Dishwasher; Garbage disposal; Refrigerator; Air fryer | microwave
+A 3M scientist wanted super strong glue, got super weak glue, and refrigerators never looked the same. | Post-it Notes | Scotch tape; Super Glue; Masking tape; Wite-Out; Velcro; Paper clips; Bubble Wrap | post its; post it; sticky notes
+In 1928 Alexander Fleming came back from vacation and found that mold had beaten his germs for him. | Penicillin | Aspirin; Insulin; Quinine; Streptomycin; Smallpox vaccine; Morphine; Cortisone
+A DuPont chemist opened a tank of gas in 1938 and found this slippery white powder instead. | Teflon | Nylon; Kevlar; Vaseline; Formica; Bakelite; Styrofoam; Cellophane
+In 1903 a French chemist dropped a flask that cracked but didn't fall apart, and windshields got this. | Safety glass | Fiberglass; Plexiglas; Pyrex; Stained glass; Tinted glass; Bubble Wrap; Frosted glass | laminated glass; laminated safety glass
+
+== Byte-Size Clues | Computers and the internet, no reboot needed.
+Websites leave these little files in your browser, sadly without any chocolate chips. | Cookies | Caches; Pixels; Bookmarks; Viruses; Plug-ins; Pop-ups; Widgets | cookie
+Junk e-mail got this name from a Monty Python sketch about a menu full of canned meat. | Spam | Phishing; Malware; Clickbait; Trolling; Bloatware; Adware; Hoax
+This wireless link is named for a Viking king, and its logo is his initials in runes. | Bluetooth | Wi-Fi; Ethernet; Zigbee; FireWire; Thunderbolt; AirDrop; Broadband
+Computers follow this step-by-step recipe, and its name comes from a ninth-century Persian scholar. | Algorithm | Firewall; Database; Spreadsheet; Operating system; Protocol; Compiler; Logarithm
+This 30-ton computer with 18,000 vacuum tubes filled a room at the University of Pennsylvania in 1946. | ENIAC | UNIVAC; Colossus; Deep Blue; Enigma; Altair; Harvard Mark I; Watson
+
+== Watt's Up? | Electricity, from spark to socket.
+Shuffle across a carpet in your socks, touch a doorknob, and you'll get a zap of this. | Static electricity | Magnetism; Solar power; Gravity; Direct current; Alternating current; Nuclear energy; Radiation | static
+Run too many space heaters at once and this safety switch in the basement panel trips. | Circuit breaker | Dimmer; Transformer; Doorbell; Thermostat; Generator; Smoke detector; Outlet | breaker
+That humming gray can on the utility pole shares its name with a robot in disguise. | Transformer | Generator; Resistor; Circuit breaker; Capacitor; Alternator; Converter; Turbine
+Edison backed the other kind, Westinghouse and Tesla backed this, and your wall outlet shows who won. | Alternating current | Direct current; Solar power; Steam power; Static electricity; Gaslight; Nuclear power; Battery power | ac
+Chill certain materials enough and they become one of these, letting electricity flow with no loss at all. | Superconductor | Semiconductor; Insulator; Capacitor; Transistor; Electromagnet; Diode; Resistor
+
+== See the Light | Light, color and the tricks they play.
+Put the sun behind you and the rain in front, and you'll see your own private one of these. | Rainbow | Mirage; Halo; Aurora; Eclipse; Sunset; Lightning; Shadow
+It scans your groceries, plays your DVDs and drives your cat crazy. | Laser | Infrared; X-ray; Radar; Strobe light; Neon; Microwave; Hologram
+Newton used one to split sunlight into colors, and so does the cover of a famous Pink Floyd album. | Prism | Mirror; Magnifying glass; Kaleidoscope; Telescope; Crystal ball; Periscope; Spotlight
+A straw in a glass of water looks broken because of this, the bending of light. | Refraction | Reflection; Diffraction; Absorption; Polarization; Radiation; Magnification; Dispersion
+A single particle of light has this name, and it weighs nothing at all. | Photon | Electron; Proton; Neutron; Quark; Neutrino; Positron; Phaser
+
+== Sound Check | Is this thing on? Clues about noise.
+A Greek nymph who could only repeat what others said gave her name to this trick of canyons. | Echo | Siren; Muse; Thunder; Whisper; Harmony; Feedback; Whistle
+Submarines find their way with this, sending out pings and listening for them to bounce back. | Sonar | Radar; GPS; Lidar; Periscope; Morse code; Infrared; Echo chamber
+Space movies lie: explosions out there would be silent, because sound can't travel through this. | Vacuum | Water; Steel; Fog; Glass; Concrete; Ice; Wood | a vacuum; outer space; empty space; space
+It's why an ambulance siren sounds higher coming at you and lower going away. | Doppler effect | Sonic boom; Echo; Resonance; Feedback; Placebo effect; Domino effect; Reverberation | doppler shift; doppler
+A singer can shatter a wine glass by hitting its natural pitch, thanks to this. | Resonance | Reverberation; Feedback; Distortion; Interference; Doppler effect; Harmony; Dissonance
+
+== Metal Detector | Beep, beep, beep. Dig here and name the metal.
+It was once so precious that it capped the Washington Monument, and now it wraps your leftovers. | Aluminum | Silver; Tin; Steel; Nickel; Platinum; Copper; Zinc | aluminium
+The Statue of Liberty wears a thin coat of this, so she was brown when she first arrived. | Copper | Bronze; Brass; Iron; Zinc; Steel; Nickel; Tin
+It's the only metal that's liquid at ordinary room temperature, and it once lived in thermometers. | Mercury | Gallium; Lead; Silver; Cesium; Cobalt; Cadmium; Tin | quicksilver
+Named for mythical giants, this strong, light metal is in golf clubs and covers the Guggenheim in Bilbao. | Titanium | Tungsten; Chromium; Magnesium; Aluminum; Palladium; Zinc; Platinum
+Pranksters make spoons out of this metal, because they melt in a cup of hot tea. | Gallium | Bismuth; Indium; Mercury; Lithium; Pewter; Cobalt; Rhodium
+
+== Gem Session | Precious stones with stories to tell.
+It's pure carbon, it can scratch any other stone, and a famous 1940s ad says it lasts forever. | Diamond | Ruby; Emerald; Sapphire; Topaz; Opal; Quartz; Garnet
+No mining needed: an irritated oyster makes this June birthstone. | Pearl | Opal; Amber; Jade; Coral; Topaz; Garnet; Turquoise
+Australia digs up most of the world's supply of this milky stone that flashes every color at once. | Opal | Topaz; Citrine; Jade; Garnet; Turquoise; Moonstone; Onyx
+Ancient Greeks believed that this purple quartz would keep them from getting drunk. | Amethyst | Garnet; Sapphire; Onyx; Opal; Turquoise; Moonstone; Jasper
+Tiffany named this blue-violet gem for the only country where it's found, in the hills near Kilimanjaro. | Tanzanite | Tourmaline; Aquamarine; Lapis lazuli; Iolite; Alexandrite; Peridot; Zircon
+
+== Genius at Work | Great scientists, odd habits included.
+He hated socks, loved the violin and turned down an offer to be president of Israel. | Albert Einstein | Niels Bohr; Sigmund Freud; Robert Oppenheimer; Max Planck; Carl Sagan; Erwin Schrodinger; Jonas Salk | | p
+Legend says he jumped out of the tub and ran through Syracuse, forgetting only his clothes. | Archimedes | Pythagoras; Aristotle; Euclid; Plato; Hippocrates; Ptolemy; Socrates | | p
+Sent home from Cambridge by a plague, he used the free time to work on gravity, light and calculus. | Isaac Newton | Charles Darwin; Edmond Halley; Robert Hooke; Johannes Kepler; Rene Descartes; Gottfried Leibniz; Robert Boyle | sir isaac newton | p
+You can go and see the middle finger of this Italian stargazer in a Florence museum. | Galileo Galilei | Leonardo da Vinci; Nicolaus Copernicus; Giordano Bruno; Tycho Brahe; Johannes Kepler; Giovanni Cassini; Enrico Fermi | galileo | p
+With a rubber ring and a glass of ice water, this bongo-playing physicist explained the Challenger failure. | Richard Feynman | Carl Sagan; Stephen Hawking; Neil deGrasse Tyson; Edward Teller; Murray Gell-Mann; John Wheeler; Robert Oppenheimer | | p
+
+== And the Nobel Goes To | Prizes, prizewinners and the fortune behind them.
+Alfred Nobel got rich on this loud invention, then left the money for prizes, including one for peace. | Dynamite | Gunpowder; Nitroglycerin; TNT; Fireworks; Cordite; Torpedoes; Cannons
+At 17 this Pakistani student became the youngest winner ever, and got the news at school. | Malala Yousafzai | Greta Thunberg; Benazir Bhutto; Nadia Murad; Mother Teresa; Shirin Ebadi; Tawakkol Karman; Aung San Suu Kyi | malala | p
+She's the only person to win in two different sciences, physics in 1903 and chemistry in 1911. | Marie Curie | Lise Meitner; Rosalind Franklin; Dorothy Hodgkin; Irene Joliot-Curie; Barbara McClintock; Maria Goeppert Mayer; Rita Levi-Montalcini | madame curie | p
+Stockholm hands out most of the prizes, but the one for peace is awarded in this city. | Oslo | Copenhagen; Geneva; Helsinki; The Hague; Vienna; Bergen; Gothenburg
+He's the only person to win two prizes without sharing either one: chemistry in 1954, peace in 1962. | Linus Pauling | John Bardeen; Frederick Sanger; Albert Schweitzer; Niels Bohr; Jonas Salk; James Watson; Martin Luther King Jr. | | p
+
+== Lab Report | Things on the shelf in a science lab. Goggles on.
+Put a drop of pond water under this and you've got yourself a zoo. | Microscope | Telescope; Stethoscope; Centrifuge; Periscope; Hot plate; Kaleidoscope; Oscilloscope
+A Muppet scientist with no eyes got his first name from this gas flame. | Bunsen burner | Blowtorch; Hot plate; Oil lamp; Kiln; Pilot light; Autoclave; Welding torch | bunsen
+This shallow round plate with a lid, where bacteria feel right at home, has a German assistant's name. | Petri dish | Beaker; Test tube; Graduated cylinder; Erlenmeyer flask; Pipette; Crucible; Evaporating dish
+Dip a strip of it in lemon juice and it turns red, but in soapy water it goes blue. | Litmus paper | Filter paper; Wax paper; Graph paper; Blotting paper; Carbon paper; Tracing paper; Sandpaper | litmus
+It's basically a salad spinner for test tubes, whirling blood until the heavy parts sink. | Centrifuge | Incubator; Autoclave; Spectrometer; Blender; Distiller; Geiger counter; Pipette
+
+== Ology Majors | Name the field of study. They all end the same way.
+The name sounds like space rocks, but it's really about whether you'll need an umbrella. | Meteorology | Astrology; Geology; Seismology; Climatology; Ecology; Hydrology; Cosmology
+This field is on shaky ground: its experts study earthquakes. | Seismology | Geology; Volcanology; Meteorology; Hydrology; Paleontology; Mineralogy; Ecology
+Watch closely: this is the study of clocks and how to keep time. | Horology | Astrology; Chronology; Ornithology; Oncology; Tribology; Archaeology; Numerology
+Homework in this field involves grapes, barrels and a lot of careful sipping. | Oenology | Mixology; Ecology; Zoology; Cardiology; Horology; Etymology; Entomology | enology; oinology
+These experts can tell you everything about flags, and why the best ones are simple. | Vexillology | Heraldry; Philately; Numismatics; Cryptology; Typography; Ethnology; Symbology
+
+== Laying Down the Law | Laws and principles, some more serious than others.
+"Anything that can go wrong will go wrong" is how this gloomy rule is usually put. | Murphy's Law | Moore's Law; Parkinson's Law; Ohm's Law; Peter Principle; Occam's Razor; Newton's First Law; Godwin's Law
+A rocket shows it off: gas goes down, rocket goes up, because every action has an equal reaction. | Newton's Third Law | Newton's First Law; Newton's Second Law; Law of Gravity; Boyle's Law; Ohm's Law; Hooke's Law; Murphy's Law | third law of motion; newtons third law of motion
+An Intel cofounder predicted that chips would keep doubling their transistors every couple of years. | Moore's Law | Murphy's Law; Ohm's Law; Metcalfe's Law; Parkinson's Law; Law of Averages; Hooke's Law; Boyle's Law
+A medieval friar gets the credit for this sharp advice: start with the simplest explanation. | Occam's Razor | Chekhov's Gun; Pascal's Wager; Murphy's Law; Schrodinger's Cat; Catch-22; Sword of Damocles; Hobson's Choice | ockhams razor
+"Work expands to fill the time available," says this rule, as any student with a deadline knows. | Parkinson's Law | Peter Principle; Pareto Principle; Moore's Law; Law of Averages; Goodhart's Law; Hofstadter's Law; Gresham's Law
+
+== Power Trip | Where all that energy comes from.
+The fuel is free, comes from 93 million miles away and takes every night off. | Solar power | Wind power; Nuclear power; Coal; Hydropower; Natural gas; Geothermal energy; Biofuel | solar energy; solar; sunlight; the sun
+It has no smell of its own, so the utility company adds one like rotten eggs, just to be safe. | Natural gas | Gasoline; Coal; Kerosene; Diesel; Heating oil; Uranium; Ethanol
+In 2023 Iowa got more than half of its electricity from this, and the corn didn't mind the towers. | Wind power | Solar power; Coal; Nuclear power; Hydropower; Natural gas; Ethanol; Geothermal energy | wind; wind energy; wind turbines
+Iceland heats about nine out of ten homes with this, thanks to all the hot rock underground. | Geothermal energy | Solar energy; Natural gas; Coal; Nuclear energy; Wind energy; Hydropower; Whale oil | geothermal; geothermal power; geothermal heat
+Cut from bogs and dried in bricks, this fuel gives some Scotch whisky its smoky taste. | Peat | Coal; Charcoal; Heather; Oak; Kerosene; Paraffin; Coke | turf
+
+== Getting From A to B | Planes, trains and stranger rides.
+The Wright brothers sold and fixed these for a living before they got off the ground. | Bicycles | Motorcycles; Kites; Canoes; Carriages; Sewing machines; Typewriters; Tractors | bikes; bicycle
+This needle-nosed jet got you from London to New York in about three and a half hours. | Concorde | Boeing 747; Learjet; Spruce Goose; Airbus A380; Air Force One; SR-71 Blackbird; Boeing 707 | the concorde
+Its first passengers, at Versailles in 1783, were a sheep, a duck and a rooster. | Hot air balloon | Glider; Zeppelin; Helicopter; Parachute; Submarine; Steam train; Biplane | balloon
+Before its big reveal in 2001, people whispered that whole cities would be rebuilt around this scooter. | Segway | Hoverboard; Moped; Golf cart; Vespa; Monorail; Unicycle; DeLorean
+On this hillside railway, two cars share one cable, so one goes up while the other comes down. | Funicular | Monorail; Streetcar; Trolley; Elevated train; Ski lift; Maglev; Escalator
+
+== Built Different | Marvels of engineering and the tricks behind them.
+Built for the 1889 World's Fair, this iron giant grows a few inches taller on a hot day. | Eiffel Tower | Big Ben; CN Tower; Space Needle; Arc de Triomphe; Crystal Palace; Tokyo Tower; Statue of Liberty | the eiffel tower
+Engineers pulled this Italian landmark back about 17 inches, careful not to fix it completely. | Leaning Tower of Pisa | Colosseum; Trevi Fountain; Pantheon; Rialto Bridge; Milan Cathedral; Spanish Steps; Florence Cathedral | tower of pisa; leaning tower
+Exactly as wide as it is tall, this stainless steel curve has stood over St. Louis since 1965. | Gateway Arch | Space Needle; Golden Gate Bridge; Union Station; Hoover Dam; Busch Stadium; Willis Tower; Reunion Tower | st louis arch; the arch
+In 1990 French and British workers broke through a wall under the sea and shook hands in this. | Channel Tunnel | Holland Tunnel; Thames Tunnel; Suez Canal; Lincoln Tunnel; Mont Blanc Tunnel; London Underground; Paris Metro | chunnel; the chunnel; eurotunnel
+Rome's giant concrete dome has had a round hole in the top for 1,900 years, and yes, it rains in. | Pantheon | Colosseum; Parthenon; St. Peter's Basilica; Trevi Fountain; Castel Sant'Angelo; Hagia Sophia; Baths of Caracalla | the pantheon
+
+== About Time | Clocks, calendars and other ways to be late.
+It comes around every four years or so, and babies born on its extra day wait a long while for a real birthday. | Leap year | Light-year; Daylight saving time; New Year's Eve; Summer solstice; Blue moon; Fiscal year; Centennial
+This clock has no moving parts, never needs a battery and is useless at midnight. | Sundial | Hourglass; Cuckoo clock; Stopwatch; Grandfather clock; Metronome; Pocket watch; Water clock
+It's about as wide as the United States, yet this whole country runs on a single time zone. | China | Russia; India; Canada; Brazil; Australia; Indonesia; Mexico
+When Britain switched to this in 1752, people went to bed on September 2 and woke up on the 14th. | Gregorian calendar | Julian calendar; Lunar calendar; Daylight saving time; Greenwich Mean Time; Metric system; Mayan calendar; Leap year | gregorian
+Zap a sliver of this mineral and it vibrates 32,768 times a second, which runs most wristwatches. | Quartz | Ruby; Mica; Cesium; Diamond; Salt; Lithium; Obsidian
+
+== Simple Machines | The handful of basic tools behind everything else.
+Archimedes said that with one of these, and a place to stand, he could move the whole world. | Lever | Pulley; Wedge; Screw; Inclined plane; Wheel and axle; Gear; Crank
+There's one at the top of every flagpole, and window washers trust several with their lives. | Pulley | Lever; Wedge; Screw; Inclined plane; Spring; Gear; Crank | pulleys
+An axe head is one, a doorstop is one, and so is a slice of cheese. | Wedge | Lever; Pulley; Screw; Inclined plane; Wheel and axle; Gear; Spring
+A playground slide is one, and the pyramid builders probably dragged their blocks up another. | Inclined plane | Lever; Pulley; Screw; Wedge; Wheel and axle; Gear; Crank | ramp
+Unwind it and it's really just a long ramp wrapped around a post, and Archimedes used one to lift water. | Screw | Lever; Pulley; Wedge; Spring; Wheel and axle; Gear; Crank
+
+== Star Power | Celebrities of deep space.
+Not even light can escape from this, but in 2019 astronomers showed us a picture of one. | Black hole | Supernova; Quasar; Nebula; Wormhole; White dwarf; Comet; Pulsar
+Lost sailors and people escaping slavery steered by this one, which hardly moves all night. | North Star | Sirius; Betelgeuse; Vega; Venus; Southern Cross; Alpha Centauri; Rigel | polaris; the north star
+This red giant among giants sounds like a Michael Keaton movie. Try not to say it three times. | Betelgeuse | Aldebaran; Antares; Rigel; Polaris; Sirius; Vega; Arcturus | beetlejuice; betelgeuze
+You can see this neighbor of the Milky Way with your own eyes, though its light left 2.5 million years ago. | Andromeda | Orion; Sombrero; Whirlpool; Pinwheel; Centaurus; Cassiopeia; Pleiades | andromeda galaxy; m31
+After the sun, the closest star to Earth is this red dwarf, about 4.2 light-years away. | Proxima Centauri | Barnard's Star; Wolf 359; Sirius; Vega; Epsilon Eridani; Polaris; Tau Ceti
+
+== Famous First Messages | The first words, sent by every new way to send them.
+"Mr. Watson, come here, I want to see you" were the first words over this, in 1876. | Telephone | Telegraph; Radio; Phonograph; Walkie-talkie; Television; Intercom; Fax machine | phone
+In 2005 a founder's visit to the elephants at the zoo became the very first video on this site. | YouTube | Vimeo; Facebook; MySpace; Vine; Twitch; Flickr; TikTok
+An engineer in England sent the first one of these in December 1992. It said "Merry Christmas." | Text message | Email; Tweet; Fax; Voicemail; Instant message; Selfie; Emoji | text; sms; sms message
+"What hath God wrought" went by this from Washington to Baltimore in 1844. | Telegraph | Telephone; Radio; Pony Express; Carrier pigeon; Teletype; Phonograph; Semaphore | telegram; morse code
+In 1969 the first word on this was "lo," because it crashed before they finished typing "login." | ARPANET | Ethernet; CompuServe; America Online; Usenet; Telstar; Prodigy; Bluetooth | the internet; internet
+
+== It Stands for Something | Words and initials that are secretly much longer.
+Take a breath: this word is short for self-contained underwater breathing apparatus. | Scuba | Snorkel; Sonar; Radar; Taser; Laser; Wetsuit; Submarine
+Its last two letters stand for "positioning system," and it knows you missed your turn. | GPS | GMT; USB; VIN; AAA; FAQ; ATM; DVR | global positioning system
+It reads the same in both directions, and it's short for radio detection and ranging. | Radar | Sonar; Laser; Lidar; Kayak; Rotor; Level; Scuba
+On your mail, it's five digits, and its first word is short for Zone Improvement Plan. | ZIP code | Area code; Bar code; PIN; P.O. box; Dress code; QR code; House number | zip
+Click all the traffic lights: the T in this annoying website test stands for Alan Turing. | CAPTCHA | Firewall; Password; Cookie; Paywall; Pop-up; Antivirus; Two-factor login | recaptcha
+
+== Gone but Not Rebooted | Gadgets that had their day.
+Kids know it only as the picture on the Save button. It once held a whopping 1.44 megabytes. | Floppy disk | Compact disc; Cassette tape; Zip drive; Hard drive; Thumb drive; Punch card; Laserdisc | floppy; floppy disc; diskette
+It screeched over the phone line and spat out a curly copy of somebody's letter. | Fax machine | Answering machine; Modem; Typewriter; Photocopier; Pager; Teletype; Scanner | fax
+Doctors and 1990s teenagers wore this on a belt, and "143" on its little screen meant "I love you." | Pager | PalmPilot; Walkman; Flip phone; Calculator; Discman; Answering machine; Blackberry | beeper
+Before pocket calculators, engineers multiplied with this gliding stick, and one even went to the moon. | Slide rule | Abacus; Protractor; Compass; Yardstick; Sextant; T-square; Micrometer
+This school office gadget cranked out purple worksheets that kids loved to sniff. | Ditto machine | Teletype; Stenograph; Linotype; Laminator; Overhead projector; Typewriter; Switchboard | mimeograph; spirit duplicator; ditto
+
+== Some Assembly Required | Name the machine from its parts.
+Two slots, some glowing wires, a spring and a tray full of crumbs. That's this machine. | Toaster | Microwave; Blender; Waffle iron; Coffee maker; Hair dryer; Space heater; Can opener
+It has a carriage but no horse, a ribbon but no bow, and a bell that rings at the end of the line. | Typewriter | Sewing machine; Cash register; Telegraph; Printing press; Adding machine; Trolley; Piano
+A tail boom, two skids, a stick called the cyclic and a big rotor on top make this. | Helicopter | Glider; Hovercraft; Biplane; Blimp; Submarine; Jet Ski; Snowmobile | chopper
+A bobbin, a presser foot, a needle and little metal teeth called feed dogs make this. | Sewing machine | Loom; Typewriter; Tattoo machine; Spinning wheel; Knitting machine; Stapler; Record player
+Foot pedals, a shuttle, a warp beam and a set of heddles make this very old machine. | Loom | Spinning wheel; Pottery wheel; Printing press; Pipe organ; Cotton gin; Sewing machine; Butter churn
+
+== It's a Gas | You can't see most of these, but you can name them.
+Astronomers found it on the sun before anyone found it on Earth, and it makes you talk like a duck. | Helium | Hydrogen; Oxygen; Neon; Argon; Methane; Xenon; Radon
+The signs of old Las Vegas glowed with this gas, whose name is Greek for "new." | Neon | Argon; Krypton; Helium; Xenon; Radon; Hydrogen; Chlorine
+Take a deep breath. About 78 percent of what you just inhaled was this. | Nitrogen | Oxygen; Carbon dioxide; Hydrogen; Argon; Helium; Methane; Ozone
+Dentists use it, hot rod drivers use it, and it's what pushes the whipped cream out of the can. | Nitrous oxide | Carbon monoxide; Propane; Helium; Oxygen; Butane; Ether; Chloroform | laughing gas; nitrous; n2o
+Its name is Greek for "lazy," because it won't react with much, and it makes up about 1 percent of the air. | Argon | Nitrogen; Neon; Xenon; Krypton; Radon; Fluorine; Ozone
+
+== Stuff of Genius | The materials that other things are made of.
+Start with sand, add a whole lot of heat, and you end up with this stuff you can see right through. | Glass | Plastic; Ceramic; Ice; Cellophane; Porcelain; Acrylic; Wax
+Roman builders stirred in volcanic ash, and some of theirs has outlasted your driveway by 1,900 years. | Concrete | Asphalt; Marble; Plaster; Steel; Brick; Adobe; Limestone | cement
+Toothbrushes got this DuPont fiber first, in 1938. Then came the stockings, and near riots. | Nylon | Rayon; Polyester; Spandex; Silk; Kevlar; Orlon; Velcro
+Stephanie Kwolek almost threw out the cloudy goop that became this bulletproof fiber. | Kevlar | Nylon; Teflon; Spandex; Carbon fiber; Rayon; Gore-Tex; Polyester
+Two physicists used sticky tape and pencil lead to peel off this sheet of carbon one atom thick. | Graphene | Diamond; Carbon fiber; Buckyball; Charcoal; Mylar; Obsidian; Silicone
+
+== Ben Franklin's To-Do List | Bright ideas from one very busy founding father.
+In 1752, the story goes, he went out in a thunderstorm with a key and one of these. | Kite | Yo-yo; Balloon; Umbrella; Drum; Lantern; Slingshot; Boomerang
+Tired of switching between two pairs of glasses, he was happy to combine them into these. | Bifocals | Monocle; Contact lenses; Sunglasses; Binoculars; Opera glasses; Magnifying glass; Goggles
+He put this pointed piece of iron on rooftops, and a lot fewer buildings burned down in storms. | Lightning rod | Weather vane; Smoke detector; Chimney; Fire escape; Sundial; Barometer; Flagpole
+As a boy he made wooden paddles for his hands and feet, an early try at this gear for the water. | Swim fins | Water skis; Snowshoes; Goggles; Ice skates; Water wings; Stilts; Surfboard | flippers; fins
+Mozart wrote music for this invention of his, played with wet fingers on spinning bowls. | Glass armonica | Harpsichord; Dulcimer; Hurdy-gurdy; Celesta; Theremin; Accordion; Xylophone | glass harmonica; armonica
+
+== Women in the Lab | Scientists who changed what we know. Give the name.
+She gave wild chimps names like David Greybeard instead of numbers, and the experts were shocked. | Jane Goodall | Dian Fossey; Birute Galdikas; Rachel Carson; Margaret Mead; Sylvia Earle; Temple Grandin; Joy Adamson | | p
+John Glenn wouldn't go into orbit until she checked the computer's math by hand. | Katherine Johnson | Dorothy Vaughan; Mary Jackson; Margaret Hamilton; Grace Hopper; Sally Ride; Annie Easley; Mae Jemison | | p
+This daughter of the poet Lord Byron published what's often called the first computer program. | Ada Lovelace | Mary Shelley; Grace Hopper; Mary Somerville; Caroline Herschel; Emmy Noether; Hedy Lamarr; Mary Anning | | p
+Photo 51, an X-ray picture from her London lab, helped others work out the shape of DNA. | Rosalind Franklin | Marie Curie; Lise Meitner; Barbara McClintock; Dorothy Hodgkin; Rachel Carson; Gertrude Elion; Chien-Shiung Wu | | p
+This Navy admiral and computer pioneer loved to tell about the moth that got stuck in a machine. | Grace Hopper | Ada Lovelace; Margaret Hamilton; Hedy Lamarr; Katherine Johnson; Joan Clarke; Jean Bartik; Radia Perlman | | p

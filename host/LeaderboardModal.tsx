@@ -14,6 +14,7 @@ import {
   TIER_OPTIONS,
 } from '../utils/leaderboard';
 import {useGame} from '../game/GameContext';
+import {TOPIC_LIST} from '../game/topics';
 import {recapMoney as money} from '../game/recap';
 import {SeasonTable} from '../ui/shared';
 
@@ -32,10 +33,15 @@ export default function LeaderboardModal() {
     setLeaderboardFilterFormat,
     leaderboardFilterLength,
     setLeaderboardFilterLength,
+    leaderboardFilterTopic,
+    setLeaderboardFilterTopic,
     setLeaderboardRefreshCounter,
     setDifficulty,
     setAnswerMode,
     setGameLength,
+    topic,
+    setTopic,
+    gameState,
     setIsTwoPlayerMode,
     showToast,
     openTagEditorModal,
@@ -138,6 +144,30 @@ export default function LeaderboardModal() {
               ) : (
                 <div className="text-[10px] text-slate-500 italic">No runs recorded by you in this category yet</div>
               )}
+            </div>
+
+            {/* The question mode's own boards */}
+            <div className="mb-2">
+              <label className="text-[10px] font-bold text-amber-300 uppercase tracking-wider block mb-1">Question Mode</label>
+              <div className="grid grid-cols-3 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                {TOPIC_LIST.map((t) => (
+                  <button
+                    key={t.id}
+                    data-board-topic={t.slug}
+                    onClick={() => {
+                      gameAudio.playCrispClick();
+                      setLeaderboardFilterTopic(t.id);
+                    }}
+                    className={`py-1.5 px-1.5 rounded-lg text-[11px] font-bold transition-all truncate flex items-center justify-center gap-1 ${
+                      leaderboardFilterTopic === t.id
+                        ? 'bg-amber-500 text-slate-950 font-black shadow'
+                        : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                    }`}>
+                    <span>{t.emoji}</span>
+                    <span className="truncate">{t.label}</span>
+                  </button>
+                ))}
+              </div>
             </div>
 
             {/* FILTER BAR 1: OPPONENT / GAME MODE TABS */}
@@ -358,7 +388,8 @@ export default function LeaderboardModal() {
                       leaderboardFilterOpponent,
                       leaderboardFilterTier,
                       leaderboardFilterFormat,
-                      leaderboardFilterLength
+                      leaderboardFilterLength,
+                      leaderboardFilterTopic
                     );
                     setLeaderboardRefreshCounter((c) => c + 1);
                     showToast('Cleared this leaderboard');
@@ -385,6 +416,7 @@ export default function LeaderboardModal() {
                   setDifficulty(leaderboardFilterTier as AIDifficulty);
                   setAnswerMode(leaderboardFilterFormat as AnswerMode);
                   setGameLength(leaderboardFilterLength);
+                  setTopic(leaderboardFilterTopic);
                   if (leaderboardFilterOpponent === 'PASS_PLAY') {
                     setIsTwoPlayerMode(true);
                     setIsClientConnected(false);
@@ -395,7 +427,11 @@ export default function LeaderboardModal() {
                     setIsClientConnected(false);
                   }
                   setIsLeaderboardOpen(false);
-                  showToast(`Loaded: ${leaderboardFilterTier} / ${leaderboardFilterFormat}`);
+                  showToast(
+                    gameState.status !== 'START' && leaderboardFilterTopic !== topic
+                      ? 'Loaded. The question mode is picked on the start screen.'
+                      : `Loaded: ${leaderboardFilterTier} / ${leaderboardFilterFormat}`
+                  );
                 }}
                 className="px-4 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 text-slate-950 font-black rounded-xl text-xs sm:text-sm flex items-center gap-1.5 shadow transition-all active:scale-95">
                 <Play className="w-4 h-4 fill-slate-950" />

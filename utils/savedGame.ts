@@ -4,6 +4,7 @@
 import type {QuestionClue, TriviaCategory} from '../triviaData';
 import type {AIDifficulty, AnswerMode, BigPlay, Contestant, ContestantId, RemoteSeat, RoundType} from '../game/types';
 import type {GameLength} from './leaderboard';
+import type {GameTopic} from '../game/topics';
 
 export interface SavedGame {
   version: 1;
@@ -19,6 +20,8 @@ export interface SavedGame {
   difficulty: AIDifficulty;
   answerMode: AnswerMode;
   gameLength: GameLength;
+  /** The question mode (games saved before there were modes have none: football). */
+  topic?: GameTopic;
   episodeCode: string;
   isTwoPlayerMode: boolean;
   isClientConnected: boolean;
