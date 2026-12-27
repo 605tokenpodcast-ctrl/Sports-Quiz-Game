@@ -42,7 +42,7 @@ Mars has two lumpy little moons. One is Deimos, and the other is this, named for
 
 == We Have Liftoff | Missions and machines that left the planet.
 Three men, eight days and one giant leap: that was this mission of July 1969. | Apollo 11 | Apollo 8; Apollo 13; Apollo 17; Gemini 7; Friendship 7; Skylab; Apollo 12
-The Space Age began in 1957 with this beeping metal ball from the Soviet Union. | Sputnik | Vostok; Soyuz; Mir; Luna; Explorer; Venera; Salyut | sputnik 1
+An oxygen tank blew up on the way to the moon, and this 1970 crew got home on quick thinking and duct tape. | Apollo 13 | Apollo 11; Apollo 1; Apollo 8; Gemini 8; Skylab; Apollo 17; Apollo 10
 It went up with a flawed mirror, so in 1993 astronauts paid a visit and gave it glasses, more or less. | Hubble Space Telescope | James Webb Space Telescope; Skylab; Mir; Chandra Observatory; Kepler; Spitzer; Voyager 1 | hubble; hubble telescope
 Nothing made by humans has gone farther than this 1977 probe, which carries Chuck Berry on a gold record. | Voyager 1 | Pioneer 10; New Horizons; Cassini; Galileo; Sputnik; Viking 1; Voyager 2
 It flew past Pluto in 2015 with some ashes of the man who discovered Pluto on board. | New Horizons | Voyager 2; Cassini; Juno; Pioneer 11; Galileo; Dawn; Messenger
@@ -51,7 +51,7 @@ It flew past Pluto in 2015 with some ashes of the man who discovered Pluto on bo
 He got his pilot's license at 16, and at 38 he took the most famous step in history. | Neil Armstrong | Buzz Aldrin; John Glenn; Alan Shepard; Michael Collins; Jim Lovell; Gus Grissom; Pete Conrad | | p
 In 1983 she became the first American woman in space, with a last name made for the job. | Sally Ride | Mae Jemison; Christa McAuliffe; Eileen Collins; Judith Resnik; Valentina Tereshkova; Peggy Whitson; Kathryn Sullivan | | p
 "Let's go!" said this Soviet pilot in 1961, and 108 minutes later he was the most famous man on Earth. | Yuri Gagarin | Gherman Titov; Alexei Leonov; Vladimir Komarov; Sergei Korolev; Pavel Belyayev; Alan Shepard; John Glenn | | p
-Ten years after he became the first American in space, he hit two golf balls on the moon. | Alan Shepard | John Glenn; Neil Armstrong; Buzz Aldrin; Pete Conrad; Gene Cernan; Scott Carpenter; Gus Grissom | | p
+This Canadian commander sang David Bowie's "Space Oddity" aboard the space station in 2013. | Chris Hadfield | Marc Garneau; Scott Kelly; Tim Peake; Julie Payette; Roberta Bondar; Luca Parmitano; Buzz Aldrin | commander hadfield | p
 On the first spacewalk, in 1965, his suit puffed up so much that he had to let air out to get back in. | Alexei Leonov | Yuri Gagarin; Ed White; Gherman Titov; Vladimir Komarov; Buzz Aldrin; Pavel Belyayev; Bruce McCandless | | p
 
 == Math Appeal | No calculator needed, and no partial credit.
@@ -91,7 +91,7 @@ He proved that radio waves exist, said they were of no use at all, and wound up 
 
 == Who Made That? | Inventors to thank, or to blame.
 The Wizard of Menlo Park recited "Mary Had a Little Lamb" into his new phonograph in 1877. | Thomas Edison | Alexander Graham Bell; Nikola Tesla; Henry Ford; Emile Berliner; George Westinghouse; Guglielmo Marconi; Samuel Morse | | p
-He was a serious portrait painter before he gave the world dots and dashes. | Samuel Morse | Louis Braille; Robert Fulton; Eli Whitney; Alexander Graham Bell; Elias Howe; Cyrus Field; Charles Goodyear | | p
+He spent years teaching deaf students, and the first words over his new gadget called for his helper, Watson. | Alexander Graham Bell | Guglielmo Marconi; Thomas Edison; Elisha Gray; Samuel Morse; Nikola Tesla; Emile Berliner; Lee de Forest | | p
 He saw fish freeze solid in seconds in Labrador, and went home to invent the frozen food aisle. | Clarence Birdseye | John Harvey Kellogg; Gail Borden; Milton Hershey; Henry Heinz; Oscar Mayer; Will Keith Kellogg; Percy Spencer | | p
 He patented a three-position traffic signal, and his safety hood saved workers from a Cleveland tunnel. | Garrett Morgan | Granville Woods; George Washington Carver; Lewis Latimer; Elijah McCoy; Eli Whitney; Frederick Jones; Benjamin Banneker | | p
 Riding a New York streetcar on a snowy day gave this Alabama woman the idea for windshield wipers. | Mary Anderson | Josephine Cochrane; Bette Nesmith Graham; Margaret Knight; Stephanie Kwolek; Marion Donovan; Ruth Wakefield; Madam C.J. Walker | | p
@@ -141,7 +141,7 @@ Pranksters make spoons out of this metal, because they melt in a cup of hot tea.
 == Gem Session | Precious stones with stories to tell.
 It's pure carbon, it can scratch any other stone, and a famous 1940s ad says it lasts forever. | Diamond | Ruby; Emerald; Sapphire; Topaz; Opal; Quartz; Garnet
 No mining needed: an irritated oyster makes this June birthstone. | Pearl | Opal; Amber; Jade; Coral; Topaz; Garnet; Turquoise
-It isn't a stone at all but ancient tree resin, sometimes with a very unlucky mosquito inside. | Amber | Topaz; Citrine; Opal; Jade; Jet; Tiger's eye; Pearl
+Australia digs up most of the world's supply of this milky stone that flashes every color at once. | Opal | Topaz; Citrine; Jade; Garnet; Turquoise; Moonstone; Onyx
 Ancient Greeks believed that this purple quartz would keep them from getting drunk. | Amethyst | Garnet; Sapphire; Onyx; Opal; Turquoise; Moonstone; Jasper
 Tiffany named this blue-violet gem for the only country where it's found, in the hills near Kilimanjaro. | Tanzanite | Tourmaline; Aquamarine; Lapis lazuli; Iolite; Alexandrite; Peridot; Zircon
 
@@ -257,7 +257,7 @@ Take a deep breath. About 78 percent of what you just inhaled was this. | Nitrog
 Dentists use it, hot rod drivers use it, and it's what pushes the whipped cream out of the can. | Nitrous oxide | Carbon monoxide; Propane; Helium; Oxygen; Butane; Ether; Chloroform | laughing gas; nitrous; n2o
 Its name is Greek for "lazy," because it won't react with much, and it makes up about 1 percent of the air. | Argon | Nitrogen; Neon; Xenon; Krypton; Radon; Fluorine; Ozone
 
-== Material World | The stuff that other stuff is made of.
+== Stuff of Genius | The materials that other things are made of.
 Start with sand, add a whole lot of heat, and you end up with this stuff you can see right through. | Glass | Plastic; Ceramic; Ice; Cellophane; Porcelain; Acrylic; Wax
 Roman builders stirred in volcanic ash, and some of theirs has outlasted your driveway by 1,900 years. | Concrete | Asphalt; Marble; Plaster; Steel; Brick; Adobe; Limestone | cement
 Toothbrushes got this DuPont fiber first, in 1938. Then came the stockings, and near riots. | Nylon | Rayon; Polyester; Spandex; Silk; Kevlar; Orlon; Velcro
