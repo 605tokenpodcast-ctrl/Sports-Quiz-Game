@@ -278,7 +278,9 @@ export function useGameController() {
     if (typeof window === 'undefined') return 'NFL';
     const params = new URLSearchParams(window.location.search);
     const code = normalizeEpisodeCode(params.get('episode') || '');
-    const first = code ? episodeTopic(code) : topicFrom(params.get('mode')?.toLowerCase() ?? readSetting(SETTING_KEYS.questionMode));
+    // A Daily Drive link that names no mode is football's, from before there were others.
+    const inLink = params.get('mode')?.toLowerCase() ?? (params.get('daily') === '1' ? 'nfl' : null);
+    const first = code ? episodeTopic(code) : topicFrom(inLink ?? readSetting(SETTING_KEYS.questionMode));
     setActiveTopic(first);
     return first;
   });
@@ -322,6 +324,13 @@ export function useGameController() {
     applyTopic(next);
     writeSetting(SETTING_KEYS.questionMode, next);
     setEpisodeCodeState((code) => (code && episodeTopic(code) !== next ? '' : code));
+    // The link that opened the page has had its say: a reload keeps this pick.
+    const link = new URL(window.location.href);
+    const old = episodeTopic(normalizeEpisodeCode(link.searchParams.get('episode') || ''));
+    if (link.searchParams.has('episode') && old !== next) link.searchParams.delete('episode');
+    link.searchParams.delete('mode');
+    link.searchParams.delete('daily');
+    if (link.href !== window.location.href) window.history.replaceState(null, '', link);
   }, [applyTopic]);
   const [isTwoPlayerMode, setIsTwoPlayerMode] = useState(false);
   // Whether this host device also plays as Player 1. Off, it only hosts (a laptop on the
@@ -2933,7 +2942,7 @@ export function useGameController() {
     if (deviceRole !== 'HOST' || stumperSavedRef.current) return;
     if (gameState.status !== 'VICTORY' && gameState.status !== 'GAME_OVER') return;
     stumperSavedRef.current = true;
-    rememberStumper(stumperOf(clueLogRef.current));
+    rememberStumper(stumperOf(clueLogRef.current), Date.now(), topicRef.current);
   }, [deviceRole, gameState.status]);
 
   // Show notes: every clue, who got it, the scores and the stumpers, as Markdown. Copied and downloaded.

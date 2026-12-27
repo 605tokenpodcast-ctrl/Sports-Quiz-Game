@@ -50,6 +50,7 @@ function check(where: string, c: WrittenClue, sport: ReturnType<typeof topicFrom
   const asClue: QuestionClue = {id: c.id, category: '', value: 0, clue: c.clue, correctAnswer: c.answer, distractors: c.distractors, aliases, sport, difficulty: c.difficulty, kind: c.kind};
   for (const w of wrongChoicesThatAreRight(asClue)) fail(`typing the wrong answer "${w}" would count as right`);
   if (!checkTypedAnswer(c.answer, asClue)) fail('typing the answer itself is not accepted');
+  for (const a of c.aliases ?? []) if (!checkTypedAnswer(a, asClue)) fail(`typing the accepted name "${a}" is not accepted`);
   for (const mode of ['STANDARD', 'HARD'] as const) {
     const n = buildQuestionOptions(asClue, mode).length;
     if (!dropped.length && n !== (mode === 'HARD' ? 8 : 4)) fail(`${mode} shows ${n} options`);

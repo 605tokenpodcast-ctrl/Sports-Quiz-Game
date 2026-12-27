@@ -37,7 +37,7 @@ const ANSWER = 'a:';
 const isName = (id: string) => id.startsWith(PERSON) || id.startsWith(ANSWER);
 /** And the used-up categories of the hand-written modes, under this one ("c:pop_80s_action_heroes"). */
 const CATEGORY = 'c:';
-/** The category in the id of a hand-written clue ("pop_80s_action_heroes__rambo"), or null for anything else. */
+/** The category in the id of a hand-written clue ("pop_80s_action_heroes__1f0c22ab"), or null for anything else. */
 const categoryInId = (id: string): string | null => (topicOfId(id) !== 'NFL' && !id.startsWith('final_') && id.includes('__') ? id.split('__')[0] : null);
 /** What is thrown away once it has been shown: hand-written categories, their clues and Finals. */
 const isUsedUpOnce = (id: string) => topicOfId(id) !== 'NFL';

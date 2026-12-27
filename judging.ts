@@ -69,6 +69,7 @@ export function judgeWords(raw: string): string[] {
     .replace(/[\u0300-\u036f]/g, '') // accents
     .replace(/[.'`"\u2018\u2019\u201c\u201d]/g, '') // T.J. -> tj, O'Connell -> oconnell
     .replace(/(\d),(?=\d{3}(?!\d))/g, '$1') // 1,234 -> 1234
+    .replace(/@/g, ' at ')
     .replace(/\s*&\s*/g, (m) => (m.length > 1 ? ' ' : '')) // AT&T -> att, William & Mary -> william mary
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
@@ -702,6 +703,7 @@ function numbersAsDigits(words: string[]): string[] {
 }
 
 const isDigits = (w: string) => /^\d+$/.test(w);
+const LITTLE_WORDS = new Set(['a', 'an', 'the', 'of', 'to', 'in', 'on', 'is', 'it', 'and', 'for', 'at', 'my', 'no', 'number']);
 
 // Words a player may say around a number without it counting against them ("I guess 7",
 // "98 yards", "in 1985", "23 to 16").
@@ -802,6 +804,10 @@ interface Target {
   kind: AnswerKind;
   /** The answer's words when it is judged by its digits. */
   numbers: string[] | null;
+  /** For a title or name with a number in it ("One Direction"), outside football: its telling words, one of which has to be said. */
+  titleWords: string[];
+  /** The other accepted names of an answer judged by its digits ("1d", "t2"), as words. */
+  otherNames: string[][];
   exact: string;
   answer: Thing;
   wrong: {name: string; thing: Thing}[];
@@ -821,9 +827,13 @@ function targetFor(clue: QuestionClue): Target {
   const words = judgeWords(shown);
   const named = kind === 'person' || kind === 'team' || kind === 'college' || kind === 'stadium';
   const answer = thingOf(kind, shown, clue.aliases || [], names, (clue.distractors || []).map(sanitizeAnswerChoice));
+  const numbers = !named && numbersAsDigits(words).some(isDigits) ? words : null;
   const target: Target = {
     kind,
-    numbers: !named && numbersAsDigits(words).some(isDigits) ? words : null,
+    numbers,
+    // In football a bare "7" is Round 7. Elsewhere "two" is not "A Tale of Two Cities".
+    titleWords: numbers && kind === 'other' && clue.sport !== 'NFL' ? numbersAsDigits(numbers).filter((w) => !isDigits(w) && !LITTLE_WORDS.has(w)) : [],
+    otherNames: numbers ? (clue.aliases || []).map((a) => judgeWords(a)).filter((a) => a.length > 0) : [],
     exact: words.join(''),
     answer,
     wrong: [],
@@ -835,6 +845,10 @@ function targetFor(clue: QuestionClue): Target {
     const said = judgeWords(name);
     if (!said.length) continue;
     // The same franchise under its other name, or a name the bank itself lists as right.
+    if (target.numbers && isOtherName(said, target.otherNames, 1)) {
+      target.sameAsAnswer.push(listed);
+      continue;
+    }
     const asAnswer = target.numbers ? null : matchThing(said, answer, 0.75, names);
     if (said.join('') === target.exact || (asAnswer && asAnswer.score === EXACT)) target.sameAsAnswer.push(listed);
     else if (!target.numbers) target.wrong.push({name, thing: thingOf(kind, name, [], names)});
@@ -848,10 +862,25 @@ export function wrongChoicesThatAreRight(clue: QuestionClue): string[] {
   return targetFor(clue).sameAsAnswer;
 }
 
+/** Whether the reply is one of an answer's other names. A name without a number in it may be misspelt a little. */
+function isOtherName(input: string[], names: string[][], threshold: number): boolean {
+  const typed = input.join('');
+  const digits = numbersAsDigits(input);
+  return names.some((name) => {
+    if (name.join('') === typed || numbersAsDigits(name).join(' ') === digits.join(' ')) return true;
+    return typed.length >= 5 && !/\d/.test(typed + name.join('')) && !digits.some(isDigits) && similarity(typed, name.join('')) >= Math.max(threshold, 0.8);
+  });
+}
+
 function accepts(input: string[], target: Target, threshold: number): boolean {
   const typed = input.join('');
   if (typed === target.exact) return true;
-  if (target.numbers) return saysNumber(input, target.numbers);
+  if (target.numbers) {
+    if (isOtherName(input, target.otherNames, threshold)) return true;
+    const said = numbersAsDigits(input).filter((w) => !isDigits(w));
+    const titled = target.titleWords.length === 0 || said.some((w) => target.titleWords.some((t) => similarity(w, t) >= 0.6));
+    return titled && saysNumber(input, target.numbers);
+  }
   const hit = matchThing(input, target.answer, threshold, target.known);
   if (!hit) return false;
   if (hit.score >= EXACT) return true;

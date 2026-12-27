@@ -7,7 +7,7 @@ import {buildQuestionOptions, dailyDriveClues, normalizeAnswer} from '../triviaD
 import {TOPICS, type GameTopic} from '../game/topics';
 import {dailyMoney, dailyShareText, dailyStreak, dayKey, saveDailyResult, savedDailyResult, DAILY_DRIVE_LENGTH} from '../utils/dailyDrive';
 
-export const dailyLink = (topic: GameTopic) => (typeof window === 'undefined' ? '' : `${window.location.origin}${window.location.pathname}?daily=1${topic === 'NFL' ? '' : `&mode=${TOPICS[topic].slug}`}`);
+export const dailyLink = (topic: GameTopic) => (typeof window === 'undefined' ? '' : `${window.location.origin}${window.location.pathname}?daily=1&mode=${TOPICS[topic].slug}`);
 
 /** Today's drive of one question mode, which has to be the active one (its questions are dealt from it). */
 export default function DailyDrive({topic, onClose}: {topic: GameTopic; onClose: () => void}) {

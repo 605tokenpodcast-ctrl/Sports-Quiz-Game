@@ -74,7 +74,7 @@ export function parseFamily(topic: TopicFolder, family: string, text: string): W
     if (!(kind in KINDS)) throw new Error(`${where}: kind "${kind}" is not p, n, y or empty`);
     const aliases = list(also).map((a) => a.toLowerCase());
     column.entries.push({
-      id: `${isFinals ? `final_${topic}` : column.id}__${short(slug(answer) || 'x', 28)}`,
+      id: `${isFinals ? `final_${topic}` : column.id}__${createHash('sha1').update(slug(answer)).digest('hex').slice(0, 8)}`,
       clue,
       answer,
       distractors: list(wrong),

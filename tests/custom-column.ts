@@ -116,6 +116,29 @@ for (let g = 0; g < 40; g++) {
   const answers = [...s.round1Board, ...s.round2Board].flatMap((c) => c.clues.map((q) => T.normalizeAnswer(q.correctAnswer)));
   assert.equal(new Set(answers).size, answers.length, 'no answer twice');
 }
+// In another mode the column comes along, with wrong answers that don't give it away: football ones for
+// a football clue, and the sheet's own for the rest.
+const popBank = JSON.parse(readFileSync(new URL('../public/questions/pop.json', import.meta.url), 'utf8'));
+(globalThis as any).fetch = async () => ({ok: true, json: async () => popBank});
+await T.loadTopicBank('POP');
+T.setCustomColumn(null);
+T.setActiveTopic('POP');
+const mixed = ['Dallas Cowboys', 'Tom Brady', 'Sioux Falls', 'Pizza', 'Sandy Host'];
+T.setCustomColumn({...own(mixed), entries: mixed.map((a, i) => ({...entry(a, i), distractors: []}))});
+const popColumn = T.createFullGameSession('MEDIUM').round1Board.find((c) => c.id === C.CUSTOM_COLUMN_ID);
+assert.equal(popColumn?.clues.length, 5, 'the column is on a Pop Culture board too');
+const allowed: Record<string, (name: string) => boolean> = {
+  'Dallas Cowboys': (n) => T.kindOfClue({correctAnswer: n} as any) === 'team',
+  'Tom Brady': (n) => T.kindOfClue({correctAnswer: n} as any) === 'person',
+};
+for (const q of popColumn!.clues) {
+  const options = T.buildQuestionOptions(q, 'STANDARD').filter((o) => o !== q.correctAnswer);
+  assert.ok(options.length >= 3, `${q.correctAnswer}: only ${options.length} wrong answers`);
+  if (allowed[q.correctAnswer]) for (const o of options) assert.ok(allowed[q.correctAnswer](o), `${q.correctAnswer} is offered with ${o}`);
+}
+T.setCustomColumn(null);
+T.setActiveTopic('NFL');
+console.log("ok   in Pop Culture the host's football clues still get football's wrong answers");
 console.log(`ok   a five-clue sheet is on every Round 1 board, also when it shares answers with ${inSeason ? "the season's column" : 'the playoff quarterbacks (the season column is not in this bank)'}, and in a draft`);
 
 // The Wrong columns are optional. An answer the bank has nothing like gets the sheet's other answers as

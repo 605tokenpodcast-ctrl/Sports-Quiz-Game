@@ -200,7 +200,7 @@ to test the read-aloud voice and the buzzer sounds.
 
 **Daily Drive** (on the start screen) is five solo questions a day, one per level, the same for
 everyone that day. The result shows a streak and a Share button with green and red squares and no
-answers, plus a link (`?daily=1`) that opens that day's drive.
+answers, plus a link (`?daily=1&mode=nfl`) that opens that day's drive.
 
 ## Game show touches
 

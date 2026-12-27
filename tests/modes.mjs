@@ -134,12 +134,27 @@ try {
   check(resumed.topic === 'POP' && (await host.evaluate(() => document.documentElement.dataset.topic)) === 'POP', 'a reloaded game goes on as Pop Culture');
 
   const over = await playUntil(() => visible(host, 'text=PLAY AGAIN'), 240000);
+  if (!over) for (const [name, p] of [['host', host], ['phone', phone]]) console.log(`     ${name}: ${(await p.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 900)}`);
   check(over && seen.has('round 2'), 'the game reaches round 2 and the results');
   check((await host.locator('[data-open-pickem]').count()) === 0, "NFL Pick'em is not offered after a Pop Culture game");
   const boards = await host.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('sport_trivia_leaderboards_') && localStorage.getItem(k) !== '[]'));
   check(boards.length > 0 && boards.every((k) => k.endsWith('_POP')), `the result is on Pop Culture's own leaderboard (${boards.join(', ')})`);
 
-  // Back on the start screen the used categories are gone from the count.
+  // The results lead back to the start screen, where the same room can go on in another mode.
+  await host.click('text=CHANGE QUESTION MODE');
+  await host.click('[data-topic="classic"]');
+  await ready(host);
+  await phone.waitForSelector('text=/Tonight it.s Classic/', {timeout: 10000}).then(
+    () => check(true, 'after a game the host picks another mode and the phone, still in the room, hears about it'),
+    () => check(false, 'after a game the host picks another mode and the phone, still in the room, hears about it')
+  );
+  await host.click('text=ENTER THE ARENA');
+  await phone.waitForSelector('text=YOUR BANK', {timeout: 20000});
+  await host.waitForFunction(() => JSON.parse(localStorage.getItem('sportsarena_saved_game') || '{}').topic === 'CLASSIC', null, {timeout: 20000}).catch(() => {});
+  const second = await saved(host);
+  check(second?.topic === 'CLASSIC' && second.round1Board.every((c) => c.id.startsWith('classic_')), 'and the next game is a Classic one');
+
+  // On another start screen the used categories are gone from the count.
   const later = await open(`${base}?mode=pop`, {width: 390, height: 844}, {sports_arena_question_history_v1: await host.evaluate(() => localStorage.getItem('sports_arena_question_history_v1'))});
   await ready(later);
   const gone = [...new Set((await history(later)).filter((id) => id.startsWith('c:pop_')))].length;
@@ -165,6 +180,16 @@ try {
   await ready(daily);
   await daily.click('button:has-text("Daily Drive")');
   check(await daily.locator('[data-daily-clue="0"]').isVisible(), "Pop Culture's drive is still to be played");
+
+  // A football drive's link without a mode is from before there were others; a pick beats the link.
+  const old = await open(`${base}?daily=1`, {width: 390, height: 844}, {question_mode: 'POP'});
+  await old.waitForSelector('[data-daily-clue="0"]', {timeout: 20000});
+  check(/Football/.test(await old.locator('[aria-label="Daily Drive"]').innerText()), "a link without a mode is football's drive");
+  await old.click('[aria-label="Daily Drive"] >> [aria-label="Close"]');
+  await old.click('[data-topic="classic"]');
+  await old.reload();
+  await ready(old);
+  check((await mode(old)) === 'classic', 'a mode picked by hand stays after a reload, whatever the link said');
 
   // An episode code carries its mode: two devices, one of them set to football, get the same boards.
   const boardOf = async (viewport) => {

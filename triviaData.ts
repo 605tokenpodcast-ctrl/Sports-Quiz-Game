@@ -13,6 +13,7 @@ import {
   dealColumnAhead,
   dealHostColumn,
   generateSmartDistractors,
+  fillersFrom,
   keepAnswersOutOfChoices,
   shuffleWith,
   getActiveCategories,
@@ -647,7 +648,7 @@ export function buildQuestionOptions(clue: QuestionClue, mode: 'STANDARD' | 'HAR
   const neededDistractorCount = mode === 'HARD' ? 7 : 3;
   const smartDistractors = clue.sheetChoices ? clue.distractors : generateSmartDistractors(
     clue.correctAnswer,
-    clue.sport,
+    fillersFrom(clue.categoryId, clue.sport),
     clue.category,
     clue.distractors,
     clue.clue,

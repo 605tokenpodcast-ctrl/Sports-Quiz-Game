@@ -2,7 +2,7 @@
 // scores, the Stumper of the game (the priciest clue nobody got) and the Stumper of the week
 // (the priciest one this device has seen go unanswered in the last 7 days), as Markdown to
 // paste into podcast notes or a post.
-import {TOPICS, topicOfId, type GameTopic} from '../game/topics';
+import {TOPICS, type GameTopic} from '../game/topics';
 
 export interface LoggedClue {
   id: string;
@@ -17,6 +17,8 @@ export interface LoggedClue {
 
 export interface Stumper extends LoggedClue {
   day: string;
+  /** The mode it was played in (kept before there were modes: football). */
+  topic?: GameTopic;
 }
 
 const STUMPERS_KEY = 'sports_arena_stumpers_v1';
@@ -38,19 +40,19 @@ function loadStumpers(): Stumper[] {
   }
 }
 
-/** Remembers this game's stumper for the week's pick. */
-export function rememberStumper(s: LoggedClue | null, now = Date.now()): void {
+/** Remembers this game's stumper for the week's pick, with the mode it was played in. */
+export function rememberStumper(s: LoggedClue | null, now = Date.now(), topic: GameTopic = 'NFL'): void {
   if (!s) return;
   try {
     const kept = loadStumpers().filter((x) => now - Date.parse(x.day) < WEEK_MS && x.id !== s.id);
-    kept.push({...s, day: new Date(now).toISOString()});
+    kept.push({...s, topic, day: new Date(now).toISOString()});
     localStorage.setItem(STUMPERS_KEY, JSON.stringify(kept.slice(-50)));
   } catch {}
 }
 
 /** The priciest clue nobody got, from this mode's games on this device in the last 7 days. */
 export function stumperOfTheWeek(now = Date.now(), topic: GameTopic = 'NFL'): Stumper | null {
-  const week = loadStumpers().filter((x) => now - Date.parse(x.day) < WEEK_MS && topicOfId(x.id) === topic);
+  const week = loadStumpers().filter((x) => now - Date.parse(x.day) < WEEK_MS && (x.topic ?? 'NFL') === topic);
   week.sort((a, b) => b.value - a.value || b.wrong.length - a.wrong.length);
   return week[0] ?? null;
 }

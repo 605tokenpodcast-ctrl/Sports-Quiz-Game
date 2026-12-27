@@ -26,6 +26,7 @@ const store: Record<string, string> = {};
 (globalThis as any).fetch = async (url: string) => ({ok: true, json: async () => JSON.parse(readFileSync(new URL(`../public/${url}`, import.meta.url), 'utf8'))});
 
 const T = await import('../triviaData');
+const {keepAnswersOutOfChoices} = await import('../triviaEngine');
 const H = await import('../utils/questionHistory');
 const {topicOfId, TOPICS} = await import('../game/topics');
 type Length = 'FULL' | 'SHORT';
@@ -138,8 +139,48 @@ check('each mode keeps its own history', () => {
   assert.equal(H.recentGameColumns('NFL').length, 0);
 });
 
+check('a wrong choice made up for a board is never another name for the answer', () => {
+  for (const topic of ['POP', 'CLASSIC'] as const) {
+    T.setActiveTopic(topic);
+    // Every category as it is on a board, where a wrong choice that is another tile's answer gets replaced.
+    for (const cat of T.getActiveCategories()) {
+      for (const q of keepAnswersOutOfChoices([cat])[0].clues) {
+        assert.deepEqual(T.wrongChoicesThatAreRight(q), [], `${q.correctAnswer}: ${q.distractors.join(', ')}`);
+        assert.equal(T.buildQuestionOptions(q, 'HARD').length, 8, q.correctAnswer);
+      }
+    }
+  }
+});
+
+check('a title with a number in it needs more than the number, and its other names count', () => {
+  const judge = (topic: 'POP' | 'CLASSIC', answer: string, reply: string) => {
+    T.setActiveTopic(topic);
+    const q = T.getActiveCategories().flatMap((c) => c.clues).find((x) => x.correctAnswer === answer);
+    assert.ok(q, answer);
+    return T.checkTypedAnswer(reply, q);
+  };
+  const cases = [
+    {topic: 'POP', answer: 'One Direction', right: ['one direction', '1 direction', '1D', 'one directon'], wrong: ['one', '1', 'two directions', 'direction']},
+    {topic: 'CLASSIC', answer: '1984', right: ['1984', 'nineteen eighty four'], wrong: ['1985', 'eighty four']},
+  ] as const;
+  for (const c of cases) {
+    for (const reply of c.right) assert.ok(judge(c.topic, c.answer, reply), `${c.answer} <- ${reply}`);
+    for (const reply of c.wrong) assert.ok(!judge(c.topic, c.answer, reply), `${c.answer} <- ${reply}`);
+  }
+});
+
+check('switching back to a mode takes no new compiling', () => {
+  T.setActiveTopic('POP');
+  const before = T.getActiveCategories();
+  T.setActiveTopic('CLASSIC');
+  assert.ok(T.getActiveCategories().every((c) => c.id.startsWith('classic_')));
+  T.setActiveTopic('POP');
+  assert.equal(T.getActiveCategories()[0], before[0]);
+});
+
 T.setActiveTopic('NFL');
-assert.ok(await T.loadTopicBank('NFL'));
+const [one, two] = [T.loadTopicBank('NFL'), T.loadTopicBank('NFL')];
+assert.ok((await one) && (await one) === (await two));
 check('football is dealt as before, whatever the other modes had', () => {
   assert.equal(T.getSeenQuestionsCount(), 0);
   const g = T.dealWith(null, () => T.createFullGameSession('MEDIUM', 'FULL'));

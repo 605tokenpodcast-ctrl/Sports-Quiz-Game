@@ -1,6 +1,6 @@
 // The end of game results.
-import {RotateCw, Trophy, Edit3, Share2, FileText} from 'lucide-react';
-import {MenuOverlay} from '../utils/helper';
+import {RotateCw, Trophy, Edit3, Share2, FileText, Shapes} from 'lucide-react';
+import {MenuOverlay, gameAudio} from '../utils/helper';
 import {TOPICS} from '../game/topics';
 import {AnswerFormat, FORMAT_OPTIONS, OPPONENT_OPTIONS, TriviaTier} from '../utils/leaderboard';
 import {IMG_TROPHY, SeasonTable} from '../ui/shared';
@@ -23,6 +23,7 @@ export default function ResultsOverlay() {
     openTagEditorModal,
     currentOpponentMode,
     startMatch,
+    setGameState,
     activeContestantsList,
     openLeaderboardWithConfig,
     recapMomentsList,
@@ -229,6 +230,17 @@ export default function ResultsOverlay() {
                 className="min-w-[48px] min-h-[44px] w-full py-2.5 rounded-full bg-slate-950 hover:bg-slate-800 border border-slate-700 text-white font-black text-xs sm:text-sm shadow-md transition-transform active:scale-95 flex items-center justify-center gap-2">
                 <RotateCw className="w-4 h-4" />
                 PLAY AGAIN
+              </button>
+
+              {/* Back to the start screen, where the question mode and the settings are. The room stays open. */}
+              <button
+                onClick={() => {
+                  gameAudio.playCrispClick();
+                  setGameState((prev) => ({...prev, status: 'START'}));
+                }}
+                className="min-w-[48px] min-h-[44px] w-full py-2 rounded-full bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center gap-2">
+                <Shapes className="w-4 h-4" />
+                CHANGE QUESTION MODE OR SETTINGS
               </button>
 
               <button
