@@ -31,3 +31,11 @@ export const topicFrom = (text: unknown): GameTopic => TOPIC_LIST.find((t) => t.
 
 /** The mode a question or category belongs to, by its id. The hand-written modes put their name in front; everything else is football (or the host's own column). */
 export const topicOfId = (id: string): GameTopic => (/^(final_|c:)?pop_/.test(id) ? 'POP' : /^(final_|c:)?classic_/.test(id) ? 'CLASSIC' : 'NFL');
+
+/** What it says under the two AI players' names. */
+const AI_TITLES: Record<GameTopic, {coach: string; analyst: string}> = {
+  NFL: {coach: 'Gridiron Tactician', analyst: 'Analytics Guru'},
+  POP: {coach: 'VHS Collector', analyst: 'Binge Watcher'},
+  CLASSIC: {coach: 'Walking Almanac', analyst: 'Fact Checker'},
+};
+export const aiTitle = (who: 'coach' | 'analyst', topic: GameTopic): string => AI_TITLES[topic][who];

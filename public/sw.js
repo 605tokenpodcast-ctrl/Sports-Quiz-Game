@@ -2,7 +2,7 @@
 // (utils/installApp.ts).
 //
 // Rule one: an installed copy must never get stuck on an old game or an old question bank.
-// The page and the question bank are asked from the site every time, and the copy saved here is
+// The page and the question banks are asked from the site every time, and the copy saved here is
 // only used when the site can't be reached or answers with an error of its own (5xx). The built
 // JS/CSS files have a content hash in their names, so a new page always asks for new files.
 // All of a release's files (build-files.json, written by vite.config.ts) are saved together and
@@ -17,7 +17,8 @@
 // of a game someone is playing.
 const CACHE = 'arena-quiz-v1';
 const PAGE = './';
-const BANK = 'questions/nfl.json';
+/** The question banks, one for each mode. The first is the one every installed copy has always saved. */
+const BANKS = ['questions/nfl.json', 'questions/pop.json', 'questions/classic.json'];
 const BUILD_LIST = 'build-files.json';
 
 /** Hashed build output, e.g. assets/index-B3x9_kQa.js: the same name never changes content. */
@@ -42,8 +43,8 @@ self.addEventListener('fetch', (event) => {
   if (req.mode === 'navigate') {
     // Only the game itself: a picture opened in its own tab must not be saved as the page.
     if (file === '' || file === 'index.html') event.respondWith(networkFirst(event, PAGE));
-  } else if (file === BANK) {
-    event.respondWith(networkFirst(event, BANK));
+  } else if (BANKS.includes(file)) {
+    event.respondWith(networkFirst(event, file));
   } else if (HASHED.test(file)) {
     event.respondWith(savedFirst(event));
   } else if (file.startsWith('assets/')) {
@@ -107,8 +108,10 @@ async function saveForOffline() {
   const page = await fetch(PAGE, {cache: 'no-cache'});
   if (!page.ok || page.redirected) return;
   await saveBuild(cache);
-  await cache.add(new Request(BANK, {cache: 'no-cache'}));
+  await cache.add(new Request(BANKS[0], {cache: 'no-cache'}));
   await cache.put(PAGE, page);
+  // The other modes' questions, so they can be picked without a connection too. Missing one is no reason to fail.
+  for (const bank of BANKS.slice(1)) await cache.add(new Request(bank, {cache: 'no-cache'})).catch(() => {});
 }
 
 /** Saves every JS/CSS file of the current release and drops those older than the one before. */

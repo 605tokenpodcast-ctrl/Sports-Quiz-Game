@@ -115,20 +115,25 @@ export function aiSettings(difficulty: AIDifficulty): AISettings {
   }
 }
 
-/** Categories each AI is especially good at: Coach Dave knows coaches, big games and teams; Stats Riley knows numbers and players. */
+/**
+ * Categories each AI is especially good at: Coach Dave knows coaches, big games and teams; Stats
+ * Riley knows numbers and players. In the hand-written modes it goes by subject (the family of the
+ * category, see scripts/topic-columns.ts): Dave has been around longer, Riley reads more.
+ */
 const AI_SPECIALTIES: Record<'coach' | 'analyst', RegExp> = {
-  coach: /^nfl_(legends_lore|greatest_hits|said_it|nickname_game|super_bowl|conference_title|head_coaches|coaching_carousel|division_champs|comeback_kings|frozen_tundra|stadiums|records$|franchises|blockbuster_trades)/,
-  analyst: /^nfl_(passing|rushing|receiving)_leaders|^nfl_(this_season|this_week|combine|stars_now|playoff_qbs|who_am_i|fantasy_studs|waiver_wire|rookie_report|defense_wins|show_me_the_money)/,
+  coach: /^nfl_(legends_lore|greatest_hits|said_it|nickname_game|super_bowl|conference_title|head_coaches|coaching_carousel|division_champs|comeback_kings|frozen_tundra|stadiums|records$|franchises|blockbuster_trades)|^(movies|tv_comedy|life_and_times|music_hits|us_history|world_history|geography|food_life)$/,
+  analyst: /^nfl_(passing|rushing|receiving)_leaders|^nfl_(this_season|this_week|combine|stars_now|playoff_qbs|who_am_i|fantasy_studs|waiver_wire|rookie_report|defense_wins|show_me_the_money)|^(internet_brands|games_toys|fandom_books|tv_drama_reality|science_tech|nature_body|literature|wordplay)$/,
 };
 
 /**
  * How likely an AI player is to answer a clue right. `base` is its accuracy for the game's
  * difficulty on an average ($600-level) clue. Easier clues go up and harder ones down, by
- * about 8 points a level, and the AI's specialties add 10 points.
+ * about 8 points a level, and the AI's specialties add 10 points. `subject`: the category's id, or its
+ * family in the hand-written modes.
  */
-export function aiCorrectChance(base: number, who: 'coach' | 'analyst', difficulty: number, categoryId = ''): number {
+export function aiCorrectChance(base: number, who: 'coach' | 'analyst', difficulty: number, subject = ''): number {
   const level = Math.min(5, Math.max(1, difficulty || 3));
-  const specialty = AI_SPECIALTIES[who].test(categoryId) ? 0.1 : 0;
+  const specialty = AI_SPECIALTIES[who].test(subject) ? 0.1 : 0;
   return Math.min(0.98, Math.max(0.15, base + (3 - level) * 0.08 + specialty));
 }
 

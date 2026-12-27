@@ -1,6 +1,7 @@
 // The end of game results.
 import {RotateCw, Trophy, Edit3, Share2, FileText} from 'lucide-react';
 import {MenuOverlay} from '../utils/helper';
+import {TOPICS} from '../game/topics';
 import {AnswerFormat, FORMAT_OPTIONS, OPPONENT_OPTIONS, TriviaTier} from '../utils/leaderboard';
 import {IMG_TROPHY, SeasonTable} from '../ui/shared';
 import {useGame} from '../game/GameContext';
@@ -12,6 +13,7 @@ import {recapMoney as money, resultHeadline} from '../game/recap';
 export default function ResultsOverlay() {
   const {
     playerName,
+    topic,
     highScoreCelebration,
     difficulty,
     answerMode,
@@ -76,6 +78,7 @@ export default function ResultsOverlay() {
                   {OPPONENT_OPTIONS.find((o) => o.id === highScoreCelebration.opponent)?.label},{' '}
                   {FORMAT_OPTIONS.find((o) => o.id === highScoreCelebration.format)?.shortLabel},{' '}
                   {highScoreCelebration.length === 'SHORT' ? 'Short Game' : 'Full Game'}
+                  {highScoreCelebration.topic !== 'NFL' && `, ${TOPICS[highScoreCelebration.topic].label}`}
                 </div>
               </div>
             )}
@@ -185,7 +188,8 @@ export default function ResultsOverlay() {
                 <span>SHOW NOTES (every clue + stumper)</span>
               </button>
 
-              {pickem ? (
+              {/* Pick'em is about next week's football games. */}
+              {topic !== 'NFL' ? null : pickem ? (
                 <PickemCard
                   pickem={pickem}
                   seat={hostPlays ? 'player' : null}
@@ -208,7 +212,7 @@ export default function ResultsOverlay() {
                 <div className="w-full rounded-xl border border-amber-500/60 bg-slate-950/80 px-3 py-2 text-center">
                   <div className="text-[10px] font-bold text-amber-300 uppercase tracking-wider">Episode code</div>
                   <div className="text-xl font-black text-white tracking-widest">{episodeCode}</div>
-                  <div className="text-[10px] text-slate-400">Anyone who enters it gets these same boards until Tuesday's question refresh.</div>
+                  <div className="text-[10px] text-slate-400">Anyone who enters it gets these same boards until {topic === 'NFL' ? "Tuesday's question refresh" : 'the next new categories come in'}.</div>
                 </div>
               )}
 

@@ -13,8 +13,11 @@ const buildFileList: Plugin = {
   generateBundle(_options, bundle) {
     const files = Object.keys(bundle).filter((f) => /\.(js|css)$/.test(f)).sort();
     const entry = Object.values(bundle).find((f) => f.type === 'chunk' && f.isEntry)?.fileName;
-    const bank = JSON.parse(readFileSync(new URL('./public/questions/nfl.json', import.meta.url), 'utf8')).generatedAt;
-    this.emitFile({ type: 'asset', fileName: 'build-files.json', source: JSON.stringify({ entry, bank, files }) });
+    const builtAt = (name: string) => JSON.parse(readFileSync(new URL(`./public/questions/${name}.json`, import.meta.url), 'utf8')).generatedAt;
+    const banks = { NFL: builtAt('nfl'), POP: builtAt('pop'), CLASSIC: builtAt('classic') };
+    // `bank` is what a page from before there were question modes looks for.
+    const bank = banks.NFL;
+    this.emitFile({ type: 'asset', fileName: 'build-files.json', source: JSON.stringify({ entry, bank, banks, files }) });
   },
 };
 

@@ -106,6 +106,25 @@
 .endzone {
   background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0 8px, transparent 8px 16px);
 }
+/* The other question modes have a stage of their own instead (the page's data-topic is set by the
+   game): a neon grid for Pop Culture, a studio with spotlights for Classic. */
+:root[data-topic='POP'] .turf-field {
+  background-color: #1e0a3c;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(236, 72, 153, 0.28) 0 2px, transparent 2px 10%),
+    repeating-linear-gradient(0deg, rgba(34, 211, 238, 0.18) 0 2px, transparent 2px 14%),
+    radial-gradient(ellipse at 50% 100%, rgba(236, 72, 153, 0.35), transparent 70%);
+}
+:root[data-topic='CLASSIC'] .turf-field {
+  background-color: #0a1a4f;
+  background-image:
+    radial-gradient(ellipse 45% 90% at 20% 0%, rgba(191, 219, 254, 0.28), transparent 70%),
+    radial-gradient(ellipse 45% 90% at 80% 0%, rgba(191, 219, 254, 0.28), transparent 70%),
+    radial-gradient(ellipse at 50% 110%, rgba(245, 158, 11, 0.22), transparent 60%);
+}
+:root:is([data-topic='POP'], [data-topic='CLASSIC']) .endzone {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 60%), linear-gradient(180deg, #1e3a8a, #0f172a);
+}
 
 @media (prefers-reduced-motion: reduce) {
   [class*='anim-']:not(.anim-timer):not(.anim-ring), .confetti-piece { animation: none !important; }

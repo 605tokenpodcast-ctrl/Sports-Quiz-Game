@@ -7,6 +7,7 @@ export const SETTING_KEYS = {
   aiLevel: 'quiz_ai_difficulty',
   answerMode: 'answer_mode',
   gameLength: 'game_length',
+  questionMode: 'question_mode',
   setupSeen: 'setup_seen',
 } as const;
 

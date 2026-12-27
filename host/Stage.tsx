@@ -111,7 +111,8 @@ export default function Stage() {
                 </div>
               </div>
 
-              {/* The board sits on a football field: turf, yard lines, end-zone headers. */}
+              {/* The board sits on a football field: turf, yard lines, end-zone headers. The other question modes
+                  swap it for a stage of their own (index.css, by the page's data-topic). */}
               <div
                 style={{'--rows': boardRowIndexes.length} as React.CSSProperties}
                 className="turf-field flex-1 min-h-0 flex flex-col gap-1 sm:gap-1.5 rounded-xl border-2 border-white/20 p-1 sm:p-2 short:p-1 shadow-[inset_0_0_40px_rgba(0,0,0,0.55)] [@media(max-width:639px)]:max-h-[calc(var(--rows)*7rem+5rem)]">

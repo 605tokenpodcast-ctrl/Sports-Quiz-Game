@@ -2,9 +2,10 @@
 import {Award} from 'lucide-react';
 import {MenuOverlay} from '../utils/helper';
 import {useGame} from '../game/GameContext';
+import {TOPICS, TOPIC_LIST} from '../game/topics';
 
 export default function HowToPlay() {
-  const {isHowToPlayOpen, setIsHowToPlayOpen, totalQuestionCount, totalCategoryCount} = useGame();
+  const {isHowToPlayOpen, setIsHowToPlayOpen, totalQuestionCount, totalCategoryCount, topic} = useGame();
   return (
     <>
       {isHowToPlayOpen && (
@@ -24,9 +25,16 @@ export default function HowToPlay() {
 
             <div className="flex flex-col gap-3 text-xs sm:text-sm text-slate-300 leading-relaxed overflow-y-auto max-h-[60vh] pr-1">
               <div>
-                <strong className="text-amber-400">🏈 All-NFL Categories:</strong>
+                <strong className="text-amber-400">{TOPIC_LIST.map((t) => t.emoji).join('')} Three Question Modes:</strong>
                 <p className="mt-0.5 text-slate-400">
-                  <strong>{totalQuestionCount.toLocaleString()} NFL questions in {totalCategoryCount} categories</strong>, from Super Bowls and the draft to this week's games. Questions are rebuilt every week from nflverse data, and no question, category or answer repeats within a game.
+                  Pick <strong>Football</strong>, <strong>Pop Culture</strong> (the 1980s to today) or <strong>Classic</strong> (regular Jeopardy-style trivia) on the start screen. Each has its own questions and leaderboards.
+                </p>
+                <p className="mt-0.5 text-slate-400">
+                  <strong>{TOPICS[topic].label}: {totalQuestionCount.toLocaleString()} questions in {totalCategoryCount} categories</strong>
+                  {topic === 'NFL'
+                    ? ", from Super Bowls and the draft to this week's games. Questions are rebuilt every week from nflverse data."
+                    : '. Once your group has played a category it is thrown away, and new ones are added every week.'}{' '}
+                  No question, category or answer repeats within a game.
                 </p>
               </div>
 

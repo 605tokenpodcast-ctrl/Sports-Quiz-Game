@@ -1,28 +1,35 @@
 // Episode codes: a short code that deals the exact same boards on any device, so podcast
 // listeners can play the game from the show. The first letter is the game length (F full,
-// S short), the rest picks the boards. Boards also depend on the week's question bank, so a
+// S short), a second one the question mode (P Pop Culture, C Classic, none for football), and
+// the rest picks the boards. Boards also depend on the week's question bank, so a
 // code deals the same game until the next weekly refresh.
 import type {GameLength} from '../triviaEngine';
+import type {GameTopic} from '../game/topics';
+
+const TOPIC_LETTER: Record<GameTopic, string> = {NFL: '', POP: 'P', CLASSIC: 'C'};
 
 // No 0/O or 1/I/L, so a code read out loud or typed from a screenshot can't be mistaken.
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
-/** A new random code for this game length, like "F-7KQ2". */
-export function newEpisodeCode(length: GameLength, random = Math.random): string {
+/** A new random code for this game length and mode, like "F-7KQ2" (football) or "FP-7KQ2" (Pop Culture). */
+export function newEpisodeCode(length: GameLength, topic: GameTopic = 'NFL', random = Math.random): string {
   let body = '';
   for (let i = 0; i < 4; i++) body += LETTERS[Math.floor(random() * LETTERS.length)];
-  return `${length === 'SHORT' ? 'S' : 'F'}-${body}`;
+  return `${length === 'SHORT' ? 'S' : 'F'}${TOPIC_LETTER[topic]}-${body}`;
 }
 
 /** Tidies what someone typed ("f 7kq2" -> "F-7KQ2"). Returns '' when it isn't a code. */
 export function normalizeEpisodeCode(input: string): string {
   const raw = (input || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (!/^[FS][A-Z0-9]{4}$/.test(raw)) return '';
-  return `${raw[0]}-${raw.slice(1)}`;
+  const m = raw.match(/^([FS][PC]?)([A-Z0-9]{4})$/);
+  return m ? `${m[1]}-${m[2]}` : '';
 }
 
 /** The game length a code was made for. */
 export const episodeLength = (code: string): GameLength => (code.startsWith('S') ? 'SHORT' : 'FULL');
+
+/** The question mode a code was made for. */
+export const episodeTopic = (code: string): GameTopic => (/^.P-/.test(code) ? 'POP' : /^.C-/.test(code) ? 'CLASSIC' : 'NFL');
 
 /** A repeatable random number source for a code (mulberry32 over a string hash). */
 export function seededRandom(seed: string): () => number {

@@ -4,15 +4,17 @@ import {useMemo, useState} from 'react';
 import {CalendarDays, Share2, X} from 'lucide-react';
 import {gameAudio} from '../utils/helper';
 import {buildQuestionOptions, dailyDriveClues, normalizeAnswer} from '../triviaData';
+import {TOPICS, type GameTopic} from '../game/topics';
 import {dailyMoney, dailyShareText, dailyStreak, dayKey, saveDailyResult, savedDailyResult, DAILY_DRIVE_LENGTH} from '../utils/dailyDrive';
 
-export const dailyLink = () => (typeof window === 'undefined' ? '' : `${window.location.origin}${window.location.pathname}?daily=1`);
+export const dailyLink = (topic: GameTopic) => (typeof window === 'undefined' ? '' : `${window.location.origin}${window.location.pathname}?daily=1${topic === 'NFL' ? '' : `&mode=${TOPICS[topic].slug}`}`);
 
-export default function DailyDrive({onClose}: {onClose: () => void}) {
+/** Today's drive of one question mode, which has to be the active one (its questions are dealt from it). */
+export default function DailyDrive({topic, onClose}: {topic: GameTopic; onClose: () => void}) {
   const day = useMemo(() => dayKey(), []);
   const clues = useMemo(() => dailyDriveClues(day), [day]);
   const options = useMemo(() => clues.map((q) => buildQuestionOptions(q, 'STANDARD')), [clues]);
-  const [done] = useState(() => savedDailyResult(day));
+  const [done] = useState(() => savedDailyResult(day, topic));
   const [step, setStep] = useState(0);
   const [right, setRight] = useState<boolean[]>([]);
   const [picked, setPicked] = useState<string | null>(null);
@@ -27,12 +29,12 @@ export default function DailyDrive({onClose}: {onClose: () => void}) {
     setPicked(option);
     const next = [...right, ok];
     setRight(next);
-    if (next.length === DAILY_DRIVE_LENGTH) saveDailyResult({day, right: next});
+    if (next.length === DAILY_DRIVE_LENGTH) saveDailyResult({day, right: next}, topic);
   };
 
   const share = async () => {
     if (!result) return;
-    const text = dailyShareText(result, dailyStreak(day), dailyLink());
+    const text = dailyShareText(result, dailyStreak(day, topic), dailyLink(topic), topic);
     try {
       if (navigator.share) await navigator.share({text});
       else {
@@ -48,6 +50,7 @@ export default function DailyDrive({onClose}: {onClose: () => void}) {
         <div className="flex items-center justify-between mb-3">
           <h2 className="flex items-center gap-2 text-lg font-black text-amber-400 uppercase tracking-wider">
             <CalendarDays className="w-5 h-5" /> Daily Drive
+            <span className="text-xs font-bold normal-case tracking-normal text-slate-300">{TOPICS[topic].label}</span>
           </h2>
           <button onClick={onClose} aria-label="Close" className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-300 hover:text-white">
             <X className="w-5 h-5" />
@@ -70,7 +73,7 @@ export default function DailyDrive({onClose}: {onClose: () => void}) {
           <div className="flex-1 flex flex-col items-center text-center gap-3" data-daily="done">
             <div className="text-5xl font-black text-emerald-400 font-mono">${dailyMoney(result.right).toLocaleString()}</div>
             <div className="text-sm text-slate-300">
-              {result.right.filter(Boolean).length} of {DAILY_DRIVE_LENGTH} right{dailyStreak(day) > 1 ? ` · 🔥 ${dailyStreak(day)}-day streak` : ''}
+              {result.right.filter(Boolean).length} of {DAILY_DRIVE_LENGTH} right{dailyStreak(day, topic) > 1 ? ` · 🔥 ${dailyStreak(day, topic)}-day streak` : ''}
             </div>
             {done && <div className="text-xs text-slate-400">You already drove today. New questions tomorrow.</div>}
             {!done && (

@@ -7,6 +7,8 @@ import {gameAudio} from '../utils/helper';
 import {isSpeechSupported, speak, currentVoiceName, unlockSpeech} from '../utils/speech';
 import {useGame} from '../game/GameContext';
 import {seatLabel, type RemoteSeat} from '../game/types';
+import {BOARD_LAYOUTS} from '../triviaData';
+import {TOPICS} from '../game/topics';
 
 type Level = 'good' | 'warn' | 'bad';
 const DOT: Record<Level, string> = {good: 'bg-emerald-400', warn: 'bg-amber-400', bad: 'bg-rose-500'};
@@ -38,7 +40,7 @@ function Row({level, title, detail, children}: {level: Level; title: string; det
 }
 
 export default function PreShowCheck({onClose}: {onClose: () => void}) {
-  const {bankInfo, bankStatus, totalQuestionCount, p2pRef, remoteSeats, contestants, screenCount, hostPlays, readAloud, roomCode, awaySeats} = useGame();
+  const {topic, gameLength, unusedCategoryCount, totalCategoryCount, bankInfo, bankStatus, totalQuestionCount, p2pRef, remoteSeats, contestants, screenCount, hostPlays, readAloud, roomCode, awaySeats} = useGame();
   // Pings come in with the heartbeat every few seconds, so look again each second.
   const [, tick] = useState(0);
   useEffect(() => {
@@ -56,7 +58,9 @@ export default function PreShowCheck({onClose}: {onClose: () => void}) {
   const seated = phones.filter((p) => p.peer);
   const needed = hostPlays ? 1 : 2;
   const generatedAt = bankInfo?.generatedAt;
-  const ageLevel = bankStatus !== 'ready' ? 'bad' : bankAgeLevel(generatedAt);
+  // Football goes stale by the week. The other modes run out: they need enough unplayed categories for a game.
+  const needsCategories = BOARD_LAYOUTS[gameLength].categories * 2;
+  const ageLevel = bankStatus !== 'ready' ? 'bad' : topic === 'NFL' ? bankAgeLevel(generatedAt) : unusedCategoryCount >= needsCategories ? 'good' : 'warn';
   const worst = (levels: Level[]): Level => (levels.includes('bad') ? 'bad' : levels.includes('warn') ? 'warn' : 'good');
   const phoneLevel = seated.length < needed ? 'bad' : worst(seated.map((p) => pingLevel(p.rtt)));
   const voice = isSpeechSupported ? currentVoiceName() : null;
@@ -79,6 +83,10 @@ export default function PreShowCheck({onClose}: {onClose: () => void}) {
             detail={
               bankStatus !== 'ready'
                 ? bankStatus === 'loading' ? 'Still loading the question bank.' : "The question bank didn't load. Check the internet connection."
+                : topic !== 'NFL'
+                ? `${TOPICS[topic].label}: ${unusedCategoryCount} of ${totalCategoryCount} categories your group has not played yet.${
+                    ageLevel === 'warn' ? ' That is not enough for a game, so some old ones will come back.' : ''
+                  }`
                 : `${totalQuestionCount.toLocaleString()} questions, data through ${bankInfo?.dataThrough ?? 'unknown'}.${
                     ageLevel === 'warn' ? " This week's refresh may have been missed: run Refresh NFL questions on GitHub." : ''
                   }`
