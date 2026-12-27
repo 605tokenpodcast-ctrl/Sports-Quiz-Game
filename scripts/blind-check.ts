@@ -6,18 +6,28 @@
  *   npx tsx scripts/blind-check.ts mark <pop|classic> <file> <answers>   compares a file of "12 answer" lines with the key
  *
  * A line may end in "?? why" when a fact in the clue looks wrong. Those are listed too.
+ * With --new at the end, both leave out the clues that are in the built bank already, so run them
+ * before `npm run questions:topics`. How the weekly top-up uses this: scripts/data/topics/README.md.
  */
 import {readFileSync} from 'node:fs';
 import {readTopic, TopicFolder, WrittenClue} from './topic-columns';
 import {checkTypedAnswer} from '../triviaData';
 import {answerAliases, normalizeAnswer} from '../triviaEngine';
 import {topicFrom} from '../game/topics';
+import {bankFile} from './build-topic-banks';
 
-const [what, topic, file, answersFile] = process.argv.slice(2);
+const onlyNew = process.argv.includes('--new');
+const [what, topic, file, answersFile] = process.argv.slice(2).filter((a) => a !== '--new');
 const {columns, finals} = readTopic(topic as TopicFolder, [file]);
+const published = new Set<string>();
+if (onlyNew) {
+  const bank = JSON.parse(readFileSync(bankFile(topic as TopicFolder), 'utf8'));
+  for (const c of [...bank.categories.flatMap((x: {entries: {clue: string}[]}) => x.entries), ...bank.finals]) published.add(c.clue);
+}
+const isNew = (c: WrittenClue) => !published.has(c.clue);
 const rows: {n: number; title: string; about: string; c: WrittenClue}[] = [];
-for (const col of columns) for (const c of col.entries) rows.push({n: rows.length + 1, title: col.title, about: col.description, c});
-for (const c of finals) rows.push({n: rows.length + 1, title: c.category!, about: '', c});
+for (const col of columns) for (const c of col.entries.filter(isNew)) rows.push({n: rows.length + 1, title: col.title, about: col.description, c});
+for (const c of finals.filter(isNew)) rows.push({n: rows.length + 1, title: c.category!, about: '', c});
 
 if (what === 'sheet') {
   let title = '';
