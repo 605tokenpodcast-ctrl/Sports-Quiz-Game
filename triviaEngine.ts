@@ -1,14 +1,19 @@
 /**
- * Sports Arena Quiz question engine (NFL only).
+ * Sports Arena Quiz question engine.
  *
- * Questions come from public/questions/nfl.json (hand-written columns included) plus banks
- * loaded at runtime (public/questions/nfl.json, built weekly from nflverse data).
+ * Each question mode (game/topics.ts) has a bank of its own, loaded at runtime: football from
+ * public/questions/nfl.json (built weekly from nflverse data, hand-written columns included),
+ * Pop Culture from pop.json and Classic from classic.json (written by hand, see
+ * scripts/topic-columns.ts). One mode is active at a time and everything here deals from it alone.
  *
  * Within one game no question, category or answer repeats, and questions this
  * group has seen recently are held back (see utils/questionHistory.ts).
  */
 
-export type SportTag = 'NFL';
+import type {GameTopic} from './game/topics';
+
+/** The question mode a clue belongs to. */
+export type SportTag = GameTopic;
 
 export interface QuestionClue {
   id: string;
@@ -292,6 +297,12 @@ function bankFillers(names: string[], kind: AnswerKind, category: string, clueTe
   return out;
 }
 
+/** Every name of this kind a column of the active mode lists, as an answer or a wrong answer. */
+function columnNames(category: string, kind: AnswerKind): string[] {
+  const own = allChoiceSets().sets.filter((set) => set.kind === kind && set.column.toUpperCase() === category.toUpperCase());
+  return [...new Set(own.flatMap((set) => set.names))];
+}
+
 const PERSON_BANKS = [PEER_BANKS.nfl_qb, PEER_BANKS.nfl_rb, PEER_BANKS.nfl_wr_te, PEER_BANKS.nfl_defense, PEER_BANKS.nfl_coaches];
 
 /**
@@ -340,8 +351,9 @@ export function generateSmartDistractors(
   existingDistractors.forEach((d) => {
     const cleanD = sanitizeAnswerChoice(d);
     if (!cleanD || isTaken(cleanD)) return;
-    // Drop a wrong answer of a different kind (a name offered for a "how many" question).
-    if (kindsClash(kind, answerKind(cleanD))) return;
+    // Drop a wrong answer of a different kind (a name offered for a "how many" question). Outside
+    // football the kind of a name can't be told from its spelling ("1984" is a novel, "Eagles" a band).
+    if (sport === 'NFL' && kindsClash(kind, answerKind(cleanD))) return;
     take(cleanD);
     curated.push(cleanD);
   });
@@ -354,7 +366,10 @@ export function generateSmartDistractors(
   if (kind === 'score') return [...curated, ...scoresAround(cleanCorrect, missing, random, (score) => taken.has(normalizeAnswer(score)))];
 
   let pool: string[] = [];
-  if (kind === 'team') {
+  if (sport !== 'NFL') {
+    // The other names of this column, which are about the same sort of thing.
+    pool = columnNames(category, kind);
+  } else if (kind === 'team') {
     pool = PEER_BANKS.nfl_teams;
   } else if (kind === 'person') {
     // Prefer the bank the answer or its wrong answers come from (tight ends with tight ends).
@@ -369,7 +384,7 @@ export function generateSmartDistractors(
   const out = [...curated];
   for (const peer of [...bankFillers([cleanCorrect, ...curated], kind, category, clueText, random), ...shuffleWith(pool, random)]) {
     if (out.length >= 7) break;
-    if (isTaken(peer) || namedInClue(peer) || kindsClash(kind, answerKind(peer))) continue;
+    if (isTaken(peer) || namedInClue(peer) || (sport === 'NFL' && kindsClash(kind, answerKind(peer)))) continue;
     take(peer);
     out.push(peer);
   }
@@ -385,6 +400,8 @@ export interface CategorySpec {
   title: string;
   sport: SportTag;
   description: string;
+  /** Columns of one family never share a board (a bank built for football has its own list, see categoryFamily). */
+  family?: string;
   entries: {
     id?: string;
     clue: string;
@@ -402,21 +419,31 @@ import { collegeName, collegeAliases } from './colleges';
 import { flaggedIds } from './utils/badQuestions';
 import { seededRandom } from './utils/episode';
 import { numbersAround, scoresAround } from './utils/spread';
+import { TOPICS } from './game/topics';
 import {today, freshestFirst, heldBackCount, isHeldBack, markShown, resetHistory, shownCount, isPersonHeldBack, markPeopleShown, markAnswersShown, wasAnswerLately, recentGameColumns, lastGameAnswers, lastShownDay, rememberColumns} from './utils/questionHistory';
 
 /** Questions the host flagged as bad, left out of games on this device (not for episode codes, which must match everywhere). */
 const flaggedHere = (): Set<string> => (gameRandomSource || typeof localStorage === 'undefined' ? new Set() : flaggedIds());
 
 // ===========================================================================
-// RUNTIME QUESTION BANKS (THE GAME IS NFL ONLY)
+// RUNTIME QUESTION BANKS, ONE FOR EACH QUESTION MODE
 // ===========================================================================
 
-// Categories loaded at runtime, such as the NFL bank built from nflverse data
-// by scripts/build-nfl-questions.ts and refreshed every week.
-const EXTERNAL_SPECS: CategorySpec[] = [];
+// The columns loaded for each mode, such as the NFL bank built from nflverse data by
+// scripts/build-nfl-questions.ts and refreshed every week.
+const BANKS: Record<GameTopic, CategorySpec[]> = {NFL: [], POP: [], CLASSIC: []};
+// The hand-written Finals a bank brings with it (football's live in triviaData.ts).
+const BANK_FINALS: Record<GameTopic, BankFinal[]> = {NFL: [], POP: [], CLASSIC: []};
+const BANK_INFO = new Map<GameTopic, ExternalBankInfo>();
+let activeTopic: GameTopic = 'NFL';
+// The active mode's columns: the only ones the game deals, counts, or takes wrong answers from.
+let EXTERNAL_SPECS = BANKS.NFL;
 let COMPILED_CACHE: TriviaCategory[] | null = null;
 // What each answer in the loaded banks is, where a bank says so ("Lambeau Field" -> stadium).
 let KNOWN_KINDS = new Map<string, AnswerKind>();
+
+/** A hand-written Final in a bank file, with a category of its own. */
+type BankFinal = CategorySpec['entries'][number] & {id: string; category: string};
 
 export interface ExternalBankInfo {
   questionCount: number;
@@ -441,27 +468,52 @@ export interface PickemInfo {
   results: Record<string, string>;
 }
 let pickemInfo: PickemInfo | null = null;
-/** The pick'em games and results from the question bank, once it has loaded. */
-export const getPickemInfo = (): PickemInfo | null => pickemInfo;
+/** The pick'em games and results from the football bank, once it has loaded. The other modes have no pick'em. */
+export const getPickemInfo = (): PickemInfo | null => (activeTopic === 'NFL' ? pickemInfo : null);
+
+/** The question mode the game deals from. */
+export const getActiveTopic = (): GameTopic => activeTopic;
+
+/** Switches the question mode. The host's own column comes along; everything else is the new mode's own. */
+export function setActiveTopic(topic: GameTopic): void {
+  if (topic === activeTopic) return;
+  const own = customColumn;
+  setCustomColumn(null);
+  activeTopic = topic;
+  EXTERNAL_SPECS = BANKS[topic];
+  COMPILED_CACHE = null;
+  setCustomColumn(own);
+}
+
+/** What is known about a mode's bank once it has loaded, else null. */
+export const loadedBankInfo = (topic: GameTopic): ExternalBankInfo | null => BANK_INFO.get(topic) ?? null;
+
+/** Loads a mode's questions (once), without making it the active mode. Null when they never load. */
+export async function loadTopicBank(topic: GameTopic, attempts = 3): Promise<ExternalBankInfo | null> {
+  return loadedBankInfo(topic) ?? loadExternalQuestionBank(TOPICS[topic].bank, attempts, topic);
+}
 
 /**
  * Loads a question bank JSON file and adds its categories to the pool, trying a few times
  * on a flaky connection. Resolves null if it never loads (the game can't deal a full board
  * from the built-in questions alone, so the start menu waits for this).
  */
-export async function loadExternalQuestionBank(url = 'questions/nfl.json', attempts = 3): Promise<ExternalBankInfo | null> {
+export async function loadExternalQuestionBank(url = TOPICS.NFL.bank, attempts = 3, topic: GameTopic = 'NFL'): Promise<ExternalBankInfo | null> {
   for (let attempt = 1; attempt <= attempts; attempt++) {
     try {
       const res = await fetch(url, { cache: 'no-cache' });
       if (res.ok) {
         const bank = await res.json();
-        const known = new Set(EXTERNAL_SPECS.map((c) => c.id));
+        const known = new Set(BANKS[topic].map((c) => c.id));
         for (const c of bank.categories as CategorySpec[]) {
-          if (!known.has(c.id)) EXTERNAL_SPECS.push(c);
+          if (!known.has(c.id)) BANKS[topic].push(c);
         }
+        if (Array.isArray(bank.finals)) BANK_FINALS[topic] = bank.finals;
         COMPILED_CACHE = null;
-        if (bank.pickem && Array.isArray(bank.pickem.games)) pickemInfo = bank.pickem;
-        return { questionCount: bank.questionCount, dataThrough: bank.dataThrough, generatedAt: bank.generatedAt };
+        if (topic === 'NFL' && bank.pickem && Array.isArray(bank.pickem.games)) pickemInfo = bank.pickem;
+        const info = { questionCount: bank.questionCount, dataThrough: bank.dataThrough, generatedAt: bank.generatedAt };
+        BANK_INFO.set(topic, info);
+        return info;
       }
     } catch (e) {}
     if (attempt < attempts) await new Promise((r) => setTimeout(r, 1000 * attempt));
@@ -471,17 +523,26 @@ export async function loadExternalQuestionBank(url = 'questions/nfl.json', attem
 
 /** The host's own column (from a Google Sheet, see utils/customColumn.ts), or null to remove it. */
 let customColumnId: string | null = null;
+let customColumn: CategorySpec | null = null;
 export function setCustomColumn(spec: CategorySpec | null): void {
   const at = EXTERNAL_SPECS.findIndex((c) => c.id === customColumnId);
   if (at >= 0) EXTERNAL_SPECS.splice(at, 1);
+  // It plays in whichever mode the host picks.
+  customColumn = spec && {...spec, sport: activeTopic};
   customColumnId = spec ? spec.id : null;
-  if (spec) EXTERNAL_SPECS.push(spec);
+  if (customColumn) EXTERNAL_SPECS.push(customColumn);
   COMPILED_CACHE = null;
 }
 
-/** Categories in play. The game is NFL only, so other sports in the old bank are skipped. */
+/** The active mode's categories. */
 export function getActiveCategories(): TriviaCategory[] {
-  return getAllCompiledCategories().filter((c) => c.sport === 'NFL');
+  return getAllCompiledCategories().filter((c) => c.sport === activeTopic);
+}
+
+/** The active mode's hand-written Finals that came with its bank (none for football, see triviaData.ts). */
+export function getBankFinals(): QuestionClue[] {
+  getAllCompiledCategories();
+  return compiledFinals;
 }
 
 /**
@@ -551,7 +612,26 @@ export function getAllCompiledCategories(): TriviaCategory[] {
     });
   }
 
-  tagSubjects(result, cluesTaggedWithBank);
+  compiledFinals = BANK_FINALS[activeTopic].map((raw) => {
+    const kind = raw.kind ?? 'other';
+    const answer = sanitizeAnswerChoice(raw.answer);
+    return {
+      id: raw.id,
+      category: raw.category,
+      value: 0,
+      clue: sanitizeQuestionClue(raw.clue),
+      correctAnswer: answer,
+      distractors: generateSmartDistractors(answer, activeTopic, '', raw.distractors, raw.clue, kind, raw.id),
+      aliases: answerAliases(answer, raw.aliases ?? [], false, kind),
+      sport: activeTopic,
+      difficulty: 5,
+      kind,
+      final: true,
+    };
+  });
+
+  if (activeTopic === 'NFL') tagSubjects(result, cluesOutsideBank());
+  else tagWrittenClues([...result.flatMap((cat) => cat.clues), ...cluesOutsideBank()]);
   COMPILED_CACHE = result;
   return result;
 }
@@ -693,10 +773,12 @@ const VENUE_ANSWER = /\b(Stadium|Field|Dome|Superdome|Coliseum)$|\bField at /;
 
 // Clues kept outside the bank (the hand-written Finals). They are tagged together with the bank,
 // so a board clue that names a Final's answer, or a Final that names a board answer, is seen.
-let cluesTaggedWithBank: QuestionClue[] = [];
-/** Gives the engine clues from outside the bank that need the same subject tags as the bank's clues. */
+let footballFinals: QuestionClue[] = [];
+let compiledFinals: QuestionClue[] = [];
+const cluesOutsideBank = (): QuestionClue[] => (activeTopic === 'NFL' ? footballFinals : compiledFinals);
+/** Gives the engine football clues from outside the bank that need the same subject tags as the bank's clues. */
 export function tagWithBank(clues: QuestionClue[]): void {
-  cluesTaggedWithBank = clues;
+  footballFinals = clues;
   COMPILED_CACHE = null;
 }
 
@@ -709,6 +791,58 @@ function withoutNameSuffix(words: string[]): string[] {
 
 /** A clue's words in lower case, without punctuation: "the K-Gun offense" -> the, k, gun, offense. */
 const plainWords = (text: string): string[] => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+
+/** A one-word answer written in small letters in more clues than this is an everyday word ("Time", "Her"). */
+const EVERYDAY_WORD = 3;
+
+/**
+ * The same as tagSubjects for the hand-written modes, where every clue says what its answer is.
+ * A clue's `people` are the ones it is about: its answer, and anyone it names in full who is an
+ * answer elsewhere. Its `mentions` are the other answers it names ("Titanic", "Paris"), and
+ * people it calls by their last name. A clue and one that names its answer never share a game.
+ */
+function tagWrittenClues(all: QuestionClue[]): void {
+  interface Name {words: string[]; norm: string; person: string | null; everyday: boolean}
+  const names = new Map<string, Name>();
+  for (const q of all) {
+    const norm = normalizeAnswer(q.correctAnswer);
+    if (names.has(norm) || q.kind === 'number' || q.kind === 'year') continue;
+    const words = plainWords(q.correctAnswer.replace(/^(the|a|an)\s+/i, ''));
+    if (words.length) names.set(norm, {words, norm, person: q.kind === 'person' ? personKey(q.correctAnswer) : null, everyday: false});
+  }
+  const small = new Map<string, number>();
+  for (const q of all) for (const w of new Set(q.clue.match(/\b[a-z]+\b/g) ?? [])) small.set(w, (small.get(w) ?? 0) + 1);
+  const byWord = new Map<string, {name: Name; whole: boolean}[]>();
+  const index = (word: string, name: Name, whole: boolean) => byWord.set(word, [...(byWord.get(word) ?? []), {name, whole}]);
+  for (const name of names.values()) {
+    name.everyday = name.words.length === 1 && (small.get(name.words[0]) ?? 0) > EVERYDAY_WORD;
+    index(name.words[0], name, true);
+    if (name.person && name.words.length > 1) index(name.words.filter((w) => !isNameSuffix(w)).pop()!, name, false);
+  }
+  for (const q of all) {
+    const own = normalizeAnswer(q.correctAnswer);
+    const people = new Set<string>(q.kind === 'person' ? [personKey(q.correctAnswer)] : []);
+    const mentions = new Set<string>();
+    // The clue word by word, each with whether it is written with a capital in mid-sentence, as a name is.
+    const parts = [...q.clue.matchAll(/[A-Za-z0-9\u00c0-\u024f]+/g)];
+    const words = parts.map((m) => m[0].toLowerCase());
+    const isName = parts.map((m) => /^[A-Z0-9]/.test(m[0]) && m.index! > 0 && !/[.!?]["')]?\s+["'(]?$/.test(q.clue.slice(0, m.index)));
+    words.forEach((word, at) => {
+      for (const {name, whole} of byWord.get(word) ?? []) {
+        if (name.norm === own) continue;
+        if (whole) {
+          if (!name.words.every((w, k) => words[at + k] === w) || (name.everyday && !isName[at])) continue;
+          if (name.person) people.add(name.person);
+          else mentions.add(name.norm);
+        } else if (isName[at]) mentions.add(name.norm);
+      }
+    });
+    q.subjects = [...people];
+    q.people = q.subjects;
+    if (mentions.size) q.mentions = [...mentions];
+    else delete q.mentions;
+  }
+}
 
 /**
  * Fills in each clue's `subjects`: what it's about besides its answer, so one clue can't give
@@ -819,7 +953,8 @@ const CATEGORY_FAMILIES: [RegExp, string][] = [
   [/^nfl_(fantasy_studs|waiver_wire)$/, 'fantasy'],
   [/^nfl_(highlight_reel|comeback_kings)$/, 'big_plays'],
 ];
-export const categoryFamily = (id: string) => CATEGORY_FAMILIES.find(([re]) => re.test(id))?.[1] ?? id;
+export const categoryFamily = (id: string) =>
+  EXTERNAL_SPECS.find((c) => c.id === id)?.family ?? CATEGORY_FAMILIES.find(([re]) => re.test(id))?.[1] ?? id;
 
 // Columns that ask the same kind of question: at most one of each type per game, so round 2
 // doesn't bring back "which college did he play at?" or another Draft Day decade.
@@ -959,7 +1094,7 @@ export function dealWith<T>(random: (() => number) | null, deal: () => T): T {
 export function markQuestionsSeen(ids: string[]): void {
   markShown(ids);
   const wanted = new Set(ids);
-  const shown = [...getActiveCategories().flatMap((cat) => cat.clues), ...cluesTaggedWithBank].filter((q) => wanted.has(q.id));
+  const shown = [...getActiveCategories().flatMap((cat) => cat.clues), ...cluesOutsideBank()].filter((q) => wanted.has(q.id));
   shown.forEach(markCluePeopleSeen);
 }
 
@@ -1484,6 +1619,8 @@ export const FINAL_CATEGORY_IDS = new Set([
 ]);
 
 export function getChampionshipFinalClues(): QuestionClue[] {
+  // The other modes' Finals are all written for the job.
+  if (activeTopic !== 'NFL') return getBankFinals();
   const allCategories = getActiveCategories().filter((c) => FINAL_CATEGORY_IDS.has(c.id));
   const clues: QuestionClue[] = [];
   const flagged = flaggedHere();
