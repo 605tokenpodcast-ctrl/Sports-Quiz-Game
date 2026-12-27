@@ -2,14 +2,17 @@
 // (scripts/data/topics/) for the mistakes that are easy to make when writing clues by hand.
 // It reads the source files, so it needs no rebuild. With no arguments it also checks that the
 // built banks in public/questions are up to date with them.
-// Usage: npx tsx tests/topic-banks.ts [pop|classic] [file ...]
+// Usage: npx tsx tests/topic-banks.ts [--sources | pop | classic] [file ...]
 import {readFileSync} from 'node:fs';
 import {CLUES_PER_CATEGORY, readTopic, TOPIC_FOLDERS, TopicFolder, WrittenClue} from '../scripts/topic-columns';
 import {buildQuestionOptions, checkTypedAnswer, wrongChoicesThatAreRight} from '../triviaData';
 import {answerAliases, generateSmartDistractors, normalizeAnswer, sanitizeAnswerChoice, QuestionClue} from '../triviaEngine';
 import {topicFrom} from '../game/topics';
+import {bankFile, topicQuestions} from '../scripts/build-topic-banks';
 
-const [topicArg, ...only] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const sourcesOnly = args[0] === '--sources';
+const [topicArg, ...only] = sourcesOnly ? [] : args;
 const topics = topicArg ? [topicArg as TopicFolder] : TOPIC_FOLDERS;
 const problems: string[] = [];
 const MAX_CLUE = 180;
@@ -51,6 +54,7 @@ function check(where: string, c: WrittenClue, sport: ReturnType<typeof topicFrom
     const n = buildQuestionOptions(asClue, mode).length;
     if (!dropped.length && n !== (mode === 'HARD' ? 8 : 4)) fail(`${mode} shows ${n} options`);
   }
+  if (c.id.split('__').length !== 2) fail(`the id ${c.id} needs exactly one "__", between the category and the answer (utils/questionHistory.ts)`);
   if (c.id.length > 64) fail(`the id ${c.id} is too long for the question history`);
 }
 
@@ -101,6 +105,13 @@ for (const topic of topics) {
     }
   }
   console.log(`  ${topic}: ${columns.reduce((n, c) => n + c.entries.length, 0)} clues in ${columns.length} columns, ${finals.length} Finals, ${byAnswer.size} different answers`);
+}
+
+if (!topicArg && !sourcesOnly) {
+  for (const topic of topics) {
+    const {categories, finals} = JSON.parse(readFileSync(bankFile(topic), 'utf8'));
+    if (JSON.stringify({categories, finals}) !== JSON.stringify(topicQuestions(topic))) problems.push(`public/questions/${topic}.json is not up to date: run npm run questions:topics`);
+  }
 }
 
 if (problems.length) {

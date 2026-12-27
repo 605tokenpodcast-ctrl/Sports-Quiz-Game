@@ -420,7 +420,7 @@ import { flaggedIds } from './utils/badQuestions';
 import { seededRandom } from './utils/episode';
 import { numbersAround, scoresAround } from './utils/spread';
 import { TOPICS } from './game/topics';
-import {today, freshestFirst, heldBackCount, isHeldBack, markShown, resetHistory, shownCount, isPersonHeldBack, markPeopleShown, markAnswersShown, wasAnswerLately, recentGameColumns, lastGameAnswers, lastShownDay, rememberColumns} from './utils/questionHistory';
+import {today, freshestFirst, heldBackCount, isHeldBack, markShown, resetHistory, shownCount, isPersonHeldBack, markPeopleShown, markAnswersShown, wasAnswerLately, recentGameColumns, lastGameAnswers, lastShownDay, categoryUsedDay, rememberColumns} from './utils/questionHistory';
 
 /** Questions the host flagged as bad, left out of games on this device (not for episode codes, which must match everywhere). */
 const flaggedHere = (): Set<string> => (gameRandomSource || typeof localStorage === 'undefined' ? new Set() : flaggedIds());
@@ -1111,7 +1111,7 @@ const dealtAnswers = new Map<string, string[]>();
 
 /** Remembers this game's columns (and their answers) on this device, so the next games it hosts deal different ones. */
 export function rememberGameColumns(ids: string[]): void {
-  rememberColumns(ids, ids.flatMap((id) => dealtAnswers.get(id) ?? []));
+  rememberColumns(ids, ids.flatMap((id) => dealtAnswers.get(id) ?? []), activeTopic);
 }
 
 export function resetSeenQuestions(): void {
@@ -1119,11 +1119,23 @@ export function resetSeenQuestions(): void {
 }
 
 export function getSeenQuestionsCount(): number {
-  return shownCount();
+  return shownCount(activeTopic);
 }
 
 export function getHeldBackCount(): number {
-  return heldBackCount();
+  return heldBackCount(activeTopic);
+}
+
+/**
+ * In the hand-written modes a category is thrown away once the group has had a clue of it. The
+ * day that was, or undefined while it is unused. Football's columns are never used up: they are
+ * big, and refilled every week.
+ */
+const usedUpDay = (categoryId: string): number | undefined => (activeTopic !== 'NFL' && categoryId !== customColumnId ? categoryUsedDay(categoryId) : undefined);
+
+/** How many of the active mode's categories this group has never had a clue of (all of them for football, which refills its own). */
+export function getUnusedCategoryCount(): number {
+  return getActiveCategories().filter((c) => usedUpDay(c.id) === undefined).length;
 }
 
 export function fisherYatesShuffle<T>(items: T[]): T[] {
@@ -1314,7 +1326,7 @@ interface Avoid {
   flagged: Set<string>;
   lastAnswers: Set<string>;
 }
-const whatToAvoid = (): Avoid => ({flagged: flaggedHere(), lastAnswers: useHistory() ? lastGameAnswers() : new Set()});
+const whatToAvoid = (): Avoid => ({flagged: flaggedHere(), lastAnswers: useHistory() ? lastGameAnswers(activeTopic) : new Set()});
 
 /**
  * How many good ladders a column can still deal: from clues the group has never seen, and from
@@ -1543,27 +1555,32 @@ export function generateBoardForRound(
     // An episode code has to deal the same board on every device, on any day: no history, no calendar.
     line = fisherYatesShuffle(open);
   } else {
-    const games = recentGameColumns();
+    const games = recentGameColumns(activeTopic);
     // Columns whose good ladders are all of clues the group has seen before (back after their hold-back).
     const seenThrough = new Set<string>();
     // Drawn at random, a column's chances growing with the good ladders it has left, so big
     // columns nobody has seen come up more often than small ones nearly used up.
     const draw = new Map<string, number>();
+    // Hand-written categories this group has had, by the day they had them.
+    const usedUp = new Map<string, number>();
     for (const c of open) {
       lateness.set(c.id, (games[0]?.has(c.id) ? 2 : 0) + (games[1]?.has(c.id) ? 1 : 0));
       // Days since the group last saw anything of the column (a column it never saw has waited forever).
       const waited = today() - c.clues.reduce((last, q) => Math.max(last, lastShownDay(q.id) ?? -Infinity), -Infinity);
       const {unseen, fresh} = freshLadders(c, rows, avoid.flagged);
-      if (!fresh) dry.add(c.id);
+      const used = usedUpDay(c.id);
+      if (used !== undefined) usedUp.set(c.id, used);
+      if (!fresh || used !== undefined) dry.add(c.id);
       if (!unseen && waited < SEEN_THROUGH_DAYS) seenThrough.add(c.id);
       const weight = Math.min(MOST_LADDERS, Math.max(FEWEST_LADDERS, unseen || fresh)) * (games[2]?.has(c.id) ? THIRD_GAME_WEIGHT : 1) * Math.min(MOST_WAIT_BOOST, 1 + waited / WAIT_BOOST_DAYS);
       draw.set(c.id, -Math.log(1 - gameRandom()) / weight);
     }
     // The back of the line, from the front: columns the group has seen through, columns from the
     // game before last, columns from the last game, columns from both (a third game in a row),
-    // and behind them all the ones that have run dry.
-    const back = (c: TriviaCategory) => (dry.has(c.id) ? 8 : 0) + 2 * lateness.get(c.id)! + (seenThrough.has(c.id) ? 1 : 0);
-    line = [...open].sort((a, b) => back(a) - back(b) || draw.get(a.id)! - draw.get(b.id)!);
+    // and behind them all the ones that have run dry. Used-up categories are last of all, the
+    // one used longest ago first: they only come back when there is nothing else left.
+    const back = (c: TriviaCategory) => (usedUp.has(c.id) ? 16 : dry.has(c.id) ? 8 + 2 * lateness.get(c.id)! : 2 * lateness.get(c.id)!) + (seenThrough.has(c.id) ? 1 : 0);
+    line = [...open].sort((a, b) => back(a) - back(b) || (usedUp.get(a.id) ?? 0) - (usedUp.get(b.id) ?? 0) || draw.get(a.id)! - draw.get(b.id)!);
     // A column in season is dealt first, if it was not on the last two games. Shortest window
     // first: Super Bowl week's Super Bowl column beats the playoffs-long ones.
     const when = dealDate ?? new Date();

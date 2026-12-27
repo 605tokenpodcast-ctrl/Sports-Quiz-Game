@@ -46,7 +46,7 @@ const dir = (topic: TopicFolder) => new URL(`./data/topics/${topic}/`, import.me
 const list = (field: string) => field.split(';').map((x) => x.trim()).filter(Boolean);
 const slug = (text: string) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f']/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
 /** A slug no longer than `max`, told apart from others that start the same by a bit of hash. */
-const short = (text: string, max: number) => (text.length <= max ? text : `${text.slice(0, max - 5)}_${createHash('sha1').update(text).digest('hex').slice(0, 4)}`);
+const short = (text: string, max: number) => (text.length <= max ? text : `${text.slice(0, max - 5).replace(/_+$/, '')}_${createHash('sha1').update(text).digest('hex').slice(0, 4)}`);
 
 /**
  * Reads one file. A clue's id is its category and answer, so fixing a typo in a clue doesn't make
