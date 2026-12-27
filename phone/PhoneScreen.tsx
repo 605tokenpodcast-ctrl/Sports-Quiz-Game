@@ -229,9 +229,7 @@ export default function PhoneScreen() {
                     ? 'This game has already started. Waiting for the host to let you in.'
                     : p2pStatus !== 'connected'
                       ? 'Looking for the game...'
-                      : askName
-                        ? 'You have a seat. Tell the others who you are.'
-                        : `You are in! Tonight it's ${TOPICS[topic].label} ${TOPICS[topic].emoji}. Waiting for the host to start the game.`}
+                      : `You are in! Tonight it's ${TOPICS[topic].label} ${TOPICS[topic].emoji}. ${askName ? 'Tell the others who you are.' : 'Waiting for the host to start the game.'}`}
               </p>
               {p2pStatus !== 'error' &&
                 (askName ? (

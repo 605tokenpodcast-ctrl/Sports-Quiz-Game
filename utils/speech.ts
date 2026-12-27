@@ -205,10 +205,13 @@ export function spokenText(text: string): string {
       .replace(/\bNo\.\s?(?=\d)/g, 'number ')
       .replace(/\bvs\.?(?=\s)/gi, 'versus')
       .replace(/\bSuper Bowl ([IVXLC]+)\b/g, (_, r: string) => `Super Bowl ${fromRoman(r)}`)
+      // World War II, Part III, Rocky IV: numbered things, not people.
+      .replace(/\b(War|Part|Act|Chapter|Volume|Episode|Rocky|Fighter|Boyz|Fantasy|Kombat|Park) (II|III|IV)\b/g, (_, name: string, r: string) => `${name} ${ONES[fromRoman(r)]}`)
       // Kenneth Walker III -> Kenneth Walker the third.
       .replace(/(\b[A-Z][a-z]+) (II|III|IV)\b/g, (_, name: string, r: string) =>
         `${name} the ${({II: 'second', III: 'third', IV: 'fourth'} as Record<string, string>)[r]}`
       )
+      .replace(/"10-4\b/g, '"ten four') // on the radio
       // Win-loss records ("went 11-6", "at 7-1", "3-4 so far") read with "and"; scores ("a 23-16 win") with "to".
       .replace(/\b(\d{1,2})-(\d{1,2})(?:-(\d{1,2}))?\b/g, (m: string, a: string, b: string, t: string | undefined, at: number, all: string) =>
         isRecord(all.slice(Math.max(0, at - 30), at), all.slice(at + m.length, at + m.length + 30))

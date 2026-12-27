@@ -13,6 +13,7 @@ import {AnswerReveal, TimerBar} from '../ui/fx';
 
 export default function ClueCard() {
   const {
+    topic,
     isClientConnected,
     answerMode,
     isTwoPlayerMode,
@@ -390,7 +391,7 @@ export default function ClueCard() {
                         <input
                           type="text"
                           aria-label="Type your answer"
-                          placeholder="Type player, team, or stat..."
+                          placeholder={topic === 'NFL' ? 'Type player, team, or stat...' : 'Type your answer...'}
                           value={activeClue.typedInput}
                           onChange={(e) =>
                             setActiveClue((prev) => (prev ? {...prev, typedInput: e.target.value} : null))

@@ -32,7 +32,7 @@
     "test:wager-boxes": "node tests/wager-boxes.mjs",
     "test:browser": "npm run -s test:browser:1 && npm run -s test:browser:2",
     "test:browser:1": "npm run -s test:game && npm run -s test:host-only && npm run -s test:reconnect && npm run -s test:host-reload && npm run -s test:group-history && npm run -s test:read-aloud && npm run -s test:phone-fit",
-    "test:browser:2": "npm run -s test:stream-extras && npm run -s test:draft && npm run -s test:halftime && npm run -s test:phone-stalls && npm run -s test:wager-boxes && npm run -s test:typed-game && npm run -s test:phone-names && npm run -s test:install",
+    "test:browser:2": "npm run -s test:stream-extras && npm run -s test:draft && npm run -s test:halftime && npm run -s test:phone-stalls && npm run -s test:wager-boxes && npm run -s test:typed-game && npm run -s test:phone-names && npm run -s test:install && npm run -s test:modes",
     "test:ice": "tsx tests/ice-servers.ts",
     "test:choices": "tsx tests/wrong-choices.ts",
     "test:episode": "tsx tests/episode.ts",
@@ -55,7 +55,8 @@
     "test:hand-written": "tsx tests/hand-written.ts",
     "test:names": "tsx tests/phone-names.ts",
     "test:topics": "tsx tests/topic-banks.ts && tsx tests/topic-games.ts",
-    "test:phone-names": "node tests/phone-names.mjs"
+    "test:phone-names": "node tests/phone-names.mjs",
+    "test:modes": "node tests/modes.mjs"
   },
   "keywords": [],
   "author": "",

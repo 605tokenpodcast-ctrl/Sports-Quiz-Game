@@ -89,6 +89,9 @@ check('St. is Saint before a name and State after a school', () => {
 check('names, picks, scores, records and Super Bowls read naturally', () => {
   assert.equal(spokenText('Michael Penix Jr. and Steve Smith Sr.'), 'Michael Penix Junior and Steve Smith Senior');
   assert.equal(spokenText('Kenneth Walker III'), 'Kenneth Walker the third');
+  assert.equal(spokenText('World War II'), 'World War two');
+  assert.equal(spokenText('Boyz II Men sang in "Rocky III"'), 'Boyz two Men sang in "Rocky three"');
+  assert.equal(spokenText('Queen Elizabeth II'), 'Queen Elizabeth the second');
   assert.equal(spokenText('the No. 1 pick'), 'the number 1 pick');
   assert.equal(spokenText('won 23-16 in Super Bowl XXXIV'), 'won 23 to 16 in Super Bowl 34');
   assert.equal(spokenText('this team went 13-3 under Jeff Fisher'), 'this team went 13 and 3 under Jeff Fisher');

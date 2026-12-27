@@ -296,7 +296,7 @@ export default function StartMenu() {
               }}
               disabled={bankStatus !== 'ready'}
               className="w-full mb-3 min-h-[44px] flex items-center justify-center gap-2 rounded-xl border border-blue-500/70 bg-blue-950/60 text-sm font-black text-blue-100 hover:border-amber-400 disabled:opacity-50">
-              📅 {topic === 'NFL' ? '' : `${TOPICS[topic].label} `}Daily Drive <span className="text-[11px] font-normal text-blue-200">5 questions, same for everyone today</span>
+              <span className="shrink-0">📅 Daily Drive</span> <span className="text-[11px] font-normal text-blue-200">5 {topic === 'NFL' ? '' : `${TOPICS[topic].label} `}questions, same for everyone today</span>
             </button>
             {dailyOpen && bankStatus === 'ready' && <DailyDrive key={topic} topic={topic} onClose={() => setDailyOpen(false)} />}
 
