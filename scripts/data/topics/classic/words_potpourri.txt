@@ -51,7 +51,7 @@ The T in CAPTCHA honors this British codebreaker, who wondered whether machines 
 A group of these is called a pride, and the ladies do most of the hunting. | Lions | Tigers; Wolves; Elephants; Peacocks; Zebras; Hyenas; Leopards
 A group of these is called a parliament, which presumably meets at night and is very wise. | Owls | Ravens; Eagles; Geese; Hawks; Penguins; Bats; Doves
 A group of these is called a flamboyance, and they come dressed for it, standing on one leg. | Flamingos | Peacocks; Parrots; Swans; Toucans; Hummingbirds; Storks; Ostriches
-A group of these is called a prickle, and nobody in it is getting a hug. | Porcupines | Skunks; Armadillos; Badgers; Raccoons; Lobsters; Beavers; Crocodiles
+A group of these is called a prickle, and with up to 30,000 quills on each one, nobody in it is getting a hug. | Porcupines | Skunks; Armadillos; Badgers; Raccoons; Lobsters; Beavers; Crocodiles
 A group of these long, skinny pets is called a business, and its business is mostly stealing socks. | Ferrets | Hamsters; Weasels; Gerbils; Otters; Chinchillas; Mice; Dachshunds
 
 == Who Said It? | Famous lines, and the famous mouths they came from.
@@ -105,7 +105,7 @@ Statisticians use the small version for standard deviation, and big business wan
 
 == Alfa to Zulu | Each answer is a code word from the pilots' spelling alphabet.
 For the letter T, pilots say this dance, which famously takes two. | Tango | Foxtrot; Romeo; Whiskey; Golf; Hotel; Sierra; Uniform
-For the letter R, they call out this fellow from Verona. She's on the list too, a few letters earlier. | Romeo | Oscar; Charlie; Victor; Mike; Papa; Yankee; Kilo
+For the letter R, they call out this fellow from Verona. His sweetheart is on the list too, back at the letter J. | Romeo | Oscar; Charlie; Victor; Mike; Papa; Yankee; Kilo
 For the letter U, a pilot only has to look down at what he's wearing. | Uniform | Victor; Kilo; Hotel; Bravo; Golf; Oscar; Whiskey
 For the letter Q, it's the only Canadian province on the list. | Quebec | Lima; India; Sierra; Yankee; Zulu; November; X-ray
 For the letter S, it's Spanish for "saw," which is why it's also attached to jagged mountains. | Sierra | Lima; Bravo; Delta; Hotel; Victor; Zulu; November
@@ -269,7 +269,7 @@ The last slice at the end of the bread loaf shares its name with this part of yo
 It's the plastic or metal tip that keeps your shoelace from coming undone. | Aglet | Eyelet; Grommet; Ferrule; Toggle; Lanyard; Gusset; Cleat | an aglet
 Two scientists in Australia named this in 1964, the pleasant earthy smell when rain hits dry ground. | Petrichor | Ozone; Humus; Miasma; Petroleum; Dew point; Mildew; Terroir
 It's the tiny dot over a small "i" or "j," often mentioned along with a "jot." | Tittle | Umlaut; Serif; Iota; Stem; Speck; Ascender; Pixel | a tittle
-The cardboard sleeve that saves your fingers from hot coffee goes by this short, zippy name. | Zarf | Trivet; Coaster; Doily; Cozy; Saucer; Caddy; Koozie | a zarf
+The cardboard sleeve that saves your fingers from hot coffee goes by this short, zippy name. | Zarf | Trivet; Coaster; Doily; Napkin; Saucer; Caddy; Stirrer | a zarf
 
 == You Don't Know Jack | Every answer has a Jack in it somewhere.
 Carve a pumpkin, put a candle inside, and you've made one of these for the porch. | Jack-o'-lantern | Jack-in-the-box; Jackrabbit; Applejack; Lumberjack; Jackhammer; Jack Frost; Jackknife | jack o lantern; jackolantern

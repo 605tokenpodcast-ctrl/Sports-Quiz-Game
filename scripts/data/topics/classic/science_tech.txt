@@ -91,7 +91,7 @@ He proved that radio waves exist, said they were of no use at all, and wound up 
 
 == Who Made That? | Inventors to thank, or to blame.
 The Wizard of Menlo Park recited "Mary Had a Little Lamb" into his new phonograph in 1877. | Thomas Edison | Alexander Graham Bell; Nikola Tesla; Henry Ford; Emile Berliner; George Westinghouse; Guglielmo Marconi; Samuel Morse | | p
-He spent years teaching deaf students, and the first words over his new gadget called for his helper, Watson. | Alexander Graham Bell | Guglielmo Marconi; Thomas Edison; Elisha Gray; Samuel Morse; Nikola Tesla; Emile Berliner; Lee de Forest | | p
+He wanted people to answer his 1876 invention with "Ahoy!" Edison preferred "Hello," and we know who won that one. | Alexander Graham Bell | Guglielmo Marconi; Elisha Gray; Samuel Morse; Nikola Tesla; Emile Berliner; Lee de Forest; Cyrus Field | | p
 He saw fish freeze solid in seconds in Labrador, and went home to invent the frozen food aisle. | Clarence Birdseye | John Harvey Kellogg; Gail Borden; Milton Hershey; Henry Heinz; Oscar Mayer; Will Keith Kellogg; Percy Spencer | | p
 He patented a three-position traffic signal, and his safety hood saved workers from a Cleveland tunnel. | Garrett Morgan | Granville Woods; George Washington Carver; Lewis Latimer; Elijah McCoy; Eli Whitney; Frederick Jones; Benjamin Banneker | | p
 Riding a New York streetcar on a snowy day gave this Alabama woman the idea for windshield wipers. | Mary Anderson | Josephine Cochrane; Bette Nesmith Graham; Margaret Knight; Stephanie Kwolek; Marion Donovan; Ruth Wakefield; Madam C.J. Walker | | p
@@ -101,7 +101,7 @@ A melted candy bar in an engineer's pocket led to this kitchen appliance in the 
 A 3M scientist wanted super strong glue, got super weak glue, and refrigerators never looked the same. | Post-it Notes | Scotch tape; Super Glue; Masking tape; Wite-Out; Velcro; Paper clips; Bubble Wrap | post its; post it; sticky notes
 In 1928 Alexander Fleming came back from vacation and found that mold had beaten his germs for him. | Penicillin | Aspirin; Insulin; Quinine; Streptomycin; Smallpox vaccine; Morphine; Cortisone
 A DuPont chemist opened a tank of gas in 1938 and found this slippery white powder instead. | Teflon | Nylon; Kevlar; Vaseline; Formica; Bakelite; Styrofoam; Cellophane
-In 1903 a French chemist dropped a flask that cracked but didn't fall apart, and windshields got this. | Safety glass | Fiberglass; Plexiglas; Pyrex; Stained glass; Tinted glass; Bubble Wrap; Frosted glass | laminated glass
+In 1903 a French chemist dropped a flask that cracked but didn't fall apart, and windshields got this. | Safety glass | Fiberglass; Plexiglas; Pyrex; Stained glass; Tinted glass; Bubble Wrap; Frosted glass | laminated glass; laminated safety glass
 
 == Byte-Size Clues | Computers and the internet, no reboot needed.
 Websites leave these little files in your browser, sadly without any chocolate chips. | Cookies | Caches; Pixels; Bookmarks; Viruses; Plug-ins; Pop-ups; Widgets | cookie
@@ -202,7 +202,7 @@ In 1990 French and British workers broke through a wall under the sea and shook 
 Rome's giant concrete dome has had a round hole in the top for 1,900 years, and yes, it rains in. | Pantheon | Colosseum; Parthenon; St. Peter's Basilica; Trevi Fountain; Castel Sant'Angelo; Hagia Sophia; Baths of Caracalla | the pantheon
 
 == About Time | Clocks, calendars and other ways to be late.
-Babies born on its extra day have to wait a long while for a real birthday. | Leap year | Light-year; Daylight saving time; New Year's Eve; Summer solstice; Blue moon; Fiscal year; Centennial
+It comes around every four years or so, and babies born on its extra day wait a long while for a real birthday. | Leap year | Light-year; Daylight saving time; New Year's Eve; Summer solstice; Blue moon; Fiscal year; Centennial
 This clock has no moving parts, never needs a battery and is useless at midnight. | Sundial | Hourglass; Cuckoo clock; Stopwatch; Grandfather clock; Metronome; Pocket watch; Water clock
 It's about as wide as the United States, yet this whole country runs on a single time zone. | China | Russia; India; Canada; Brazil; Australia; Indonesia; Mexico
 When Britain switched to this in 1752, people went to bed on September 2 and woke up on the 14th. | Gregorian calendar | Julian calendar; Lunar calendar; Daylight saving time; Greenwich Mean Time; Metric system; Mayan calendar; Leap year | gregorian
@@ -218,7 +218,7 @@ Unwind it and it's really just a long ramp wrapped around a post, and Archimedes
 == Star Power | Celebrities of deep space.
 Not even light can escape from this, but in 2019 astronomers showed us a picture of one. | Black hole | Supernova; Quasar; Nebula; Wormhole; White dwarf; Comet; Pulsar
 Lost sailors and people escaping slavery steered by this one, which hardly moves all night. | North Star | Sirius; Betelgeuse; Vega; Venus; Southern Cross; Alpha Centauri; Rigel | polaris; the north star
-This red giant among giants sounds like a Michael Keaton movie. Try not to say it three times. | Betelgeuse | Aldebaran; Antares; Rigel; Polaris; Sirius; Vega; Arcturus
+This red giant among giants sounds like a Michael Keaton movie. Try not to say it three times. | Betelgeuse | Aldebaran; Antares; Rigel; Polaris; Sirius; Vega; Arcturus | beetlejuice; betelgeuze
 You can see this neighbor of the Milky Way with your own eyes, though its light left 2.5 million years ago. | Andromeda | Orion; Sombrero; Whirlpool; Pinwheel; Centaurus; Cassiopeia; Pleiades | andromeda galaxy; m31
 After the sun, the closest star to Earth is this red dwarf, about 4.2 light-years away. | Proxima Centauri | Barnard's Star; Wolf 359; Sirius; Vega; Epsilon Eridani; Polaris; Tau Ceti
 

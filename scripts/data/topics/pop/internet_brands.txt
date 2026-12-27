@@ -140,7 +140,7 @@ The White Mystery flavor of this taffy bar is what you get when one flavor runs 
 
 == Meet Me at the Mall | Shops we wandered into on a Saturday afternoon.
 You smelled it before you saw it. This home of the giant gooey roll opened its first shop in a mall near Seattle in 1985. | Cinnabon | Auntie Anne's; Mrs. Fields; Orange Julius; Pretzel Time; Sbarro; Great American Cookies; T.J. Cinnamons
-Sit in the chair, squeeze Mom's hand and pick your studs: millions of girls got their ears pierced at this shop. | Claire's | Wet Seal; Limited Too; Contempo Casuals; Delia's; Lids; The Body Shop; Afterthoughts | claires; claire's boutique
+Sit in the chair, squeeze Mom's hand and pick your studs: millions of girls got their ears pierced at this shop. | Claire's | Wet Seal; Limited Too; Contempo Casuals; Delia's; Lids; The Body Shop; Sam Goody | claires; claire's boutique
 Black nail polish, band T-shirts and spiked belts made this chain a second home for teenage misfits. | Hot Topic | Spencer's; PacSun; Zumiez; Aeropostale; The Gap; Abercrombie & Fitch; Torrid
 Big hair, a feather boa and a soft-focus lens: '90s moms walked into this portrait studio and came out as movie stars. | Glamour Shots | Olan Mills; Sears Portrait Studio; Picture People; Fashion Bug; Merle Norman; Lifetouch; Things Remembered | glamor shots
 Young men of the '80s got their parachute pants and skinny ties at this store, named for a piece from a board game. | Chess King | Merry-Go-Round; Structure; J. Riggings; Oaktree; Jeans West; County Seat; Checkers
@@ -148,7 +148,7 @@ Young men of the '80s got their parachute pants and skinny ties at this store, n
 == Look Closer | Logos with something hiding inside.
 There's an arrow tucked between the second E and the X of this delivery company's 1994 logo. | FedEx | UPS; DHL; Amtrak; Greyhound; U-Haul; Airborne Express; Purolator | federal express; fed ex
 The orange smile in this company's logo is also an arrow, running from the first letter of the alphabet to the last. | Amazon | Instacart; eBay; Overstock; Walmart; Zappos; Alibaba; Etsy | amazon.com
-Look at the initials in this ice cream chain's pink and blue logo and you'll find the number of flavors it's famous for. | Baskin-Robbins | Dairy Queen; Ben & Jerry's; Cold Stone Creamery; Carvel; Friendly's; Dippin' Dots; Swensen's | baskin robbins; 31 flavors
+Look at the initials in this ice cream chain's logo and you'll find the number of flavors it's famous for. | Baskin-Robbins | Dairy Queen; Ben & Jerry's; Cold Stone Creamery; Carvel; Friendly's; Dippin' Dots; Swensen's | baskin robbins; 31 flavors
 In the middle of this snack's name, two friends are sharing a chip over a bowl of salsa that dots the letter I. | Tostitos | Doritos; Ruffles; Fritos; Santitas; Tortilla Land; On the Border; Pringles
 For years a bear was hiding on the mountain on this candy's box, a nod to the Swiss city where it was born. | Toblerone | Lindt; Milka; Ferrero Rocher; Kit Kat; Ritter Sport; Andes; Nestle Crunch
 
@@ -198,7 +198,7 @@ A California carpenter invented this haircutter that hooks up to your vacuum cle
 A 1991 sports drink ad had the whole country singing that it wanted to 'be like' this high flyer from Chicago. | Michael Jordan | Magic Johnson; Bo Jackson; Shaquille O'Neal; Scottie Pippen; Larry Bird; Walter Payton; Charles Barkley | mike; mj; mike jordan | p
 Red lipstick, a retro hairdo and a spotless white apron: since 2008 she has been too excited about car insurance. | Flo | Lily; Jan; Mayhem; Rosie; Wendy; Stephanie; Madge | flo from progressive; progressive flo | p
 In 2014 this Texan drove a Lincoln through the night, rolling his fingers and talking to himself. | Matthew McConaughey | Woody Harrelson; Owen Wilson; Dennis Quaid; Jon Hamm; Tommy Lee Jones; Jamie Foxx; Ethan Hawke | | p
-From 1998 on, this starship captain karate-chopped hotel prices for Priceline. | William Shatner | Patrick Stewart; Leonard Nimoy; David Hasselhoff; George Takei; Adam West; Chuck Norris; Lee Majors | captain kirk; shatner | p
+This starship captain signed on with Priceline in 1998 and later karate-chopped hotel prices as the Negotiator. | William Shatner | Patrick Stewart; Leonard Nimoy; David Hasselhoff; George Takei; Adam West; Chuck Norris; Lee Majors | captain kirk; shatner | p
 In the '80s this gruff actor with a walrus mustache said that eating your Quaker Oats is 'the right thing to do.' | Wilford Brimley | Sam Elliott; Burt Reynolds; Tom Selleck; Dennis Franz; Orville Redenbacher; Robert Duvall; Dom DeLuise | | p
 
 == Dressed for Homeroom | Fashion fads from the class photo.
@@ -217,7 +217,7 @@ Stephen Colbert coined this one on his very first Report in 2005, for facts you'
 
 == Quench It | Drinks in cans, pouches and bottles that aren't soda.
 An Austrian businessman tried a Thai tonic to cure his jet lag, and soon ads promised that it 'gives you wings.' | Red Bull | Monster; Rockstar; 5-hour Energy; Bang; Celsius; Full Throttle; Gatorade | redbull
-It comes in a silver pouch, and the hardest part of lunch is getting the straw in without a squirt in the eye. | Capri Sun | Hi-C; Juicy Juice; Kool-Aid; Squeezit; Ecto Cooler; Yoo-hoo; Sunny Delight | capri-sun; caprisun
+It comes in a silver pouch, and the hardest part of lunch is getting the straw in without a squirt in the eye. | Capri Sun | Snapple; Juicy Juice; Mondo; Squeezit; Ecto Cooler; Yoo-hoo; Sunny Delight | capri-sun; caprisun
 A chatty New York receptionist named Wendy answered fan mail in this tea company's 1990s ads. | Snapple | Lipton; Arizona; Nestea; Tropicana; Mistic; Tazo; Clearly Canadian
 A melting skull and gothic letters on a tall can hide nothing scarier than mountain water in this brand. | Liquid Death | Monster; Fiji; Smartwater; Bang; Perrier; Voss; Four Loko
 Coca-Cola went full hippie in 1994 with this juice drink, and its swirling kaleidoscope ads had music by Kate Bush. | Fruitopia | Snapple; Orbitz; Mistic; SoBe; Clearly Canadian; Tropicana Twister; Minute Maid
@@ -259,7 +259,7 @@ The Gap opened this cheaper cousin in 1994, and the story goes that its name was
 
 == Everything Must Go | Big stores that turned out the lights.
 'Be kind, rewind,' it begged us. By 2019 just one store was left, in Bend, Oregon. | Blockbuster | Hollywood Video; Suncoast; Movie Gallery; Redbox; Netflix; Family Video; West Coast Video | blockbuster video
-A giraffe named Geoffrey waved goodbye when this chain closed its American stores in 2018. | Toys R Us | KB Toys; FAO Schwarz; Zany Brainy; Children's Palace; Babies R Us; Noodle Kidoodle; Child World | toys r us; toys 'r' us; toys-r-us
+A giraffe named Geoffrey waved goodbye when this chain closed its American stores in 2018. | Toys R Us | KB Toys; FAO Schwarz; Zany Brainy; Children's Palace; Kiddie City; Noodle Kidoodle; Child World | toys r us; toys 'r' us; toys-r-us
 Buy one battery here and they'd ask for your phone number. In the '80s this store also sold you your first computer. | RadioShack | Circuit City; Best Buy; Crazy Eddie; CompUSA; The Wiz; Service Merchandise; Gateway Country | radio shack
 Elton John used to shop before opening time at the Sunset Strip branch of this record chain with the yellow and red sign. | Tower Records | Sam Goody; Virgin Megastore; Musicland; Camelot Music; Wherehouse; Peaches; Coconuts | tower
 At this catalog chain from Nashville you wrote down a number, then waited by the conveyor belt for your blender. | Service Merchandise | Montgomery Ward; Sears; Zayre; Woolworth; Circuit City; Ames; Bradlees

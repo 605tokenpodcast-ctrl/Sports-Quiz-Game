@@ -1,5 +1,5 @@
 == Walk Like an Egyptian | Life, death and mummies in ancient Egypt.
-King at about nine and dead by 19, he was nearly forgotten until Howard Carter peeked into his tomb in 1922. | Tutankhamun | Akhenaten; Ramses the Great; Khufu; Cheops; Thutmose; Imhotep; Seti | king tut; tut; tutankhamen; tutankhamon | p
+King at about nine and dead by 19, he was nearly forgotten until Howard Carter peeked into his tomb in 1922. | Tutankhamun | Akhenaten; Ramses the Great; Khufu; Amenhotep; Thutmose; Imhotep; Seti | king tut; tut; tutankhamen; tutankhamon | p
 Legend blames Napoleon's cannons for its missing nose, but this half-lion lost it long before he showed up. | Great Sphinx | Trojan Horse; Colossus of Rhodes; Anubis statue; Lion of Babylon; Medusa; Chimera; Minotaur | the sphinx; sphinx of giza; great sphinx of giza |
 Embalmers carefully saved the heart, but they yanked this out through the nose with a hook and tossed it. | Brain | Tongue; Lungs; Liver; Stomach; Eyes; Spine; Intestines | the brain |
 French soldiers found it in 1799 with the same message in three scripts, and it finally cracked the code of hieroglyphics. | Rosetta Stone | Code of Hammurabi; Dead Sea Scrolls; Book of the Dead; Stone of Scone; Cleopatra's Needle; Narmer Palette; Black Obelisk | the rosetta stone |
@@ -14,7 +14,7 @@ Athenians could kick a man out for ten years by scratching his name on broken po
 
 == When in Rome | Do as these ancient Romans did.
 Crowds of 50,000 got in free here, and the arena may even have been flooded for mock sea battles. | The Colosseum | The Pantheon; The Forum; Circus Maximus; Baths of Caracalla; Trajan's Market; The Acropolis; The Catacombs | coliseum; roman colosseum |
-Loaves of bread were still in the ovens when diggers uncovered this city, buried by Vesuvius in the year 79. | Pompeii | Ostia; Carthage; Syracuse; Naples; Capua; Ravenna; Troy | |
+Loaves of bread were still in the ovens when diggers uncovered this city, the biggest one Vesuvius buried in the year 79. | Pompeii | Ostia; Carthage; Syracuse; Naples; Capua; Ravenna; Troy | |
 Gossips said he sang while Rome burned in the year 64. He certainly built himself a gigantic Golden House on the ashes. | Nero | Caligula; Augustus; Claudius; Commodus; Tiberius; Marcus Aurelius; Vespasian | emperor nero | p
 Armed with kitchen knives, this gladiator broke out of training school in 73 BC and ended up leading a huge slave revolt. | Spartacus | Maximus; Hannibal; Crassus; Vercingetorix; Brutus; Pompey; Scipio | | p
 In the year 193 these imperial bodyguards murdered their emperor and then auctioned off the empire to the highest bidder. | Praetorian Guard | Swiss Guard; Janissaries; The Senate; The Immortals; Vestal Virgins; Varangian Guard; Gladiators | praetorians; the praetorian guard |
@@ -48,7 +48,7 @@ He bought Buckingham House for his queen in 1761, but he had a harder time hangi
 On the run in 1651, he spent a day hiding in a tree, and that's why so many English pubs are called the Royal Oak. | Charles II | Charles I; James I; James II; Henry V; Richard II; William III; Edward IV | king charles ii; charles the second; king charles the second; charles 2 |
 
 == Viva la Revolucion | Name the country that threw out its rulers.
-In October 1789, thousands of angry market women marched here from the capital to demand bread, and brought the royal family back with them. | France | Belgium; Italy; Austria; Spain; England; Poland; Switzerland | |
+In October 1789, thousands of angry market women marched to this country's royal palace to demand bread, and hauled the king back to the capital. | France | Belgium; Italy; Austria; Spain; England; Poland; Switzerland | |
 In 1956 a leaky yacht called Granma landed 82 rebels here. By 1959 the ones who survived had taken over the island. | Cuba | Jamaica; Puerto Rico; Haiti; Dominican Republic; Grenada; Trinidad; Barbados | |
 Its October Revolution really happened in November, because its calendar was 13 days behind everyone else's. | Russia | China; Hungary; Germany; Turkey; Greece; Mexico; Austria | soviet union; ussr |
 People enslaved on its sugar plantations rose up, beat Napoleon's army and founded a free nation here in 1804. | Haiti | Jamaica; Cuba; Martinique; Barbados; Brazil; Guadeloupe; Dominican Republic | saint domingue |
@@ -97,7 +97,7 @@ In 1494 Spain and this neighbor drew a line down the map and split up the New Wo
 The Peace of this German region ended the Thirty Years' War in 1648, and scholars say it helped invent the modern nation. | Westphalia | Bavaria; Saxony; Prussia; Augsburg; Hesse; Brandenburg; Alsace | peace of westphalia; treaty of westphalia |
 
 == Ships of History | Vessels that sailed, or sank, into the record books.
-Only three of its four giant funnels carried engine smoke. The last one was mostly there to look impressive in 1912. | Titanic | Lusitania; Britannic; Queen Mary; Mauretania; Andrea Doria; Olympic; Carpathia | rms titanic; the titanic |
+Only three of its four giant funnels carried engine smoke. The last was mostly for looks on this liner, which never finished its first trip in 1912. | Titanic | Lusitania; Normandie; Queen Mary; Mauretania; Andrea Doria; Queen Elizabeth; Carpathia | rms titanic; the titanic |
 Fletcher Christian and friends took over this ship in 1789, set the captain adrift and threw the breadfruit overboard. | The Bounty | The Endeavour; The Beagle; The Mayflower; The Victory; The Golden Hind; The Discovery; The Resolution | hms bounty; hmav bounty |
 A German torpedo sank this British liner off Ireland in 1915, and the 128 Americans lost on it turned the U.S. against Germany. | Lusitania | Titanic; Britannic; Bismarck; Maine; Carpathia; Olympic; Queen Mary | rms lusitania; the lusitania |
 Crushed by Antarctic ice in 1915, Shackleton's ship was found in 2022, nearly two miles down, with its name still readable. | Endurance | Discovery; Terra Nova; Nimrod; Erebus; Fram; Terror; Quest | the endurance |
@@ -174,7 +174,7 @@ Italy invaded this highland kingdom in 1896 and got thrashed at Adwa, so it was 
 On his way to Mecca in 1324, this emperor of Mali gave away so much gold in Cairo that he wrecked its price for years. | Mansa Musa | Sundiata Keita; Askia Muhammad; Ibn Battuta; Saladin; King Solomon; Haile Selassie; Sonni Ali | musa; musa i; mansa kankan musa | p
 
 == Shoguns & Rajahs | Big moments in the history of Asia.
-Japan's warrior class was allowed to carry two swords, right up until the government banned them in public in 1876. | Samurai | Ninja; Shoguns; Sumo wrestlers; Ronin; Daimyo; Yakuza; Geisha | the samurai; bushi |
+Japan's warrior class was allowed to carry two swords, right up until the government banned them in public in 1876. | Samurai | Ninja; Shoguns; Sumo wrestlers; Kabuki actors; Zen monks; Yakuza; Geisha | the samurai; bushi |
 In 1930 Gandhi walked 240 miles to the sea to pick up a pinch of this, which only the British were allowed to sell. | Salt | Sand; Tea; Sugar; Rice; Pepper; Opium; Cotton | sea salt |
 Shah Jahan needed some 20,000 workers and, they say, 1,000 elephants to build this tribute to his favorite wife. | Taj Mahal | Red Fort; Angkor Wat; Golden Temple; Lotus Temple; Peacock Throne; Amber Fort; Borobudur | the taj mahal |
 Two typhoons that wrecked Mongol invasion fleets in the 1200s got this Japanese name, meaning "divine wind". | Kamikaze | Tsunami; Bushido; Banzai; Harakiri; Sirocco; Monsoon; Godzilla | |
@@ -257,11 +257,11 @@ King Leonidas and his 300 Spartans held off a gigantic Persian army at this narr
 Every April 25, Australians and New Zealanders get up before dawn to remember the 1915 landing on this Turkish peninsula. | Gallipoli | Istanbul; Crimea; Galicia; Anatolia; Passchendaele; Tobruk; Sinai | the dardanelles |
 In 216 BC Hannibal wrapped his smaller army around a huge Roman one here, and generals have studied the trick ever since. | Cannae | Zama; Actium; Carthage; Philippi; Pharsalus; Lake Trasimene; Adrianople | battle of cannae |
 
-== Formerly Known As | Places that changed their names.
-It was New Amsterdam until 1664, when English warships sailed in and the Dutch gave up without firing a shot. | New York City | Boston; Philadelphia; Baltimore; Albany; New Haven; Newark; Jersey City | new york; nyc; manhattan |
-It was Byzantium and then Constantinople before the world settled on this name, with help from a very catchy song. | Istanbul | Ankara; Athens; Izmir; Baghdad; Beirut; Cairo; Damascus | |
+== Old Maps, New Names | Countries that changed what they're called.
 Foreigners called it Siam, land of The King and I and a famous cat, until its government switched the name in 1939. | Thailand | Vietnam; Cambodia; Burma; Laos; Malaysia; Singapore; Indonesia | |
-A fishing village that became the shogun's headquarters, it was called Edo until the emperor moved there in 1868. | Tokyo | Kyoto; Osaka; Nagoya; Hiroshima; Nagasaki; Sapporo; Kobe | |
+The world called it Persia until 1935, when its shah asked other governments to start using this name. | Iran | Iraq; Turkey; Syria; Egypt; Saudi Arabia; Afghanistan; Jordan | |
+Once named for the diamond baron Cecil Rhodes, this African country renamed itself in 1980 after a ruined stone city. | Zimbabwe | Botswana; Namibia; Malawi; Mozambique; Tanzania; Kenya; Angola | |
+Its generals retired the old name Burma in 1989 and announced this one, and plenty of people still use both. | Myanmar | Cambodia; Laos; Vietnam; Bangladesh; Bhutan; Malaysia; Nepal | |
 In 1957 the British colony called the Gold Coast took the name of a medieval African empire and became this country. | Ghana | Nigeria; Ivory Coast; Mali; Benin; Zimbabwe; Togo; Zambia | |
 
 == Before They Led | World leaders with surprising first jobs.

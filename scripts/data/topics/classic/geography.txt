@@ -76,25 +76,25 @@ English got the word "boondocks" from this language of the Philippines, where bu
 Spoken where Spain meets France, it isn't related to Spanish, French or any other known language. | Basque | Catalan; Galician; Breton; Occitan; Corsican; Welsh; Romansh | euskara
 
 == Foreign Exchange | The money in your pocket after you land.
-Vending machines in Tokyo gladly take this, whose symbol looks like a Y with two bars across it. | Yen | Yuan; Won; Baht; Rupee; Ringgit; Dong; Peso
-Gandhi smiles from the banknotes of this currency, whether you spend it in Mumbai or New Delhi. | Rupee | Taka; Rial; Dinar; Baht; Rand; Ringgit; Lira
-You'll need this in Warsaw, and its name comes from a word meaning golden. | Zloty | Forint; Koruna; Krona; Ruble; Mark; Lev; Leu
-Nelson Mandela is on the bills and an antelope is on a gold coin with this currency in its name. | Rand | Shilling; Naira; Cedi; Pula; Kwacha; Dinar; Birr
+Vending machines in Tokyo gladly take this, whose symbol looks like a Y with two bars across it. | Yen | Yuan; Won; Baht; Rupee; Ringgit; Dong; Peso | japanese yen
+Gandhi smiles from the banknotes of this currency, whether you spend it in Mumbai or New Delhi. | Rupee | Taka; Rial; Dinar; Baht; Rand; Ringgit; Lira | indian rupee
+You'll need this in Warsaw, and its name comes from a word meaning golden. | Zloty | Forint; Koruna; Krona; Ruble; Mark; Lev; Leu | polish zloty
+Nelson Mandela is on the bills and an antelope is on a gold coin with this currency in its name. | Rand | Shilling; Naira; Cedi; Pula; Kwacha; Dinar; Birr | south african rand
 Guatemala's money shares its name with this green bird whose tail can grow three feet long. | Quetzal | Colon; Lempira; Balboa; Cordoba; Sol; Guarani; Bolivar
 
 == A River Runs Through It | You get the city. You name the river.
-Big Ben and the Tower of London both look down on this river. | Thames | Seine; Avon; Severn; Mersey; Trent; Tyne; Clyde
-Booksellers with green stalls line its banks in Paris, just across from Notre-Dame. | Seine | Loire; Rhone; Rhine; Garonne; Marne; Danube; Thames
-Legend says Romulus and Remus floated down this river in a basket to the spot where Rome would rise. | Tiber | Arno; Po; Rubicon; Adige; Nile; Jordan; Tigris
-Baghdad grew up on this river, the eastern half of a famous Mesopotamian pair. | Tigris | Euphrates; Jordan; Nile; Indus; Orontes; Karun; Ganges
-Smetana set this river to music, and in Prague it slides under the statues of the Charles Bridge. | Vltava | Elbe; Danube; Oder; Vistula; Rhine; Main; Sava | moldau
+Big Ben and the Tower of London both look down on this river. | Thames | Seine; Avon; Severn; Mersey; Trent; Tyne; Clyde | thames river; river thames
+Booksellers with green stalls line its banks in Paris, just across from Notre-Dame. | Seine | Loire; Rhone; Rhine; Garonne; Marne; Danube; Thames | seine river; river seine
+Legend says Romulus and Remus floated down this river in a basket to the spot where Rome would rise. | Tiber | Arno; Po; Rubicon; Adige; Nile; Jordan; Tigris | tiber river; river tiber
+Baghdad grew up on this river, the eastern half of a famous Mesopotamian pair. | Tigris | Euphrates; Jordan; Nile; Indus; Orontes; Karun; Ganges | tigris river; river tigris
+Smetana set this river to music, and in Prague it slides under the statues of the Charles Bridge. | Vltava | Elbe; Danube; Oder; Vistula; Rhine; Main; Sava | moldau; vltava river; river vltava
 
 == Rollin' on the River | Great rivers of the world, big wheel optional.
-Pink dolphins swim in this South American giant, which carries more water than any other river. | Amazon | Orinoco; Parana; Nile; Congo; Mississippi; Magdalena; Zambezi
+Pink dolphins swim in this South American giant, which carries more water than any other river. | Amazon | Orinoco; Parana; Nile; Congo; Mississippi; Magdalena; Zambezi | amazon river; river amazon
 It carved the Grand Canyon, but so many cities drink from it that it rarely reaches the sea. | Colorado River | Rio Grande; Columbia River; Snake River; Missouri River; Arkansas River; Sacramento River; Yukon River | the colorado; colorado
-Strauss called it blue, and it touches ten countries, more than any other river on Earth. | Danube | Rhine; Volga; Elbe; Rhone; Vistula; Dnieper; Seine
-Floating markets bob on its delta in southern Vietnam, after a trip that starts in Tibet. | Mekong | Yangtze; Irrawaddy; Ganges; Red River; Yellow River; Chao Phraya; Brahmaputra
-It drops over Victoria Falls and piles up behind the giant Kariba Dam on its way to Mozambique. | Zambezi | Congo; Limpopo; Orange River; Nile; Volta; Okavango; Blue Nile
+Strauss called it blue, and it touches ten countries, more than any other river on Earth. | Danube | Rhine; Volga; Elbe; Rhone; Vistula; Dnieper; Seine | danube river; river danube
+Floating markets bob on its delta in southern Vietnam, after a trip that starts in Tibet. | Mekong | Yangtze; Irrawaddy; Ganges; Red River; Yellow River; Chao Phraya; Brahmaputra | mekong river; river mekong
+It drops over Victoria Falls and piles up behind the giant Kariba Dam on its way to Mozambique. | Zambezi | Congo; Limpopo; Orange River; Nile; Volta; Okavango; Blue Nile | zambezi river; river zambezi
 
 == Peak Performance | Mountains worth looking up to.
 Edmund Hillary and Tenzing Norgay were the first to stand on top of this one, in 1953. | Mount Everest | K2; Kangchenjunga; Annapurna; Mont Blanc; Denali; Mount Kilimanjaro; Mount Fuji | everest
@@ -104,10 +104,10 @@ For decades this was the peak on the Toblerone box, and it towers over the ski t
 No mountain outside Asia is taller than this peak, which rises in Argentina near the Chilean border. | Aconcagua | Ojos del Salado; Cotopaxi; Chimborazo; Huascaran; Fitz Roy; Denali; Illimani
 
 == Just Deserts | Dry humor about the driest places on Earth.
-It's almost the size of the United States, and its name is simply the Arabic word for "deserts." | Sahara | Gobi; Kalahari; Arabian Desert; Namib; Negev; Thar; Mojave
-Death Valley, Joshua trees and the neon of Las Vegas all sit in this American desert. | Mojave | Sonoran; Chihuahuan; Great Basin; Painted Desert; Black Rock; Gobi; Atacama
-Fossil hunters found nests of dinosaur eggs in this cold desert of Mongolia in 1923. | Gobi | Taklamakan; Thar; Karakum; Kyzylkum; Sahara; Atacama; Patagonian Desert
-Scientists test Mars rovers in this Chilean desert, where some spots have gone years without rain. | Atacama | Patagonian Desert; Sechura; Sonoran; Namib; Kalahari; Monte Desert; Mojave
+It's almost the size of the United States, and its name is simply the Arabic word for "deserts." | Sahara | Gobi; Kalahari; Arabian Desert; Namib; Negev; Thar; Mojave | sahara desert
+Death Valley, Joshua trees and the neon of Las Vegas all sit in this American desert. | Mojave | Sonoran; Chihuahuan; Great Basin; Painted Desert; Black Rock; Gobi; Atacama | mojave desert
+Fossil hunters found nests of dinosaur eggs in this cold desert of Mongolia in 1923. | Gobi | Taklamakan; Thar; Karakum; Kyzylkum; Sahara; Atacama; Patagonian Desert | gobi desert
+Scientists test Mars rovers in this Chilean desert, where some spots have gone years without rain. | Atacama | Patagonian Desert; Sechura; Sonoran; Namib; Kalahari; Monte Desert; Mojave | atacama desert
 A desert is about lack of rain, not heat, so the biggest one on Earth is this icy place. | Antarctica | Greenland; Siberia; Lapland; Sahara; Iceland; Alaska; Patagonia
 
 == Island Time | Land with water on every side.
@@ -139,7 +139,7 @@ Sail down this waterway and you'll have Europe on one side of Istanbul and Asia 
 "Got lost in the souks, then met a snake charmer in Jemaa el-Fnaa square," it says from here. | Marrakesh | Casablanca; Cairo; Tunis; Fez; Istanbul; Algiers; Tangier | marrakech
 
 == Bridge Club | Famous spans, and no card partner needed.
-Its color is called International Orange, and fog loves to roll in under it from the Pacific. | Golden Gate Bridge | Bay Bridge; Brooklyn Bridge; Mackinac Bridge; Sunshine Skyway; Seven Mile Bridge; Sydney Harbour Bridge; George Washington Bridge | golden gate
+In May 1937, a day before cars were let on it, some 200,000 people walked across this new San Francisco landmark. | Golden Gate Bridge | Bay Bridge; Brooklyn Bridge; Mackinac Bridge; Sunshine Skyway; Seven Mile Bridge; Sydney Harbour Bridge; George Washington Bridge | golden gate
 P.T. Barnum marched 21 elephants across it in 1884 to show nervous New Yorkers that it was safe. | Brooklyn Bridge | Manhattan Bridge; Williamsburg Bridge; Queensboro Bridge; George Washington Bridge; Golden Gate Bridge; Tower Bridge; Hell Gate Bridge
 The middle of this London landmark lifts for tall ships, and tourists often call it by the wrong name. | Tower Bridge | London Bridge; Westminster Bridge; Millennium Bridge; Waterloo Bridge; Lambeth Bridge; Blackfriars Bridge; Southwark Bridge
 A Medici duke swapped the smelly butchers for goldsmiths on this Florence crossing in the 1590s. | Ponte Vecchio | Rialto Bridge; Bridge of Sighs; Charles Bridge; Pont Neuf; Ponte Milvio; Chapel Bridge; Stari Most
@@ -153,11 +153,11 @@ Frederic Chopin's name is on the airport of this city, where he grew up before h
 Christopher Columbus Airport serves this Italian port, which claims him as a hometown boy. | Genoa | Naples; Venice; Livorno; Savona; Trieste; Palermo; Pisa
 
 == Park It Here | America's national parks. Bring a jacket.
-The first national park of them all, it has a geyser you can practically set your watch by. | Yellowstone | Yosemite; Grand Teton; Glacier; Zion; Crater Lake; Sequoia; Rocky Mountain
-El Capitan and Half Dome loom over the valley in this California park. | Yosemite | Sequoia; Joshua Tree; Kings Canyon; Redwood; Death Valley; Pinnacles; Lassen Volcanic
-Alligators and crocodiles share the water in this Florida park, nicknamed the River of Grass. | Everglades | Big Cypress; Biscayne; Dry Tortugas; Okefenokee; Congaree; Great Smoky Mountains; Cumberland Island
-Hikers grip chains on the way up to Angels Landing in this Utah park with a biblical name. | Zion | Arches; Bryce Canyon; Canyonlands; Capitol Reef; Grand Canyon; Great Basin; Mesa Verde
-No car dealers on Cadillac Mountain, just a famous early sunrise over this park in Maine. | Acadia | Shenandoah; Cuyahoga Valley; Voyageurs; Isle Royale; Cape Cod; White Mountain; Baxter
+The first national park of them all, it has a geyser you can practically set your watch by. | Yellowstone | Yosemite; Grand Teton; Glacier; Zion; Crater Lake; Sequoia; Rocky Mountain | yellowstone national park
+El Capitan and Half Dome loom over the valley in this California park. | Yosemite | Sequoia; Joshua Tree; Kings Canyon; Redwood; Death Valley; Pinnacles; Lassen Volcanic | yosemite national park
+Alligators and crocodiles share the water in this Florida park, nicknamed the River of Grass. | Everglades | Big Cypress; Biscayne; Dry Tortugas; Okefenokee; Congaree; Great Smoky Mountains; Cumberland Island | everglades national park
+Hikers grip chains on the way up to Angels Landing in this Utah park with a biblical name. | Zion | Arches; Bryce Canyon; Canyonlands; Capitol Reef; Grand Canyon; Great Basin; Mesa Verde | zion national park
+No car dealers on Cadillac Mountain, just a famous early sunrise over this park in Maine. | Acadia | Shenandoah; Cuyahoga Valley; Voyageurs; Isle Royale; Cape Cod; White Mountain; Baxter | acadia national park
 
 == One Neighbor Only | Countries that share a land border with just one other.
 Its only land neighbor is Spain. Everywhere else, there's just beach and Atlantic. | Portugal | Andorra; France; Morocco; Gibraltar; Ireland; Monaco; Malta
@@ -223,7 +223,7 @@ Visitors used to climb this giant red rock in the outback, until it was closed t
 Web addresses that end in dot-TV send money to this tiny island nation, whose name they shorten. | Tuvalu | Tonga; Vanuatu; Palau; Kiribati; Nauru; Samoa; Timor-Leste
 
 == Street Smarts | Streets and avenues that made a name for themselves.
-The Dutch put up a barrier here to protect Manhattan; these days it's where people watch their stocks. | Wall Street | Broadway; Fifth Avenue; Madison Avenue; Canal Street; Park Avenue; Bowery; Pearl Street
+The White House is number 1600 here, and new presidents ride along it on their first day in office. | Pennsylvania Avenue | Constitution Avenue; Independence Avenue; Massachusetts Avenue; Madison Avenue; Park Avenue; K Street; Michigan Avenue | pennsylvania ave
 Fans hold up traffic at a London crosswalk on this street, posing like four famous musicians. | Abbey Road | Penny Lane; Carnaby Street; Baker Street; Downing Street; Oxford Street; Savile Row; Fleet Street
 This New Orleans party strip was named for France's royal family, not for what's in the glass. | Bourbon Street | Canal Street; Beale Street; Frenchmen Street; St. Charles Avenue; Magazine Street; Basin Street; Rampart Street
 Its name is French for the heavenly Elysian Fields, and its shops run up to the Arc de Triomphe. | Champs-Elysees | Boulevard Saint-Germain; Rue de Rivoli; Avenue Montaigne; Boulevard Haussmann; Rue Cler; Avenue Foch; Pigalle

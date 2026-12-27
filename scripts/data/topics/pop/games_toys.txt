@@ -230,7 +230,7 @@ At a Moscow computer center in 1984 this programmer made falling blocks fit toge
 He loved collecting bugs as a boy in Japan, and he turned that hobby into Pokémon. | Satoshi Tajiri | Shigeru Miyamoto; Akira Toriyama; Hideo Kojima; Masahiro Sakurai; Junichi Masuda; Osamu Tezuka; Aki Maita | tajiri | p
 
 == Game Over | Consoles and games that flopped.
-Atari buried truckloads of unsold cartridges in the New Mexico desert, and in 2014 diggers found this 1982 movie game. | E.T. the Extra-Terrestrial | Raiders of the Lost Ark; Tron; Ghostbusters; Jaws; Superman; Star Trek; Krull | e.t.; et; e.t. the video game
+Atari buried truckloads of unsold cartridges in the New Mexico desert, and in 2014 diggers found this 1982 movie game, often called the worst ever. | E.T. the Extra-Terrestrial | Gremlins; Tron; Ghostbusters; Jaws; Superman; Star Trek; Krull | e.t.; et; e.t. the video game
 Nintendo's 1995 goggles on a stand showed everything in red and black, and many players came away with a headache. | Virtual Boy | Power Glove; Oculus Rift; Sega Nomad; Super Scope; Sega VR; Atari Lynx; Labo VR | the virtual boy; nintendo virtual boy
 It launched on 9/9/99 with a swirl on the lid and a screen in the controller, but it was the last console Sega made. | Dreamcast | Saturn; Genesis; Game Gear; Master System; Nomad; GameCube; 32X | sega dreamcast
 No console, no discs: Google promised big games streamed to any screen with this service, then shut it down in 2023. | Stadia | OnLive; Glass; Luna; Wave; Gaikai; Allo; GeForce Now | google stadia
@@ -247,7 +247,7 @@ Castles are made of it, cats approve of it and vacuum cleaners hate it. It was h
 This teasing word for a clueless beginner is often typed with two zeros in the middle. | Noob | Camper; Griefer; Troll; Tank; Bot; Smurf; Sweat | newbie; n00b; newb
 Those villagers who say the same line every time you talk to them are known by these three letters. | NPC | MVP; RPG; AFK; MMO; CPU; DLC; FPS | non-player character; non player character; npcs
 A programmer hid his own name in the Atari game Adventure, and secret surprises like it got this holiday name. | Easter egg | Christmas gift; Trick or treat; April Fool; Valentine; Stocking stuffer; Jack-o'-lantern; Party favor | easter eggs
-Fans known as runners blast through Super Mario Bros. in about five minutes in one of these races against the clock. | Speedrun | Boss rush; Time trial; Permadeath; New Game Plus; Raid; Any percent; Let's Play | speed run; speedrunning
+Fans known as runners blast through Super Mario Bros. in about five minutes in one of these races against the clock. | Speedrun | Boss rush; Side quest; Permadeath; New Game Plus; Raid; Button mash; Let's Play | speed run; speedrunning
 When designers make a weapon weaker because it's unfair, gamers use this verb, borrowed from a squishy toy brand. | Nerf | Buff; Koosh; Gank; Grind; Kite; Farm; Rez | nerfed; nerfing
 
 == Where'd They Get That Name | How famous games and heroes were named.
