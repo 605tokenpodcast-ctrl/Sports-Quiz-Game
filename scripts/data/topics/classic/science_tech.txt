@@ -277,3 +277,17 @@ John Glenn wouldn't go into orbit until she checked the computer's math by hand.
 This daughter of the poet Lord Byron published what's often called the first computer program. | Ada Lovelace | Mary Shelley; Grace Hopper; Mary Somerville; Caroline Herschel; Emmy Noether; Hedy Lamarr; Mary Anning | | p
 Photo 51, an X-ray picture from her London lab, helped others work out the shape of DNA. | Rosalind Franklin | Marie Curie; Lise Meitner; Barbara McClintock; Dorothy Hodgkin; Rachel Carson; Gertrude Elion; Chien-Shiung Wu | | p
 This Navy admiral and computer pioneer loved to tell about the moth that got stuck in a machine. | Grace Hopper | Ada Lovelace; Margaret Hamilton; Hedy Lamarr; Katherine Johnson; Joan Clarke; Jean Bartik; Radia Perlman | | p
+
+== Take a Reading | Instruments that count, listen and measure.
+This little counter on your dashboard only goes up, and rolling it back to sell a used car is a federal crime. | Odometer | Speedometer; Tachometer; Fuel gauge; Pedometer; Altimeter; Thermometer; Chronometer | |
+In 1816 a French doctor rolled up some paper to avoid putting his ear on a lady's chest, and this was born. | Stethoscope | Otoscope; Thermometer; Syringe; Tongue depressor; Ophthalmoscope; Tuning fork; Reflex hammer | |
+When the reading on this falls fast, sailors get ready for a storm. | Barometer | Hygrometer; Anemometer; Rain gauge; Thermometer; Compass; Weather vane; Altimeter | |
+This clicking box finds radiation, and it's named for the German physicist who helped invent it in 1908. | Geiger counter | Oscilloscope; Van de Graaff generator; Tesla coil; Metal detector; Spectrometer; Voltmeter; Seismograph | |
+Captains used this to measure the sun's height above the horizon. Its name comes from its frame, one sixth of a circle. | Sextant | Astrolabe; Compass; Quadrant; Telescope; Marine chronometer; Theodolite; Octant | |
+
+== Rocks From Space | Comets, asteroids and other visitors.
+A six-mile-wide rock hit Mexico about 66 million years ago, and it was a very bad day for these. | Dinosaurs | Mammoths; Saber-toothed cats; Trilobites; Neanderthals; Giant sloths; Dodos; Mastodons | the dinosaurs; dinosaur |
+Mark Twain was born as this went by in 1835, and he said he expected to go out with it too. In 1910 he did. | Halley's Comet | Hale-Bopp; Hyakutake; Shoemaker-Levy 9; Swift-Tuttle; Encke; Kohoutek; Lovejoy | halley's; halley; halleys comet; comet halley |
+It's a meteor while it burns across the sky. The moment a piece of it lands on the ground, it gets this name. | Meteorite | Asteroid; Comet; Meteoroid; Moon rock; Crater; Fireball; Stardust | |
+Movie pilots dodge boulders here, but real spacecraft cruise through this zone between Mars and Jupiter without a scratch. | The asteroid belt | The Kuiper Belt; The Oort cloud; The Van Allen belt; The Milky Way; The Great Red Spot; The rings of Saturn; The Bermuda Triangle | asteroid belt; main belt |
+Found in 1801, this dwarf planet is named for the Roman goddess of grain, and so is your breakfast cereal. | Ceres | Vesta; Pallas; Juno; Eris; Pluto; Haumea; Makemake | |
