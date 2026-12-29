@@ -277,3 +277,24 @@ It has cities but no houses, forests but no trees, and rivers but no water. | Ma
 It can travel all the way around the world without ever leaving its corner. | Stamp | Passport; Spider; Compass; Suitcase; Clock; Radio; Sailor | postage stamp
 The more of these you take, the more of them you leave behind you. | Footsteps | Breaths; Photos; Vacations; Memories; Chances; Naps; Seashells | steps; footprints
 If you have it, you want to share it. Once you share it, you don't have it anymore. | Secret | Cold; Promise; Memory; Fortune; Joke; Dream; Cookie | a secret
+
+== Colors Undercover | Each answer has a color hiding in its letters.
+She tried three bowls, three chairs and three beds, and there's a precious color at the front of her name. | Goldilocks | Rapunzel; Cinderella; Gretel; Thumbelina; Little Bo-Peep; Alice; Sleeping Beauty | | p
+This five-line poem, often about somebody from Nantucket, starts with a citrus green. | Limerick | Haiku; Sonnet; Ballad; Couplet; Epic; Ode; Elegy
+A century has this many years, and the word ends with the color of a stop sign. | Hundred | Thousand; Dozen; Million; Score; Fifty; Ninety; Decade | 100; one hundred; a hundred
+This ship met an iceberg in 1912, and there's a light brown right in the middle of its name. | Titanic | Carpathia; Olympic; Mayflower; Bismarck; Endurance; Hindenburg; Andrea Doria | the titanic; rms titanic
+Shakespeare's "path" of easy living is named for this pale yellow flower, which ends in a shade of pink. | Primrose | Buttercup; Daffodil; Snowdrop; Foxglove; Honeysuckle; Jasmine; Daisy | the primrose
+
+== The House Always Wins | Every answer ends in the word "house".
+Forget an anniversary and you'll be in this, even if you've never owned a collar. | Doghouse | Henhouse; Outhouse; Bunkhouse; Warehouse; Firehouse; Playhouse; Farmhouse | the doghouse; dog house
+The one at Cape Hatteras was picked up and rolled more than half a mile in 1999, so the ocean couldn't have it. | Lighthouse | Boathouse; Beach house; Warehouse; Courthouse; Guardhouse; Clubhouse; Customhouse | light house
+It's made of glass, it's full of tomatoes in January, and it gave its name to an effect. | Greenhouse | Smokehouse; Icehouse; Farmhouse; Bathhouse; Storehouse; Powerhouse; Birdhouse | green house
+The word once meant a plain shed leaning on another building. Now it's the fanciest address on the top floor. | Penthouse | Townhouse; Bunkhouse; Guesthouse; Treehouse; Clubhouse; Opera house; Row house | pent house
+It's a circular building where locomotives get turned, or a spinning kick from Chuck Norris. | Roundhouse | Powerhouse; Blockhouse; Firehouse; Warehouse; Gatehouse; Playhouse; Carriage house | round house
+
+== Do the Word Math | Find the two numbers, then do the arithmetic.
+Take the little pigs who built homes and add the blind mice who lost their tails. | 6 | 5; 7; 8; 9; 4; 3; 12 | six | n
+Add Snow White's dwarfs to the days in a week, and you have your answer. | 14 | 12; 13; 15; 16; 10; 17; 21 | fourteen | n
+Count the cards in a standard deck, leave out the jokers, and subtract the stars on the American flag. | 2 | 1; 3; 4; 5; 6; 8; 12 | two | n
+Multiply the strings on a standard guitar by the strings on a violin. | 24 | 20; 18; 28; 30; 16; 32; 36 | twenty-four; twenty four | n
+Add the dark squares on a chessboard to the players a baseball team puts in the field. | 41 | 40; 42; 43; 73; 37; 45; 50 | forty-one; forty one | n

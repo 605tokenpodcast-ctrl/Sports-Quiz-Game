@@ -4,6 +4,7 @@
 // Usage: npm run test:pop-classic
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {readTopic} from '../scripts/topic-columns';
 
 const store: Record<string, string> = {};
 (globalThis as any).window = globalThis;
@@ -48,7 +49,10 @@ async function typed(topic: Topic, answer: string, input: string, want: boolean)
 for (const topic of ['POP', 'CLASSIC'] as const) {
   await cluesOf(topic);
   const cats = T.getActiveCategories();
-  assert.equal(cats.length, 400, `${topic} has ${cats.length} categories`);
+  // The weekly top-up adds categories, so the count comes from the source files. It never drops below the first 400.
+  const written = readTopic(topic === 'POP' ? 'pop' : 'classic').columns.length;
+  assert.ok(written >= 400, `${topic} has only ${written} categories in scripts/data/topics`);
+  assert.equal(cats.length, written, `${topic} has ${cats.length} categories, but ${written} are written`);
   const blocked: string[] = [];
   for (const c of cats) {
     assert.equal(c.clues.length, 5, `${topic} "${c.title}" has ${c.clues.length} clues`);
@@ -61,7 +65,7 @@ for (const topic of ['POP', 'CLASSIC'] as const) {
     }
   }
   assert.deepEqual(blocked, [], `${topic} categories that can't be dealt in full: ${blocked.join('; ')}`);
-  ok(`${topic}: all 400 categories can be dealt as a full five-clue column`);
+  ok(`${topic}: all ${cats.length} categories can be dealt as a full five-clue column`);
 }
 
 // "Prince Akeem" and "Prince Humperdinck" are not the singer Prince.
