@@ -11,15 +11,6 @@
  */
 
 import type {GameTopic} from './game/topics';
-import {
-  getGeneratedBucketFamily,
-  getLoadedPackStats,
-  loadRemainingTopicPacks,
-  loadTopicPacks,
-  synthesizeGeneratedCategories,
-  synthesizeGeneratedFinal,
-} from './game/generatedPacks';
-export { loadRemainingTopicPacks, getLoadedPackStats };
 
 /** The question mode a clue belongs to. */
 export type SportTag = GameTopic;
@@ -547,15 +538,7 @@ export async function loadExternalQuestionBank(url = TOPICS.NFL.bank, attempts =
         if (topic === activeTopic) COMPILED_CACHE = null;
         COMPILED_BEFORE.delete(topic);
         if (topic === 'NFL' && bank.pickem && Array.isArray(bank.pickem.games)) pickemInfo = bank.pickem;
-        if (topic === 'POP' || topic === 'CLASSIC') {
-          await loadTopicPacks(topic).catch(() => null);
-        }
-        const packStats = getLoadedPackStats(topic);
-        const info = {
-          questionCount: (bank.questionCount ?? 0) + (packStats?.totalClues ?? 0),
-          dataThrough: bank.dataThrough,
-          generatedAt: bank.generatedAt,
-        };
+        const info = { questionCount: bank.questionCount, dataThrough: bank.dataThrough, generatedAt: bank.generatedAt };
         BANK_INFO.set(topic, info);
         return info;
       }
@@ -1012,7 +995,7 @@ const CATEGORY_FAMILIES: [RegExp, string][] = [
   [/^nfl_(highlight_reel|comeback_kings)$/, 'big_plays'],
 ];
 export const categoryFamily = (id: string) =>
-  EXTERNAL_SPECS.find((c) => c.id === id)?.family ?? getGeneratedBucketFamily(id) ?? CATEGORY_FAMILIES.find(([re]) => re.test(id))?.[1] ?? id;
+  EXTERNAL_SPECS.find((c) => c.id === id)?.family ?? CATEGORY_FAMILIES.find(([re]) => re.test(id))?.[1] ?? id;
 
 // Columns that ask the same kind of question: at most one of each type per game, so round 2
 // doesn't bring back "which college did he play at?" or another Draft Day decade.
@@ -1085,11 +1068,11 @@ export function setDealDate(date: Date | null): void {
 }
 
 export function getTotalCategoryCount(): number {
-  return getActiveCategories().length + (getLoadedPackStats(activeTopic)?.bucketCount ?? 0);
+  return getActiveCategories().length;
 }
 
 export function getTotalAvailableQuestionCount(): number {
-  return getActiveCategories().reduce((n, c) => n + c.clues.length, 0) + (getLoadedPackStats(activeTopic)?.totalClues ?? 0);
+  return getActiveCategories().reduce((n, c) => n + c.clues.length, 0);
 }
 
 // ===========================================================================
@@ -1681,7 +1664,6 @@ export function generateBoardForRound(
   // (a current column the group has seen through).
   const fresh = line.filter((c) => !dry.has(c.id));
   const freshAt = (late: number) => {
-
     const columns = fresh.filter((c) => (lateness.get(c.id) ?? 0) === late);
     if (activeTopic !== 'NFL') return columns;
     // Prefer NFL columns that still have a hard clue for the most expensive row.
@@ -1690,40 +1672,6 @@ export function generateBoardForRound(
     const ids = new Set(ready.map((c) => c.id));
     return [...ready, ...columns.filter((c) => !ids.has(c.id))];
   };
-  const packTopic = activeTopic === 'POP' || activeTopic === 'CLASSIC' ? activeTopic : null;
-  if (packTopic && getLoadedPackStats(packTopic) !== null) {
-    // Smarter rotation: keep hand-written categories as premium content (up to 2 per round while fresh ones remain)
-    // and fill the rest with dynamically synthesized themed categories from the compact packs.
-    const hwTarget = Math.min(2, Math.max(0, categoryCount - board.length));
-    const hwCap = board.length + hwTarget;
-    for (const cat of freshAt(0)) {
-      if (board.length >= hwCap) break;
-      place(cat, 'clean') || place(cat, 'good');
-    }
-    const wantGen = categoryCount - board.length;
-    if (wantGen > 0) {
-      const recentCols = history ? new Set(recentGameColumns(packTopic).flatMap((s) => [...s])) : new Set<string>();
-      const genCols = synthesizeGeneratedCategories(
-        packTopic,
-        wantGen,
-        rows,
-        BOARD_LAYOUTS[gameLength].values[round],
-        usedCategoryIds,
-        familiesOnBoard,
-        usedQuestionIds,
-        usedAnswers,
-        (id) => history && isRecentlySeen(id),
-        gameRandom,
-        recentCols
-      );
-      for (const col of genCols) {
-        if (board.length >= categoryCount) break;
-        familiesOnBoard.add(categoryFamily(col.id));
-        dealtAnswers.set(col.id, col.clues.map((q) => normalizeAnswer(q.correctAnswer)));
-        board.push(col);
-      }
-    }
-  }
   fill(freshAt(0), ['clean', 'good']);
   fill(freshAt(1), ['clean', 'good']);
   fill(freshAt(0), ['loose']);
@@ -1760,11 +1708,6 @@ export const FINAL_CATEGORY_IDS = new Set([
   'nfl_division_champs',
   'nfl_defense_wins',
 ]);
-
-export function pickGeneratedFinalClue(usedQuestionIds: Set<string>, usedAnswers: Set<string>): QuestionClue | null {
-  if (activeTopic !== 'POP' && activeTopic !== 'CLASSIC') return null;
-  return synthesizeGeneratedFinal(activeTopic, usedQuestionIds, usedAnswers, (id) => useHistory() && isRecentlySeen(id), gameRandom);
-}
 
 export function getChampionshipFinalClues(): QuestionClue[] {
   // The other modes' Finals are all written for the job.
