@@ -8,6 +8,11 @@ file is one family of categories; a board never has two categories of the same f
 `npm run questions:topics` checks these files and writes `public/questions/pop.json` and `classic.json`.
 Commit those with the change: `npm test` fails when they are out of date.
 
+**Nothing goes into the game unchecked.** The owner plays this on a podcast and wrote: "New clues should only be
+added after they've cleared all checks." So every clue here needs a line in `scripts/data/checked/pop.txt` or `classic.txt`
+that says which source proves it. The build, `npm test` and the publish step all fail on a clue without one, and a
+clue that is changed in any way needs a new line. How to check: "Checking" below.
+
 A group never gets a category back while there are others, so the modes stay new for as long as
 categories are added faster than people play them. That is what the weekly top-up below is for.
 
@@ -21,8 +26,14 @@ categories are added faster than people play them. That is what the weekly top-u
    files and four more wherever there is a good idea. Add 4 new Finals for each mode. At least 4 of the new
    Pop Culture categories should touch the last two years, checked with a web search. Add at the end of the files,
    and never rename or reorder what is there: groups' histories go by a category's title.
-3. Have someone who hasn't seen the answers check them (see "Checking" below).
-4. Run `npm run questions:topics`, then `npm test`. Open a pull request and merge it once its checks are green.
+3. Check every new clue, both ways (see "Checking" below): someone who hasn't seen the answers answers them blind, then
+   every claim is held against a source and recorded with `npm run fact-check -- approve`. Leave out what can't be proven.
+4. Look for old clues the week has made wrong: search the web for the past week's big news (deaths, records broken, new hosts, champions,
+   renamed teams, stadiums and companies), and `grep` those names in `scripts/data/topics/` and `scripts/data/legends.json`. A clue that isn't true anymore
+   is reworded and checked again.
+5. Read `scripts/data/checked/left-out.txt`: football clues the last refresh left out because they failed its fact check, and why. If the clue is
+   right, look it up and record it (`approve nfl`); if a rule in `scripts/fact-check/` or the builder is wrong, fix that. Never loosen a rule just to let a clue in.
+6. Run `npm run questions:topics`, then `npm test`. Open a pull request and merge it once its checks are green.
 
 ## File format
 
@@ -76,8 +87,11 @@ Margot Robbie traded the Dreamhouse for the real world in this 2023 smash. | Bar
 
 ## Checking
 
-`npx tsx tests/topic-banks.ts pop movies` lists the mistakes a program can find in one file. Facts need a person, or an
-agent that has not seen the answers and does not open these files until it has written its own:
+Three checks, and a clue has to clear all three.
+
+**1. The program.** `npx tsx tests/topic-banks.ts pop movies` lists the mistakes a program can find in one file.
+
+**2. Blind.** An agent that has not seen the answers, and does not open these files until it has written its own:
 
 ```sh
 npx tsx scripts/blind-check.ts sheet pop movies --new > sheet.txt         # clues without answers; --new: only those not in the published bank yet
@@ -93,3 +107,20 @@ or the clue also fits something else. For every line `mark` lists:
 - A wrong fact, or one nobody can stand behind: fix it after looking it up, or write a new clue in its place.
 
 Read the seven wrong answers once more too: none of them may also be right.
+
+**3. Against a source.** Best done by the blind checker, never by the writer alone:
+
+```sh
+npm run fact-check -- pending pop > pending.txt          # hash, category, clue, = answer, X wrong answers, ALSO other names
+npm run fact-check -- approve pop proof.txt              # one line a clue: hash <TAB> S or K <TAB> the source and its words
+```
+
+- Split each clue into its claims and find the words that prove each one: Wikipedia (`en.wikipedia.org/w/api.php`, about one request a second, wait as long as it says after a 429),
+  the article of the film, battle or person that holds the claim, not only the answer's; a web search for slogans, quotes, word origins and the last two years.
+- `S` means you read the proof in a source, just now, and the line names it with its key words ("Titanic (1997 film): tells Brock Lovett; 'It's been 84 years'").
+  It never means you remember it. `K` is only for schoolbook knowledge nobody disputes (a spelling, the capital of France), not for a year, a record, a creator, a quote or an anecdote.
+- Usual traps: release year against award year, "first", "only" and "most", the date something was founded against its first season, invented origin stories,
+  popular misquotes, a second right answer among the wrong ones, a common other name for the answer that isn't accepted.
+- No proof found: change the clue so it leaves the claim out, or write another. A lively detail nobody can prove is the one that embarrasses the host.
+
+Hand-written football clues (`scripts/data/legends.json` and the Finals in `triviaData.ts`) go the same way, with `nfl` for the mode.

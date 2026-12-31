@@ -1448,7 +1448,9 @@ function buildLadder(cat: TriviaCategory, rows: number[], usedQuestionIds: Set<s
   // Every set of levels the column has clues for, the cheapest first, before any clue has to wait.
   const has = [1, 2, 3, 4, 5].filter((level) => counts[level]);
   const choices = risingLevels(has, rows.length)
-    .filter((levels) => (kind === 'any' || isFair(levels, rows)) && has.every((level) => levels.filter((l) => l === level).length <= counts[level]))
+    // A hand-written category has one clue per level. When another column of the game took two of its answers,
+    // it waits for another game instead of putting a middling clue on the most expensive tile.
+    .filter((levels) => (kind === 'any' || (isFair(levels, rows) && (cat.sport === 'NFL' || levels.every((l, i) => Math.abs(l - rows[i]) <= 1)))) && has.every((level) => levels.filter((l) => l === level).length <= counts[level]))
     .map((levels) => {
       const far = farCost(levels, rows);
       const left = [...counts];

@@ -20,7 +20,7 @@ Ancient Egyptians wore amulets of this insect, which rolls balls of manure the w
 Pixar made this orange and white reef fish a star. In real life it lives safely among an anemone's stinging arms. | clownfish | angelfish; blue tang; goldfish; parrotfish; butterfly fish; triggerfish; damselfish | anemonefish; clown fish |
 After years at sea, this fish leaps up waterfalls to lay its eggs in the very stream where it hatched. | salmon | tuna; cod; halibut; mackerel; sardine; swordfish; haddock | |
 In this upright little swimmer's family, it's the father who carries the babies in a pouch and gives birth. | seahorse | stingray; eel; goldfish; pufferfish; barracuda; sunfish; angelfish | sea horse |
-After a 1913 trip down a Brazilian river, Teddy Roosevelt gave this toothy fish its reputation as a monster. | piranha | electric eel; barracuda; stingray; catfish; tiger shark; moray eel; gar | |
+After a 1913 trip to Brazil, Teddy Roosevelt gave this toothy fish its reputation as a monster. | piranha | electric eel; barracuda; stingray; catfish; tiger shark; moray eel; gar
 Scientists believed it died out with the dinosaurs, until a South African fishing boat hauled one up in 1938. | coelacanth | sturgeon; lungfish; megalodon; hagfish; lamprey; oarfish; goblin shark | |
 == Cold-Blooded Company | Reptiles and amphibians.
 Before it strikes, this American snake gives you fair warning by shaking the end of its tail. | rattlesnake | cobra; python; boa constrictor; garter snake; copperhead; anaconda; king snake | rattler |
@@ -37,14 +37,14 @@ Known as the dog that doesn't bark, this hunter from central Africa yodels inste
 == The Cat's Meow | Kitties, both big and small.
 Most cats prefer to be alone, but this one lives in a family group called a pride. | lion | tiger; leopard; jaguar; cougar; lynx; bobcat; cheetah | |
 It can't roar, so this spotted cat chirps and purrs, but nothing on four legs can catch it in a sprint. | cheetah | leopard; jaguar; ocelot; lynx; serval; bobcat; snow leopard | |
-With blue eyes, a dark face and plenty to say, this breed carries the old name of Thailand. | Siamese | Burmese; Persian; Abyssinian; Balinese; Russian Blue; Ragdoll; Bengal | |
-Something is missing from this breed from an island in the Irish Sea: most of them have no tail. | Manx | Sphynx; Scottish Fold; Maine Coon; British Shorthair; Cornish Rex; Birman; Persian | |
+With blue eyes, a dark face and plenty to say, this breed carries the old name of Thailand. | Siamese | Burmese; Persian; Abyssinian; Balinese; Russian Blue; Ragdoll; Bengal | siamese cat
+Something is missing from this breed from an island in the Irish Sea: many of them have no tail. | Manx | Sphynx; Scottish Fold; Maine Coon; British Shorthair; Cornish Rex; Birman; Persian
 Flat-faced, fluffy and forever grumpy, this wild cat of the Central Asian steppe is named for a German naturalist. | Pallas's cat | sand cat; fishing cat; caracal; margay; snow leopard; Geoffroy's cat; lynx | manul; pallas cat |
 == Hold Your Horses | Saddle up for breeds, gaits and gear.
 Walk, trot and canter are only warm-ups for this, the fastest gait a horse has. | gallop | amble; pace; jog; lope; march; prance; sprint | |
-Budweiser's famous wagon is pulled by this mighty Scottish breed with white, feathery feet. | Clydesdale | Percheron; Shire; Belgian; Mustang; Appaloosa; Shetland; Palomino | |
+Budweiser's famous wagon is pulled by this mighty Scottish breed with white, feathery feet. | Clydesdale | Percheron; Shire; Belgian; Mustang; Appaloosa; Shetland; Palomino | clydesdale horse
 No, this person isn't a blacksmith, exactly: the job is trimming hooves and nailing on shoes. | farrier | wrangler; saddler; groom; jockey; cooper; tanner; teamster | |
-The stars of Vienna's Spanish Riding School, these white horses are usually born dark brown or black. | Lipizzaner | Andalusian; Arabian; Hanoverian; Thoroughbred; Friesian; Lusitano; Haflinger | lipizzan |
+The stars of Vienna's Spanish Riding School, these white horses are usually born dark brown or black. | Lipizzaner | Andalusian; Arabian; Hanoverian; Thoroughbred; Friesian; Lusitano; Haflinger | lipizzan; lipizzaner horse; lipizzan horse
 Wiped out in the wild and brought back from zoos, this stocky animal of the Mongolian steppe is named for a Russian explorer. | Przewalski's horse | Bactrian camel; Saiga antelope; Akhal-Teke; Don horse; Turkmenian kulan; Yakut pony; Orlov Trotter | przewalski; takhi |
 == Oh, Baby! | Match the little one with its parent.
 Fresh out of the pouch, a young kangaroo goes by this human first name. | joey | kit; calf; cub; pup; bobby; fawn; billy | |
@@ -55,7 +55,7 @@ A puggle is the baby of this spiny Australian, one of the very few mammals that 
 == Party Animals | What you call a whole bunch of them.
 Alfred Hitchcock would nod along: a group of these black birds is called a murder. | crows | blackbirds; seagulls; vultures; pigeons; starlings; hawks; cormorants | crow |
 Wise enough to govern? A gathering of these night birds is called a parliament. | owls | bats; eagles; penguins; geese; storks; hawks; peacocks | owl |
-When these African grazers stand together, their stripes confuse a lion, and the group is called a dazzle. | zebras | okapis; tigers; antelopes; giraffes; wildebeests; gazelles; bongos | zebra |
+When these African grazers stand together, their stripes may confuse a lion, and the group is called a dazzle. | zebras | okapis; tigers; antelopes; giraffes; wildebeests; gazelles; bongos | zebra
 Poor eyesight, a big horn and a 30-mile-an-hour charge explain why a group of these is called a crash. | rhinos | hippos; elephants; buffaloes; moose; warthogs; bulls; narwhals | rhinoceroses; rhino; rhinoceros |
 These slinky pets love to steal your keys, and a group of them is known, very seriously, as a business. | ferrets | hamsters; gerbils; chinchillas; guinea pigs; hedgehogs; otters; rabbits | ferret |
 == Home Tweet Home | Where the wild things live.
@@ -85,7 +85,7 @@ In 1977 a research sub near the Galapagos found crabs and giant worms thriving i
 == Bad to the Bone | How well do you know your skeleton?
 Most people have 12 pairs of these, forming a cage around the heart and lungs. | ribs | vertebrae; shoulder blades; collarbones; knuckles; shins; kneecaps; ankles | rib |
 Bang your elbow and you'll feel why this upper-arm bone has a name that sounds like a joke. | humerus | ulna; radius; scapula; tibia; sternum; carpal; clavicle | |
-It runs from your hip to your knee, and no bone in your body is longer or stronger. | femur | tibia; fibula; humerus; pelvis; spine; sternum; radius | thigh bone; thighbone |
+It runs from your hip to your knee, and no bone in your body is longer. | femur | tibia; fibula; humerus; pelvis; spine; sternum; radius | thigh bone; thighbone
 The tiniest bone in your body sits deep in your ear and is shaped like the place where a rider's foot goes. | stapes | anvil; hammer; cochlea; coccyx; patella; phalanx; talus | stirrup; the stirrup |
 This horseshoe-shaped bone in your throat supports the tongue and isn't joined to any other bone. | hyoid | mandible; sphenoid; atlas; vomer; ethmoid; maxilla; sternum | hyoid bone |
 == Organ Recital | The hardworking parts inside you.
@@ -107,13 +107,13 @@ Doctors call it the tympanic membrane, and it quivers every time somebody talks 
 Its Latin name means "little brain," and this part at the back of your head keeps you from falling off a bike. | cerebellum | cerebrum; frontal lobe; brain stem; hypothalamus; thalamus; pituitary gland; amygdala | |
 It helps turn moments into memories, and early anatomists named it for the seahorse it looks like. | hippocampus | amygdala; medulla; pineal gland; corpus callosum; cortex; hypothalamus; temporal lobe | |
 == Paging Dr. History | The people behind great moments in medicine.
-Soldiers in the Crimean War called this nurse the Lady with the Lamp for the rounds she made at night. | Florence Nightingale | Clara Barton; Marie Curie; Dorothea Dix; Mary Seacole; Edith Cavell; Susan B. Anthony; Margaret Sanger | | p
+In the Crimean War this nurse became known as the Lady with the Lamp for the rounds she made at night. | Florence Nightingale | Clara Barton; Marie Curie; Dorothea Dix; Mary Seacole; Edith Cavell; Susan B. Anthony; Margaret Sanger |  | p
 Asked in 1955 who owned the patent on his polio vaccine, he answered, "Could you patent the sun?" | Jonas Salk | Albert Sabin; Alexander Fleming; Louis Pasteur; Christiaan Barnard; Albert Schweitzer; Frederick Banting; Robert Koch | | p
-In 1796 this English country doctor noticed that milkmaids didn't get smallpox, and gave the world its first vaccine. | Edward Jenner | William Harvey; Joseph Lister; John Snow; Louis Pasteur; James Lind; Alexander Fleming; Thomas Sydenham | | p
+In 1796 this English country doctor used cowpox from a milkmaid's hand to protect a boy, and gave the world its first vaccine. | Edward Jenner | William Harvey; Joseph Lister; John Snow; Louis Pasteur; James Lind; Alexander Fleming; Thomas Sydenham |  | p
 Students voted to let her in, thinking it was a joke. In 1849 she became the first woman to earn a U.S. medical degree. | Elizabeth Blackwell | Clara Barton; Virginia Apgar; Rebecca Lee Crumpler; Mary Walker; Nellie Bly; Helen Taussig; Lucretia Mott | | p
 In 1840s Vienna, this doctor begged his colleagues to wash their hands, and they were insulted by the idea. | Ignaz Semmelweis | Sigmund Freud; Rudolf Virchow; Joseph Lister; Karl Landsteiner; Paul Ehrlich; Robert Koch; Theodor Billroth | | p
 == Take Your Vitamins | The good stuff in your food, letter by letter.
-British sailors earned the nickname "limeys" by sucking on citrus to get this and keep scurvy away. | vitamin C | vitamin K; vitamin B12; folic acid; zinc; magnesium; iron; vitamin E | ascorbic acid; c |
+British sailors were nicknamed "limeys" for the citrus juice they drank to get this and keep scurvy away. | vitamin C | vitamin K; vitamin B12; folic acid; zinc; magnesium; iron; vitamin E | ascorbic acid; c
 Your skin makes this when the sun hits it, and American dairies have added it to milk since the 1930s. | vitamin D | vitamin K; vitamin B6; calcium; zinc; niacin; riboflavin; fluoride | d |
 Bananas are famous for this mineral, though a baked potato has even more of it. | potassium | sodium; calcium; iron; magnesium; phosphorus; zinc; selenium | |
 Bugs Bunny's favorite snack is loaded with beta carotene, which your body turns into this. | vitamin A | vitamin B12; vitamin K; vitamin E; thiamine; biotin; folic acid; copper | a; retinol |
@@ -131,7 +131,7 @@ Its jagged leaves gave this lawn invader a name that comes from the French for "
 People in Britain wear a red one in November, inspired by the war poem "In Flanders Fields." | poppy | carnation; rose; geranium; tulip; petunia; zinnia; hibiscus | poppies |
 Victorian collectors went so mad for this exotic flower that it was called a delirium. Vanilla comes from one, too. | orchid | lotus; gardenia; magnolia; jasmine; camellia; lily; hibiscus | orchids |
 == Plants That Bite Back | Greenery that traps, stings or itches.
-In the wild it grows only in the Carolinas, and it counts to two before it snaps shut on a bug. | Venus flytrap | sundew; bladderwort; cobra lily; butterwort; corpse flower; snapdragon; creeping fig | venus fly trap |
+Its only native home is the Carolinas, and it counts to two before it snaps shut on a bug. | Venus flytrap | sundew; bladderwort; cobra lily; butterwort; corpse flower; snapdragon; creeping fig | venus fly trap
 "Leaves of three, let it be" warns campers off this itchy climber, whose old vines look like hairy ropes. | poison ivy | trumpet vine; English ivy; kudzu; honeysuckle; Virginia creeper; wisteria; clover | |
 Its tiny hairs burn your skin like needles, but boil this weed and it makes a tasty soup. | nettle | thistle; ragweed; bramble; milkweed; hemlock; dandelion; cocklebur | stinging nettle; nettles |
 No jaws needed: insects slip on this plant's slick rim and drown in the deep jug of juice below. | pitcher plant | Venus flytrap; sundew; prickly pear; bladderwort; aloe vera; water lily; jack-in-the-pulpit | pitcher |
@@ -139,11 +139,11 @@ Hikers say this "jumping" cactus leaps at them. It doesn't, but its spiny pieces
 == Whatever the Weather | Words you might hear in the forecast.
 Put the sun behind you and the shower in front of you, and you may see one of these. Good luck reaching the end. | rainbow | sunset; northern lights; lightning bolt; full moon; waterspout; mirage; shooting star | |
 The poet Carl Sandburg wrote that it comes "on little cat feet," and it often hides the Golden Gate Bridge. | fog | snow; rain; frost; smoke; dusk; dew; wind | |
-A storm tosses this up and down until it's too heavy to float. One in South Dakota in 2010 was as wide as a volleyball. | hail | sleet; snowflake; raindrop; icicle; frost; slush; freezing rain | hailstone; hailstones |
+A storm tosses this up and down until it's too heavy to float. One in South Dakota in 2010 was nearly as wide as a volleyball. | hail | sleet; snowflake; raindrop; icicle; frost; slush; freezing rain | hailstone; hailstones
 Fishermen in Peru named this warming of the Pacific after the Christ child, since it often came near Christmas. | El Nino | Gulf Stream; Santa Ana; polar vortex; trade winds; jet stream; Mistral; Sirocco | |
 Australian scientists coined this word in 1964 for the lovely smell of rain on dry ground. | petrichor | ozone; geosmin; virga; humidity; zephyr; graupel; mizzle | |
 == Eye of the Storm | When the weather goes wild.
-Americans see about a thousand of these a year, and one of them gave Dorothy a free ride. | tornado | hurricane; blizzard; earthquake; tsunami; avalanche; sandstorm; flood | tornadoes; twister; cyclone |
+Americans see more than a thousand of these a year, and one of them gave Dorothy a free ride. | tornado | hurricane; blizzard; earthquake; tsunami; avalanche; sandstorm; flood | tornadoes; twister; cyclone
 Call it a hurricane in Florida, but when the same kind of storm heads for Japan, it goes by this name. | typhoon | monsoon; blizzard; squall; tsunami; whirlpool; tempest; nor'easter | |
 This rainy wind shift brings India most of its water for the year, and its name comes from the Arabic for "season." | monsoon | typhoon; chinook; sirocco; cyclone; zephyr; doldrums; haboob | |
 This scientist from Japan put the F in F5, the scale for how badly a twister has torn up a town. | Ted Fujita | Charles Richter; Akira Kurosawa; Francis Beaufort; Robert Simpson; Hideki Yukawa; Daniel Fahrenheit; Luke Howard | tetsuya fujita; fujita | p
@@ -173,7 +173,7 @@ Twice a year, day and night are almost the same length. Its name is Latin for "e
 The hot, sticky stretch of July and August has this name because the star Sirius rises with the sun then. | dog days | golden hour; halcyon days; salad days; heat wave; high noon; midsummer; lion days | the dog days; dog days of summer |
 Greek myth blames winter on this goddess, who ate a few pomegranate seeds and has to go back to the underworld. | Persephone | Demeter; Athena; Eurydice; Hera; Artemis; Aphrodite; Pandora | proserpina | p
 == Into the Woods | A walk among the trees, eyes open.
-Since 1944 this fellow in a ranger hat has reminded campers that only they can prevent wildfires. | Smokey Bear | Yogi Bear; Woodsy Owl; Ranger Rick; Paddington; Baloo; Paul Bunyan; Boo-Boo | smokey the bear | p
+This fellow in a ranger hat, on the job since 1944, tells campers that only they can prevent wildfires. | Smokey Bear | Yogi Bear; Woodsy Owl; Ranger Rick; Paddington; Baloo; Paul Bunyan; Boo-Boo | smokey the bear | p
 Count these in a stump and you'll know how old the tree was. The wide ones mean a good, wet year. | rings | knots; roots; leaves; twigs; burls; pinecones; bark layers | tree rings; growth rings; annual rings |
 In a rain forest, this leafy roof high above the ground is home to more animals than the floor below. | canopy | understory; undergrowth; thicket; savanna; meadow; grove; tundra | the canopy |
 Hugh Jackman's comic book hero borrows his name and temper from this stocky cousin of the weasel. | wolverine | badger; marten; honey badger; skunk; mink; bobcat; fisher | |
@@ -192,7 +192,7 @@ Every year this small seabird flies from the top of the world to the bottom and 
 Scientists believe this icy-water fish can live well past 250, longer than any other animal with a backbone. | Greenland shark | orange roughy; lake sturgeon; koi; hammerhead shark; whale shark; Atlantic cod; tiger shark | |
 == Pick Your Poison | Toxic things from the garden to the sea.
 Watch for the red hourglass on the belly of this shiny spider before you reach into the woodpile. | black widow | tarantula; brown recluse; wolf spider; daddy longlegs; garden spider; scorpion; trap-door spider | black widow spider |
-Japanese chefs need a special license to serve this swimmer, called fugu, because one wrong cut can be deadly. | puffer fish | stonefish; lionfish; monkfish; stingray; eel; scorpion fish; bluefin tuna | fugu; pufferfish; blowfish |
+Japanese chefs need a special license to serve this swimmer, because one wrong cut can be deadly. | puffer fish | stonefish; lionfish; monkfish; stingray; eel; scorpion fish; bluefin tuna | fugu; pufferfish; blowfish
 In 399 BC, Socrates drank a cup of tea made from this plant to carry out his own sentence. | hemlock | wormwood; oleander; mandrake; arsenic; foxglove; monkshood; nightshade | poison hemlock |
 The heart drug digitalis comes from this garden favorite, with bells just right for a small animal's paw. | foxglove | bluebell; lily of the valley; pussy willow; larkspur; snapdragon; hollyhock; oleander | foxgloves |
 Its name is Italian for "beautiful lady," because women once used its juice to make their pupils look huge. | belladonna | mandrake; hemlock; oleander; aconite; wolfsbane; henbane; jimsonweed | deadly nightshade; nightshade |
@@ -207,7 +207,7 @@ The dads of this biggest bird in a tuxedo balance an egg on their feet for two m
 It stamps its feet, and one kind even does a handstand, before it lets you have it. Take the hint and back away. | skunk | badger; opossum; porcupine; weasel; mink; hedgehog; chipmunk | skunks; spotted skunk |
 It's called a whale, but this black and white hunter is really the biggest member of the dolphin family. | orca | beluga; narwhal; porpoise; minke; pilot whale; sperm whale; leopard seal | killer whale; orcas |
 "One for sorrow, two for joy" is how the British count these chatty birds, long accused of stealing shiny things. | magpies | jackdaws; ravens; swallows; doves; robins; woodpeckers; puffins | magpie |
-The Malaysian kind of this short-trunked animal is black at both ends and white in the middle, like a cookie. | tapir | anteater; peccary; warthog; okapi; babirusa; capybara; elephant shrew | malayan tapir |
+The Malaysian kind of this short-trunked animal has black shoulders and legs and a big white middle, like a sandwich cookie. | tapir | anteater; peccary; warthog; okapi; babirusa; capybara; elephant shrew | malayan tapir
 == Creature Celebrities | Real animals who made headlines.
 Born in Scotland in 1996, this clone was named after a certain country singer from Tennessee. | Dolly | Loretta; Tammy; Reba; Patsy; Emmylou; June; Shania | dolly the sheep | p
 In a 1938 match race that stopped the nation, this undersized horse beat the mighty War Admiral. | Seabiscuit | Secretariat; Man o' War; Citation; Whirlaway; Affirmed; Seattle Slew; Phar Lap | | p
@@ -219,7 +219,7 @@ Its eyes can look in two directions at once, and its skin changes color to match
 It's only a distant relative of true eels, but this Amazon fish can hit you with more than 600 volts. | electric eel | piranha; stingray; lamprey; moray eel; arapaima; pacu; catfish | electric eels |
 This droopy-eared dog's nose is so good that what it smells has been accepted as evidence in court. | bloodhound | German shepherd; greyhound; Saint Bernard; poodle; Doberman; Irish setter; bulldog | bloodhounds |
 Boiled, frozen or shot into space, this microscopic "water bear" just curls up and waits for better times. | tardigrade | amoeba; dust mite; plankton; paramecium; flatworm; rotifer; sea monkey | tardigrades; moss piglet |
-This colorful sea creature punches with the speed of a bullet, hard enough to crack aquarium glass. | mantis shrimp | king crab; hermit crab; spiny lobster; fiddler crab; crayfish; box jellyfish; sea snail | |
+This colorful sea creature throws a punch at about 50 miles an hour, hard enough to break the shells of its prey. | mantis shrimp | king crab; hermit crab; spiny lobster; fiddler crab; crayfish; box jellyfish; sea snail
 == Where Is That on Me? | Little body parts with names you may not know.
 Yours is either an innie or an outie, and doctors call it the navel. | belly button | nostril; dimple; elbow; earlobe; chin; kneecap; knuckle | bellybutton |
 Greek myth says one hero had only one weak spot, so we named this cord at the back of the ankle for him. | Achilles tendon | hamstring; ACL; rotator cuff; meniscus; calf muscle; plantar fascia; heel bone | achilles; achilles' tendon |
@@ -231,7 +231,7 @@ Stickers, lollipops and a growth chart on the wall are the tools of this doctor,
 Bunions, ingrown toenails and flat arches bring people limping into this specialist's office. | podiatrist | orthodontist; pediatrician; allergist; pathologist; urologist; neurologist; chiropractor | foot doctor |
 This doctor asks you to count backward from 100, and you never get anywhere near zero. | anesthesiologist | radiologist; cardiologist; hypnotist; internist; ophthalmologist; psychologist; pharmacist | anesthetist |
 Give this specialist a dark room and your X-ray, and they'll tell you exactly what's broken. | radiologist | anesthesiologist; oncologist; pathologist; dermatologist; paramedic; hematologist; audiologist | |
-"You'll feel a little pinch," says this person, whose only job is to draw your blood. | phlebotomist | hematologist; acupuncturist; optician; midwife; pathologist; orderly; dietitian | |
+"You'll feel a little pinch," says this person, whose job is to draw your blood. | phlebotomist | hematologist; acupuncturist; optician; midwife; pathologist; orderly; dietitian
 == Old MacDonald's Crew | Meet the hands and hooves on the farm.
 It barely sweats, so rolling in the mud is how this clever animal keeps cool. | pig | cow; sheep; horse; duck; goat; chicken; donkey | pigs; hog |
 The male fans out his tail and gobbles, and Ben Franklin called him a bird of courage. | turkey | rooster; peacock; goose; guinea fowl; pheasant; mallard; quail | wild turkey; tom turkey |
@@ -248,7 +248,7 @@ It sends extra blood to your cheeks. Mark Twain wrote that man is the only anima
 
 == Monkeying Around | Our closest relatives, and some distant cousins.
 This red-haired ape's name comes from Malay words that mean "person of the forest." | orangutan | gorilla; chimpanzee; gibbon; bonobo; baboon; proboscis monkey; golden lion tamarin | |
-The loudest creature in the forests of Latin America, this treetop shouter can be heard about three miles away. | howler monkey | spider monkey; capuchin; squirrel monkey; marmoset; tamarin; uakari; woolly monkey | howler; howlers |
+Often called the loudest land animal, this treetop shouter of Latin America can be heard about three miles away. | howler monkey | spider monkey; capuchin; squirrel monkey; marmoset; tamarin; uakari; woolly monkey | howler; howlers
 This small ape swings through Asian forests at up to 35 miles an hour, and couples sing duets in the morning. | gibbon | marmoset; orangutan; langur; macaque; slow loris; bonobo; chimpanzee | gibbons |
 Rafiki in "The Lion King" has the bright red and blue face of this big African monkey. | mandrill | colobus; gelada; vervet; capuchin; langur; howler monkey; bush baby | |
 In Japan this monkey soaks in snowy hot springs. A tailless kind of it lives on the Rock of Gibraltar. | macaque | baboon; vervet; marmoset; capuchin; langur; mandrill; colobus | snow monkey; japanese macaque; barbary macaque; macaques |

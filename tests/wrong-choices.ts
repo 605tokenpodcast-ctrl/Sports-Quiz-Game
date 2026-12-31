@@ -59,7 +59,9 @@ for (let g = 0; g < 200; g++) {
     // A city or a play named in one hand-written clue only has no others like it to swap in. That is rare
     // (1 tile in 11,000 on a mid-season bank, 13 on a playoff-week one), and only counted against a limit of 1 in 200.
     noOther += tells(clues).filter((q) => kindOfClue(q) === 'other').length;
-    for (const q of tells(clues).filter((x) => kindOfClue(x) !== 'other')) telling.push(`${code}: ${q.clue} -> ${q.distractors.join(', ')}`);
+    // Three columns more than usual can ask for most of the 32 teams. Besides those and the one the clue names, no seven are left then.
+    const teamsLeft = 32 - new Set(clues.filter((q) => kindOfClue(q) === 'team').map((q) => choiceKey(q.correctAnswer, 'team'))).size;
+    for (const q of tells(clues).filter((x) => kindOfClue(x) !== 'other' && !(kindOfClue(x) === 'team' && teamsLeft <= 7))) telling.push(`${code}: ${q.clue} -> ${q.distractors.join(', ')}`);
     if (choices(board) !== choices(twin)) telling.push(`${code}: the same code gave other choices`);
     for (const q of clues) {
       const shown = buildQuestionOptions(q, 'HARD');

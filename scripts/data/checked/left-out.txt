@@ -1,0 +1,1 @@
+# Football clues the last refresh left out because they failed the fact check (made by scripts/fact-check).

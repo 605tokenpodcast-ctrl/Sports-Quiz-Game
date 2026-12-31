@@ -6,14 +6,14 @@ This orange hopper with a tube for a nose changed the colors of cubes and swore 
 Programmer Dona Bailey helped create this trackball shooter, in which a many-legged bug winds down through a field of mushrooms. | Centipede | Galaga; Tempest; Gorf; Asteroids; Defender; Zaxxon; Missile Command
 
 == Plug It In | Name the console that hogged the family TV.
-In 2006 grandparents took up bowling by swinging this console's little white remote. The wrist strap saved many a TV. | Wii | GameCube; Nintendo 64; PlayStation 3; Xbox 360; Dreamcast; Super Nintendo; Sega Saturn | nintendo wii
+Grandparents bowled by swinging this 2006 console's little white remote, and its maker replaced 3.2 million wrist straps that could snap. | Wii | GameCube; Nintendo 64; PlayStation 3; Xbox 360; Dreamcast; Super Nintendo; Sega Saturn | nintendo wii
 Bill Gates brought out The Rock in 2001 to help him show off this hefty black console with a green glow. | Xbox | GameCube; Dreamcast; PlayStation 2; Nintendo 64; Sega Saturn; Atari Jaguar; Wii | the original xbox
 Plenty of families bought this console in 2000 because it was also a cheap way to get a DVD player. | PlayStation 2 | GameCube; Dreamcast; Nintendo 64; Xbox; Sega Saturn; Wii; 3DO | ps2; playstation two
 Its ads bragged that it 'does what Nintendon't.' In Europe and Japan it was called the Mega Drive. | Sega Genesis | Sega Saturn; Dreamcast; TurboGrafx-16; Neo Geo; Atari Jaguar; Super Nintendo; Sega Master System | genesis
 This 1982 console came with Donkey Kong in the box. Its maker's name was short for Connecticut Leather Company. | ColecoVision | Intellivision; Atari 5200; Vectrex; Atari 7800; Magnavox Odyssey; TurboGrafx-16; Commodore 64 | coleco
 
 == The Mushroom Kingdom | Friends and foes from Mario's world.
-This taller brother in green finally got top billing when he took a vacuum cleaner into a haunted mansion. | Luigi | Toad; Wario; Waluigi; Yoshi; Bowser; Koopa Troopa; Donkey Kong | | p
+This taller brother in green got the spotlight to himself in 2001, when he took a vacuum cleaner into a haunted mansion. | Luigi | Toad; Wario; Waluigi; Yoshi; Bowser; Koopa Troopa; Donkey Kong |  | p
 He hatches from an egg, swallows enemies whole and gives a certain plumber rides on his back. | Yoshi | Toad; Birdo; Bowser; Diddy Kong; Kirby; Luigi; Wario | | p
 This fire breather with a spiked shell keeps kidnapping a princess, then shows up to race go-karts with everyone. | Bowser | Wario; Ganon; Donkey Kong; Lakitu; Waluigi; King Boo; Petey Piranha | king koopa; king bowser | p
 Early American players knew this royal in pink as Toadstool. In 2024 she starred in her own Showtime! game. | Princess Peach | Princess Daisy; Princess Zelda; Rosalina; Pauline; Toadette; Birdo; Wendy | peach | p
@@ -55,7 +55,7 @@ Tap, dodge the green pipes, lose, repeat. In 2014 its creator pulled this hit fr
 In 2012 millions of people doodled for their friends to guess in this app, and Zynga soon bought the company behind it. | Draw Something | Words With Friends; Heads Up; Trivia Crack; QuizUp; SongPop; Paper; FarmVille
 
 == Stampede in Aisle 5 | Holiday toys that parents fought over.
-In 1996 shoppers wrestled over this giggling red doll that shook harder every time you squeezed him. | Tickle Me Elmo | Furby; Barney; Teddy Ruxpin; Cabbage Patch Kids; Beanie Babies; Sing & Snore Ernie; Buzz Lightyear | elmo
+In 1996 shoppers wrestled over this red doll, who giggled when you squeezed him and shook all over on the third squeeze. | Tickle Me Elmo | Furby; Barney; Teddy Ruxpin; Cabbage Patch Kids; Beanie Babies; Sing & Snore Ernie; Buzz Lightyear | elmo
 This big-eyed 1998 fuzzball spoke its own language, and the National Security Agency banned it from the office. | Furby | Tamagotchi; Teddy Ruxpin; Gizmo; Poo-Chi; Popples; Chicken Dance Elmo; Pound Puppies | furbies; a furby
 Store crowds went wild in 1983 for these chubby-faced dolls, each with a birth certificate and adoption papers. | Cabbage Patch Kids | Garbage Pail Kids; Pound Puppies; Strawberry Shortcake; Rainbow Brite; Care Bears; My Buddy; American Girl | cabbage patch dolls; cabbage patch
 The sold-out toy of 2016 did its big trick just once: it pecked its way out of a speckled egg. | Hatchimals | Fingerlings; Shopkins; L.O.L. Surprise; Zoomer; Furby Connect; Littlest Pet Shop; Webkinz | hatchimal
@@ -113,7 +113,7 @@ This boy doll of 1985 wore overalls and a cap, and in the ads he went everywhere
 == Brick by Brick | The colorful world of Lego.
 In 1999 Lego built its first sets based on this movie series, and it has hardly stopped making X-wings since. | Star Wars | Star Trek; Indiana Jones; Harry Potter; Jurassic Park; The Matrix; Alien; Lord of the Rings
 This gravelly hero wrote a song about darkness and no parents in the 2014 Lego movie, then got his own film in 2017. | Batman | Superman; Wolverine; Spider-Man; Green Lantern; Iron Man; Han Solo; Aquaman | lego batman; bruce wayne | p
-Lego's very first theme park opened next door to its factory in this country. The name comes from words for 'play well.' | Denmark | Sweden; Norway; Germany; Finland; The Netherlands; Switzerland; Iceland
+Lego's very first theme park opened next door to its factory in this country, whose words for 'play well' gave the company its name. | Denmark | Sweden; Norway; Germany; Finland; The Netherlands; Switzerland; Iceland
 Masked heroes called the Toa fought for the island of Mata Nui in this buildable action figure line from 2001. | Bionicle | Ninjago; Hero Factory; Chima; Exo-Force; Mega Bloks; Transformers; Galidor
 Lego's 1998 robot kit, with a brick you could program yourself, took this name from a book by an MIT professor. | Mindstorms | Technic; Erector; Boost; Robosapien; Spybotics; Capsela; Meccano | lego mindstorms
 
@@ -135,7 +135,7 @@ A clutch inside this see-through Yomega yo-yo brought it back to your hand by it
 Ankles everywhere learned to fear the swinging back end of this folding aluminum ride, a must-have in 2000. | Razor scooter | Skateboard; Hoverboard; Pogo stick; Segway; Moped; Snakeboard; Unicycle | razor; scooter; kick scooter
 A plastic Jeep, a big battery and a driveway: this brand gave preschoolers their first taste of the open road. | Power Wheels | Hot Wheels; Big Wheel; Radio Flyer; Matchbox; Tonka; Green Machine; Go-kart
 Kids glided past mall security thanks to one hidden wheel in the back of each of these sneakers. | Heelys | Rollerblades; L.A. Lights; Moon Shoes; Reebok Pumps; Roller skates; Soap Shoes; Skechers | heelies
-Two hockey-playing brothers from Minnesota wanted to train in summer, and their fix became this '90s boardwalk craze. | Rollerblades | Skateboards; Heelys; Roller skis; Scooters; Snowboards; BMX bikes; Longboards | inline skates; rollerblade; rollerblading; in-line skates
+Two Minnesota brothers built these so hockey players could train without ice, and they became a '90s boardwalk craze. | Rollerblades | Skateboards; Heelys; Roller skis; Scooters; Snowboards; BMX bikes; Longboards | inline skates; rollerblade; rollerblading; in-line skates
 In 1991 this little red car with a yellow roof outsold the Honda Accord, even though its engine was your own two feet. | Cozy Coupe | Big Wheel; Radio Flyer; Green Machine; Krazy Kar; Tonka Truck; Barbie Corvette; Pedal car | little tikes cozy coupe; little tikes car
 
 == Saturday Morning Ads | Toy commercials that interrupted the cartoons.
@@ -164,7 +164,7 @@ Red cheeks and a lightning bolt tail mark this electric partner of Ash, who refu
 A little lizard with a flame on its tail grows up to be this big orange fire-breather with wings. | Charizard | Charmander; Dragonite; Blastoise; Venusaur; Moltres; Gyarados; Arcanine | | p
 This giant naps in the middle of the road, and you won't get past until you wake him with a flute. | Snorlax | Slowpoke; Machamp; Jigglypuff; Onix; Munchlax; Rhydon; Blastoise | | p
 Scientists built this moody psychic powerhouse from the genes of a rare, ancient creature. | Mewtwo | Alakazam; Gengar; Lugia; Hypno; Deoxys; Articuno; Dragonite | mew two; mew 2 | p
-This pink blob copies whatever it meets, but in the TV show one of them could never get the face right. | Ditto | Clefairy; Chansey; Slowpoke; Muk; Lickitung; Jigglypuff; Porygon | | p
+This pink blob copies whatever it meets, but one in the TV show had trouble getting the face right at first. | Ditto | Clefairy; Chansey; Slowpoke; Muk; Lickitung; Jigglypuff; Porygon |  | p
 
 == Rhythm Section | Video games you play to the beat.
 A plastic ax with five colored buttons turned living rooms into arenas when this game came out in 2005. | Guitar Hero | Donkey Konga; Rocksmith; Just Dance; SingStar; Frequency; Karaoke Revolution; Space Channel 5
@@ -195,14 +195,14 @@ The Mishima family settles its feuds at the King of Iron Fist Tournament, and so
 'C-C-C-Combo Breaker!' roars the announcer in this 1994 game, where a velociraptor can fight an ice alien. | Killer Instinct | Primal Rage; Mortal Kombat; Eternal Champions; Weaponlord; Darkstalkers; Dino Rex; War Gods
 
 == In Your Hands | Controllers, codes and gizmos that came with the games.
-Up, up, down, down, left, right, left, right, B, A: 30 extra lives in Contra made this famous. | The Konami Code | The Warp Whistle; God Mode; The Minus World; The Justin Bailey Password; The Secret Cow Level; The Blood Code; Big Head Mode | the contra code; contra code
+Up, up, down, down, left, right, left, right, B, A: 30 lives in Contra made this famous. | The Konami Code | The Warp Whistle; God Mode; The Minus World; The Justin Bailey Password; The Secret Cow Level; The Blood Code; Big Head Mode | the contra code; contra code
 Point this plastic gun at the TV, miss a duck and get laughed at by a dog. | The NES Zapper | The Super Scope; The Menacer; The Light Phaser; The Phaser Rifle; The Power Pad; The Justifier; The Master Blaster | zapper; the zapper; nintendo zapper; light gun
 You were the controller with this 2010 Xbox camera bar, which watched your whole body bowl, box and dance. | Kinect | PlayStation Move; EyeToy; Wii Remote; Leap Motion; Wii Balance Board; Virtual Boy; Oculus Rift | xbox kinect
 'It's so bad,' bragged the cool kid as he strapped this Nintendo gadget to his arm in the 1989 movie The Wizard. | The Power Glove | The Power Pad; The Super Scope; R.O.B. the Robot; The Zapper; The Laser Scope; The U-Force; The Wii Remote | nintendo power glove
-Snap a cartridge into this gadget, type in a code and cheat away. Nintendo sued to stop it and lost in 1992. | Game Genie | Action Replay; GameShark; Game Boy Printer; Sega Channel; The Action Max; Super Game Boy; The Memory Pak | the game genie
+Snap a cartridge into this gadget, type in a code and cheat away. Nintendo fought it in court, and lost its appeal in 1992. | Game Genie | Action Replay; GameShark; Game Boy Printer; Sega Channel; The Action Max; Super Game Boy; The Memory Pak | the game genie
 
 == Play With Your Food | Toys and games with something tasty in them.
-Line up three of the same sweets and a deep voice says 'Divine!' in this phone game of 2012. | Candy Crush Saga | Bejeweled; Farm Heroes Saga; Cookie Run; Sugar Smash; Fruit Ninja; Gardenscapes; Puzzle & Dragons | candy crush
+Set off a big chain reaction of matching sweets and a deep voice says 'Divine!' in this phone game of 2012. | Candy Crush Saga | Bejeweled; Farm Heroes Saga; Cookie Run; Sugar Smash; Fruit Ninja; Gardenscapes; Puzzle & Dragons | candy crush
 For decades a plain light bulb did the cooking inside this toy, until a real heating element took over in 2011. | Easy-Bake Oven | Snoopy Sno-Cone Machine; Creepy Crawlers; Queasy Bake; Dr. Dreadful; Shrinky Dinks; McDonald's Fry Maker; Cotton Candy Maker | easy bake oven; easy bake
 This freckled 1980s doll smelled like dessert, and so did her friends Blueberry Muffin and Huckleberry Pie. | Strawberry Shortcake | Cherry Merry Muffin; Rainbow Brite; Polly Pocket; Lady Lovely Locks; Candy Land; Holly Hobbie; Rose Petal | | p
 Swipe a finger to slice the watermelon, but keep away from the bombs, in this juicy 2010 phone game. | Fruit Ninja | Bejeweled; Cut the Rope; Doodle Jump; Veggie Samurai; Plants vs. Zombies; Infinity Blade; Subway Surfers
@@ -218,7 +218,7 @@ A twisting maze is sealed inside this clear plastic sphere, and you tilt it to w
 == Go Play Outside | Toys that got kids off the couch.
 An engineer who worked for NASA was tinkering with a heat pump at home when he hit on this mighty squirt gun. | Super Soaker | Nerf blaster; Water Wiggle; Slip 'N Slide; Laser Challenge; Entertech; Stream Machine; Vortex | supersoaker
 Its ads told kids to pick this foam brand 'or nothing,' and soon darts were stuck behind every couch and hedge. | Nerf | Koosh; Zing; Vortex; Wham-O; Aerobie; Buzz Bee; Tyco
-Strap these mini trampolines onto your feet and you'd bounce like an astronaut, or at least that's what the box said. | Moon Shoes | Heelys; Air Jordans; Pogo Ball; Rollerblades; Skip-Its; Snowshoes; Soap Shoes | moonshoes
+Nickelodeon helped sell this plastic footwear for kids. It had bungee-style springs and was billed as mini trampolines for your feet. | Moon Shoes | Heelys; Air Jordans; Pogo Ball; Rollerblades; Skip-Its; Snowshoes; Soap Shoes | moonshoes
 It looked like the planet Saturn: kids stood on the ring, squeezed the middle with their ankles and hopped. | Pogo Ball | Skip-It; Sit 'n Spin; Hoppity Hop; Moon Shoes; Koosh; Hula Hoop; Whirly Wheel | pogoball; pogo bal
 The inventor of this thin flying ring, known for record-long throws, later gave coffee drinkers a famous plunger. | Aerobie | Frisbee; Skip-It; Boomerang; Whirly Bird; Vortex; Koosh; Chuckit | aerobie flying ring; aerobie pro
 
@@ -226,13 +226,13 @@ The inventor of this thin flying ring, known for record-long throws, later gave 
 This Hungarian professor needed about a month to solve the colorful twisting puzzle he had built himself. | Erno Rubik | Alexey Pajitnov; Harry Houdini; John von Neumann; Nolan Bushnell; Klaus Teuber; Milton Bradley; Howard Garns | rubik; ernő rubik | p
 Exploring caves near Kyoto as a boy helped him dream up The Legend of Zelda. He also gave us Mario. | Shigeru Miyamoto | Satoru Iwata; Hideo Kojima; Gunpei Yokoi; Hironobu Sakaguchi; Koji Kondo; Yuji Naka; Hayao Miyazaki | | p
 Losing his home in the 1991 Oakland fire and starting over from scratch helped inspire him to create The Sims. | Will Wright | Sid Meier; Peter Molyneux; John Carmack; Gabe Newell; Tim Schafer; Todd Howard; John Romero | | p
-At a Moscow computer center in 1984 this programmer made falling blocks fit together, and Tetris was born. | Alexey Pajitnov | Garry Kasparov; Sergey Brin; Erno Rubik; Anatoly Karpov; Ralph Baer; Markus Persson; Mikhail Botvinnik | alexei pajitnov; pajitnov | p
+At a Moscow computer center in the mid-1980s this programmer made falling blocks fit together, and Tetris was born. | Alexey Pajitnov | Garry Kasparov; Sergey Brin; Erno Rubik; Anatoly Karpov; Ralph Baer; Markus Persson; Mikhail Botvinnik | alexei pajitnov; pajitnov | p
 He loved collecting bugs as a boy in Japan, and he turned that hobby into Pokémon. | Satoshi Tajiri | Shigeru Miyamoto; Akira Toriyama; Hideo Kojima; Masahiro Sakurai; Junichi Masuda; Osamu Tezuka; Aki Maita | tajiri | p
 
 == Game Over | Consoles and games that flopped.
 Atari buried truckloads of unsold cartridges in the New Mexico desert, and in 2014 diggers found this 1982 movie game, often called the worst ever. | E.T. the Extra-Terrestrial | Gremlins; Tron; Ghostbusters; Jaws; Superman; Star Trek; Krull | e.t.; et; e.t. the video game
 Nintendo's 1995 goggles on a stand showed everything in red and black, and many players came away with a headache. | Virtual Boy | Power Glove; Oculus Rift; Sega Nomad; Super Scope; Sega VR; Atari Lynx; Labo VR | the virtual boy; nintendo virtual boy
-It launched on 9/9/99 with a swirl on the lid and a screen in the controller, but it was the last console Sega made. | Dreamcast | Saturn; Genesis; Game Gear; Master System; Nomad; GameCube; 32X | sega dreamcast
+It reached America on 9/9/99 with a swirl on the lid and a screen in the controller, but it was the last home console Sega made. | Dreamcast | Saturn; Genesis; Game Gear; Master System; Nomad; GameCube; 32X | sega dreamcast
 No console, no discs: Google promised big games streamed to any screen with this service, then shut it down in 2023. | Stadia | OnLive; Glass; Luna; Wave; Gaikai; Allo; GeForce Now | google stadia
 Kickstarter backers gave this little $99 Android game box more than $8 million in 2012, then most of us forgot about it. | Ouya | Steam Machine; Coolest Cooler; Pebble; Gizmondo; Zeebo; Nvidia Shield; Atari VCS
 
@@ -273,7 +273,7 @@ Two Arkansas neighbors, one with a restaurant and one with a game room, joined u
 
 == Color Coded | Toys and games, and the color that goes with them.
 Sega made its speedy hedgehog this color in 1991 to match the company's logo. | Blue | Red; Green; Orange; Purple; Yellow; Gray; Black
-Lego gave its little people faces of this color so that they wouldn't look like they came from any one country. | Yellow | Orange; White; Gray; Blue; Green; Tan; Red
+Lego gave its little people faces of this color so that they wouldn't look like any one ethnic group. | Yellow | Orange; White; Gray; Blue; Green; Tan; Red
 Kirby looked ghostly white on his first American game box in 1992, but this is his true color. | Pink | Blue; Purple; Yellow; Red; Green; Orange; Gray
 The Legend of Zelda stood out on toy store shelves in 1987 because its cartridge was this flashy color. | Gold | Silver; Green; Red; Blue; Purple; White; Black | golden
 Ads for Nintendo's GameCube in 2001 featured a lunchbox-shaped machine in this color. The company called it indigo. | Purple | Black; Silver; Orange; Red; Green; Teal; White | violet
@@ -288,7 +288,7 @@ Once a year a giant painter wipes out everyone of a certain age in this French-m
 == Everybody Logged On | Games that whole families, schools and offices played at once.
 Punch a tree, build a table and hide before the sun goes down. That's day one in this game made of blocks. | Minecraft | Terraria; Lego Worlds; Dragon Quest Builders; Stardew Valley; Don't Starve; No Man's Sky; The Sims | |
 In 2022 a newspaper paid over a million dollars for this daily puzzle: five letters, six guesses, and lots of green squares. | Wordle | Words with Friends; Connections; Boggle; Spelling Bee; Scrabble; Quordle; Strands | |
-Players jump out of a flying bus, build a quick fort and try to be the last of 100 standing in this 2017 sensation. | Fortnite | PUBG; Apex Legends; Fall Guys; Overwatch; Destiny; Halo; Call of Duty: Warzone | |
+Players jump out of a flying bus, throw up quick walls and try to be the last of 100 standing in this 2017 sensation. | Fortnite | PUBG; Apex Legends; Fall Guys; Overwatch; Destiny; Halo; Call of Duty: Warzone
 In the spring of 2020, millions of people stuck at home moved to an island run by a raccoon named Tom Nook. | Animal Crossing: New Horizons | Stardew Valley; Harvest Moon; The Sims 4; My Time at Portia; Spiritfarer; Pokemon Sword; Splatoon 2 | animal crossing |
 Hardly anyone noticed this 2018 game of spacesuits, chores and secret impostors until it took over the world two years later. | Among Us | Fall Guys; Lethal Company; Town of Salem; Dead by Daylight; Phasmophobia; Jackbox Party Pack; Overcooked | |
 

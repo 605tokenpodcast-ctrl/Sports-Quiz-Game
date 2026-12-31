@@ -13,7 +13,8 @@ export const PBP_COLUMNS = [
   'game_seconds_remaining', 'half_seconds_remaining', 'desc', 'play_type', 'yards_gained', 'pass', 'rush',
   'pass_length', 'air_yards', 'run_location', 'touchdown', 'td_team', 'td_player_id', 'return_touchdown', 'return_yards',
   'interception', 'interception_player_id', 'fumble_lost', 'fumbled_1_player_id', 'fumble_recovery_1_player_id',
-  'kickoff_returner_player_id', 'punt_returner_player_id', 'passer_player_id', 'extra_point_attempt',
+  'kickoff_returner_player_id', 'punt_returner_player_id', 'passer_player_id', 'sack',
+  'sack_player_id', 'half_sack_1_player_id', 'half_sack_2_player_id', 'extra_point_attempt',
   'two_point_attempt', 'total_home_score', 'total_away_score', 'play_deleted',
 ] as const;
 
@@ -156,6 +157,8 @@ export function bigPlays(plays: Play[]): BigPlay[] {
 
     for (const p of game) {
       if (!yes(p.touchdown) || !p.td_player_id || !p.td_team) continue;
+      // After a lateral, the man who scored neither caught the pass nor ran all those yards (the Miami Miracle).
+      if (/\blateral/i.test(p.desc)) continue;
       const scrimmage = (p.play_type === 'pass' || p.play_type === 'run') && !yes(p.return_touchdown) && p.td_team === p.posteam;
       if (scrimmage) {
         const endOfHalf = (n(p.qtr) === 2 || n(p.qtr) === 4) && n(p.half_seconds_remaining) <= 8;
@@ -190,7 +193,7 @@ export function bigPlays(plays: Play[]): BigPlay[] {
     // but the clue must not say that the touchdown itself put them ahead (see goAhead).
     while (i > 0 && !yes(game[i].touchdown) && (yes(game[i].extra_point_attempt) || yes(game[i].two_point_attempt) || !game[i].desc)) i--;
     const td = game[i];
-    if (!yes(td.touchdown) || td.td_team !== winner || td.td_team !== td.posteam || yes(td.return_touchdown) || !td.td_player_id) continue;
+    if (!yes(td.touchdown) || td.td_team !== winner || td.td_team !== td.posteam || yes(td.return_touchdown) || !td.td_player_id || /\blateral/i.test(td.desc)) continue;
     const late = n(td.qtr) >= 5 || (n(td.qtr) === 4 && n(td.game_seconds_remaining) <= 120);
     if (!late) continue;
     const before = game[i - 1] ?? td;
@@ -202,10 +205,15 @@ export function bigPlays(plays: Play[]): BigPlay[] {
   return out;
 }
 
-/** "45 seconds", "1:10", or "2:00", for "with ... left". */
-export function clockText(seconds: number): string {
+/**
+ * "in the final 30 seconds", "in the final minute". The play-by-play has the clock at the snap and a box
+ * score the clock at the score, a few seconds later, so no clue names a second: both fit these.
+ */
+export function clockPhrase(seconds: number): string {
   const s = Math.max(0, Math.round(seconds));
-  // "With no time left" (a score on an untimed down) and "1 second", not "0 seconds" and "1 seconds".
-  if (s < 60) return s === 0 ? 'no time' : s === 1 ? '1 second' : `${s} seconds`;
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  if (s === 0) return 'with no time left';
+  if (s <= 10) return 'in the final 10 seconds';
+  if (s <= 30) return 'in the final 30 seconds';
+  if (s <= 60) return 'in the final minute';
+  return `in the final ${['', '', 'two', 'three', 'four', 'five'][Math.ceil(s / 60)] ?? Math.ceil(s / 60)} minutes`;
 }

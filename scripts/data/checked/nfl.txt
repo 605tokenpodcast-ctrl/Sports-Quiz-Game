@@ -1,0 +1,478 @@
+# Clues that were held against a source. Made by `npm run fact-check -- approve`: see scripts/fact-check/ledger.ts.
+193c0796400b	2026-12-31	S	Vince Lombardi	Vince Lombardi article: won first two Super Bowls, trophy named for him
+716ff7d2b686	2026-12-31	S	Miami Dolphins	1972 Miami Dolphins season article: 17-0, only perfect season
+92a1a597d72d	2026-12-31	S	Joe Namath	Joe Namath article: three days before the game, "I guarantee it"
+958f71497527	2026-12-31	S	Jim Brown	Jim Brown article: led eight of nine seasons, retired 1966 at 30, films
+a563bff7d799	2026-12-31	S	Walter Payton	Wikipedia Walter Payton: "Sweetness", Bears 1975-87, 16,726 yards, held the career rushing record
+1076bbe0d5a8	2026-12-31	S	Steel Curtain	Steel Curtain article: 1970s Steelers defense, name from 1971 radio contest
+a8b9fca6607f	2026-12-31	S	Purple People Eaters	Wikipedia Purple People Eaters: Page, Eller, Marshall, Larsen, Vikings defensive line
+670d44492be8	2026-12-31	S	Fearsome Foursome	Fearsome Foursome article: Rams Jones, Olsen, Grier, Lundy
+5aea2813910b	2026-12-31	S	Orange Crush	Orange Crush Defense article: Broncos late 1970s 3-4 defense, 1977
+c39c6f5cf821	2026-12-31	S	Doomsday Defense	Wikipedia Doomsday Defense: Cowboys; lists Lilly, White and Ed "Too Tall" Jones
+1e30b191bfef	2026-12-31	S	No-Name Defense	WP Super Bowl VI: Landry "could not recall any of the players' names"; WP 1972 Dolphins: "No-Name Defense"
+bb38af323a99	2026-12-31	S	Killer Bees	WP 1982 Miami Dolphins season: "Killer Bees" because 6 of 11 starters' last names began with B
+e93b08147735	2026-12-31	S	The Hogs	The Hogs article: Grimm, Jacoby, Washington offensive line
+e1428b0c54e5	2026-12-31	S	Electric Company	Reggie McKenzie article: "Electric Company" which "turned on the Juice"
+39dc8594ae5e	2026-12-31	S	Deacon Jones	Smithsonian and Fox News: Deacon Jones coined the term sack
+52c5546dd283	2026-12-31	S	Johnny Unitas	Johnny Unitas article: 47 games, 1956-1960, held for 52 years
+ceeeb5ccaf55	2026-12-31	S	Gale Sayers	Gale Sayers article: Kansas Comet, six touchdowns in one game, rookie 1965
+b5bcce405f85	2026-12-31	S	Dick Butkus	Dick Butkus article: Bears linebacker 1965-1973, award in his name
+97eee00b1fd9	2026-12-31	S	Red Grange	Red Grange article: joined Bears 1925, barnstorming tour
+bde4dc1a587b	2026-12-31	S	Jim Thorpe	Jim Thorpe article: 1912 Olympic champion, first president of the APFA
+ee913d9ec623	2026-12-31	S	Canton	Wikipedia Canton, Ohio: league founded there September 17, 1920; Pro Football Hall of Fame
+c8261c9fc5a1	2026-12-31	S	American Professional Football Association	National Football League article: American Professional Football Association until 1922
+dfeec2ae2d2d	2026-12-31	S	George Halas	WP George Halas: Papa Bear; Staleys from 1920; head coach 1920-29, 1933-42, 1946-55, 1958-67 (40); WP Bears: Chicago Staleys 1921
+155beb3e10fc	2026-12-31	S	Curly Lambeau	WP Curly Lambeau: with George Whitney Calhoun founded the Packers August 11, 1919; stadium renamed Lambeau Field
+33f0f3dc9515	2026-12-31	S	Paul Brown	WP Paul Brown: Cleveland Browns "named after him"; co-founded and first coach of the Bengals, 1968
+7aac992e7e19	2026-12-31	S	Tom Landry	Tom Landry article: 29 seasons 1960-1988, trademark fedora
+7ac7c046a02f	2026-12-31	S	Don Shula	Don Shula article: 347 wins, Colts and Dolphins
+aeec31b62a6d	2026-12-31	S	Chuck Noll	Wikipedia Chuck Noll: champion IX, X, XIII, XIV as Steelers head coach
+5acdb5066391	2026-12-31	S	Hank Stram	Hank Stram article: "65 Toss Power Trap", Super Bowl IV microphone
+0f24ad5ce059	2026-12-31	S	Bud Grant	Bud Grant article: Vikings coach, four Super Bowl losses
+f5e39bcdaae2	2026-12-31	S	Bart Starr	Bart Starr article: MVP of Super Bowls I and II
+f4ca349b2f2b	2026-12-31	S	Len Dawson	Len Dawson article: MVP of Super Bowl IV
+109ec1760670	2026-12-31	S	Lamar Hunt	Lamar Hunt article: Super Ball toy, name Super Bowl
+a705cb746912	2026-12-31	S	Pete Rozelle	Pete Rozelle article: commissioner 1960-1989, Pete Rozelle Trophy
+034c4310cce2	2026-12-31	S	Alan Page	Alan Page article: first defensive player named MVP, 1971
+145589b6e108	2026-12-31	S	Joe Greene	Joe Greene article: Coca-Cola commercial, October 1, 1979
+909cfc1473f8	2026-12-31	S	O.J. Simpson	O. J. Simpson article: 2,003 yards in 1973, 14 games, first over 2,000
+69c795dea86b	2026-12-31	S	Eric Dickerson	Eric Dickerson article: 2,105 yards in 1984, still the record
+e64571b81d90	2026-12-31	S	Dick Lane	Night Train Lane article: 14 interceptions as rookie 1952, still record
+087aaefdbd83	2026-12-31	S	Paul Hornung	Paul Hornung article: 176 points in 1960, 12 games
+9c03bb5cad4b	2026-12-31	S	Don Hutson	Don Hutson article: 99 touchdown catches, passed by Steve Largent 1989
+8f8b7cd6cd41	2026-12-31	S	Sammy Baugh	Sammy Baugh article: 1943 passing, punting, 11 interceptions leader
+3603905e29d1	2026-12-31	S	Otto Graham	Otto Graham article: ten championship games 1946-1955, seven wins
+15efec5564c0	2026-12-31	S	Chuck Bednarik	Wikipedia Chuck Bednarik: 'one of the league's last two-way players', hit on Gifford November 20, 1960; Wikipedia Travis Hunter: 'remained a two-way player in 2026'
+135b24bc8714	2026-12-31	S	Frank Gifford	Frank Gifford article: Giants 1950s, 27 years on Monday Night Football
+ad81ee626c50	2026-12-31	S	Howard Cosell	Howard Cosell article: "He could go all the way!" on Monday Night Football
+5572c55fb662	2026-12-31	S	John Madden	Wikipedia John Madden: coached Raiders to Super Bowl XI, then broadcaster; video game K
+5d2fd06ad6bc	2026-12-31	S	Ken Stabler	Ken Stabler article: The Snake, left-handed Raiders quarterback
+a9fcb1eab50c	2026-12-31	S	Fran Tarkenton	WP Fran Tarkenton: "the Scrambler", last season 1978, retired as career leader in passing touchdowns and yards
+5b674991d4e5	2026-12-31	S	Roger Staubach	Roger Staubach article: Navy Heisman, year of duty in Vietnam
+96e3c7444d86	2026-12-31	S	Terry Bradshaw	Terry Bradshaw article: four Super Bowls with Pittsburgh in the 1970s
+6e2a6a50003b	2026-12-31	S	Lynn Swann	Wikipedia Lynn Swann: MVP of Super Bowl X, four catches for 161 yards
+a1495fed35e2	2026-12-31	S	Larry Csonka	Wikipedia Super Bowl VIII: MVP Larry Csonka, fullback, 145 yards, Dolphins v Vikings
+b2dc409e925b	2026-12-31	S	1970	AFL-NFL merger article: agreed 1966, officially merged 1970
+35e28b33e971	2026-12-31	S	Los Angeles Memorial Coliseum	Super Bowl I article: Los Angeles Memorial Coliseum, January 1967
+69347ad67af7	2026-12-31	S	Weeb Ewbank	Weeb Ewbank article: 1958 Colts title, Super Bowl III Jets
+02898e59626a	2026-12-31	S	Tom Dempsey	Tom Dempsey article: born without toes on right foot, 63 yards 1970
+189e7b7eafa8	2026-12-31	S	George Blanda	George Blanda article: 26 seasons, retired at 48
+aac985aacb43	2026-12-31	S	Jim Marshall	Wikipedia Jim Marshall: 1964 fumble, 66 yards the wrong way, safety for the 49ers
+e5f9957ae9b5	2026-12-31	S	Kenny Washington	Kenny Washington article: signed March 1946, Strode in May, Rams
+2f2fbc29599f	2026-12-31	S	Fritz Pollard	Fritz Pollard article: 1921 co-head coach Akron Pros, first Black coach
+3ec45d8330ea	2026-12-31	S	Art Shell	Art Shell article: Raiders 1989, first Black head coach of modern era
+0e802e0fb4bb	2026-12-31	S	Doug Williams	Wikipedia Doug Williams: first black quarterback to start and win a Super Bowl (XXII), four touchdowns in a quarter
+a2264f9e5e39	2026-12-31	S	Bob Lilly	Bob Lilly: profootballhof.com "Mr. Cowboy"; first Cowboys draft pick 1961
+5e677b67e3ef	2026-12-31	S	Bill Walsh	Bill Walsh article: 49ers, three Super Bowls, West Coast offense
+61e50eaaca60	2026-12-31	S	Joe Montana	Joe Montana article: 122 Super Bowl passes without an interception, four wins
+4f7f467095f2	2026-12-31	S	Lawrence Taylor	Lawrence Taylor article: 1986 MVP, one of just two defensive players
+ea65b935d7b9	2026-12-31	S	William Perry	Super Bowl XX article: William Perry 1-yard touchdown run
+fd1b58cf047a	2026-12-31	S	Richard Dent	Richard Dent article: Super Bowl XX MVP, NFL sacks leader 1985
+27a80ffce521	2026-12-31	S	Monsters of the Midway	Monsters of the Midway article: name refers to the Midway Plaisance
+72a86c9487f3	2026-12-31	S	Al Davis	Al Davis article: motto "Just win, baby"
+2d3399e345eb	2026-12-31	S	Mike Ditka	Mike Ditka article: 1963 champion Bears tight end, Super Bowl XX coach
+84cbf3a4bf94	2026-12-31	S	Joe Gibbs	Joe Gibbs article: three Super Bowls, three different quarterbacks
+8ffd3026abf1	2026-12-31	S	Air Coryell	Air Coryell article: Don Coryell, San Diego Chargers, Fouts
+57abf192efc7	2026-12-31	S	K-Gun	Wikipedia Jim Kelly: 'K-Gun' offense, no-huddle; Hurry-up offense: Bills, Marv Levy, 1990s; checked with judging.ts
+3eba2d8bd5d5	2026-12-31	S	Run and Shoot	Run and shoot article: four receivers; SI 1990: Moon, Oilers
+3cf71d9d1d8d	2026-12-31	S	Greatest Show on Turf	Greatest Show on Turf article: Rams 1999, 2000, 2001
+b1406babf56d	2026-12-31	S	Legion of Boom	Legion of Boom article: Sherman, Thomas, Chancellor
+360346aa053b	2026-12-31	S	Ickey Woods	Ickey Woods article: Ickey Shuffle, rookie 1988 Bengals
+1e0a64bd42a9	2026-12-31	S	LeRoy Butler	Lambeau Leap article: LeRoy Butler, December 26, 1993
+1421984bf9b4	2026-12-31	S	Bill Parcells	Gatorade shower article: Burt and Carson doused Bill Parcells, 1984
+bffbda597f00	2026-12-31	S	Myron Cope	Myron Cope article: yellow towels, 1975 playoff game, Terrible Towel
+3e43f278796f	2026-12-31	S	Cleveland Browns	Wikipedia Dawg Pound: bleachers behind the east end zone at the Browns' stadium, fans barking
+86634a42dfa0	2026-12-31	S	Seattle Seahawks	Seattle Seahawks article: retired number 12 on December 15, 1984
+37a74350b567	2026-12-31	S	Detroit Lions	Detroit Lions article: Thanksgiving since 1934 excluding 1939-1944
+02632cfeaffd	2026-12-31	S	Honolulu	Honolulu article: Pro Bowl 1980 to 2016 except two editions
+0b5b8cef5531	2026-12-31	S	Wellington Mara	Wellington Mara article: football nicknamed "The Duke" after him
+4b3bca667e6a	2026-12-31	S	Paul Salata	Paul Salata article: created Mr. Irrelevant in 1976, former player
+2f720a71d178	2026-12-31	S	1994	Two-point conversion article: NFL adopted it in 1994
+6fc935d5c3a2	2026-12-31	S	Jerry Rice	Jerry Rice article: career receiving records, 49ers, Raiders
+2fd193510dcd	2026-12-31	S	Bruce Smith	Bruce Smith article: 200 career sacks, record, Buffalo
+ca4d46b44750	2026-12-31	S	Paul Krause	Paul Krause article: 81 interceptions, record
+cd5e1fcbd15a	2026-12-31	S	Michael Strahan	Wikipedia Michael Strahan: 2001, 22.5 sacks, set the NFL record, broke Gastineau's 22
+934da8ed9229	2026-12-31	S	Peyton Manning	Peyton Manning article: 5,477 yards and 55 touchdown passes, 2013
+0ec17971635c	2026-12-31	S	LaDainian Tomlinson	WP LaDainian Tomlinson: 2006 record 31 touchdowns; Shaun Alexander's 2005 record was 28
+60d78831abf5	2026-12-31	S	Randy Moss	Randy Moss article: 23 touchdown receptions 2007, record
+78ea799cc850	2026-12-31	S	Calvin Johnson	Calvin Johnson article: 1,964 yards, 2012 season record
+4d438b9262bf	2026-12-31	S	Dan Marino	Dan Marino article: 5,084 passing yards in 1984
+c7f10855c909	2026-12-31	S	Emmitt Smith	Emmitt Smith article: 18,355 career rushing yards, record
+d17b482e10c6	2026-12-31	S	Brett Favre	Brett Favre article: 297 consecutive regular-season starts
+2cf8f41263c7	2026-12-31	S	Adam Vinatieri	Adam Vinatieri article: 2,673 career points, record; four rings
+7956f8478aa3	2026-12-31	S	Barry Sanders	Wikipedia Barry Sanders: retired 1999, 1,457 yards short, "faxing a letter to The Wichita Eagle"
+3a761a830271	2026-12-31	S	Deion Sanders	Deion Sanders article: only player in World Series and Super Bowl
+2ad458377292	2026-12-31	S	Bo Jackson	Bo Jackson article: All-Star in two major sports, Royals, Raiders
+9799e6cd7a16	2026-12-31	S	Green Bay Packers	Green Bay Packers article: fans called cheeseheads
+4f827f3d65ce	2026-12-31	S	New Orleans Saints	Wikipedia Who dat?: most widely used by fans of the New Orleans Saints
+1863893e3d65	2026-12-31	S	Buffalo Bills	Buffalo Bills article: Bills Mafia jump into folding tables
+77d8797eef7c	2026-12-31	S	Troy Aikman	Troy Aikman article: three Super Bowls, broadcaster
+6bc9957ea60f	2026-12-31	S	Jerry Jones	Jerry Jones article: bought Cowboys, fired Landry, hired teammate Jimmy Johnson
+215a41c5cf35	2026-12-31	S	Tom Brady	Tom Brady article: 199th pick, seventh quarterback taken, 2000
+f9112bd761ef	2026-12-31	S	Andy Reid	SI: Reid's Hawaiian shirts; Andy Reid article: cheeseburgers, Super Bowl LIV
+731b439a848e	2026-12-31	S	Pittsburgh Steelers	Wikipedia Steelers logos: logo introduced 1962, only team with it on only one side of the helmet
+5c4432f8f6e4	2026-12-31	S	Steve Young	Steve Young article: six touchdown passes, Super Bowl XXIX
+96d7834c206d	2026-12-31	S	Troy Polamalu	CBS News, NFL.com: Head & Shoulders insured Polamalu's hair for $1 million
+a9d4121c0566	2026-12-31	S	Tony Dungy	Tony Dungy article: first African American head coach to win, XLI
+20af4dc0e2d1	2026-12-31	S	Marv Levy	Marv Levy article: four consecutive Super Bowls, 1990-1993
+2df5e118ec66	2026-12-31	S	Jimmy Johnson	Jimmy Johnson article: 1987 Miami national title, two Dallas Super Bowls
+5c47c167116d	2026-12-31	S	Arizona Cardinals	Arizona Cardinals article: Chicago 1898, St. Louis 1960, Phoenix 1988
+9a70d33442e0	2026-12-31	S	Minnesota Vikings	Star Tribune, Vikings.com: Gjallarhorn since 2007, Skol chant
+75be2c4c34a0	2026-12-31	S	Oakland Raiders	Oakland Raiders article: "The Autumn Wind" poem, team anthem
+31cb802e07fb	2026-12-31	S	Prince	Super Bowl XLI halftime show article: downpour during Prince's "Purple Rain"
+688b8dff1c71	2026-12-31	S	Whitney Houston	Whitney Houston article: Super Bowl XXV anthem, commercial single Top 20
+266ccb71c2cc	2026-12-31	S	Barry Switzer	Barry Switzer article: Oklahoma, followed Jimmy Johnson, Super Bowl XXX
+cfd363adcea3	2026-12-31	S	Kansas City Chiefs	Kansas City Chiefs article: Dallas Texans 1960-1962, 1962 AFL title
+e77e01a5d5f5	2026-12-31	S	New York Jets	New York Jets article: Titans of New York 1960-1962
+84e8fb63c350	2026-12-31	S	Art Rooney	Art Rooney article: "the Chief"; pictured chewing a cigar
+a21b46e71a7f	2026-12-31	S	Pat Summerall	Wikipedia Pat Summerall: kicker with the Giants; teamed with Madden for 21 seasons
+8cf7246c7efd	2026-12-31	S	Tom Flores	Tom Flores article: Super Bowl XV Oakland, XVIII Los Angeles
+524c42c4f6a8	2026-12-31	S	Jim Plunkett	Jim Plunkett article: 1970 Heisman, released by 49ers, off bench 1980
+de568145d530	2026-12-31	S	Ozzie Newsome	Ozzie Newsome article: Ravens Super Bowls XXXV and XLVII
+8106c605dc39	2026-12-31	S	Steve Largent	Steve Largent article: 819 receptions record at retirement, Congress
+2c897f8476fa	2026-12-31	S	Alan Page	Alan Page article: Associate Justice, Minnesota Supreme Court
+04367d02a074	2026-12-31	S	Charles Haley	Charles Haley article: two 49ers and three Cowboys titles
+03c5fdb9174c	2026-12-31	S	Johnny Unitas	Johnny Unitas article: released by Steelers 1955, semi-pro $6 a game
+c905a03eb4cc	2026-12-31	S	Wildcat	Wildcat formation article: September 21, 2008, Ronnie Brown, 38-13
+e206c988cf26	2026-12-31	S	Bobby Layne	Bobby Layne article: Lions would "not win for 50 years", 1958 trade
+012fdf56cbfa	2026-12-31	S	Raymond Berry	Wikipedia Raymond Berry: favorite target of Unitas, coached the Patriots to Super Bowl XX; their first: K
+41438b4b208a	2026-12-31	S	Dick LeBeau	WP Dick LeBeau: Lions 1959-72, Hall of Fame 2010 as player; as Cincinnati coordinator "popularized the zone blitz"
+b9371eef9e27	2026-12-31	S	Jack Kemp	Jack Kemp article: AFL champion 1964, 1965; Congress; 1996 ticket
+2aca7ee04797	2026-12-31	S	Merlin Olsen	Merlin Olsen article: Jonathan Garvey on Little House, Rams lineman
+c367110de876	2026-12-31	S	Norm Van Brocklin	Norm Van Brocklin article: 554 yards September 28, 1951, still record
+9b0596f3061c	2026-12-31	S	Sid Luckman	Sid Luckman article: T-formation, 73-0 win, 1940 title game
+f5a76d0b9865	2026-12-31	S	Buddy Ryan	Buddy Ryan article: defense carried him off after Super Bowl XX
+b8ad3ef05c6e	2026-12-31	S	John Facenda	John Facenda article: Philadelphia news, narrator for NFL Films
+922e0993b4af	2026-12-31	S	Ed Sabol	Wikipedia NFL Films: Ed Sabol worked selling topcoats, won rights to film the 1962 title game
+fadcc4f826d7	2026-12-31	S	Packers Sweep	Packers sweep article: Kramer and Thurston pulling guards
+6f02b1b7e1a9	2026-12-31	S	Tampa 2	Tampa 2 article: Dungy and Kiffin, middle linebacker drops deep
+b6737873f075	2026-12-31	S	Jay Berwanger	Jay Berwanger article: first Heisman winner, first 1936 draft pick, never played
+beead1310836	2026-12-31	S	Bert Bell	Bert Bell article: Eagles co-founder, proposed draft, commissioner
+598cd1e9f64b	2026-12-31	S	Joe Carr	Wikipedia Joseph Carr: Columbus sports writer, NFL president from 1921 until 1939
+9fc86619d5e6	2026-12-31	S	Ernie Nevers	Ernie Nevers article: all 40 points in 40-6 win over Bears, 1929
+7a83e2b620eb	2026-12-31	S	Bronko Nagurski	Bronko Nagurski article: Bears fullback, world heavyweight wrestling champion
+8af2608cfb29	2026-12-31	S	Marion Motley	Marion Motley article: broke color barrier with Bill Willis, 1946
+54fd5c35084d	2026-12-31	S	Emlen Tunnell	Emlen Tunnell article: elected February 1967, first African American
+161b2e3d8db3	2026-12-31	S	Pete Gogolak	Pete Gogolak article: soccer-style kicking, Bills 1964
+abb59f6a2678	2026-12-31	S	Y.A. Tittle	Y. A. Tittle article: 1957, R.C. Owens, "alley-oop"
+66dd8fedda2b	2026-12-31	S	Byron White	Wikipedia Byron White: "Whizzer", rushing leader 1938 as a rookie, Supreme Court justice
+21d46314d2fe	2026-12-31	S	Immaculate Reception	Immaculate Reception article: Harris caught deflection, 1972 playoff, beat Raiders
+c14e59416713	2026-12-31	S	Franco Harris	Franco Harris article: scooped the Immaculate Reception for the touchdown
+50bc346545ac	2026-12-31	S	Oakland Raiders	Immaculate Reception article: Steelers beat Oakland Raiders 1972
+52e525419655	2026-12-31	S	Jack Tatum	Wikipedia Immaculate Reception: Fuqua, Raiders safety Jack Tatum collided as ball arrived; dispute who touched it
+10376aba671a	2026-12-31	S	The Catch	The Catch article: Montana to leaping Clark, 1981 NFC title vs Dallas
+27598b9f300a	2026-12-31	S	Dwight Clark	The Catch article: Clark leaping grab in back of end zone
+ea9e6f1c9cec	2026-12-31	S	Dallas Cowboys	The Catch article: beat Cowboys, went on to Super Bowl XVI, the 49ers' first
+547aed9ed16e	2026-12-31	S	Terrell Owens	1998-99 NFL playoffs: Young 25-yard TD to Owens, 3 seconds left, 30-27
+88c570d009dd	2026-12-31	S	The Drive	The Drive article: 98 yards in 15 plays, tied 1986 AFC title game
+2d73338fd5e3	2026-12-31	S	Cleveland Browns	The Drive article: Broncos beat Browns 23-20 in overtime
+637eb09af33d	2026-12-31	S	98	The Drive article: started at Denver 2, covered 98 yards
+3292a3d7ed8f	2026-12-31	S	Earnest Byner	The Fumble article: Byner stripped by Castille near goal line
+686b1739bc29	2026-12-31	S	Holy Roller	Wikipedia Holy Roller: September 10, 1978, Stabler forward fumble, batted into the end zone, beat San Diego 21-20
+ff6251ed7306	2026-12-31	S	Dave Casper	Holy Roller article: Casper fell on the ball in the end zone
+a968b5e7a9be	2026-12-31	S	San Diego Chargers	Holy Roller article: beat Chargers, fumble rules changed afterward
+9176dfba41e6	2026-12-31	S	Ice Bowl	1967 NFL Championship Game article: kickoff temperature -13 F, Lambeau Field
+d3b69c83d99c	2026-12-31	S	Dallas Cowboys	Ice Bowl sentences: Packers beat Cowboys on Starr's sneak
+d56931858031	2026-12-31	S	Jerry Kramer	Jerry Kramer article: block for Starr's sneak in the Ice Bowl
+495800f94c03	2026-12-31	S	Heidi Game	Heidi Game article: 1968 Jets-Raiders, NBC cut to the film
+446819204717	2026-12-31	S	The Greatest Game Ever Played	1958 NFL Championship Game: Greatest Game Ever Played, sudden-death overtime, Yankee Stadium
+b0140df55da9	2026-12-31	S	Alan Ameche	Alan Ameche article: 1-yard overtime touchdown run in 1958 title game
+e64079aa925a	2026-12-31	S	Baltimore Colts	1958 NFL Championship Game: Colts beat Giants 23-17
+1504ceec74b6	2026-12-31	S	Sea of Hands	1974-75 NFL playoffs: Clarence Davis catch among three Dolphins, Sea of Hands
+57a6c8dde4f1	2026-12-31	S	Ghost to the Post	Ghost to the Post article: Stabler to Casper, 1977, double overtime at Baltimore
+f5624ff10ab1	2026-12-31	S	Epic in Miami	Epic in Miami article: Chargers 41-38 overtime, January 2, 1982
+a5548bea05dc	2026-12-31	S	Kellen Winslow	Wikipedia Epic in Miami: Winslow 13 receptions, blocked field goal, helped off the field
+65da3bddc910	2026-12-31	S	Freezer Bowl	Freezer Bowl article: wind chill reported near -59, AFC title game Cincinnati
+90fccee5745d	2026-12-31	S	Cincinnati Bengals	Freezer Bowl article: Bengals won 27-7, first Super Bowl trip
+5e1f31f95bd2	2026-12-31	S	Drew Pearson	WP Hail Mary pass: December 28, 1975 playoff, Staubach to Drew Pearson, "I closed my eyes and said a Hail Mary"
+7e0a553181b6	2026-12-31	S	Minnesota Vikings	Hail Mary pass article: Dallas beat Minnesota Vikings December 28, 1975
+8f7eca7dbd2d	2026-12-31	S	Frank Reich	The Comeback article: Frank Reich rallied Bills from 35-3, overtime
+d618c1393e07	2026-12-31	S	Houston Oilers	Wikipedia The Comeback: Bills overcame a 35-3 deficit against the visiting Houston Oilers, January 3, 1993
+501eef3ae632	2026-12-31	S	32	The Comeback article: 32-point deficit erased
+6e35a1129ee0	2026-12-31	S	Music City Miracle	play-by-play 1999 wild card: kickoff lateral Wycheck to Dyson, Music City Miracle
+35082bee9023	2026-12-31	S	Kevin Dyson	play-by-play: Dyson 75-yard kickoff-return touchdown at 0:16
+2d14ef5bcef3	2026-12-31	S	Frank Wycheck	play-by-play: lateral by Frank Wycheck to Kevin Dyson
+23e3dbc6abf8	2026-12-31	S	Buffalo Bills	nflverse game 1999_18: Titans 22, Buffalo 16
+79bd9ff3b57c	2026-12-31	S	Mike Jones	play-by-play Super Bowl XXXIV: Dyson stopped at STL 1 by M.Jones, 0:05
+6c1c6bb8a31f	2026-12-31	S	The Tackle	WP Super Bowl XXXIV: final play, Mike Jones tackled Kevin Dyson one yard short; known as "The Tackle"
+c07e14f6d090	2026-12-31	S	Scott Norwood	Scott Norwood article: 47-yard try wide right, Super Bowl XXV
+6a57a4b5616b	2026-12-31	S	New York Giants	Super Bowl XXV article: Giants 20, Bills 19
+4273940dfca0	2026-12-31	S	Tuck Rule	Wikipedia Tuck Rule Game: January 19, 2002, heavy snowfall, Raiders, Brady incomplete pass not fumble
+104f57db4cf6	2026-12-31	S	Charles Woodson	Tuck Rule Game article and play-by-play: Woodson hit, sack reversed
+c3a6231f4518	2026-12-31	S	David Tyree	play-by-play Super Bowl XLII: Tyree 32 yards at 1:15, helmet catch
+b79a5f4aa865	2026-12-31	S	Helmet Catch	Helmet Catch article: Tyree pinned ball to helmet, Super Bowl XLII
+bd61cfecc589	2026-12-31	S	Mark Sanchez	Butt Fumble article: Mark Sanchez, Thanksgiving 2012
+43f4dc78205c	2026-12-31	S	Brandon Moore	Butt Fumble article: ran into right guard Brandon Moore
+cdfa560da0c4	2026-12-31	S	New England Patriots	nflverse 2012 week 12: Patriots 49, Jets 19
+02e648c98214	2026-12-31	S	Philly Special	play-by-play Super Bowl LII: 4th-and-goal, Burton pass to Foles, Philly Special
+822df5628928	2026-12-31	S	Trey Burton	Wikipedia Philly Special: Clement pitched to Trey Burton, who passed to Foles; Burton tight end
+65cf94b37958	2026-12-31	S	Nick Foles	play-by-play Super Bowl LII: touchdown caught by Nick Foles
+ab6e9308364a	2026-12-31	S	Minneapolis Miracle	play-by-play January 2018: Diggs 61 yards from 0:10, Minneapolis Miracle
+0dc91f22e738	2026-12-31	S	Stefon Diggs	play-by-play January 2018: Stefon Diggs 61-yard touchdown
+0d66a5768770	2026-12-31	S	Case Keenum	play-by-play January 2018: pass by Case Keenum
+b03c94187bbd	2026-12-31	S	Malcolm Butler	Malcolm Butler article: undrafted rookie, goal-line interception Super Bowl XLIX
+5b30f81c4e76	2026-12-31	S	Russell Wilson	Super Bowl XLIX: Russell Wilson pass intercepted by Butler
+68b06255fa52	2026-12-31	S	Ricardo Lockette	Super Bowl XLIX: pass intended for Ricardo Lockette
+bb741b39f3c9	2026-12-31	S	Marshawn Lynch	Marshawn Lynch article: 67-yard run vs Saints, Beast Quake
+c452d0183fca	2026-12-31	S	Beast Quake	Beast Quake sentences: crowd registered on nearby seismograph
+438a00e5d022	2026-12-31	S	Golden Tate	play-by-play 2012 week 3: 24-yard touchdown to Golden Tate at 0:08, 14-12
+f807f243b153	2026-12-31	S	Fail Mary	Fail Mary article: replacement officials, Seahawks over Packers 2012
+8ac2b364533a	2026-12-31	S	Cody Parkey	Wikipedia Double Doink: Parkey, left upright then crossbar, 10 seconds left, 2018 NFC Wild Card game
+89af9785dde4	2026-12-31	S	Monday Night Miracle	nflverse 2000 week 8: Jets 40, Miami 37 overtime; Monday Night Miracle article 30-7
+05a19caf4cea	2026-12-31	S	Vinny Testaverde	Monday Night Miracle article: Vinny Testaverde five touchdown passes
+fbe803595f85	2026-12-31	S	River City Relay	River City Relay article and play-by-play: three laterals, extra point missed
+99486596c275	2026-12-31	S	John Carney	River City Relay article: Carney pushed the kick wide right, 20-19
+5513206f4b2e	2026-12-31	S	Herm Edwards	Miracle at the Meadowlands article: Herman Edwards returned the 1978 fumble
+e1f27d63925a	2026-12-31	S	DeSean Jackson	play-by-play 2010 week 15: DeSean Jackson 65-yard punt return, 38-31
+65e78ea2a432	2026-12-31	S	13	play-by-play January 2022: Chiefs tied from 0:13, won 42-36 overtime
+019a50f0854c	2026-12-31	S	Snowplow Game	Snowplow Game article: 1982, Patriots 3, Dolphins 0
+68807868f161	2026-12-31	S	Miami Dolphins	Snowplow Game article: Miami lost 3-0, Shula protested
+382dd9788965	2026-12-31	S	Fog Bowl	Fog Bowl article: December 31, 1988, Bears beat Eagles, Soldier Field
+31f98dded6c9	2026-12-31	S	Jacoby Jones	play-by-play January 2013: Jacoby Jones 70-yard touchdown; Wikipedia 31 seconds left
+f921a17cd362	2026-12-31	S	Mile High Miracle	Mile High Miracle article: Flacco to Jones, tied Denver
+340092184fd5	2026-12-31	S	Brett Favre	play-by-play December 22, 2003: Favre 4 touchdown passes, 41-7 at Oakland; 399 yards in sheet
+986a1299e1e0	2026-12-31	S	Leon Lett	Leon Lett article: stripped by Don Beebe, Super Bowl XXVII
+da6772dc8618	2026-12-31	S	Don Beebe	Don Beebe article: chased down Leon Lett at the goal line
+9c575fbc6205	2026-12-31	S	Garo Yepremian	Garo Yepremian article: blocked kick, pass attempt, Bass returned it for touchdown
+39a0a3389b54	2026-12-31	S	Jackie Smith	Super Bowl XIII article: Jackie Smith wide open, dropped it; Hall of Fame
+8195c7f430e2	2026-12-31	S	Santonio Holmes	Wikipedia Super Bowl XLIII: Holmes, back corner of end zone, landing on his toes, 35 seconds left
+7175aec17799	2026-12-31	S	James Harrison	Super Bowl XLIII play-by-play: James Harrison 100-yard interception return, end of half
+5c8e9edd19fe	2026-12-31	S	Julian Edelman	Wikipedia Julian Edelman: tipped by Alford, three defenders lunged, reception "just inches above the ground"
+b7ce50139bf6	2026-12-31	S	Atlanta Falcons	Super Bowl LI article: Patriots trailed Falcons 28-3
+443c7ef53f9d	2026-12-31	S	Odell Beckham Jr.	play-by-play 2014 week 12: Beckham 43-yard touchdown, pass interference declined
+7a864784c32b	2026-12-31	S	Antonio Freeman	WP Antonio Freeman: Monday night, November 6, 2000, overtime, "bad weather conditions", "lying on his side"; WP 2000 Packers season: ball bounced off a defender, he got up and ran into the end zone
+884051c0bd48	2026-12-31	S	Doug Flutie	play-by-play January 1, 2006: Flutie, first successful drop kick since 1941
+6fd96360f062	2026-12-31	S	Marcus Allen	Marcus Allen article: 74-yard reverse-field touchdown, Super Bowl XVIII
+03f32f228055	2026-12-31	S	Desmond Howard	Wikipedia Desmond Howard: 99-yard kickoff return, MVP of Super Bowl XXXI
+249c3b5c157a	2026-12-31	S	Superdome	WP Super Bowl XLVII: power outage in the Mercedes-Benz Superdome suspended play for 34 minutes
+34206357dfb3	2026-12-31	S	Tracy Porter	play-by-play Super Bowl XLIV: Tracy Porter 74-yard return at 3:24
+0eec290de836	2026-12-31	S	Sean Payton	Super Bowl XLIV article: Payton's onside kick "Ambush" opened second half
+7fdd54d73806	2026-12-31	S	DeAndre Hopkins	play-by-play 2020 week 10: Hopkins 43-yard touchdown at 0:11, 32-30
+0b65a89e4fbe	2026-12-31	S	Dez Bryant	Wikipedia Dez Caught It: January 11, 2015, Lambeau Field, catch overturned, did not complete the process
+40251e419b5a	2026-12-31	S	Devin Hester	play-by-play Super Bowl XLI: Hester 92-yard opening kickoff return
+2dc19d79b03b	2026-12-31	S	Von Miller	Wikipedia Super Bowl 50: MVP Von Miller strip-sacked Newton twice
+0dd498c06a16	2026-12-31	S	Tush Push	Wikipedia Tush push: also brotherly shove; Eagles, Jalen Hurts; still legal in the NFL in 2026
+19bc2a1ebc9f	2026-12-31	S	Terrell Owens	play-by-play October 14, 2002: Owens 37-yard touchdown; Sharpie in his article
+00a464f19154	2026-12-31	S	Demaryius Thomas	play-by-play January 2012: Demaryius Thomas 80 yards, first overtime play
+f70b78bbbd54	2026-12-31	S	Justin Jefferson	Justin Jefferson article: 4th-and-18 one-hand catch vs Bills; SI: 'Jets' is his alter ego
+6bc6044ec746	2026-12-31	S	Calvin Johnson	play-by-play 2010 week 1: Calvin Johnson catch ruled incomplete at 0:31
+f10c83ce865e	2026-12-31	S	Tony Dorsett	Tony Dorsett article: 99-yard run, January 3, 1983, ten men on field
+d331be59332a	2026-12-31	S	Los Angeles Rams	play-by-play 2018 NFC title: no-call at 1:49, Rams 26-23 overtime
+4a842f549824	2026-12-31	S	Marcus Mariota	play-by-play January 2018: Mariota to Mariota 6-yard touchdown
+50d196510553	2026-12-31	S	John Riggins	Super Bowl XVII article: Riggins 43 yards on 4th-and-1 through McNeal
+a769edd8d641	2026-12-31	S	Mario Manningham	play-by-play Super Bowl XLVI: Manningham 38 yards at 3:46
+1e699fd89e2e	2026-12-31	S	Ahmad Bradshaw	Wikipedia Ahmad Bradshaw: tried to stop at the goal line but fell backward into the end zone; XLVI
+f30f8516a5ed	2026-12-31	S	John Taylor	Super Bowl XXIII article: John Taylor touchdown with 34 seconds left
+853cb475903b	2026-12-31	S	James White	play-by-play Super Bowl LI: James White three touchdowns, overtime winner
+431fc57d6e4e	2026-12-31	S	Mecole Hardman	play-by-play Super Bowl LVIII: Mecole Hardman 3-yard overtime touchdown
+3b447615cdc1	2026-12-31	S	Brandon Graham	play-by-play Super Bowl LII: Brandon Graham strip of Brady at 2:16
+2fc3981f8693	2026-12-31	S	Kenyan Drake	Wikipedia Miracle in Miami: Stills to Parker to Drake, 52 yards, Gronkowski out of position
+a5866e329e9b	2026-12-31	S	Rob Gronkowski	CBS Boston: Gronkowski "I did trip a little bit"; Miracle in Miami article
+06eac6f860da	2026-12-31	S	Miracle in Motown	play-by-play December 2015: Rodgers 61-yard Hail Mary; Miracle in Motown
+47a1d07a5c7f	2026-12-31	S	Al Harris	2003-04 NFL playoffs and play-by-play: Al Harris 52-yard overtime return
+8a866eebd7ed	2026-12-31	S	Gary Anderson	1998 NFC title game: Gary Anderson perfect until the miss, Atlanta won overtime
+6ecdf498aa0a	2026-12-31	S	Larry Brown	Super Bowl XXX article: Larry Brown two interceptions, MVP
+98bd96237fcf	2026-12-31	S	Ben Roethlisberger	Wikipedia 2005 AFC Divisional game: late Bettis fumble, Roethlisberger season-saving tackle by Harper's ankle; January 15, 2006
+87905aa3b7cc	2026-12-31	S	Freddie Mitchell	play-by-play January 2004: 4th-and-26, 28 yards to Freddie Mitchell
+59c45ba07bd3	2026-12-31	S	Red Right 88	Red Right 88 article: Browns pass intercepted by Raiders, final minute
+ea4e46299751	2026-12-31	S	Jet Chip Wasp	Jet Chip Wasp article and play-by-play: Hill 44 yards, 3rd-and-15
+eb67d97293d6	2026-12-31	S	Sneakers Game	1934 NFL Championship Game article: Sneakers Game, basketball shoes at half
+470d3b2774bf	2026-12-31	S	Mud Bowl	Popik "Mud Bowl 1983" page; 1982-83 playoffs article: wet field, no tarp, 14-0
+8e230007284a	2026-12-31	S	Max McGee	Super Bowl I and Max McGee articles: curfew broken, 37-yard first touchdown
+fa61035196e1	2026-12-31	S	Chuck Howley	Chuck Howley article: MVP of Super Bowl V on losing team
+73973bc21e7e	2026-12-31	S	Jim O'Brien	Super Bowl V article: rookie Jim O'Brien 32-yard kick, 5 seconds left
+9b8d6417fae2	2026-12-31	S	Timmy Smith	Timmy Smith article: rookie, 204 yards, Super Bowl XXII
+6d664465ffa9	2026-12-31	S	Antonio Cromartie	play-by-play 2007 week 9: Cromartie 109-yard missed field goal return
+9fb160d7ee7a	2026-12-31	S	Jesse James	play-by-play December 2017: Jesse James touchdown reversed, NE 27-24
+cdba825ca4d9	2026-12-31	S	A.J. Duhe	A.J. Duhe, Mud Bowl: miamidolphins.com "three interceptions" 1983
+cc5bc2fde082	2026-12-31	S	Rod Martin	Wikipedia Rod Martin: record three interceptions of Jaworski, Super Bowl XV; linebacker
+9739a4625dd0	2026-12-31	S	Ahmad Rashad	Miracle at the Met article: tipped by Darden, one-handed Rashad catch
+210a51ce6812	2026-12-31	S	Sprint Right Option	The Catch article: play named Sprint Right Option
+150f01748265	2026-12-31	S	Jim Mora	Peyton Manning article: Mora "Playoffs?" after 40-21 loss to 49ers, 2001
+420f67a196b2	2026-12-31	S	Herm Edwards	Herm Edwards article: "You play to win the game! Hello?" 2002
+f470a02ac707	2026-12-31	S	Bill Belichick	Belichick "on to Cincinnati"; nflverse 2014 week 4: Chiefs 41, Patriots 14
+f549e43d381a	2026-12-31	S	Dennis Green	Dennis Green quote sentence; nflverse 2006 week 6: Bears 24, Cardinals 23
+657bcbcd6ade	2026-12-31	S	Marshawn Lynch	Marshawn Lynch article: Super Bowl XLIX Media Day, only that answer
+0782afd66205	2026-12-31	S	Aaron Rodgers	Aaron Rodgers article: told fans "R-E-L-A-X" amid concern, 2014
+bfc4b96be809	2026-12-31	S	Peyton Manning	Peyton Manning article: "Omaha" his trademark audible
+4d9f3977479c	2026-12-31	S	Jimmy Johnson	ESPN and Dallas News: Jimmy Johnson, 1992 NFC title win over 49ers
+a0be60898176	2026-12-31	S	Hank Williams Jr.	ESPN Press Room: Hank Williams Jr. MNF anthem "Are You Ready for Some Football?"
+43fb6e0f99c4	2026-12-31	S	Dan Campbell	Dan Campbell article: "bite a kneecap off", named coach 2021
+32ccc39073e5	2026-12-31	S	Kirk Cousins	Kirk Cousins article "You like that"; nflverse 2015 week 7: 31-30 over Tampa Bay
+e59d2979e26f	2026-12-31	S	John Madden	John Madden article: "Boom!" catchphrase and telestrator
+aea7e7da2c59	2026-12-31	S	Randy Moss	KARE 11 (the reporter's own story): after January 2005 game, "how do you pay these guys?" "Straight cash, homey."
+60c4b438a180	2026-12-31	S	Terrell Owens	nfl.com and 12up: Owens "That's my quarterback" after Giants loss, January 2008
+89890a5ff510	2026-12-31	S	Bart Scott	nfl.com, Awful Announcing: Bart Scott "Can't wait!" after Jets beat Patriots
+f308cb4b0ac4	2026-12-31	S	Matt Hasselbeck	Matt Hasselbeck article: coin toss quote, overtime at Green Bay
+4bc30fc03f16	2026-12-31	S	Mike Singletary	Vernon Davis article: Singletary "I want winners"; 2008 week 8 SEA 34-13
+9e259c545616	2026-12-31	S	Richard Sherman	Richard Sherman article: "I'm the best corner in the game!", Andrews interview
+85df97d80da5	2026-12-31	S	Baker Mayfield	nfl.com headline: Mayfield "I woke up feeling dangerous", Browns 28-16 Falcons
+1aa01e78229d	2026-12-31	S	Chad Johnson	Chad Johnson article: "Child, Please" catchphrase
+08f4a6c7e673	2026-12-31	S	Jon Gruden	Wikipedia Jon Gruden: QB Camp with draft quarterbacks; BroBible title: had Winston break down Spider 2 Y Banana
+6dc07b6ccb8f	2026-12-31	S	Bill Parcells	Wikiquote and Popik pages: Parcells "You are what your record says you are"
+66ef368851a7	2026-12-31	S	Mike Tomlin	Mike Tomlin article: "the standard is the standard"; hired 2007
+06c04362287d	2026-12-31	S	Rex Ryan	ESPN: Rex Ryan, 2010 Hard Knocks, "a snack" speech
+c6c98b9a4c94	2026-12-31	S	Jim Nantz	Jim Nantz article: "Hello, friends"
+4b8ffcf64515	2026-12-31	S	Jameis Winston	CBS Sports: Winston licked fingers, "Eat a W" speech, November 2017 Saints
+4a614ce89aed	2026-12-31	S	Terry Bradshaw	Terry Bradshaw article: Hollywood Henderson "couldn't spell cat" line
+be8503450df2	2026-12-31	S	Ricky Watters	Ricky Watters article: "For who? For what?" 1995 Eagles debut
+a214db3a79ed	2026-12-31	S	Keyshawn Johnson	Publisher and shop titles: Keyshawn Johnson, Just Give Me the Damn Ball!, "...of an NFL Rookie"; Wikipedia: Jets rookie 1996; SI April 1997
+e9f2520ce24d	2026-12-31	S	Plaxico Burress	ESPN: Brady "We're only going to score 17 points?" chuckling, Burress 23-17
+2f786eeed31c	2026-12-31	S	Hank Stram	Hank Stram article: "Keep matriculating the ball down the field, boys"
+ac34cfed6c53	2026-12-31	S	John McKay	John McKay article: execution quip; "I'm in favor of it"
+d8400cbf9dc4	2026-12-31	S	Pat Bowlen	Pat Bowlen / John Elway articles: "This one's for John!" Super Bowl XXXII
+1d040a867905	2026-12-31	S	Jack Lambert	Steeler Nation: Lambert "put dresses on all of them"
+a8b65d03cb03	2026-12-31	S	Joe Buck	SI Bring Me The Sports: Buck "Diggs! Sideline! Touchdown! Unbelievable!"
+7c37758cbe5a	2026-12-31	S	Phil Simms	"I'm going to Disney World!" article: Phil Simms first, Super Bowl XXI
+02b27f31f07a	2026-12-31	S	Bum Phillips	Bum Phillips article: "take his'n and beat your'n" on Don Shula
+d6aa67cbde50	2026-12-31	S	Rob Gronkowski	Rob Gronkowski article: "Yo soy fiesta"
+f9d5343432e4	2026-12-31	S	Marv Levy	Marv Levy article: "Where else would you rather be"
+fcb2b412080a	2026-12-31	S	Andy Reid	nfl.com and CBS Sports: Reid "When it's grim, be the Grim Reaper"
+018df19c8fe6	2026-12-31	S	Don Meredith	Don Meredith article: sang "Turn out the lights, the party's over"
+aee082b55fb2	2026-12-31	S	Steve Smith Sr.	Steve Smith Sr. article: "Ice up, son"; nflverse 2013 week 11 CAR 24-20
+e77f929aea40	2026-12-31	S	Jim Fassel	Wikipedia Jim Fassel: "shoving my chips to the middle of the table", playoff guarantee 2000, Super Bowl XXXV
+4f27a49daac1	2026-12-31	S	John Riggins	Commanders.com: Riggins "Ron may be president, but for tonight I'm king"
+f18a7a6fe02a	2026-12-31	S	Joe Theismann	BrainyQuote and SI: Theismann "A genius is a guy like Norman Einstein"
+2458b7996621	2026-12-31	S	Duane Thomas	WP Duane Thomas: asked "Is this the ultimate game?", replied "they're playing it next year, aren't they?"
+c73226308d4b	2026-12-31	S	Jerry Glanville	Jerry Glanville article: "Not For Long", dressed in black
+4ebc5337096a	2026-12-31	S	George Allen	George Allen article: "the future is now", traded picks for veterans
+b13e19aaad87	2026-12-31	S	Al Davis	raiders.com and Bleacher Report: Al Davis "must go down hard"
+a458e56e92ba	2026-12-31	S	Earl Campbell	Earl Campbell article: Phillips "don't take long to call the roll"
+ec90a901c4fa	2026-12-31	S	Freddie Mitchell	Freddie Mitchell hands quote in sheet; January 2005 playoff PHI 27-14
+9ccb9cad6b0b	2026-12-31	S	Tom Coughlin	Wikipedia Tom Coughlin: fined players two minutes early, must arrive at least five minutes early
+f1edac9a59d8	2026-12-31	S	Bert Bell	Bert Bell article: "on any given Sunday"
+9bce70875064	2026-12-31	S	Chris Berman	Chris Berman article: "Nobody circles the wagons like the Buffalo Bills"
+5a4e10343e17	2026-12-31	S	Lou Holtz	Lou Holtz article: "God did not put Lou Holtz on this earth"
+a6723e864cf3	2026-12-31	S	Joe Kapp	vikings.com: Joe Kapp and "40 for 60"
+e5dc29e70357	2026-12-31	S	Bill King	Wikipedia Bill King: Raiders announcer, "Madden is on the field. He wants to know if it's real."
+fe782d53570b	2026-12-31	S	Verne Lundquist	Verne Lundquist article: "Bless his heart", Jackie Smith drop, Super Bowl XIII radio
+c058d4a91231	2026-12-31	S	Paul Allen	Star Tribune: Paul Allen "This is not Detroit, man, this is the Super Bowl"
+0c77a72277ee	2026-12-31	S	Wayne Larrivee	OnMilwaukee: Larrivee "And there's your dagger!"
+4a319784a4f0	2026-12-31	S	Anthony Smith	Anthony Smith article: "I can guarantee a win"; 34-13 loss, 56-yard flea flicker
+d07f05150e0e	2026-12-31	S	John Elway	Elway article: "This one's for Pat!" after Super Bowl 50
+c595df3c90f7	2026-12-31	S	Dallas Cowboys	America's Team article: NFL Films 1978 season highlight film, Dallas Cowboys
+d7d0612d458a	2026-12-31	S	Jerome Bettis	Jerome Bettis article: The Bus, Steelers running back, listed at 252 pounds
+86e05f6b56ca	2026-12-31	S	Marshawn Lynch	Wikipedia Marshawn Lynch: "Beast Mode", Seahawks, Skittles
+fd9cb0d9aaff	2026-12-31	S	Lambeau Field	Lambeau Field article: nicknamed the Frozen Tundra
+4ed8e5d1b277	2026-12-31	S	Buffalo Bills	Buffalo Bills article: Bills Mafia fans
+a54ecadab955	2026-12-31	S	Johnny Manziel	Johnny Manziel article: Heisman as freshman, Browns first round 2014
+a3eeb64e48e3	2026-12-31	S	Tyrann Mathieu	Wikipedia Tyrann Mathieu: safety, "the Honey Badger", LSU, Super Bowl LIV champion
+e496c6dcbbf6	2026-12-31	S	Tyreek Hill	Tyreek Hill article: Cheetah, Chiefs and Dolphins
+3cfda014b03f	2026-12-31	S	Rob Gronkowski	Rob Gronkowski article: Gronk, touchdown spike
+278a0f556ca8	2026-12-31	S	Cam Newton	Wikipedia Cam Newton: nicknamed Superman due to his touchdown celebration
+3bf263eb4b7c	2026-12-31	S	Matt Ryan	Wikipedia Matt Ryan: "Matty Ice", led the Falcons to Super Bowl LI
+b995fb8ab6c3	2026-12-31	S	Reggie White	Reggie White article: Minister of Defense, ordained, Eagles and Packers
+79b057675ede	2026-12-31	S	Darrelle Revis	Darrelle Revis article: "Revis Island", New York Jets
+5f5bdff9b437	2026-12-31	S	Derrick Henry	Wikipedia Derrick Henry: ESPN Deportes announcer nicknamed him "El Tractorcito"; Titans 2016-23
+b4bc699dde27	2026-12-31	S	Chad Johnson	Chad Johnson article: legally changed last name to Ochocinco, 85
+d096fed4ebcf	2026-12-31	S	Jon Gruden	Jon Gruden article: nicknamed Chucky, Child's Play doll
+894c30452fa0	2026-12-31	S	Earl Campbell	Earl Campbell article: The Tyler Rose, Tyler, Texas, Oilers
+c4fa83b529fc	2026-12-31	S	Bill Parcells	Bill Parcells article: Big Tuna; Giants, Patriots, Jets, Cowboys
+97c04070626f	2026-12-31	S	Joe Montana	Joe Montana article: Joe Cool, 49ers
+d94300b81c59	2026-12-31	S	Michael Irvin	Michael Irvin article: nicknamed "the Playmaker"
+ce9017bc92a0	2026-12-31	S	Kordell Stewart	Kordell Stewart article: Slash, Steelers
+41ecca06a5b1	2026-12-31	S	Atlanta Falcons	1998 Atlanta Falcons: Dirty Birds, Super Bowl XXXIII
+3ae111f90f2a	2026-12-31	S	New Orleans Saints	New Orleans Saints article: 1980 paper bags, 'Aints
+ea1d390e41a4	2026-12-31	S	AT&T Stadium	AT&T Stadium article: Arlington, Jerry World
+33441a67b5a3	2026-12-31	S	No Fly Zone	2015 Denver Broncos season article: secondary named "No Fly Zone"
+96f8909561b2	2026-12-31	S	The Triplets	Wikipedia Emmitt Smith: with Aikman and Irvin known as "The Triplets"
+4b2928b9759e	2026-12-31	S	Johnny Unitas	Johnny Unitas article: The Golden Arm, Baltimore Colts
+51331f3be3f2	2026-12-31	S	Brian Dawkins	Brian Dawkins article: Weapon X, Wolverine, Eagles safety
+ce88d2c1c9d9	2026-12-31	S	New York Sack Exchange	New York Sack Exchange article: Gastineau, Klecko, Lyons, Salaam
+b133fac06823	2026-12-31	S	Over-the-Hill Gang	George Allen article: "Over-the-Hill Gang", players over 30
+dad5fc6bc9ef	2026-12-31	S	Christian Okoye	Christian Okoye article: Nigerian Nightmare, 260 lbs, 1989 rushing leader
+0418be2e655f	2026-12-31	S	Billy Johnson	Billy "White Shoes" Johnson article: Oilers returner, end-zone dance
+27b353061e05	2026-12-31	S	Jim McMahon	Jim McMahon article: "punky QB known as McMahon", headband fine
+2ea0807cc993	2026-12-31	S	Jack Tatum	Jack Tatum article: Raiders safety, The Assassin
+4c2d511815c3	2026-12-31	S	John Riggins	John Riggins article: The Diesel, Washington
+acc706e61b03	2026-12-31	S	Roger Staubach	Roger Staubach article: Captain Comeback
+5bf184b6a3fc	2026-12-31	S	Bob Hayes	Bob Hayes article: Olympic 100-meter gold, World's Fastest Human
+1c2f17502b92	2026-12-31	S	Daryl Johnston	Daryl Johnston article: Moose, Emmitt Smith's lead blocker
+1e3d4a3a1416	2026-12-31	S	Ted Hendricks	Ted Hendricks article: The Mad Stork, Colts and Raiders
+ecc7cd02cfe9	2026-12-31	S	Astrodome	Astrodome article: Eighth Wonder of the World, Oilers home
+c9b14971cec7	2026-12-31	S	Sacksonville	2017 Jacksonville Jaguars season article: defense nicknamed Sacksonville
+d2d5b13118ac	2026-12-31	S	BenJarvus Green-Ellis	BenJarvus Green-Ellis article: the Law Firm, Patriots
+a6735c04e485	2026-12-31	S	Craig Heyward	Craig Heyward article: Ironhead, Saints and Falcons, son Cameron
+777a8542a5cf	2026-12-31	S	Cleveland Browns	1980 Cleveland Browns: Kardiac Kids
+08696bad714c	2026-12-31	S	Randy White	Randy White article: the Manster, half man, half monster
+c00fead1cb8c	2026-12-31	S	Lance Alworth	Lance Alworth article: Bambi, Chargers
+df730198899f	2026-12-31	S	Elroy Hirsch	Elroy Hirsch article: Crazylegs, unusual running style, Rams
+cd5185234f17	2026-12-31	S	Lou Groza	Lou Groza article: The Toe, Browns tackle and kicker
+e197ac1f9349	2026-12-31	S	Dome Patrol	Dome Patrol article: Jackson, Mills, Swilling, Johnson
+ef4933e16878	2026-12-31	S	The Fun Bunch	The Fun Bunch article: group high-five, Washington receivers
+b2226be5b110	2026-12-31	S	The Three Amigos	Wikipedia Vance Johnson: with Nattiel and Jackson nicknamed "The Three Amigos"; film December 1986
+726b3b39c118	2026-12-31	S	Marks Brothers	Wikipedia Mark Clayton: with Mark Duper the "Marks Brothers", Dan Marino, Dolphins
+15a2d0233df4	2026-12-31	S	Steagles	Steagles article: 1943 merger, short of players due to war
+280376147da4	2026-12-31	S	Jack Reynolds	Jack Reynolds article: cut a 1953 Chevrolet in half after Ole Miss loss
+f5190fd0cee6	2026-12-31	S	Daryle Lamonica	Daryle Lamonica article: The Mad Bomber, Raiders
+af00a5aae82f	2026-12-31	S	Terrance Knighton	Terrance Knighton article: Pot Roast; Super Bowl XLVIII starting lineup
+1f0b5daa5b3e	2026-12-31	S	Tampa Stadium	Tampa Stadium article: The Big Sombrero, wave shape
+511c7befc44c	2026-12-31	S	Gene Lipscomb	Gene Lipscomb article: Big Daddy, Colts champions 1958, 1959
+0b3b6f4f64bc	2026-12-31	S	Million Dollar Backfield	Million Dollar Backfield (49ers) article: Tittle, Perry, McElhenny, Johnson
+a501bdff27a9	2026-12-31	S	Gritz Blitz	1977 Atlanta Falcons season article: 129 points allowed, 14 games; Gritz Blitz
+78290be52340	2026-12-31	S	Crunch Bunch	Crunch Bunch article: Taylor, Carson, Van Pelt, Kelley
+61631d81d68e	2026-12-31	S	John McNally	Johnny Blood article: name from Valentino film Blood and Sand
+11dc19a185e8	2026-12-31	S	Skip Thomas	Skip Thomas article: "Dr. Death", Raiders cornerback
+8483fc90e6b2	2026-12-31	S	Jack Thompson	Wikipedia Jack Thompson: "the Throwin' Samoan", third overall 1979, Bengals
+4b86d4bb2947	2026-12-31	S	Jim Kiick	Jim Kiick article: Butch Cassidy and the Sundance Kid with Csonka
+8f610ba9da72	2026-12-31	S	Howard Cassady	Howard Cassady article: 1955 Heisman, Ohio State, Lions, Hopalong
+b144dde06d37	2026-12-31	S	Earth, Wind and Fire	2008 New York Giants season article: Earth, Wind, and Fire
+8858a97f6826	2026-12-31	S	Casey Hampton	Steelers Depot: Casey Hampton "Big Snack"; article: XL and XLIII champion
+78ddfb234eed	2026-12-31	S	Tom Brady	Tom Brady article: 7 titles, 5 Super Bowl MVPs, Patriots and Buccaneers
+9435b4b9a530	2026-12-31	S	Miami Dolphins	WP 1972 Miami Dolphins season: Shula, 17-0, "the only perfect season in NFL history"
+b836e4f3bc75	2026-12-31	S	Buffalo Bills	play-by-play 1999 wild card: Titans 22, Buffalo 16
+008377f9c04d	2026-12-31	S	Franco Harris	Franco Harris article: rookie, Immaculate Reception 1972
+d1aa75ff4f6c	2026-12-31	S	David Tyree	Wikipedia Helmet Catch: Manning to Tyree, ball against his helmet, game-winning drive, XLII
+34ac7bcccbb0	2026-12-31	S	Dwight Clark	The Catch article: Montana to Dwight Clark
+834d5f690983	2026-12-31	S	Stefon Diggs	Wikipedia Minneapolis Miracle: January 14, 2018, final play, Diggs, 61-yard touchdown, Saints
+1cf1bb9732cd	2026-12-31	S	Nick Foles	Wikipedia Philly Special: Foles caught the touchdown pass, Super Bowl LII
+292c5bdca020	2026-12-31	S	Atlanta Falcons	Wikipedia Super Bowl LI: Falcons led 28-3 midway through the third quarter, Patriots won in overtime
+a0e9198adf79	2026-12-31	S	Tampa Bay Buccaneers	nflverse 2020 Super Bowl LV: Buccaneers 31-9 at Raymond James Stadium
+e37a13c72fc3	2026-12-31	S	Detroit Lions	2008 Detroit Lions season: first 0-16 team
+272808dc856a	2026-12-31	S	Don Shula	Don Shula article: 347 career wins, NFL record
+20a1e9c27bf7	2026-12-31	S	Tom Brady	Wikipedia passing touchdowns list: Brady 649, most; next Brees 571, Rodgers 543
+f2760238e128	2026-12-31	S	Joe Namath	Joe Namath article: guaranteed Super Bowl III win
+ea4a2fa32c69	2026-12-31	S	Adam Vinatieri	Vinatieri: Tuck Rule Game kicks; play-by-play 48-yarder won Super Bowl XXXVI
+0ac73c612dbd	2026-12-31	S	Bill Belichick	Bill Belichick article: "HC of the NYJ" note, six Patriots titles
+7ffbdc124391	2026-12-31	S	Kurt Warner	Kurt Warner article: Iowa grocery store shelves, Super Bowl MVP
+2c8490d89c0f	2026-12-31	S	Baltimore Colts	Colts relocation article: March 28-29, 1984, Mayflower; UMD page: sleet and snow
+6422e8eba574	2026-12-31	S	John Elway	The Helicopter, Super Bowl XXXII article: Elway, 37, first title
+286af8d97a0f	2026-12-31	S	Brett Favre	Brett Favre article: 16 Packers seasons, Jets 2008, Vikings 2009
+846baaeb0ec8	2026-12-31	S	Chicago Bears	The Super Bowl Shuffle article: December 1985, number 41, Grammy nomination
+7bb9d47eea23	2026-12-31	S	Jim Kelly	Jim Kelly article: four straight Super Bowl losses
+2df8e7ffa1f7	2026-12-31	S	Patrick Mahomes	Patrick Mahomes article: MVP of LIV, LVII, LVIII; father Pat pitched
+fe0b5a5cebdf	2026-12-31	S	Eli Manning	Eli Manning article: drafted by Chargers 2004, traded same day
+9947a6c4ffaf	2026-12-31	S	New York Giants	2007 New York Giants season: wild card, three road wins, beat Patriots
+6eb642681b12	2026-12-31	S	Michael Vick	Michael Vick article: 1,000 rushing yards in 2006, left-handed
+b2b5bc13faba	2026-12-31	S	Cleveland Browns	Cleveland Browns relocation: name, colors, history stayed; Ravens 1996
+564d9cdfc45c	2026-12-31	S	Ray Lewis	Ray Lewis article: MVP of XXXV, won XLVII in last game
+b6a4117f1b24	2026-12-31	S	Herschel Walker	Herschel Walker trade: 1989 Cowboys to Vikings
+3c5b5e466ff0	2026-12-31	S	Vince Lombardi	Vince Lombardi article: five titles in seven years, Washington 1969
+a1a72cf10884	2026-12-31	S	Monday Night Football	Wikipedia Monday Night Football: first aired September 21, 1970, Cosell; Keith Jackson first play-by-play; Don Meredith original member from 1970
+7b2007d8b9d2	2026-12-31	S	Michael Jackson	Super Bowl XXVII halftime show: Michael Jackson, marching bands before
+4cf7a582604d	2026-12-31	S	Jerome Bettis	Jerome Bettis article: Detroit native, Super Bowl XL at Ford Field
+55ba56e85694	2026-12-31	S	Joe Montana	Super Bowl XXIII article: Montana "isn't that John Candy?", 92 yards
+80bf2dd3bfd4	2026-12-31	S	Green Bay Packers	Green Bay Packers article: 538,967 stockholders
+683aa6c66d82	2026-12-31	S	New Orleans Saints	New Orleans Saints article: 1967, first playoff win 2000 season, Super Bowl XLIV
+e3fb0d5c3b4a	2026-12-31	S	Jon Gruden	Jon Gruden article: traded by Raiders for picks, won Super Bowl XXXVII
+779046dc6781	2026-12-31	S	Chuck Bednarik	Chuck Bednarik article: last two-way players, hit on Gifford November 20, 1960
+2277d5e10b37	2026-12-31	S	K-Gun	Jim Kelly article: "K-Gun" no-huddle offense, Bills
+015ac1ab01c6	2026-12-31	S	Kurt Warner	Kurt Warner article: Northern Iowa, undrafted, Arena League, Rams and Cardinals
+9785d995cf3c	2026-12-31	S	Tony Romo	Tony Romo article: Eastern Illinois, undrafted, replaced Bledsoe 2006, CBS
+25be796e3117	2026-12-31	S	Warren Moon	Warren Moon article: undrafted, five Grey Cups; SI 1990: Oilers run-and-shoot
+20ff129862bf	2026-12-31	S	Jeff Garcia	Jeff Garcia article: San Jose State, 1998 Grey Cup, three 49ers Pro Bowls
+1b08a7e82d37	2026-12-31	S	Jake Delhomme	Jake Delhomme article: Breaux Bridge, Amsterdam behind Warner; 32-29 loss
+c6ae136f651f	2026-12-31	S	Antonio Gates	Antonio Gates: Kent State basketball; nflverse 116 touchdown catches, all Chargers
+d625656c51e2	2026-12-31	S	James Harrison	James Harrison article: Kent State, undrafted, 2008 DPOY, 100-yard return
+7ffda1c3c7ec	2026-12-31	S	Wes Welker	Welker article and nflverse: five seasons over 100 catches; led 2009 and 2011
+77de8d9c5f89	2026-12-31	S	Arian Foster	Arian Foster article: 2010 rushing leader; Texans.com on his namaste bow
+a82c0516d1ca	2026-12-31	S	Priest Holmes	nflverse: Priest Holmes 27 touchdowns in 2003; 2000 Ravens in sheet
+15286cbfe323	2026-12-31	S	Rod Smith	Rod Smith article: Missouri Southern, first catch won game, 80-yard Super Bowl touchdown
+4318f3bcfc3a	2026-12-31	S	Victor Cruz	Victor Cruz article: UMass, undrafted; play-by-play 99 yards vs Jets 2011
+5d3c56401564	2026-12-31	S	Wayne Chrebet	Wayne Chrebet article: Hofstra, Jets trained there, 11th of 11 receivers
+4cc34a2e7806	2026-12-31	S	Malcolm Butler	Malcolm Butler: West Alabama; Bangor Daily News, GMA on Popeyes job
+1a4964cee52e	2026-12-31	S	John Randle	John Randle article: Texas A&I, undrafted 1990, Hall of Fame 2010
+97075055603e	2026-12-31	S	Joe Montana	Joe Montana article: Notre Dame title, 82nd pick 1979, 4-0 in Super Bowls
+078a17bee1bb	2026-12-31	S	Walter Payton	Walter Payton article: Jackson State, 275 yards in 1977 with flu
+456b9cdb9c74	2026-12-31	S	Terry Bradshaw	Terry Bradshaw article: Louisiana Tech, first pick 1970, 4-0
+5fca6e48f845	2026-12-31	S	Eric Dickerson	Eric Dickerson: Rams 1983-87, Colts 1987-91, Raiders 1992, Falcons 1993 (4 games); 6 Pro Bowls, 13,259 yards

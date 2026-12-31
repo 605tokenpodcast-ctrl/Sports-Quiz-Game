@@ -7,7 +7,7 @@ Facing a firing squad, Colonel Buendia remembers the day his father took him to 
 
 == Last Words on the Page | Spoiler alert: these are the endings of famous books.
 Its closing words belong to a small boy with a crutch: "God bless us, every one!" | A Christmas Carol | Oliver Twist; David Copperfield; The Gift of the Magi; Little Women; The Little Match Girl; The Secret Garden; Heidi | christmas carol |
-A Southern belle has just been dumped on her own staircase, but "tomorrow is another day" as this 1936 novel closes. | Gone with the Wind | Jezebel; So Red the Rose; Raintree County; The Yearling; Show Boat; Rebecca; The Age of Innocence | gwtw |
+A Southern belle has just been left by her husband, but "tomorrow is another day" as this 1936 novel closes. | Gone with the Wind | Jezebel; So Red the Rose; Raintree County; The Yearling; Show Boat; Rebecca; The Age of Innocence | gwtw
 At the end of this 1945 fable, the creatures outside look from pig to man and man to pig, and can't tell which is which. | Animal Farm | Charlotte's Web; Watership Down; The Wind in the Willows; Lord of the Flies; Brave New World; The Jungle Book; 1984 | |
 "So we beat on, boats against the current," sighs Nick Carraway on the final page of this Jazz Age novel. | The Great Gatsby | Tender Is the Night; This Side of Paradise; The Sun Also Rises; A Farewell to Arms; The Age of Innocence; The Last Tycoon; Babbitt | great gatsby; gatsby |
 This 1922 Dublin novel closes with Molly Bloom's enormous unpunctuated thought, and its last word is "Yes." | Ulysses | Finnegans Wake; Dubliners; Mrs Dalloway; Murphy; To the Lighthouse; Women in Love; The Waves | |
@@ -41,7 +41,7 @@ She sits and knits through the French Revolution, and stitched into her work are
 The author died in 1870 with this whodunit half finished, so a Broadway version let the audience vote on the killer. | The Mystery of Edwin Drood | Our Mutual Friend; The Old Curiosity Shop; Bleak House; Barnaby Rudge; Hard Times; Dombey and Son; Martin Chuzzlewit | edwin drood; drood |
 
 == Bonnets & Brooding | Jane Austen, the Bronte sisters and their moody neighborhood.
-At the first ball, this wealthy owner of Pemberley calls Elizabeth Bennet merely "tolerable." He will regret it. | Mr. Darcy | Mr. Bingley; Mr. Wickham; Mr. Knightley; Mr. Rochester; Mr. Collins; Heathcliff; Colonel Brandon | fitzwilliam darcy; darcy | p
+At the first ball, this wealthy owner of Pemberley calls Elizabeth Bennet merely "tolerable." He will regret it. | Mr. Darcy | Mr. Bingley; Mr. Wickham; Mr. Knightley; Mr. Rochester; Mr. Collins; Heathcliff; Colonel Brandon | fitzwilliam darcy; darcy; mister darcy | p
 The 1995 teen comedy "Clueless" is this Austen novel in Beverly Hills: a rich girl plays matchmaker and gets it all wrong. | Emma | Pride and Prejudice; Persuasion; Sense and Sensibility; Mansfield Park; Northanger Abbey; Lady Susan; Sanditon | |
 A governess falls for Mr. Rochester, but someone keeps laughing in the attic, in this 1847 novel. | Jane Eyre | Wuthering Heights; Villette; Agnes Grey; Shirley; The Turn of the Screw; Middlemarch; Vanity Fair | |
 Emily Bronte's only novel was set on a windswept farm, and Kate Bush turned it into a No. 1 British single in 1978. | Wuthering Heights | Jane Eyre; Villette; The Tenant of Wildfell Hall; Agnes Grey; Middlemarch; Far from the Madding Crowd; The Woman in White | |
@@ -50,9 +50,9 @@ Jane Austen teased spooky Gothic novels in this one, whose heroine expects a dar
 == Evermore Poe | Chilling tales and poems by Edgar Allan Poe.
 Baltimore's NFL team took its name from this 1845 poem, whose feathered visitor has a one-word vocabulary. | The Raven | Annabel Lee; The Bells; Lenore; Ulalume; The Black Cat; Eldorado; The Gold-Bug | raven |
 A killer insists he is quite sane, then confesses because he hears a steady thump from under the floorboards. | The Tell-Tale Heart | The Black Cat; William Wilson; The Premature Burial; Berenice; The Fall of the House of Usher; Ligeia; The Imp of the Perverse | tell tale heart; the telltale heart |
-Strapped to a table by the Spanish Inquisition, a prisoner watches a swinging blade come lower and lower. | The Pit and the Pendulum | The Cask of Amontillado; The Masque of the Red Death; The Premature Burial; Hop-Frog; Metzengerstein; The Black Cat; The Oblong Box | pit and the pendulum |
+Strapped to a wooden frame by the Spanish Inquisition, a prisoner watches a swinging blade come lower and lower. | The Pit and the Pendulum | The Cask of Amontillado; The Masque of the Red Death; The Premature Burial; Hop-Frog; Metzengerstein; The Black Cat; The Oblong Box | pit and the pendulum
 Often called the first modern detective story, this 1841 tale pins a Paris crime on an escaped orangutan. | The Murders in the Rue Morgue | The Mystery of Marie Roget; The Purloined Letter; The Gold-Bug; The Moonstone; The Hound of the Baskervilles; The Man of the Crowd; William Wilson | murders in the rue morgue; rue morgue |
-Fortunato follows his friend into the catacombs to taste a rare sherry, not noticing the friend has packed a trowel. | The Cask of Amontillado | The Masque of the Red Death; The Fall of the House of Usher; Hop-Frog; The Black Cat; Ligeia; The Assignation; King Pest | cask of amontillado; amontillado |
+Fortunato follows his friend into the catacombs to taste a rare sherry, and laughs off the trowel the friend shows him. | The Cask of Amontillado | The Masque of the Red Death; The Fall of the House of Usher; Hop-Frog; The Black Cat; Ligeia; The Assignation; King Pest | cask of amontillado; amontillado
 
 == Don't Quit Your Day Job | What great writers did to pay the rent.
 He earned his license as a Mississippi riverboat pilot in 1859, and took his pen name from a call for safe water. | Mark Twain | Herman Melville; Bret Harte; Jack London; Stephen Crane; Walt Whitman; Joel Chandler Harris; Ambrose Bierce | samuel clemens; samuel langhorne clemens | p
@@ -71,7 +71,7 @@ Baroness Karen Blixen, who once ran a coffee farm in Kenya, used this name on Am
 == Literary Real Estate | Fine homes, one careful fictional owner each.
 Two bachelors rent rooms here from Mrs. Hudson, and strangers with impossible problems climb the stairs. | 221B Baker Street | 10 Downing Street; 4 Privet Drive; 84 Charing Cross Road; 32 Windsor Gardens; 165 Eaton Place; Whitehaven Mansions; 17 Cherry Tree Lane | baker street; 221b; 221 b baker street |
 A talkative redhead turns up at this Prince Edward Island farm in a 1908 novel, though the owners had asked for a boy. | Green Gables | Sunnybrook Farm; Orchard House; Plumfield; Avonlea School; Silver Bush; New Moon; Ingleside | green gables farm |
-Gerald O'Hara won this Georgia plantation in a card game, and his daughter swore she would never lose it. | Tara | Twelve Oaks; Belle Reve; Sutpen's Hundred; Manderley; Thornfield; Shadow Lawn; Pemberley | tara plantation |
+Gerald O'Hara won this Georgia plantation in a card game, and his daughter will do anything to hold on to it. | Tara | Twelve Oaks; Belle Reve; Sutpen's Hundred; Manderley; Thornfield; Shadow Lawn; Pemberley | tara plantation
 Weasels and stoats take over this riverside mansion while its conceited, car-crazy owner is away in jail. | Toad Hall | Badger's Sett; Mole End; Redwall Abbey; Rabbit Hill; Brideshead; Wildfell Hall; Howards End | |
 The second Mrs. de Winter dreams of this Cornish estate, where housekeeper Mrs. Danvers never lets her feel at home. | Manderley | Thornfield Hall; Pemberley; Misselthwaite Manor; Brideshead; Satis House; Northanger Abbey; Wuthering Heights | |
 
@@ -79,20 +79,20 @@ The second Mrs. de Winter dreams of this Cornish estate, where housekeeper Mrs. 
 Directions from London: second to the right, and straight on till morning. Lost Boys will meet you on arrival. | Neverland | Wonderland; Oz; Narnia; Treasure Island; Lilliput; The Hundred Acre Wood; Middle-earth | never never land; never land; the neverland |
 To get here from an English country house, walk through the fur coats in the wardrobe until your feet crunch on snow. | Narnia | Neverland; Wonderland; Middle-earth; Oz; Earthsea; Prydain; Avalon | the land of narnia |
 Gulliver washes up on this island and wakes tied to the ground by people who are about six inches tall. | Lilliput | Brobdingnag; Laputa; Blefuscu; Wonderland; Utopia; Erewhon; Atlantis | |
-This Himalayan valley where nobody hurries to grow old came from the 1933 novel "Lost Horizon." | Shangri-La | Xanadu; El Dorado; Utopia; Atlantis; Avalon; Brigadoon; Camelot | shangri la; shangrila |
-William Faulkner drew a map of this made-up corner of Mississippi and signed himself its "sole owner and proprietor." | Yoknapatawpha County | Maycomb County; Hazzard County; Macondo; Cannery Row; Winesburg; Raintree County; Lafayette County | yoknapatawpha |
+This hidden Tibetan valley where nobody hurries to grow old came from the 1933 novel "Lost Horizon." | Shangri-La | Xanadu; El Dorado; Utopia; Atlantis; Avalon; Brigadoon; Camelot | shangri la; shangrila
+William Faulkner drew his own map of this made-up corner of Mississippi and put it in his novel "Absalom, Absalom!" | Yoknapatawpha County | Maycomb County; Hazzard County; Macondo; Cannery Row; Winesburg; Raintree County; Lafayette County | yoknapatawpha
 
 == Always the Sidekick | The hero gets the title, these folks do the work.
-Back from army service in Afghanistan, this doctor needs a cheap room and ends up writing his flatmate's life story. | Dr. Watson | Inspector Lestrade; Captain Hastings; Mycroft Holmes; Dr. Jekyll; Dr. Moreau; Archie Goodwin; Professor Moriarty | john watson; watson; john h watson | p
+Back from army service in Afghanistan, this doctor needs a cheap room and ends up writing his flatmate's life story. | Dr. Watson | Inspector Lestrade; Captain Hastings; Mycroft Holmes; Dr. Jekyll; Dr. Moreau; Archie Goodwin; Professor Moriarty | john watson; watson; john h watson; doctor watson; dr john watson; doctor john watson | p
 Robinson Crusoe names this companion after the day of the week on which they met. | Friday | Sunday; Monday; Tuesday; Queequeg; Ben Gunn; Fritz; Passepartout | man friday |
 A gardener by trade, this hobbit carries the pots, the rope and finally his exhausted master up Mount Doom. | Samwise Gamgee | Frodo Baggins; Merry Brandybuck; Pippin Took; Bilbo Baggins; Gollum; Fredegar Bolger; Tom Bombadil | sam gamgee; samwise; sam | p
 Riding a donkey named Dapple, this squire keeps telling his master that the giants are only windmills. | Sancho Panza | Don Quixote; Figaro; Leporello; D'Artagnan; Planchet; Cyrano de Bergerac; Sganarelle | sancho | p
 This French valet picked the wrong year for a quiet new job: his master, Phileas Fogg, left on a trip the same evening. | Passepartout | Detective Fix; Conseil; Captain Nemo; Ned Land; Jeeves; Planchet; Inspector Javert | jean passepartout |
 
 == Monsters in the Margins | Creatures that have kept readers awake for ages.
-Mary Shelley was only 18 when she dreamed up this scientist's story during a rainy summer beside Lake Geneva. | Frankenstein | Dracula; Dr. Jekyll; Dr. Moreau; Van Helsing; The Invisible Man; The Phantom of the Opera; Faust | victor frankenstein; frankenstein's monster |
+Mary Shelley was only 18 when she dreamed up this scientist's story during a rainy summer beside Lake Geneva. | Frankenstein | Dracula; Dr. Jekyll; Dr. Moreau; Van Helsing; The Invisible Man; The Phantom of the Opera; Faust | victor frankenstein
 Schoolteacher Ichabod Crane is chased by this rider, who seems to be missing something above the collar. | The Headless Horseman | Rip Van Winkle; The Green Knight; Brom Bones; The Black Rider; The Erlking; The Grim Reaper; The Flying Dutchman | headless horseman; the headless horseman of sleepy hollow |
-A respectable London doctor drinks a potion and turns into this small, brutal man with a key to the back door. | Mr. Hyde | Dorian Gray; Griffin; Count Orlok; Renfield; Mr. Utterson; Sweeney Todd; Dr. Moreau | edward hyde; hyde | p
+A respectable London doctor drinks a potion and turns into this man, who is smaller, younger, cruel and never sorry. | Mr. Hyde | Dorian Gray; Griffin; Count Orlok; Renfield; Mr. Utterson; Sweeney Todd; Dr. Moreau | edward hyde; hyde | p
 "Beware" this beast with the jaws that bite and the claws that catch, says a nonsense poem Alice finds in a mirror. | The Jabberwock | The Snark; The Bandersnatch; The Cheshire Cat; The Gryphon; The Jubjub Bird; The Mock Turtle; The Kraken | jabberwock; jabberwocky |
 Furious at the noise of parties in King Hrothgar's hall, this monster attacks, until a hero from overseas rips off his arm. | Grendel | Fafnir; Smaug; Fenrir; Polyphemus; Humbaba; Gollum; The Kraken | |
 
@@ -113,7 +113,7 @@ Dipping a bit of this shell-shaped cake into his tea is enough to send Proust's 
 == The Reference Desk | The books that settle arguments.
 A quarrel on a 1951 hunting trip about Europe's fastest game bird led a brewery boss to publish this. | Guinness World Records | Ripley's Believe It or Not; The Joy of Cooking; Who's Who; Hoyle's Games; The World Almanac; Trivial Pursuit; The Book of Lists | guinness book of records; guinness book of world records; guinness |
 A London doctor who made lists to calm his nerves gave us this in 1852. Writers have used, employed and utilized it since. | Roget's Thesaurus | Webster's Dictionary; Bartlett's Quotations; The Elements of Style; Fowler's Modern English Usage; Brewer's Dictionary; Gray's Anatomy; Burke's Peerage | thesaurus; roget's; the thesaurus |
-Since 1792 it has promised to predict the weather, and a hole in its corner lets you hang it on a nail. | The Old Farmer's Almanac | Poor Richard's Almanack; The Whole Earth Catalog; The Sears Catalog; Reader's Digest; The World Almanac; Life Magazine; National Geographic | old farmer's almanac; farmer's almanac; the farmer's almanac |
+Since 1792 it has promised to predict the weather, and a hole in its corner lets you hang it on a nail. | The Old Farmer's Almanac | Poor Richard's Almanack; The Whole Earth Catalog; The Sears Catalog; Reader's Digest; The World Almanac; Life Magazine; National Geographic | old farmer's almanac
 Medical students have carried this heavy book since 1858. Change one vowel and you have a long-running TV drama. | Gray's Anatomy | The Merck Manual; The Physicians' Desk Reference; Dr. Spock's Baby Book; Black's Medical Dictionary; Our Bodies, Ourselves; The Hippocratic Oath; Culpeper's Herbal | gray's; grays anatomy |
 An army engineer lost control of a church meeting, so in 1876 he published this guide, and now we second the motion. | Robert's Rules of Order | Emily Post's Etiquette; Hoyle's Games; The Federalist Papers; The Boy Scout Handbook; Miss Manners' Guide; The Elements of Style; Bartlett's Quotations | robert's rules |
 
@@ -129,7 +129,7 @@ When a Virginia school board threw out this novel in 1966, Harper Lee sent money
 Holden Caulfield's view that everybody is a phony has kept this 1951 novel on school protest lists for decades. | The Catcher in the Rye | A Separate Peace; On the Road; The Outsiders; Franny and Zooey; Rabbit, Run; The Bell Jar; The Chocolate War | catcher in the rye |
 Massachusetts librarians in Concord called this 1885 raft trip "trash." Its delighted author predicted 25,000 extra sales. | Adventures of Huckleberry Finn | The Adventures of Tom Sawyer; Life on the Mississippi; The Prince and the Pauper; The Red Badge of Courage; Uncle Tom's Cabin; Walden; Little Women | huckleberry finn; huck finn; the adventures of huckleberry finn |
 California's Kern County banned this 1939 novel from its libraries, unhappy with its picture of how families like the Joads were treated. | The Grapes of Wrath | East of Eden; Of Mice and Men; Cannery Row; Tobacco Road; The Jungle; Native Son; How Green Was My Valley | grapes of wrath |
-In a 1960 London trial, the prosecutor asked if you would wish "your wife or servants" to read this D. H. Lawrence novel. | Lady Chatterley's Lover | Women in Love; Sons and Lovers; Lolita; Fanny Hill; Tropic of Cancer; The Well of Loneliness; Ulysses | lady chatterley |
+In a 1960 London trial, the prosecutor asked if you would wish "your wife or your servants" to read this D. H. Lawrence novel. | Lady Chatterley's Lover | Women in Love; Sons and Lovers; Lolita; Fanny Hill; Tropic of Cancer; The Well of Loneliness; Ulysses | lady chatterley
 
 == Dear Diary | True and made-up books built from diaries and letters.
 Her diary was a present for her 13th birthday in June 1942, and she addressed many of its entries to "Kitty." | Anne Frank | Corrie ten Boom; Laura Ingalls Wilder; Helen Keller; Sylvia Plath; Anne of Green Gables; Harriet the Spy; Edith Stein | | p
@@ -161,7 +161,7 @@ In 1956's "Forbidden Planet," a castaway wizard and his daughter become a scient
 
 == Poets & They Know It | They chose their words very carefully.
 At 86 he was blinded by glare on the snow at JFK's inauguration, so he put away his new poem and recited an old one. | Robert Frost | Carl Sandburg; Langston Hughes; Allen Ginsberg; Ogden Nash; Wallace Stevens; E. E. Cummings; Archibald MacLeish | | p
-Once San Francisco's first Black female streetcar conductor, she read "On the Pulse of Morning" at a 1993 inauguration. | Maya Angelou | Toni Morrison; Alice Walker; Nikki Giovanni; Gwendolyn Brooks; Rita Dove; Audre Lorde; Lucille Clifton | | p
+She was one of San Francisco's first Black female streetcar conductors, and read "On the Pulse of Morning" at a 1993 inauguration. | Maya Angelou | Toni Morrison; Alice Walker; Nikki Giovanni; Gwendolyn Brooks; Rita Dove; Audre Lorde; Lucille Clifton |  | p
 She wrote nearly 1,800 poems at home in Amherst, Massachusetts, but only about ten were printed while she was alive. | Emily Dickinson | Sylvia Plath; Louisa May Alcott; Edna St. Vincent Millay; Anne Bradstreet; Elizabeth Barrett Browning; Christina Rossetti; Marianne Moore | | p
 Players walking onto Centre Court at Wimbledon pass under two lines from "If," a poem by this author of "The Jungle Book." | Rudyard Kipling | William Wordsworth; Alfred Tennyson; W. H. Auden; John Keats; Lord Byron; Robert Browning; A. E. Housman | | p
 As a busboy in a Washington hotel, he left three poems by Vachel Lindsay's plate, and made the newspapers the next day. | Langston Hughes | Countee Cullen; Claude McKay; Paul Laurence Dunbar; James Baldwin; Richard Wright; Ralph Ellison; James Weldon Johnson | | p
@@ -190,7 +190,7 @@ Don't growl at the hungry ox for eating hay that you can't even eat yourself. | 
 == Whodunit Hall of Fame | Great detectives who live on the printed page.
 A small army of ghostwriters, all signing as Carolyn Keene, has put this teen sleuth in her blue roadster since 1930. | Nancy Drew | Trixie Belden; Miss Marple; Harriet the Spy; Cherry Ames; Judy Bolton; The Bobbsey Twins; Kay Scarpetta | | p
 In 1975 the New York Times ran a front-page obituary for this fictional Belgian with the little gray cells. | Hercule Poirot | Jules Maigret; Tintin; C. Auguste Dupin; Inspector Clouseau; Arsene Lupin; Lord Peter Wimsey; Albert Campion | | p
-The ten-year-old son of Idaville's police chief, he charges 25 cents a day, plus expenses, and closes his eyes to think. | Encyclopedia Brown | Nate the Great; Frank Hardy; Homer Price; Henry Huggins; Jupiter Jones; Danny Dunn; Cam Jansen | leroy brown; leroy encyclopedia brown | p
+The brainy young son of Idaville's police chief, he charges 25 cents a day, plus expenses, and closes his eyes to think. | Encyclopedia Brown | Nate the Great; Frank Hardy; Homer Price; Henry Huggins; Jupiter Jones; Danny Dunn; Cam Jansen | leroy brown; leroy encyclopedia brown | p
 Raymond Chandler sent this chess-playing Los Angeles private eye into "The Big Sleep" in 1939. | Philip Marlowe | Sam Spade; Mike Hammer; Lew Archer; Nick Charles; Travis McGee; The Continental Op; Ellery Queen | | p
 Said to weigh a seventh of a ton, this New York genius tends 10,000 orchids and lets Archie Goodwin do the walking. | Nero Wolfe | Father Brown; Gideon Fell; Ellery Queen; Philo Vance; Lord Peter Wimsey; Charlie Chan; Adam Dalgliesh | | p
 
@@ -212,7 +212,7 @@ He's up to his chin in water that drains when he bends to drink, beneath fruit t
 The Greeks had Eros. Rome gave him this name, and we gave him diapers and a very busy February. | Cupid | Mercury; Apollo; Bacchus; Faunus; Romulus; Somnus; Vulcan | | p
 Greek sailors prayed to Poseidon. Roman ones prayed to this god, who also got a blue planet and a SpongeBob king. | Neptune | Triton; Pluto; Saturn; Jupiter; Uranus; Oceanus; Janus | king neptune | p
 Hermes kept his winged sandals and got this new name, and he still delivers flowers in the FTD logo. | Mercury | Mars; Apollo; Cupid; Vulcan; Saturn; Janus; Pluto | | p
-Hephaestus became this blacksmith god, whose 56-foot iron statue has looked over Birmingham, Alabama, since the 1930s. | Vulcan | Mars; Jupiter; Saturn; Titan; Pluto; Bacchus; Volturnus | | p
+Hephaestus became this blacksmith god, whose 56-foot iron statue was put up over Birmingham, Alabama, in the 1930s. | Vulcan | Mars; Jupiter; Saturn; Titan; Pluto; Bacchus; Volturnus |  | p
 Wise Athena took this name in Rome, and Professor McGonagall of Hogwarts borrowed it. | Minerva | Juno; Diana; Vesta; Ceres; Venus; Aurora; Fortuna | | p
 
 == Norse Code | Gods, monsters and real estate from Viking mythology.
@@ -240,12 +240,12 @@ When Odysseus left for Troy, he trusted his son to a wise friend whose name now 
 It has a watery owner, a magic scabbard and a famous name, and a castle-shaped Las Vegas hotel is called after it. | Excalibur | Camelot; The Holy Grail; Durendal; The Round Table; Avalon; Tintagel; Sting | |
 In T. H. White's telling, this wizard lives backward through time, so he already knows how it all ends. | Merlin | Gandalf; Oberon; Prospero; Mordred; Taliesin; Blaise; Uther Pendragon | | p
 Raised by the Lady of the Lake, he was the king's greatest knight, until he fell in love with the queen. | Lancelot | Galahad; Gawain; Percival; Tristan; Bedivere; Kay; Mordred | sir lancelot; lancelot du lac; launcelot | p
-After his last battle, a boat carried the wounded king to this misty island whose name is linked to apples. | Avalon | Camelot; Tintagel; Glastonbury; Lyonesse; Atlantis; Iona; Camlann | the isle of avalon; isle of avalon |
+After his last battle, a boat carried the wounded king to this misty island whose name is linked to apples. | Avalon | Camelot; Tintagel; Skye; Lyonesse; Atlantis; Iona; Camlann | the isle of avalon; isle of avalon |
 In most versions this traitor is the king's own son or nephew, and he strikes the blow that ends the kingdom. | Mordred | Gawain; Agravain; Lancelot; Bors; Uther; Accolon; Pellinore | sir mordred; modred | p
 
 == Critters of the Bible | Animals that got a good part in the Good Book.
 This smooth talker in the Garden of Eden sold Eve on some fruit, and has gone on its belly ever since. | The serpent | The lizard; The dragon; The scorpion; The lion; The fox; The peacock; The crow | serpent; snake; the snake; a snake; a serpent |
-It came back to the ark with an olive leaf in its beak, and has stood for peace from that day on. | The dove | The raven; The eagle; The sparrow; The swallow; The pelican; The hawk; The quail | dove; a dove |
+It came back to the ark with an olive leaf in its beak, and today that picture is a symbol of peace. | The dove | The raven; The eagle; The sparrow; The swallow; The pelican; The hawk; The quail | dove; a dove
 Jesus said it's easier for this animal to fit through the eye of a needle than for a rich man to enter heaven. | The camel | The ox; The elephant; The lion; The sheep; The bull; The horse; The goat | camel; a camel |
 They were the eighth plague of Egypt, and John the Baptist ate them in the desert with wild honey. | Locusts | Frogs; Gnats; Flies; Lice; Quail; Bees; Scorpions | locust; grasshoppers |
 Balaam hit this animal three times for stopping. It turned around and asked him, out loud, what it had done wrong. | The donkey | The camel; The mule; The horse; The ox; The dog; The ram; The lion | donkey; a donkey; ass; an ass |
@@ -259,13 +259,13 @@ Wanted: doctor who also writes. Two New Testament books needed, one with a story
 
 == Phrases of Biblical Origin | Everyday expressions that started in the Bible.
 Two important men hurry past a robbery victim, then a stranger stops to help. We still use this name for people like him. | Good Samaritan | Prodigal son; Doubting Thomas; Good shepherd; Wise steward; Guardian angel; Faithful servant; Peacemaker | a good samaritan; the good samaritan |
-At King Belshazzar's feast a ghostly hand appeared with bad news, so now we say trouble is this. | The writing on the wall | The calm before the storm; The last straw; A sign of the times; The salt of the earth; The skeleton in the closet; A thorn in the side; The elephant in the room | writing on the wall; the handwriting on the wall; handwriting on the wall |
+At King Belshazzar's feast a ghostly hand appeared with bad news, so now we call a warning of coming trouble this. | The writing on the wall | The calm before the storm; The last straw; A sign of the times; The salt of the earth; The skeleton in the closet; A thorn in the side; The elephant in the room | writing on the wall; the handwriting on the wall; handwriting on the wall
 On the Day of Atonement, Israel's sins were laid on an animal sent off into the desert, which gave us this word. | Scapegoat | Black sheep; Sacrificial lamb; Underdog; Guinea pig; Dark horse; Stool pigeon; Lone wolf | a scapegoat; the scapegoat |
 Job says he has barely escaped by this, which is odd, because that part of the mouth hasn't got any. | The skin of your teeth | A hair's breadth; The tip of your tongue; The seat of your pants; A whisker; The sweat of your brow; The apple of your eye; The nick of time | the skin of his teeth; the skin of my teeth; skin of your teeth; skin of my teeth; by the skin of your teeth |
 Nebuchadnezzar dreamed of a statue with a golden head and a weak bottom, so a hero with a hidden flaw has these. | Feet of clay | Cold feet; Itchy feet; Two left feet; Broken wings; Clipped wings; Glass jaw; Butterfingers | |
 
 == Holy Days & Holy Places | Special days and sacred spots from the world's religions.
-One day's worth of oil burned for eight, and this Jewish festival has been frying potato pancakes in thanks ever since. | Hanukkah | Passover; Purim; Rosh Hashanah; Yom Kippur; Sukkot; Shavuot; Shabbat | chanukah; hannukah; hanukah |
+One day's worth of oil burned for eight, and this Jewish festival remembers it with fried foods like potato pancakes. | Hanukkah | Passover; Purim; Rosh Hashanah; Yom Kippur; Sukkot; Shavuot; Shabbat | chanukah; hannukah; hanukah
 Muslims face this city to pray, and all who are able try to make a pilgrimage there once in their lives. | Mecca | Medina; Jerusalem; Damascus; Cairo; Baghdad; Istanbul; Karbala | makkah |
 Homes across India glow with rows of clay lamps for this Hindu celebration of light winning over darkness. | Diwali | Holi; Navaratri; Vesak; Songkran; Raksha Bandhan; Ganesh Chaturthi; Makar Sankranti | deepavali; divali |
 Visitors to Jerusalem tuck written prayers into the cracks of this ancient landmark, more than a million of them a year. | The Western Wall | The Dome of the Rock; The Church of the Holy Sepulchre; The Tower of David; The Mount of Olives; Masada; The Via Dolorosa; The Damascus Gate | western wall; wailing wall; the wailing wall; the kotel |

@@ -20,7 +20,7 @@ This Staten Island crew pressed exactly one copy of its album Once Upon a Time i
 In 1980 The Breaks earned this Harlem rapper a gold record, the first ever for a rap single. | Kurtis Blow | Grandmaster Flash; Melle Mel; Kool Moe Dee; Spoonie Gee; Fab 5 Freddy; Busy Bee; Afrika Bambaataa | | p
 
 == Flannel Required | The loud, gloomy, glorious sound of Seattle in the '90s.
-Their biggest song got its title from spray paint on a wall about a teen deodorant. The singer didn't know it was a brand. | Nirvana | Hole; Green Day; Bush; Silverchair; Mother Love Bone; Weezer; Stone Temple Pilots
+Their biggest song got its title from a friend's joke, written on a wall, about a teen deodorant. The singer didn't know it was a brand. | Nirvana | Hole; Green Day; Bush; Silverchair; Mother Love Bone; Weezer; Stone Temple Pilots
 In 1994 this band took on Ticketmaster over high fees, and two members even testified before Congress. | Pearl Jam | Rage Against the Machine; Smashing Pumpkins; R.E.M.; Hole; Bush; Fugazi; Phish
 Chris Cornell's band was named for a lakeside sculpture in Seattle whose pipes hum in the wind. | Soundgarden | Audioslave; Temple of the Dog; Screaming Trees; Tad; Green River; Melvins; Stone Temple Pilots
 Jerry Cantrell and Layne Staley's band made Jar of Flies, the first EP ever to debut at No. 1 on the album chart. | Alice in Chains | Mad Season; Candlebox; Stone Temple Pilots; Tad; Screaming Trees; Bush; Mother Love Bone
@@ -71,7 +71,7 @@ For years he drummed for Bruce Springsteen and also led the band on Conan O'Brie
 == Birth Certificates | We have the name their parents picked. You name the star.
 Stefani Germanotta was still playing small New York clubs when a Queen song helped give her this name. | Lady Gaga | Kesha; Sia; Lana Del Rey; Pink; Lorde; Halsey; Katy Perry | gaga | p
 Little Peter Hernandez was a pint-size Elvis impersonator in Hawaii before he became this chart topper. | Bruno Mars | Jason Derulo; CeeLo Green; Ne-Yo; Jason Mraz; Usher; Pitbull; Taio Cruz | | p
-Gordon Sumner wore a black and yellow striped sweater that made bandmates think of a bee. They called him this. | Sting | Bono; Slash; Flea; Moby; The Edge; Seal; Prince | | p
+Gordon Sumner wore a black and yellow striped sweater that made his bandmates think of a wasp. They called him this. | Sting | Bono; Slash; Flea; Moby; The Edge; Seal; Prince |  | p
 A teacher wrote that William Broad did nothing in class. He played with the spelling of that word and became this sneering star. | Billy Idol | Billy Ocean; Johnny Rotten; Adam Ant; Billy Bragg; Sid Vicious; Rick Astley; Boy George | | p
 Declan MacManus borrowed half of his new name from the King of Rock and Roll. He later wrote songs with Paul McCartney. | Elvis Costello | Joe Jackson; Nick Lowe; Graham Parker; Chris Isaak; Buddy Holly; Paul Weller; Marshall Crenshaw | | p
 
@@ -162,7 +162,7 @@ A Texas songwriter with tall, tall hair, he played a detective in Robert Altman'
 == Fan Club Meeting | We name the fans. You name the act they adore.
 He was a kid singing on YouTube from Stratford, Ontario, before millions of Beliebers found him. | Justin Bieber | Shawn Mendes; Austin Mahone; Cody Simpson; Greyson Chance; Nick Jonas; Charlie Puth; Jesse McCartney | | p
 After 22 years on the road, Deadheads finally heard this band in the Top 10 with Touch of Grey in 1987. | Grateful Dead | The Allman Brothers Band; Phish; Jefferson Airplane; Santana; Little Feat; Dave Matthews Band; Widespread Panic | the grateful dead; the dead
-Parrotheads put on Hawaiian shirts and fake shark fins to see him. | Jimmy Buffett | Kenny Chesney; Zac Brown; Jack Johnson; Jerry Jeff Walker; Sammy Hagar; Christopher Cross; John Denver | | p
+Parrotheads wore Hawaiian shirts and parrot hats to his concerts, and they all knew the words to Margaritaville. | Jimmy Buffett | Kenny Chesney; Zac Brown; Jack Johnson; Jerry Jeff Walker; Sammy Hagar; Christopher Cross; John Denver |  | p
 She calls her fans her Lambs, and each November she tells them it's time to play a certain holiday song. | Mariah Carey | Janet Jackson; Christina Aguilera; Beyoncé; Nicki Minaj; Celine Dion; Toni Braxton; Madonna | | p
 The Echelon follows this band, whose singer has an Oscar for Dallas Buyers Club. | Thirty Seconds to Mars | My Chemical Romance; The Killers; Muse; Fall Out Boy; AFI; Angels and Airwaves; Three Days Grace | 30 seconds to mars
 
@@ -199,7 +199,7 @@ Austin Butler spent so long on this voice for a 2022 movie that he had trouble l
 Jamie Foxx played the piano himself, with his eyes glued shut, to win an Oscar as this soul giant in 2005. | Ray Charles | Stevie Wonder; James Brown; Little Richard; Nat King Cole; Otis Redding; Fats Domino; Sam Cooke | | p
 She personally picked Sissy Spacek to play her in Coal Miner's Daughter, and Spacek won an Oscar for it. | Loretta Lynn | Tammy Wynette; Patsy Cline; Dolly Parton; Crystal Gayle; Kitty Wells; June Carter Cash; Dottie West | | p
 In the 2024 movie Better Man, this British pop star is played from start to finish by a computer-made chimp. | Robbie Williams | Gary Barlow; Liam Gallagher; Elton John; George Michael; Boy George; Ronan Keating; Damon Albarn | | p
-Forest Whitaker learned saxophone fingerings to be this jazz genius in Clint Eastwood's 1988 film Bird. | Charlie Parker | John Coltrane; Miles Davis; Dizzy Gillespie; Lester Young; Sonny Rollins; Thelonious Monk; Dexter Gordon | | p
+Forest Whitaker took horn lessons to play this jazz genius in Clint Eastwood's 1988 film Bird. | Charlie Parker | John Coltrane; Miles Davis; Dizzy Gillespie; Lester Young; Sonny Rollins; Thelonious Monk; Dexter Gordon |  | p
 
 == Maple Leaf Rockers | Music makers from Canada.
 Before he had a single rap hit, he was the high school basketball star in a wheelchair on Degrassi. | Drake | The Weeknd; Shawn Mendes; Tory Lanez; Justin Bieber; Classified; Kardinal Offishall; Snow | aubrey graham; drizzy | p
@@ -218,7 +218,7 @@ Bald, six-foot-four Peter Garrett sang Beds Are Burning with this band and later
 == One Name Will Do | Stars who never needed a second name.
 He told America Yeah! in 2004, roller-skated at the Super Bowl, and shares a name with people who show you to your seat. | Usher | Ginuwine; Nelly; Tank; Mario; Omarion; Maxwell; Joe | usher raymond | p
 She came to the 2001 Oscars dressed as a swan, and even laid an egg on the red carpet. | Björk | Dido; Sia; Cher; Robyn; Enya; Moby; Madonna | bjork | p
-This Irish singer of Orinoco Flow never toured, sold tens of millions of albums and bought a castle near Bono's house. | Enya | Sinéad O'Connor; Dido; Sade; Loreena McKennitt; Dolores O'Riordan; Basia; Andrea Corr | | p
+This Irish singer of Orinoco Flow never did a solo concert tour, sold tens of millions of albums and bought a castle near Bono's house. | Enya | Sinéad O'Connor; Dido; Sade; Loreena McKennitt; Dolores O'Riordan; Basia; Andrea Corr |  | p
 In 1993 this mustached Greek pianist played the ancient Acropolis, and public television has been grateful ever since. | Yanni | Vangelis; Kitaro; Zamfir; Liberace; John Tesh; Kenny G; Jim Brickman | | p
 Sweden's queen of crying on the dance floor had hits in 1997 and 2010, the second one about Dancing on My Own. | Robyn | Lykke Li; Tove Lo; Neneh Cherry; Zara Larsson; Dido; Icona Pop; Agnetha | | p
 
@@ -226,12 +226,12 @@ Sweden's queen of crying on the dance floor had hits in 1997 and 2010, the secon
 He played the solo on Michael Jackson's Beat It for free, on a striped guitar he put together himself. | Eddie Van Halen | Slash; Randy Rhoads; Steve Lukather; Jimmy Page; Neal Schon; Joe Perry; Steve Vai | | p
 He and his dad made his guitar from an old fireplace. He used it on Buckingham Palace's roof in 2002, and he has a Ph.D. in space dust. | Brian May | Jeff Beck; Mark Knopfler; Pete Townshend; David Gilmour; George Harrison; Jimmy Page; The Edge | | p
 This Texan in a flat black hat brought the blues back in 1983, right after he played on David Bowie's Let's Dance. | Stevie Ray Vaughan | Billy Gibbons; Johnny Winter; Eric Johnson; Robert Cray; Gary Clark Jr.; Jeff Healey; Albert Collins | srv | p
-A Harvard graduate in political science, he makes his guitar scratch like a DJ in Rage Against the Machine. | Tom Morello | John Frusciante; Kim Thayil; Adam Jones; Jack White; Wes Borland; Vernon Reid; Dave Navarro | | p
+A Harvard graduate in social studies, he made his guitar scratch like a DJ's turntable in Rage Against the Machine. | Tom Morello | John Frusciante; Kim Thayil; Adam Jones; Jack White; Wes Borland; Vernon Reid; Dave Navarro |  | p
 He gave guitar lessons to Steve Vai and Metallica's Kirk Hammett. Then he sold a million records with no singer at all. | Joe Satriani | Yngwie Malmsteen; Eric Johnson; Paul Gilbert; John Petrucci; Vinnie Moore; Marty Friedman; Al Di Meola | | p
 
 == Supergroup Therapy | Famous names who formed one more band.
 Bob Dylan, Tom Petty, Roy Orbison, George Harrison and Jeff Lynne pretended to be half brothers in this 1988 band. | Traveling Wilburys | The Highwaymen; Asia; Electric Light Orchestra; Little Village; The Firm; Mike and the Mechanics; Hindu Love Gods | the traveling wilburys
-Four outlaws, Cash, Nelson, Jennings and Kristofferson, teamed up in 1985 under this name from the days of robbing stagecoaches. | The Highwaymen | The Outlaws; Traveling Wilburys; The Statler Brothers; The Oak Ridge Boys; Desperados; Alabama; The Texas Tornados
+Cash, Nelson, Jennings and Kristofferson joined forces in 1985 and came to be known by this name from the days of robbing stagecoaches. | The Highwaymen | The Outlaws; Traveling Wilburys; The Statler Brothers; The Oak Ridge Boys; Desperados; Alabama; The Texas Tornados
 Chris Cornell took the singer's spot with three members of Rage Against the Machine in this band, and Cochise blew the doors off. | Audioslave | Velvet Revolver; Temple of the Dog; Prophets of Rage; Them Crooked Vultures; Chickenfoot; A Perfect Circle; Queens of the Stone Age
 Phoebe Bridgers, Julien Baker and Lucy Dacus wore matching suits and won three Grammys in 2024 as this trio. | Boygenius | Haim; Pistol Annies; Muna; The Highwomen; First Aid Kit; Wet Leg; Case Lang Veirs
 Robert Palmer and two members of Duran Duran got it on with this band in 1985. It was named for a New York studio. | The Power Station | Arcadia; Electric Lady; The Firm; Asia; Honeymoon Suite; Bad English; Tin Machine | power station
@@ -276,7 +276,7 @@ Her real dad played her TV dad on the Disney show where a blond wig turned her i
 I Am... Sasha Fierce was half her and half the bold character she turned into on stage. | Beyoncé | Rihanna; Ciara; Kelly Rowland; Alicia Keys; Christina Aguilera; Nicki Minaj; Fergie | beyonce knowles; queen bey | p
 An online Wu-Tang name generator called this actor and writer Childish Gambino, so he rapped under that name. | Donald Glover | Jamie Foxx; Jaden Smith; Daveed Diggs; Michael Cera; Jordan Peele; Michael B. Jordan; Lil Dicky | | p
 In 1999 a country superstar grew a soul patch, put on a black wig and told us he was rocker Chris Gaines. Name the superstar. | Garth Brooks | Tim McGraw; Alan Jackson; Toby Keith; Clint Black; Billy Ray Cyrus; Travis Tritt; Keith Urban | | p
-David Johansen of the New York Dolls put on a tuxedo and sang Hot Hot Hot under this fancy name. | Buster Poindexter | Tony Clifton; Buckwheat Zydeco; Kid Creole; Father Guido Sarducci; Bud E. Luv; Richard Cheese; Meat Loaf | | p
+David Johansen of the New York Dolls switched to swing and novelty songs and had a hit with Hot Hot Hot under this name. | Buster Poindexter | Tony Clifton; Buckwheat Zydeco; Kid Creole; Father Guido Sarducci; Bud E. Luv; Richard Cheese; Meat Loaf |  | p
 
 == Breakout Room | Singers who had their big moment in 2024, 2025 or 2026.
 As a kid she played Maya on "Girl Meets World." In the summer of 2024 she had everyone humming about coffee. | Sabrina Carpenter | Olivia Rodrigo; Dove Cameron; Tate McRae; Madison Beer; Gracie Abrams; Selena Gomez; Rowan Blanchard | | p

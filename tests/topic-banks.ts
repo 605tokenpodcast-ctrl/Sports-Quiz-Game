@@ -9,6 +9,7 @@ import {buildQuestionOptions, checkTypedAnswer, wrongChoicesThatAreRight} from '
 import {answerAliases, generateSmartDistractors, normalizeAnswer, sanitizeAnswerChoice, QuestionClue} from '../triviaEngine';
 import {topicFrom} from '../game/topics';
 import {bankFile, topicQuestions} from '../scripts/build-topic-banks';
+import {unchecked} from '../scripts/fact-check/ledger';
 
 const args = process.argv.slice(2);
 const sourcesOnly = args[0] === '--sources';
@@ -106,6 +107,13 @@ for (const topic of topics) {
     }
   }
   console.log(`  ${topic}: ${columns.reduce((n, c) => n + c.entries.length, 0)} clues in ${columns.length} columns, ${finals.length} Finals, ${byAnswer.size} different answers`);
+}
+
+// A clue goes into the game only once someone has held it, as it stands now, against a source.
+if (!topicArg) for (const topic of topics) {
+  const open = unchecked(topic);
+  for (const c of open.slice(0, 10)) problems.push(`${topic} / ${c.where} [${c.answer}]: not checked against a source yet`);
+  if (open.length) problems.push(`${topic}: ${open.length} clue(s) to check: npm run fact-check -- pending ${topic}`);
 }
 
 if (!topicArg && !sourcesOnly) {

@@ -30,6 +30,9 @@ jobs:
             | grep -oE 'nfl_[0-9a-f]{12}' | sort -u > .cache/skip-ids.txt || true
           echo "Leaving out $(wc -l < .cache/skip-ids.txt) flagged questions"
       - run: npm run questions
+      # The gate: works out every new clue again from the raw data with separate code, compares the coaches with
+      # Wikipedia, and leaves out what doesn't hold (listed in scripts/data/checked/left-out.txt).
+      - run: npm run fact-check -- --prune
       # Stop here, before publishing, if the new bank has wrong or broken questions.
       # Every check that reads the bank (columns, levels, answer choices, answer judging) runs before the
       # new questions are committed, so a bad refresh fails here and last week's questions stay live.
@@ -39,6 +42,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           # history.json only changes when a season ends: its best plays and comebacks are added once.
-          git add public/questions/nfl.json scripts/data/history.json
+          git add public/questions/nfl.json scripts/data/history.json scripts/data/checked
           git diff --cached --quiet || git commit -m "Refresh NFL questions"
           git push

@@ -37,7 +37,7 @@ A messy bedroom is everybody's favorite example of this, the slide of the univer
 The Sea of Tranquility is here, though there isn't a drop of water in it. | The Moon | Mars; Venus; Titan; Europa; Mercury; Pluto; Ganymede | moon; our moon; earth's moon
 NASA's Clipper left in 2024 to check out this icy moon of Jupiter, which likely hides an ocean. | Europa | Io; Ganymede; Callisto; Titan; Enceladus; Triton; Amalthea
 It's the most volcanic world in the solar system, and its name has just two letters. | Io | Ganymede; Callisto; Europa; Titan; Mimas; Triton; Charon
-Saturn's biggest moon has rain, rivers and lakes, but they're all made of liquid methane. | Titan | Enceladus; Mimas; Rhea; Iapetus; Triton; Europa; Ganymede
+Saturn's biggest moon has rain, rivers and lakes, but they're made of liquid methane and ethane, not water. | Titan | Enceladus; Mimas; Rhea; Iapetus; Triton; Europa; Ganymede
 Mars has two lumpy little moons. One is Deimos, and the other is this, named for fear. | Phobos | Charon; Triton; Eros; Hydra; Mimas; Oberon; Callisto
 
 == We Have Liftoff | Missions and machines that left the planet.
@@ -48,7 +48,7 @@ Nothing made by humans has gone farther than this 1977 probe, which carries Chuc
 It flew past Pluto in 2015 with some ashes of the man who discovered Pluto on board. | New Horizons | Voyager 2; Cassini; Juno; Pioneer 11; Galileo; Dawn; Messenger
 
 == The Right Stuff | Name the space traveler.
-He got his pilot's license at 16, and at 38 he took the most famous step in history. | Neil Armstrong | Buzz Aldrin; John Glenn; Alan Shepard; Michael Collins; Jim Lovell; Gus Grissom; Pete Conrad | | p
+He earned a student pilot's license at 16, and at 38 he took the most famous step in history. | Neil Armstrong | Buzz Aldrin; John Glenn; Alan Shepard; Michael Collins; Jim Lovell; Gus Grissom; Pete Conrad |  | p
 In 1983 she became the first American woman in space, with a last name made for the job. | Sally Ride | Mae Jemison; Christa McAuliffe; Eileen Collins; Judith Resnik; Valentina Tereshkova; Peggy Whitson; Kathryn Sullivan | | p
 "Let's go!" said this Soviet pilot in 1961, and 108 minutes later he was the most famous man on Earth. | Yuri Gagarin | Gherman Titov; Alexei Leonov; Vladimir Komarov; Sergei Korolev; Pavel Belyayev; Alan Shepard; John Glenn | | p
 This Canadian commander sang David Bowie's "Space Oddity" aboard the space station in 2013. | Chris Hadfield | Marc Garneau; Scott Kelly; Tim Peake; Julie Payette; Roberta Bondar; Luca Parmitano; Buzz Aldrin | commander hadfield | p
@@ -62,7 +62,7 @@ In The Wizard of Oz, the Scarecrow gets his brain and right away botches this ru
 1, 1, 2, 3, 5, 8: an Italian used rabbits to explain this list, and pinecones seem to know it too. | Fibonacci sequence | Golden ratio; Pascal's triangle; Times table; Geometric series; Magic square; Binary code; Prime numbers | fibonacci numbers; fibonacci
 
 == Get in Shape | Shapes, spotted out in the wild.
-Stop signs are this shape so drivers can recognize them even from behind. | Octagon | Hexagon; Pentagon; Decagon; Circle; Diamond; Heptagon; Square
+A stop sign has this shape, and you can recognize it even from behind. | Octagon | Hexagon; Pentagon; Decagon; Circle; Diamond; Heptagon; Square
 Bees build with it, snowflakes grow in it, and most wooden pencils are this shape at the end. | Hexagon | Octagon; Pentagon; Triangle; Square; Decagon; Trapezoid; Circle
 Kepler showed that planets don't go around the sun in perfect circles but in this squashed shape. | Ellipse | Parabola; Hyperbola; Spiral; Crescent; Rectangle; Helix; Figure eight | oval
 A doughnut is one and a bagel is another, and mathematicians have this short name for the shape. | Torus | Sphere; Cone; Cylinder; Ellipsoid; Prism; Pyramid; Helix
@@ -94,10 +94,10 @@ The Wizard of Menlo Park recited "Mary Had a Little Lamb" into his new phonograp
 He wanted people to answer his 1876 invention with "Ahoy!" Edison preferred "Hello," and we know who won that one. | Alexander Graham Bell | Guglielmo Marconi; Elisha Gray; Samuel Morse; Nikola Tesla; Emile Berliner; Lee de Forest; Cyrus Field | | p
 He saw fish freeze solid in seconds in Labrador, and went home to invent the frozen food aisle. | Clarence Birdseye | John Harvey Kellogg; Gail Borden; Milton Hershey; Henry Heinz; Oscar Mayer; Will Keith Kellogg; Percy Spencer | | p
 He patented a three-position traffic signal, and his safety hood saved workers from a Cleveland tunnel. | Garrett Morgan | Granville Woods; George Washington Carver; Lewis Latimer; Elijah McCoy; Eli Whitney; Frederick Jones; Benjamin Banneker | | p
-Riding a New York streetcar on a snowy day gave this Alabama woman the idea for windshield wipers. | Mary Anderson | Josephine Cochrane; Bette Nesmith Graham; Margaret Knight; Stephanie Kwolek; Marion Donovan; Ruth Wakefield; Madam C.J. Walker | | p
+As the story goes, a snowy streetcar ride in New York gave this Alabama woman the idea for windshield wipers. | Mary Anderson | Josephine Cochrane; Bette Nesmith Graham; Margaret Knight; Stephanie Kwolek; Marion Donovan; Ruth Wakefield; Madam C.J. Walker |  | p
 
 == Happy Accidents | Inventions and discoveries nobody meant to make.
-A melted candy bar in an engineer's pocket led to this kitchen appliance in the 1940s. | Microwave oven | Toaster; Blender; Slow cooker; Dishwasher; Garbage disposal; Refrigerator; Air fryer | microwave
+Legend has it that a melted candy bar in an engineer's pocket led to this kitchen appliance in the 1940s. | Microwave oven | Toaster; Blender; Slow cooker; Dishwasher; Garbage disposal; Refrigerator; Air fryer | microwave
 A 3M scientist wanted super strong glue, got super weak glue, and refrigerators never looked the same. | Post-it Notes | Scotch tape; Super Glue; Masking tape; Wite-Out; Velcro; Paper clips; Bubble Wrap | post its; post it; sticky notes
 In 1928 Alexander Fleming came back from vacation and found that mold had beaten his germs for him. | Penicillin | Aspirin; Insulin; Quinine; Streptomycin; Smallpox vaccine; Morphine; Cortisone
 A DuPont chemist opened a tank of gas in 1938 and found this slippery white powder instead. | Teflon | Nylon; Kevlar; Vaseline; Formica; Bakelite; Styrofoam; Cellophane
@@ -127,7 +127,7 @@ A single particle of light has this name, and it weighs nothing at all. | Photon
 == Sound Check | Is this thing on? Clues about noise.
 A Greek nymph who could only repeat what others said gave her name to this trick of canyons. | Echo | Siren; Muse; Thunder; Whisper; Harmony; Feedback; Whistle
 Submarines find their way with this, sending out pings and listening for them to bounce back. | Sonar | Radar; GPS; Lidar; Periscope; Morse code; Infrared; Echo chamber
-Space movies lie: explosions out there would be silent, because sound can't travel through this. | Vacuum | Water; Steel; Fog; Glass; Concrete; Ice; Wood | a vacuum; outer space; empty space; space
+Science fiction lies: explosions out beyond Earth would be silent, because sound can't travel through this. | Vacuum | Water; Steel; Fog; Glass; Concrete; Ice; Wood | a vacuum; outer space; empty space; space
 It's why an ambulance siren sounds higher coming at you and lower going away. | Doppler effect | Sonic boom; Echo; Resonance; Feedback; Placebo effect; Domino effect; Reverberation | doppler shift; doppler
 A singer can shatter a wine glass by hitting its natural pitch, thanks to this. | Resonance | Reverberation; Feedback; Distortion; Interference; Doppler effect; Harmony; Dissonance
 
@@ -141,7 +141,7 @@ Pranksters make spoons out of this metal, because they melt in a cup of hot tea.
 == Gem Session | Precious stones with stories to tell.
 It's pure carbon, it can scratch any other stone, and a famous 1940s ad says it lasts forever. | Diamond | Ruby; Emerald; Sapphire; Topaz; Opal; Quartz; Garnet
 No mining needed: an irritated oyster makes this June birthstone. | Pearl | Opal; Amber; Jade; Coral; Topaz; Garnet; Turquoise
-Australia digs up most of the world's supply of this milky stone that flashes every color at once. | Opal | Topaz; Citrine; Jade; Garnet; Turquoise; Moonstone; Onyx
+This milky stone that flashes every color at once is the national gemstone of Australia. | Opal | Topaz; Citrine; Jade; Garnet; Turquoise; Moonstone; Onyx
 Ancient Greeks believed that this purple quartz would keep them from getting drunk. | Amethyst | Garnet; Sapphire; Onyx; Opal; Turquoise; Moonstone; Jasper
 Tiffany named this blue-violet gem for the only country where it's found, in the hills near Kilimanjaro. | Tanzanite | Tourmaline; Aquamarine; Lapis lazuli; Iolite; Alexandrite; Peridot; Zircon
 
@@ -169,9 +169,9 @@ It's basically a salad spinner for test tubes, whirling blood until the heavy pa
 == Ology Majors | Name the field of study. They all end the same way.
 The name sounds like space rocks, but it's really about whether you'll need an umbrella. | Meteorology | Astrology; Geology; Seismology; Climatology; Ecology; Hydrology; Cosmology
 This field is on shaky ground: its experts study earthquakes. | Seismology | Geology; Volcanology; Meteorology; Hydrology; Paleontology; Mineralogy; Ecology
-Watch closely: this is the study of clocks and how to keep time. | Horology | Astrology; Chronology; Ornithology; Oncology; Tribology; Archaeology; Numerology
+Watch closely: this is the study of clocks and how to keep time. | Horology | Astrology; Chronology; Ornithology; Oncology; Tribology; Archaeology; Numerology | chronometry
 Homework in this field involves grapes, barrels and a lot of careful sipping. | Oenology | Mixology; Ecology; Zoology; Cardiology; Horology; Etymology; Entomology | enology; oinology
-These experts can tell you everything about banners and ensigns, and why the best designs are simple. | Vexillology | Heraldry; Philately; Numismatics; Cryptology; Typography; Ethnology; Symbology
+This field covers everything about banners and ensigns, including why the best designs are simple. | Vexillology | Heraldry; Philately; Numismatics; Cryptology; Typography; Ethnology; Symbology
 
 == Laying Down the Law | Laws and principles, some more serious than others.
 "Anything that can go wrong will go wrong" is how this gloomy rule is usually put. | Murphy's Law | Moore's Law; Parkinson's Law; Ohm's Law; Peter Principle; Occam's Razor; Newton's First Law; Godwin's Law
@@ -210,7 +210,7 @@ Zap a sliver of this mineral and it vibrates 32,768 times a second, which runs m
 
 == Simple Machines | The handful of basic tools behind everything else.
 Archimedes said that with one of these, and a place to stand, he could move the whole world. | Lever | Pulley; Wedge; Screw; Inclined plane; Wheel and axle; Gear; Crank
-There's one at the top of every flagpole, and window washers trust several with their lives. | Pulley | Lever; Wedge; Screw; Inclined plane; Spring; Gear; Crank | pulleys
+There's one at the top of a tall flagpole, and window washers trust several with their lives. | Pulley | Lever; Wedge; Screw; Inclined plane; Spring; Gear; Crank | pulleys
 An axe head is one, a doorstop is one, and so is a slice of cheese. | Wedge | Lever; Pulley; Screw; Inclined plane; Wheel and axle; Gear; Spring
 A playground slide is one, and the pyramid builders probably dragged their blocks up another. | Inclined plane | Lever; Pulley; Screw; Wedge; Wheel and axle; Gear; Crank | ramp
 Unwind it and it's really just a long ramp wrapped around a post, and an ancient Greek inventor used one to lift water. | Screw | Lever; Pulley; Wedge; Spring; Wheel and axle; Gear; Crank
@@ -241,7 +241,7 @@ Kids know it only as the picture on the Save button. It once held a whopping 1.4
 It screeched over the phone line and spat out a curly copy of somebody's letter. | Fax machine | Answering machine; Modem; Typewriter; Photocopier; Pager; Teletype; Scanner | fax
 Doctors and 1990s teenagers wore this on a belt, and "143" on its little screen meant "I love you." | Pager | PalmPilot; Walkman; Flip phone; Calculator; Discman; Answering machine; Blackberry | beeper
 Before pocket calculators, engineers multiplied with this gliding stick, and one even went to the moon. | Slide rule | Abacus; Protractor; Compass; Yardstick; Sextant; T-square; Micrometer
-This school office gadget cranked out purple worksheets that kids loved to sniff. | Ditto machine | Teletype; Stenograph; Linotype; Laminator; Overhead projector; Typewriter; Switchboard | mimeograph; spirit duplicator; ditto
+This school office gadget cranked out purple worksheets that kids loved to sniff. | Ditto machine | Teletype; Stenograph; Linotype; Laminator; Overhead projector; Typewriter; Switchboard | spirit duplicator; ditto
 
 == Some Assembly Required | Name the machine from its parts.
 Two slots, some glowing wires, a spring and a tray full of crumbs. That's this machine. | Toaster | Microwave; Blender; Waffle iron; Coffee maker; Hair dryer; Space heater; Can opener
@@ -261,7 +261,7 @@ Its name is Greek for "lazy," because it won't react with much, and it makes up 
 Start with sand, add a whole lot of heat, and you end up with this stuff you can see right through. | Glass | Plastic; Ceramic; Ice; Cellophane; Porcelain; Acrylic; Wax
 Roman builders stirred in volcanic ash, and some of theirs has outlasted your driveway by 1,900 years. | Concrete | Asphalt; Marble; Plaster; Steel; Brick; Adobe; Limestone | cement
 Toothbrushes got this DuPont fiber first, in 1938. Then came the stockings, and near riots. | Nylon | Rayon; Polyester; Spandex; Silk; Kevlar; Orlon; Velcro
-Stephanie Kwolek almost threw out the cloudy goop that became this bulletproof fiber. | Kevlar | Nylon; Teflon; Spandex; Carbon fiber; Rayon; Gore-Tex; Polyester
+Stephanie Kwolek's cloudy goop was the kind chemists usually threw away, but it became this bulletproof fiber. | Kevlar | Nylon; Teflon; Spandex; Carbon fiber; Rayon; Gore-Tex; Polyester
 Two physicists used sticky tape and pencil lead to peel off this sheet of carbon one atom thick. | Graphene | Diamond; Carbon fiber; Buckyball; Charcoal; Mylar; Obsidian; Silicone
 
 == Ben Franklin's To-Do List | Bright ideas from one very busy founding father.

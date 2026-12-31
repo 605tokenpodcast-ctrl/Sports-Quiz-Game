@@ -38,7 +38,7 @@ for (const cat of getAllCompiledCategories()) {
     const wantNumber = numericLike(clue.correctAnswer);
     const odd = opts.filter((o) => numericLike(o) !== wantNumber);
     if (odd.length) problems.push(`${cat.title}: "${clue.correctAnswer}" offered with ${odd.join(', ')}`);
-    // A score like 23-16 needs score options; a round like "Round 2" needs round options.
+    // A score like 23-16 needs score options; a round like "Round 2" needs round options (or no round at all).
     const shape = (s: string) => s.replace(/\d+/g, '#').replace(/,/g, '');
     if (wantNumber) {
       const odd2 = opts.filter((o) => shape(o) !== shape(clue.correctAnswer) && !/^#$/.test(shape(o)) );
@@ -49,7 +49,7 @@ for (const cat of getAllCompiledCategories()) {
       const clash = opts.filter((o) => answerKind(o) === (kind === 'team' ? 'person' : 'team'));
       if (clash.length) problems.push(`${cat.title}: "${clue.correctAnswer}" offered with ${clash.join(', ')}`);
     }
-    if (/^Round \d+$/.test(clue.correctAnswer) && opts.some((o) => !/^Round \d+$/.test(o))) {
+    if (/^Round \d+$/.test(clue.correctAnswer) && opts.some((o) => !/^(?:Round [1-7]|He went undrafted)$/.test(o) && !(/^Round \d+$/.test(o) && /\b19[89]\d\b/.test(clue.clue)))) {
       problems.push(`${cat.title}: "${clue.correctAnswer}" offered with ${opts.join(', ')}`);
     }
   }

@@ -1,7 +1,7 @@
 == Terrible Movie Summaries | Famous films, described as badly as possible.
 A woman tells total strangers about a cruise fling from 84 years ago, then tosses a priceless necklace overboard. | Titanic | The Notebook; Pirates of the Caribbean; Ghost Ship; Life of Pi; Poseidon; The English Patient; Cast Away |
 A family remembers the luggage, the tickets and the vacation in Paris, but not their youngest son. | Home Alone | National Lampoon's Vacation; Problem Child; Jingle All the Way; Matilda; Dennis the Menace; Richie Rich; Cheaper by the Dozen |
-A nervous father crosses an entire ocean with a forgetful stranger to get his son out of a dentist's office. | Finding Nemo | The Little Mermaid; Shark Tale; Happy Feet; Ponyo; Moana; Free Willy; Up |
+A nervous father swims hundreds of miles with a forgetful stranger to get his son out of a dentist's office. | Finding Nemo | The Little Mermaid; Shark Tale; Happy Feet; Ponyo; Moana; Free Willy; Up
 A botanist grows potatoes in the worst possible soil while he waits more than a year for a ride home. | The Martian | Interstellar; Gravity; Ad Astra; Apollo 13; Moon; Silent Running; Red Planet | martian |
 An unemployed bowler spends the whole movie upset about what happened to his living room rug. | The Big Lebowski | Kingpin; Office Space; Fargo; Raising Arizona; The Hangover; Up in Smoke; Pineapple Express | big lebowski |
 
@@ -13,7 +13,7 @@ Guy Pearce covers himself in tattoos and Polaroid notes in this 2000 thriller, w
 The title of this 1997 sci-fi film with Ethan Hawke uses only the four letters that stand for the building blocks of DNA. | Gattaca | Splice; Contact; Equilibrium; Sphere; Pi; Virtuosity; Dune |
 
 == Rated Z | Every title here starts with the last letter of the alphabet.
-A rookie rabbit cop teams up with a fox who runs a popsicle hustle in this animated 2016 hit. | Zootopia | Zookeeper; Zoom; Zathura; Zoolander; Zombieland; Zelig; Zarafa |
+A rookie rabbit cop teams up with a fox who runs a popsicle hustle in this animated 2016 hit. | Zootopia | Zookeeper; Zoom; Zathura; Zoolander; Zombieland; Zelig; Zarafa | zootropolis
 Ben Stiller's male model has many famous looks but can't turn left on a runway in this 2001 comedy. | Zoolander | Zookeeper; Zombieland; Zelig; Zoom; Zapped!; Zebraman; Zack and Miri |
 Woody Harrelson crosses a ruined America in search of a Twinkie in this 2009 comedy with a long list of survival rules. | Zombieland | Zoolander; Zoom; Z for Zachariah; Zookeeper; Zathura; Zero Dark Thirty; Zero Effect | zombie land |
 A newspaper cartoonist, played by Jake Gyllenhaal, tries to crack a killer's coded letters in this 2007 David Fincher film. | Zodiac | Zero Dark Thirty; Zero Effect; Zelig; Zero Theorem; Z for Zachariah; Zathura; Zombieland |
@@ -27,8 +27,8 @@ Kevin Bacon plays a Chicago teen in a small town that has outlawed rock music an
 Patrick Swayze and Charlie Sheen fight an invasion of Colorado in this one, the first film released with a PG-13 rating. | Red Dawn | Dreamscape; The Terminator; WarGames; Iron Eagle; The Outsiders; Missing in Action; The Last Starfighter |
 
 == Party Like It's 1999 | A great year to be a moviegoer.
-The green "digital rain" in this 1999 sci-fi hit was made from characters the designer scanned out of Japanese cookbooks. | The Matrix | The Phantom Menace; The Mummy; Galaxy Quest; Wild Wild West; Dark City; The Thirteenth Floor; Bicentennial Man | matrix |
-Haley Joel Osment whispered a four-word secret to Bruce Willis in this 1999 film, and audiences promised not to spoil the end. | The Sixth Sense | The Green Mile; Stir of Echoes; The Blair Witch Project; Sleepy Hollow; Fight Club; The Haunting; Unbreakable | sixth sense |
+The designer of the green "digital rain" in this 1999 sci-fi hit says that it came from Japanese sushi recipes. | The Matrix | The Phantom Menace; The Mummy; Galaxy Quest; Wild Wild West; Dark City; The Thirteenth Floor; Bicentennial Man | matrix
+Haley Joel Osment whispered a four-word secret to Bruce Willis in this 1999 film, which is famous for its twist ending. | The Sixth Sense | The Green Mile; Stir of Echoes; The Blair Witch Project; Sleepy Hollow; Fight Club; The Haunting; Unbreakable | sixth sense
 Fans of this 1999 cubicle comedy wanted a red Swingline stapler so badly that the company began selling one. | Office Space | American Beauty; Fight Club; Election; Big Daddy; Bowfinger; Dogma; Analyze This |
 Real aliens mistake the washed-up cast of a canceled space show for heroes in this 1999 comedy with Tim Allen. | Galaxy Quest | Muppets from Space; Mystery Men; My Favorite Martian; Wing Commander; Bowfinger; Inspector Gadget; Mars Attacks! |
 A puppeteer with a job on floor seven and a half finds a doorway into a famous actor's head in this 1999 oddity. | Being John Malkovich | American Beauty; Magnolia; Fight Club; Man on the Moon; Dogma; eXistenZ; Eyes Wide Shut | john malkovich |
@@ -72,25 +72,25 @@ A lazy postman exiled to the frozen north befriends a lonely toymaker in this ha
 "There's no crying in baseball!" yells a manager of the Rockford Peaches in this 1992 film. | A League of Their Own | Bull Durham; Major League; The Natural; Rookie of the Year; The Sandlot; Mr. Baseball; Eight Men Out | league of their own |
 An Iowa farmer plows under his corn because a mysterious voice tells him to in this 1989 film. | Field of Dreams | The Natural; Bull Durham; Eight Men Out; The Rookie; Major League; For Love of the Game; Angels in the Outfield |
 John Candy coaches four men from a very warm island to the 1988 Winter Olympics in this 1993 comedy. | Cool Runnings | The Mighty Ducks; Miracle; Blades of Glory; The Cutting Edge; Downhill Racer; Summer Rental; D2: The Mighty Ducks |
-Gene Hackman measures the free throw line to calm his small-town team before a state final in this 1986 film. | Hoosiers | Blue Chips; He Got Game; Glory Road; Coach Carter; White Men Can't Jump; Fast Break; The Air Up There |
+Gene Hackman has his players measure the height of the basket to calm his small-town team before a state final in this 1986 film. | Hoosiers | Blue Chips; He Got Game; Glory Road; Coach Carter; White Men Can't Jump; Fast Break; The Air Up There
 Taron Egerton plays a British ski jumper who finished last and became a star anyway in this 2016 film. | Eddie the Eagle | Rush; Race; Fighting with My Family; Borg vs McEnroe; I, Tonya; Bend It Like Beckham; Chariots of Fire |
 
 == Shifting Gears | Name the movie from what's parked in it.
 Its most famous ride is a stainless steel DeLorean that gets very interesting at 88 miles an hour. | Back to the Future | Knight Rider; Cannonball Run; Weird Science; Ghostbusters; Short Circuit; Transformers; Tron | bttf |
 A friend's dad spent three years restoring a 1961 Ferrari, and it goes out a window in this 1986 comedy. | Ferris Bueller's Day Off | Risky Business; Weird Science; License to Drive; Sixteen Candles; Pretty in Pink; Say Anything; Better Off Dead | ferris bueller |
 An orange Toyota Supra settles a debt between a street racer and an undercover cop in this 2001 hit. | The Fast and the Furious | Gone in 60 Seconds; 2 Fast 2 Furious; Tokyo Drift; Driven; Need for Speed; Biker Boyz; Torque | fast and furious; fast and the furious |
-Five friends headbang to Queen in a pale blue AMC Pacer in this 1992 comedy. | Wayne's World | Dazed and Confused; Encino Man; Clueless; Bill & Ted's Bogus Journey; Tommy Boy; Airheads; Empire Records |
+A carful of friends headbangs to Queen in a blue AMC Pacer with flames on the sides in this 1992 comedy. | Wayne's World | Dazed and Confused; Encino Man; Clueless; Bill & Ted's Bogus Journey; Tommy Boy; Airheads; Empire Records
 A teenager restores a red 1958 Plymouth Fury that is jealous, deadly and able to fix itself in this 1983 film. | Christine | Maximum Overdrive; The Hitcher; Cujo; The Car; Death Race; The Wraith; Firestarter |
 
 == Are We There Yet? | Movies that go the distance, one rest stop at a time.
-Lloyd and Harry drive a van covered in shaggy fur to Aspen to return a briefcase in this 1994 comedy. | Dumb and Dumber | Tommy Boy; Road Trip; Kingpin; Black Sheep; There's Something About Mary; A Goofy Movie; EuroTrip | dumb & dumber |
+Lloyd and Harry set out for Aspen in a van covered in shaggy fur, to return a briefcase, in this 1994 comedy. | Dumb and Dumber | Tommy Boy; Road Trip; Kingpin; Black Sheep; There's Something About Mary; A Goofy Movie; EuroTrip | dumb & dumber
 A family has to push its yellow Volkswagen bus to get it going on the way to a child beauty pageant in this 2006 film. | Little Miss Sunshine | RV; We're the Millers; Transamerica; Sideways; The Darjeeling Limited; Away We Go; Are We There Yet? |
 Steve Martin just wants to get home for Thanksgiving, but he's stuck with a man who sells shower curtain rings. | Planes, Trains and Automobiles | National Lampoon's Vacation; Uncle Buck; Midnight Run; The Great Outdoors; Due Date; Summer Rental; Rain Man | planes trains & automobiles |
 Two friends in a 1966 Thunderbird head for Mexico, and a young Brad Pitt hitches a ride, in this 1991 film. | Thelma & Louise | Wild at Heart; True Romance; Fried Green Tomatoes; My Own Private Idaho; Boys on the Side; Kalifornia; Leaving Normal | thelma and louise |
 David Lynch made this G-rated Disney film about a man of 73 who crosses Iowa on a riding lawn mower to see his brother. | The Straight Story | About Schmidt; Nebraska; The World's Fastest Indian; Harry and Tonto; Everybody's Fine; Secondhand Lions; Paris, Texas | straight story |
 
 == Not on Any Map | Movie places you can visit only by buying a ticket.
-This hidden African nation sits on a mountain of vibranium in a 2018 blockbuster. | Wakanda | Zamunda; Genovia; Sokovia; Arendelle; Latveria; Narnia; Themyscira |
+This hidden African nation was built on the riches of a meteorite full of vibranium in a 2018 blockbuster. | Wakanda | Zamunda; Genovia; Sokovia; Arendelle; Latveria; Narnia; Themyscira
 Anne Hathaway finds out she's heir to the throne of this tiny European country, known for its pears. | Genovia | Florin; Aldovia; Zubrowka; Arendelle; Sokovia; Freedonia; Corona |
 Floating mountains and glowing forests cover this moon, where the locals are ten feet tall and blue. | Pandora | Endor; Arrakis; Tatooine; Naboo; LV-426; Hoth; Yavin 4 |
 Eddie Murphy's Prince Akeem left this kingdom for Queens, New York, in a 1988 comedy. | Zamunda | Wakanda; Genovia; Nambutu; Matobo; Agrabah; Florin; Zubrowka |
@@ -118,7 +118,7 @@ Owen Wilson plays a newspaper columnist with "the world's worst dog", a yellow L
 Dudley Moore narrates the travels of a tabby cat and a pug in this movie, first made in Japan. | Milo and Otis | Homeward Bound; Benji the Hunted; Cats & Dogs; The Fox and the Hound; White Fang; That Darn Cat; Oliver & Company | the adventures of milo and otis |
 
 == Don't Feed the Animals | Creature features with very big appetites.
-A baby elephant's cry was slowed down and mixed into the most famous roar in this 1993 blockbuster. | Jurassic Park | King Kong; Godzilla; The Lost World; The Lion King; Congo; Dragonheart; The Flintstones |
+A baby elephant's scream was mixed into the most famous roar in this 1993 blockbuster. | Jurassic Park | King Kong; Godzilla; The Lost World; The Lion King; Congo; Dragonheart; The Flintstones
 Jeff Daniels plays a small-town doctor who can't stand spiders, which is bad news in this 1990 film. | Arachnophobia | Eight Legged Freaks; Tremors; The Fly; Critters; Mimic; Gremlins 2; Kingdom of the Spiders |
 Jennifer Lopez and Ice Cube run into a very long problem while filming on the Amazon in this 1997 thriller. | Anaconda | Snakes on a Plane; Piranha; Congo; Deep Rising; Python; The Ghost and the Darkness; Mimic |
 Kevin Bacon and a town called Perfection, Nevada, are under attack from below by giant worms in this 1990 film. | Tremors | Dune; The Blob; Critters; Slither; Starship Troopers; The Descent; Cloverfield |
@@ -129,7 +129,7 @@ A cow flies past the windshield of Helen Hunt and Bill Paxton in this 1996 storm
 In this 1998 film, NASA decides it's easier to teach oil drillers to be astronauts than the other way around. | Armageddon | Deep Impact; The Core; Space Cowboys; Independence Day; Mission to Mars; Sunshine; Moonfall |
 Jake Gyllenhaal burns library books to stay warm as New York freezes over in this 2004 film. | The Day After Tomorrow | 2012; The Core; Geostorm; The Happening; War of the Worlds; Snowpiercer; I Am Legend | day after tomorrow |
 Pierce Brosnan plays the expert no one believes until a mountain in Washington blows its top in this 1997 film. | Dante's Peak | Volcano; Deep Impact; Vertical Limit; Cliffhanger; Pompeii; Hard Rain; Daylight |
-A teenage Tom Holland and Naomi Watts are swept apart by the 2004 tsunami in this film based on a real family. | The Impossible | Hereafter; The Wave; The Shallows; Adrift; Contagion; In the Heart of the Sea; The Finest Hours | impossible |
+The 2004 tsunami tears a vacationing family apart in this film with Naomi Watts and a teenage Tom Holland, based on a true story. | The Impossible | Hereafter; The Wave; The Shallows; Adrift; Contagion; In the Heart of the Sea; The Finest Hours | impossible
 
 == The Big Score | Heist movies, where the plan never goes to plan.
 George Clooney and his well-dressed crew rob three Las Vegas casinos on one night in this 2001 remake. | Ocean's Eleven | The Italian Job; Heat; Casino; Snatch; The Score; 21; Heist | oceans 11; ocean's 11; oceans eleven |
@@ -170,7 +170,7 @@ Ryan Reynolds spends every minute of this 2010 thriller in a wooden coffin with 
 "Dead Man's Chest" and "At World's End" were two of its sequels, and Johnny Depp went through a lot of eyeliner. | Pirates of the Caribbean | The Mummy; Fantastic Beasts; Sherlock Holmes; National Treasure; Alice in Wonderland; Master and Commander; The Chronicles of Narnia | pirates |
 "Judgment Day" was the first sequel in this series, and "Rise of the Machines" was the next. | The Terminator | Alien; Predator; RoboCop; The Matrix; Mad Max; Universal Soldier; Jurassic Park | terminator |
 "Here We Go Again" was the perfect name for the 2018 sequel to this musical set on a Greek island. | Mamma Mia! | My Big Fat Greek Wedding; Grease; Hairspray; High School Musical; Pitch Perfect; Step Up; Sing | mamma mia |
-"Back in the Habit" was the subtitle when Whoopi Goldberg returned to the convent in 1993. | Sister Act | Ghost; Nuns on the Run; Look Who's Talking; Jumpin' Jack Flash; Father of the Bride; Home Alone; City Slickers |
+"Back in the Habit" was the subtitle when Whoopi Goldberg returned to the convent in 1993. | Sister Act | Ghost; Nuns on the Run; Look Who's Talking; Jumpin' Jack Flash; Father of the Bride; Home Alone; City Slickers | sister act 2; sister act two; sister act 2 back in the habit; sister act back in the habit
 "Electric Boogaloo" was the sequel to this street dancing movie, and both came out in 1984. | Breakin' | Beat Street; Flashdance; Krush Groove; Wild Style; Footloose; Body Rock; Rappin' | breaking |
 
 == Meet Cute | Romantic comedies, from the first hello.
@@ -188,7 +188,7 @@ The real woman behind this 2000 film pops up in it as a waitress whose name tag 
 In his first movie, Edward Norton played a stuttering altar boy defended by Richard Gere in this 1996 thriller. | Primal Fear | The Juror; Sleepers; The Devil's Advocate; Runaway Jury; Jagged Edge; Fracture; The Firm |
 
 == Read the Subtitles | Hits that weren't in English, and it didn't matter.
-A poor family fakes its way into jobs at a rich family's sleek Seoul house in this 2019 Oscar winner. | Parasite | Shoplifters; Burning; Minari; Oldboy; Roma; Train to Busan; The Handmaiden |
+A poor family fakes its way into jobs at a rich family's sleek Seoul house in this 2019 film, which won the Best Picture Oscar. | Parasite | Shoplifters; Burning; Minari; Oldboy; Roma; Train to Busan; The Handmaiden
 Swordfighters glide across the tips of bamboo trees in this 2000 martial arts film directed by Ang Lee. | Crouching Tiger, Hidden Dragon | Hero; House of Flying Daggers; Ip Man; Kung Fu Hustle; Red Cliff; The Grandmaster; Curse of the Golden Flower | crouching tiger |
 Its star, Roberto Benigni, climbed over the theater seats to collect an Oscar for this 1997 Italian film. | Life Is Beautiful | Cinema Paradiso; Il Postino; The Great Beauty; Malena; Mediterraneo; Central Station; Indochine |
 A shy Paris waitress secretly sends her father's garden gnome on a trip around the world in this 2001 film. | Amelie | Chocolat; La Vie en Rose; Delicatessen; The Artist; The Intouchables; The Triplets of Belleville; Moulin Rouge! | amélie |
@@ -231,7 +231,7 @@ James Franco plays a hiker whose arm is pinned by a boulder in a Utah canyon in 
 
 == Bust a Move | Movies with fancy footwork.
 Jennifer Grey starts out by carrying a watermelon and ends up lifted high in the air at a summer resort in this 1987 film. | Dirty Dancing | Footloose; Fame; Staying Alive; Girls Just Want to Have Fun; Salsa; Center Stage; Grease 2 |
-A Pittsburgh welder dreams of ballet school and gets a bucket of water dumped on her in this 1983 hit. | Flashdance | Fame; Footloose; Staying Alive; Breakin'; Coyote Ugly; Dirty Dancing; A Chorus Line |
+A Pittsburgh welder dreams of ballet school and gets drenched with water in the middle of a dance in this 1983 hit. | Flashdance | Fame; Footloose; Staying Alive; Breakin'; Coyote Ugly; Dirty Dancing; A Chorus Line
 A coal miner's son in northern England swaps his boxing gloves for ballet shoes in this 2000 film. | Billy Elliot | The Full Monty; Brassed Off; Kinky Boots; Center Stage; Save the Last Dance; Bend It Like Beckham; Sing Street |
 Channing Tatum mops floors at a Baltimore arts school, then becomes a senior's rehearsal partner, in this 2006 film. | Step Up | Stomp the Yard; You Got Served; Save the Last Dance; Take the Lead; Honey; Magic Mike; Center Stage |
 Baz Luhrmann's first film, from 1992, is about an Australian competitor who dares to make up his own steps. | Strictly Ballroom | Shall We Dance; Muriel's Wedding; Moulin Rouge!; Tango Lesson; Take the Lead; Cosi; The Company |
@@ -272,18 +272,18 @@ A girl hates broccoli on pizza in this 2015 film, but in Japan the topping was c
 Two boys on the Italian Riviera dream of owning a Vespa, and hope no one gets them wet, in this 2021 film. | Luca | Coco; Onward; Soul; Elemental; Turning Red; Brave; Elio |
 
 == A Galaxy Far, Far Away | Star Wars, from 1980 onward.
-Puppeteer Frank Oz gave this tiny teacher his backward way of talking when he first appeared in 1980. | Yoda | Jabba the Hutt; Chewbacca; Obi-Wan Kenobi; Admiral Ackbar; Watto; Wicket; Mace Windu | master yoda | p
+Puppeteer Frank Oz performed and voiced this tiny teacher, who puts his words in a backward order, starting in 1980. | Yoda | Jabba the Hutt; Chewbacca; Obi-Wan Kenobi; Admiral Ackbar; Watto; Wicket; Mace Windu | master yoda | p
 Their name is never said out loud in "Return of the Jedi", but these furry forest fighters sold plenty of toys. | Ewoks | Wookiees; Jawas; Porgs; Gungans; Tusken Raiders; Tauntauns; Hutts | ewok |
 Billy Dee Williams played this smooth gambler who once lost the Millennium Falcon in a card game. | Lando Calrissian | Han Solo; Boba Fett; Greedo; Jango Fett; Poe Dameron; Wedge Antilles; Bib Fortuna | lando | p
 A glacier in Norway stood in for this ice planet, home of tauntauns and a very hungry wampa. | Hoth | Endor; Dagobah; Bespin; Kashyyyk; Mustafar; Tatooine; Crait |
 This wheezing cyborg with four arms collects the lightsabers of the Jedi he defeats in "Revenge of the Sith". | General Grievous | Count Dooku; Darth Maul; Kylo Ren; Supreme Leader Snoke; Nute Gunray; Grand Moff Tarkin; Captain Phasma | grievous | p
 
 == Long Time, No Sequel | It took them decades to get around to part two.
-In 2022 Tom Cruise climbed back into the cockpit, 36 years after the first film, to teach a new class of Navy pilots. | Top Gun: Maverick | Tron: Legacy; Independence Day: Resurgence; Blade Runner 2049; Rocky Balboa; Bad Boys for Life; Bill & Ted Face the Music; Superman Returns | top gun 2; maverick; top gun |
-In 2026 Miranda and Andy were back at Runway magazine, 20 years later, and Lady Gaga dropped by as herself. | The Devil Wears Prada 2 | Sex and the City 2; Zoolander 2; Freakier Friday; Ocean's 8; Mamma Mia! Here We Go Again; Bridget Jones's Baby; Legally Blonde 2 | the devil wears prada; devil wears prada 2; devil wears prada |
-Winona Ryder, Catherine O'Hara and a ghost in a striped suit got back together for this 2024 film. | Beetlejuice Beetlejuice | Ghostbusters: Afterlife; Hocus Pocus 2; The Addams Family 2; Men in Black 3; Gremlins 2; Scream VI; Casper Meets Wendy | beetlejuice 2; beetlejuice |
-In 2025 Netflix put Adam Sandler back on the golf course, 29 years after his hockey player first picked up a club. | Happy Gilmore 2 | Grown Ups 2; Caddyshack II; Murder Mystery 2; Space Jam: A New Legacy; Coming 2 America; Dumb and Dumber To; Super Troopers 2 | happy gilmore |
-Sandra Bullock and Nicole Kidman are witches named Owens in this 2026 film, 28 years after they cast their first spell. | Practical Magic 2 | Hocus Pocus 2; Miss Congeniality 2; Freakier Friday; The Craft: Legacy; Disenchanted; Now You See Me 2; The Witches of Eastwick | practical magic |
+In 2022 Tom Cruise climbed back into the cockpit, 36 years after the first film, to teach a new class of Navy pilots. | Top Gun: Maverick | Tron: Legacy; Independence Day: Resurgence; Blade Runner 2049; Rocky Balboa; Bad Boys for Life; Bill & Ted Face the Music; Superman Returns | top gun 2; maverick
+In 2026 Miranda and Andy were back at Runway magazine, 20 years later, and Lady Gaga dropped by as herself. | The Devil Wears Prada 2 | Sex and the City 2; Zoolander 2; Freakier Friday; Ocean's 8; Mamma Mia! Here We Go Again; Bridget Jones's Baby; Legally Blonde 2 | devil wears prada 2
+Winona Ryder, Catherine O'Hara and a ghost in a striped suit got back together for this 2024 film. | Beetlejuice Beetlejuice | Ghostbusters: Afterlife; Hocus Pocus 2; The Addams Family 2; Men in Black 3; Gremlins 2; Scream VI; Casper Meets Wendy | beetlejuice 2
+In 2025 Netflix put Adam Sandler back on the golf course, 29 years after his hockey player first picked up a club. | Happy Gilmore 2 | Grown Ups 2; Caddyshack II; Murder Mystery 2; Space Jam: A New Legacy; Coming 2 America; Dumb and Dumber To; Super Troopers 2
+Sandra Bullock and Nicole Kidman are witches named Owens in this 2026 film, 28 years after they cast their first spell. | Practical Magic 2 | Hocus Pocus 2; Miss Congeniality 2; Freakier Friday; The Craft: Legacy; Disenchanted; Now You See Me 2; The Witches of Eastwick
 
 == Dinner and a Movie | Films you should never watch hungry.
 An inventor's machine turns water into food in this 2009 cartoon, and a small island gets a cheeseburger storm. | Cloudy with a Chance of Meatballs | Ratatouille; Bee Movie; Sausage Party; Over the Hedge; Robots; Meet the Robinsons; Monsters vs. Aliens | cloudy |
