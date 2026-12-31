@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "topic": "CLASSIC",
+  "generatedAt": "2026-12-31T05:59:27.658Z",
+  "source": "Wikidata (SPARQL build-time extract)",
+  "license": "CC0 1.0 Universal",
+  "totalClues": 64720,
+  "packs": [
+    {
+      "packId": "architecture",
+      "family": "architecture",
+      "file": "architecture.json",
+      "clueCount": 2801,
+      "bytes": 200562
+    },
+    {
+      "packId": "art_dates",
+      "family": "art_dates",
+      "file": "art_dates.json",
+      "clueCount": 591,
+      "bytes": 41478
+    },
+    {
+      "packId": "arts_stage_1",
+      "family": "arts_stage",
+      "file": "arts_stage_1.json",
+      "clueCount": 3500,
+      "bytes": 246496
+    },
+    {
+      "packId": "arts_stage_2",
+      "family": "arts_stage",
+      "file": "arts_stage_2.json",
+      "clueCount": 1795,
+      "bytes": 124957
+    },
+    {
+      "packId": "book_titles_1",
+      "family": "book_titles",
+      "file": "book_titles_1.json",
+      "clueCount": 3500,
+      "bytes": 226088
+    },
+    {
+      "packId": "book_titles_2",
+      "family": "book_titles",
+      "file": "book_titles_2.json",
+      "clueCount": 280,
+      "bytes": 18099
+    },
+    {
+      "packId": "book_years",
+      "family": "book_years",
+      "file": "book_years.json",
+      "clueCount": 1941,
+      "bytes": 126294
+    },
+    {
+      "packId": "food_life",
+      "family": "food_life",
+      "file": "food_life.json",
+      "clueCount": 491,
+      "bytes": 24011
+    },
+    {
+      "packId": "geography_1",
+      "family": "geography",
+      "file": "geography_1.json",
+      "clueCount": 3500,
+      "bytes": 154808
+    },
+    {
+      "packId": "geography_2",
+      "family": "geography",
+      "file": "geography_2.json",
+      "clueCount": 1466,
+      "bytes": 65509
+    },
+    {
+      "packId": "historical_figures",
+      "family": "historical_figures",
+      "file": "historical_figures.json",
+      "clueCount": 655,
+      "bytes": 36286
+    },
+    {
+      "packId": "history_dates",
+      "family": "history_dates",
+      "file": "history_dates.json",
+      "clueCount": 2914,
+      "bytes": 208714
+    },
+    {
+      "packId": "landforms_1",
+      "family": "landforms",
+      "file": "landforms_1.json",
+      "clueCount": 3500,
+      "bytes": 187775
+    },
+    {
+      "packId": "landforms_2",
+      "family": "landforms",
+      "file": "landforms_2.json",
+      "clueCount": 889,
+      "bytes": 49621
+    },
+    {
+      "packId": "landmarks",
+      "family": "landmarks",
+      "file": "landmarks.json",
+      "clueCount": 2773,
+      "bytes": 198182
+    },
+    {
+      "packId": "literature_1",
+      "family": "literature",
+      "file": "literature_1.json",
+      "clueCount": 3500,
+      "bytes": 227093
+    },
+    {
+      "packId": "literature_2",
+      "family": "literature",
+      "file": "literature_2.json",
+      "clueCount": 1605,
+      "bytes": 102578
+    },
+    {
+      "packId": "museums",
+      "family": "museums",
+      "file": "museums.json",
+      "clueCount": 218,
+      "bytes": 11991
+    },
+    {
+      "packId": "nature_body_1",
+      "family": "nature_body",
+      "file": "nature_body_1.json",
+      "clueCount": 3500,
+      "bytes": 224745
+    },
+    {
+      "packId": "nature_body_2",
+      "family": "nature_body",
+      "file": "nature_body_2.json",
+      "clueCount": 3500,
+      "bytes": 225781
+    },
+    {
+      "packId": "nature_body_3",
+      "family": "nature_body",
+      "file": "nature_body_3.json",
+      "clueCount": 3500,
+      "bytes": 227918
+    },
+    {
+      "packId": "nature_body_4",
+      "family": "nature_body",
+      "file": "nature_body_4.json",
+      "clueCount": 659,
+      "bytes": 44449
+    },
+    {
+      "packId": "rivers_water",
+      "family": "rivers_water",
+      "file": "rivers_water.json",
+      "clueCount": 2624,
+      "bytes": 126947
+    },
+    {
+      "packId": "science_tech",
+      "family": "science_tech",
+      "file": "science_tech.json",
+      "clueCount": 1511,
+      "bytes": 115709
+    },
+    {
+      "packId": "scientists",
+      "family": "scientists",
+      "file": "scientists.json",
+      "clueCount": 3496,
+      "bytes": 199012
+    },
+    {
+      "packId": "taxonomy_1",
+      "family": "taxonomy",
+      "file": "taxonomy_1.json",
+      "clueCount": 3500,
+      "bytes": 184567
+    },
+    {
+      "packId": "taxonomy_2",
+      "family": "taxonomy",
+      "file": "taxonomy_2.json",
+      "clueCount": 174,
+      "bytes": 9799
+    },
+    {
+      "packId": "universities",
+      "family": "universities",
+      "file": "universities.json",
+      "clueCount": 820,
+      "bytes": 55435
+    },
+    {
+      "packId": "us_history",
+      "family": "us_history",
+      "file": "us_history.json",
+      "clueCount": 166,
+      "bytes": 7908
+    },
+    {
+      "packId": "wordplay",
+      "family": "wordplay",
+      "file": "wordplay.json",
+      "clueCount": 97,
+      "bytes": 3825
+    },
+    {
+      "packId": "words_potpourri",
+      "family": "words_potpourri",
+      "file": "words_potpourri.json",
+      "clueCount": 1465,
+      "bytes": 101904
+    },
+    {
+      "packId": "world_history_1",
+      "family": "world_history",
+      "file": "world_history_1.json",
+      "clueCount": 3500,
+      "bytes": 242675
+    },
+    {
+      "packId": "world_history_2",
+      "family": "world_history",
+      "file": "world_history_2.json",
+      "clueCount": 289,
+      "bytes": 14854
+    }
+  ]
+}
