@@ -2806,7 +2806,8 @@ async function main() {
     if (r.position === 'RB') return `${roughYards(n('rushing_yards') + n('receiving_yards'))} yards from scrimmage and ${n('rushing_tds') + n('receiving_tds')} touchdowns`;
     return `${n('receptions')} catches for ${roughYards(n('receiving_yards'))} yards and ${n('receiving_tds')} touchdowns`;
   };
-  const fantasyLine = (r: Row) => rawFantasyLine(r).replace(/(^|[^0-9,])1 touchdowns/g, '$1' + '1 touchdown').replace(/^1 catches/,'1 catch');
+  // Early in a season a line can have no touchdowns yet: "4 catches for about 40 yards".
+  const fantasyLine = (r: Row) => rawFantasyLine(r).replace(/ and 0 (total )?touchdowns$/, '').replace(/(^|[^0-9,])1 touchdowns/g, '$1' + '1 touchdown').replace(/^1 catches/,'1 catch');
   const posPlural: Record<string, string> = { QB: 'quarterbacks', RB: 'running backs', WR: 'receivers', TE: 'tight ends' };
   for (const [s, rows] of statsBySeason) {
     if (!rows.length || s > lastComplete) continue;

@@ -49,6 +49,8 @@ await load('NFL');
   ok('every Draft Steals clue shows eight different choices');
 }
 
+const live = new Set<string>(Object.values(T.CURRENT_CATEGORY_IDS));
+
 // 2. Difficulty -----------------------------------------------------------------------
 {
   const targets = [
@@ -70,8 +72,11 @@ await load('NFL');
   for (let g = 0; g < 20; g++) {
     const s = T.createFullGameSession('MEDIUM', 'FULL');
     for (const c of [...s.round1Board, ...s.round2Board]) {
-      bottom++;
-      if (c.clues[c.clues.length - 1].difficulty === 5) level5++;
+      // This week's news has whatever levels the week gave it: after Week 1, hardly a hard one.
+      if (!live.has(c.id)) {
+        bottom++;
+        if (c.clues[c.clues.length - 1].difficulty === 5) level5++;
+      }
       for (let i = 1; i < c.clues.length; i++) assert.ok(c.clues[i].difficulty >= c.clues[i - 1].difficulty, c.title);
     }
   }
@@ -94,8 +99,8 @@ await load('NFL');
       for (const c of board) {
         const upper = c.clues.slice(0, -1);
         const bottom = c.clues[c.clues.length - 1];
-        total++;
-        if (bottom.difficulty === 5) { hard++; continue; }
+        if (!live.has(c.id)) total++;
+        if (bottom.difficulty === 5) { if (!live.has(c.id)) hard++; continue; }
         const taken = new Set<string>();
         for (const q of all) if (q !== bottom) E.markClueUsed(q, taken);
         const original = T.getActiveCategories().find((x: any) => x.id === c.id)!;
