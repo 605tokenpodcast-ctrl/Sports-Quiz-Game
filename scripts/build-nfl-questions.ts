@@ -217,6 +217,26 @@ const SIDELINE_FIXES: [number, string, string, string, string][] = [
   [2025, 'NYG', '2025-11-10', '', 'Mike Kafka'], // for Brian Daboll, fired at 2-8
 ];
 
+/**
+ * A starting quarterback's name typed wrong in a single game row ("Taysom Kyler Murray", "Kurt Waner"):
+ * his id has the right one in every other game. Two names with no word in common are two people, and stay.
+ */
+function fixMistypedStarters(games: Row[]): void {
+  const spellings = new Map<string, Map<string, number>>();
+  for (const g of games) for (const side of ['home', 'away']) {
+    const id = g[`${side}_qb_id`], name = g[`${side}_qb_name`];
+    if (!id || id === 'NA' || !name) continue;
+    const m = spellings.get(id) ?? new Map<string, number>();
+    spellings.set(id, m.set(name, (m.get(name) ?? 0) + 1));
+  }
+  for (const g of games) for (const side of ['home', 'away']) {
+    const names = spellings.get(g[`${side}_qb_id`]), name = g[`${side}_qb_name`];
+    if (!names || names.size < 2 || names.get(name) !== 1) continue;
+    const [usual, n] = [...names].sort((a, b) => b[1] - a[1])[0];
+    if (n >= 5 && usual.split(' ').some((w) => name.split(' ').includes(w))) g[`${side}_qb_name`] = usual;
+  }
+}
+
 const AFC = new Set(['BAL', 'BUF', 'CIN', 'CLE', 'DEN', 'HOU', 'IND', 'JAX', 'KC', 'LV', 'OAK', 'LAC', 'SD', 'MIA', 'NE', 'NYJ', 'PIT', 'TEN']);
 const conference = (code: string, season: number) => (AFC.has(code) || (code === 'SEA' && season < 2002) ? 'AFC' : 'NFC');
 
@@ -599,6 +619,7 @@ async function main() {
     if (fix) g[`${side}_coach`] = fix[4];
   }
   const played = games.filter((g) => g.home_score !== '' && g.away_score !== '');
+  fixMistypedStarters(games);
   // Quarterbacks by player id, spelled the way the rest of the bank spells them. The play-by-play
   // knows a passer by id, and that is how a comeback remembers who led it.
   const qbNameById = new Map<string, string>();
@@ -3209,10 +3230,13 @@ async function main() {
           const stadium = names[0][0];
           // A generic name fits several buildings and makes a poor answer.
           if (stadium === 'The Coliseum') continue;
+          // The clue names the team, so "Cleveland Browns Stadium" or "Giants Stadium" would answer itself.
+          if (stadium.split(' ').includes(nickname(teamName(code, s)))) continue;
           const row = list.find((g) => stadiumIn(g.stadium, s) === stadium)!;
           // Only where the name or the building has since changed: that's what makes it a deep cut.
           const todayHomes = played.filter((g) => num(g.season) === cs && g.location === 'Home' && franchise(g.home_team) === franchise(code));
-          if (!todayHomes.length || todayHomes.some((g) => g.stadium === stadium)) continue;
+          // "GEHA Field at Arrowhead Stadium" is still Arrowhead to every fan.
+          if (!todayHomes.length || todayHomes.some((g) => g.stadium.includes(stadium))) continue;
           if (STADIUM_NAME_NOW[row.stadium_id] && STADIUM_NAME_NOW[row.stadium_id] !== stadium && s >= cs - 1) continue;
           if (code === 'HOU' && s >= 2026) continue;
           const sameBuilding = new Set(games.filter((g) => g.stadium_id && g.stadium_id === row.stadium_id).map((g) => g.stadium));
@@ -3267,7 +3291,6 @@ async function main() {
     });
     for (const d of draftCandidates) {
       const y = num(d.season), decade = `${Math.floor(y / 10) * 10}s`;
-      if (y < 1990) continue;
       const cat = categories.get(`drafted_by_${decade}`);
       if (!cat || full(cat)) continue;
       const team = teamName(d.team, y), player = d.pfr_player_name;
@@ -3367,7 +3390,7 @@ async function main() {
         if (num(ranked[1].fantasy_points_ppr) - p < 1 || p - num(ranked[3].fantasy_points_ppr) < 1) continue;
         if (ranked.slice(0, 8).some((r) => isShort(r, s))) continue;
         if (addDeep(fantasyCat, { key: `deep_fantasy_${s}_${pos}`,
-          clue: `This ${posWord(pos)} finished third at his position in fantasy points in ${s}, with ${fantasyLine(third)}.`,
+          clue: `This ${posWord(pos)} finished third at his position in PPR fantasy points in ${s}, with ${fantasyLine(third)}.`,
           answer: third.player_display_name, aliases: nameAliases(third.player_display_name),
           wrong: ranked.slice(3, 16).map((r) => r.player_display_name).concat(ranked.slice(0, 2).map((r) => r.player_display_name)), kind: 'person' })) break;
       }

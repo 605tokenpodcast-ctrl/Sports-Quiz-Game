@@ -1482,7 +1482,9 @@ function buildLadder(cat: TriviaCategory, rows: number[], usedQuestionIds: Set<s
   const bottomRecent = isRecentlySeen(bottom.id);
   const candidates = usable
     .filter((q) => levelOf(q) > levelOf(bottom) && !ladder.some((x) => x.id === q.id) &&
-      (!isRecentlySeen(q.id) || bottomRecent) && !clueOverlaps(q, taken))
+      (!isRecentlySeen(q.id) || bottomRecent) &&
+      // Not someone the group just had as an answer: a repeat is worse than a slightly easier clue.
+      (!isAnswerResting(q) || isAnswerResting(bottom)) && !clueOverlaps(q, taken))
     .sort((a, b) => levelOf(b) - levelOf(a) ||
       Number(isRecentlySeen(a.id)) - Number(isRecentlySeen(b.id)) ||
       (waits.get(a) ?? 0) - (waits.get(b) ?? 0));
