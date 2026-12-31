@@ -1,4 +1,57 @@
-[... earlier output omitted: 54 lines, 2432 characters dropped from the start ...]
+/**
+ * The judge: is what a player typed or said the right answer?
+ *
+ * The rules, in plain words:
+ *  - The answer itself always counts, however it is capitalized or punctuated, with or
+ *    without "the", and wrapped in "who is ...", "what is ...", "I think it's ...".
+ *  - People: the last name alone counts. When a first name comes with it, it has to be the
+ *    same name: "Pat" for Patrick, "T J" for T.J., "Jon" for John, one slip in a long name.
+ *    "Jim" is not John.
+ *  - Teams: the nickname or the city alone counts (not a city two teams share), and a team
+ *    that moved counts under each of its names.
+ *  - Stadiums: the part that isn't "Stadium" or "Field" counts ("Lambeau"), unless two
+ *    stadiums in the bank share it. "Stadium" alone never does.
+ *  - Numbers, years and scores need the exact digits, said any way ("ninety eight yards").
+ *  - Everything else is matched word for word, a small spelling slip in a word forgiven.
+ *  - A reply that fits one of the clue's own wrong choices at least as well as it fits the
+ *    answer is wrong, and so is a slip that spells another name the bank knows.
+ *
+ * What kind of thing an answer is comes with the clue (`kind`, from the question builder).
+ */
+import {collegeAliases} from './colleges';
+import {
+  AnswerKind,
+  FIRST_NAME_GROUPS,
+  FRANCHISE_NAMES,
+  PEER_BANKS,
+  QuestionClue,
+  SHARED_TEAM_CITIES,
+  TEAM_NICKNAMES,
+  TriviaCategory,
+  getAllCompiledCategories,
+  isNameSuffix,
+  kindOfClue,
+  sanitizeAnswerChoice,
+} from './triviaEngine';
+
+// ===========================================================================
+// WORDS: how an answer and a reply are read before they are compared
+// ===========================================================================
+
+/** A lookup table with nothing inherited, so a typed "constructor" or "toString" finds nothing in it. */
+const table = <T>(entries: Record<string, T>): Record<string, T> => Object.assign(Object.create(null), entries);
+
+/** "XLII" -> 42, for Super Bowl numbers (0 when it isn't a Roman numeral). */
+function romanNumber(word: string): number {
+  if (!/^(xc|xl|l?x{0,3})(ix|iv|v?i{0,3})$/.test(word) || !word) return 0;
+  const values: Record<string, number> = {i: 1, v: 5, x: 10, l: 50, c: 100};
+  let total = 0;
+  for (let i = 0; i < word.length; i++) {
+    const now = values[word[i]];
+    total += now < (values[word[i + 1]] ?? 0) ? -now : now;
+  }
+  return total;
+}
 
 /**
  * The words of an answer or a reply the way the judge compares them: lower case, no

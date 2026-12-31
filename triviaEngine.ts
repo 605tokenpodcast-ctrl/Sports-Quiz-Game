@@ -1,4 +1,740 @@
-[... earlier output omitted: 737 lines, 36748 characters dropped from the start ...]
+/**
+ * Sports Arena Quiz question engine.
+ *
+ * Each question mode (game/topics.ts) has a bank of its own, loaded at runtime: football from
+ * public/questions/nfl.json (built weekly from nflverse data, hand-written columns included),
+ * Pop Culture from pop.json and Classic from classic.json (written by hand, see
+ * scripts/topic-columns.ts). One mode is active at a time and everything here deals from it alone.
+ *
+ * Within one game no question, category or answer repeats, and questions this
+ * group has seen recently are held back (see utils/questionHistory.ts).
+ */
+
+import type {GameTopic} from './game/topics';
+
+/** The question mode a clue belongs to. */
+export type SportTag = GameTopic;
+
+export interface QuestionClue {
+  id: string;
+  category: string;
+  value: number;
+  clue: string;
+  correctAnswer: string;
+  distractors: string[];
+  aliases: string[];
+  sport: SportTag;
+  difficulty: number; // 1 to 5
+  isBonusWager?: boolean;
+  /** The id of the category it came from (nfl_super_bowl ...). */
+  categoryId?: string;
+  /**
+   * Everyone this clue is about, normalized: the answer when it's a person, plus any player
+   * named in the clue. A game never asks two clues about the same person, so one clue can't
+   * give away another's answer.
+   */
+  subjects?: string[];
+  /** The people among the subjects, so the group isn't asked about the same person week after week. */
+  people?: string[];
+  /** Plays, games and nicknames this clue names that are another clue's answer (normalized). The two never share a game. */
+  mentions?: string[];
+  /** Who Am I?: the clue as hints, hardest first, shown one at a time as the tile's value drops. */
+  hints?: string[];
+  /**
+   * What the answer is, so the judge knows which short forms count: a last name for a person,
+   * a nickname or city for a team, "Lambeau" for a stadium. The question builder says what it
+   * knows for certain; a clue without one (an older bank, the host's own column, the built-in
+   * Finals) gets the engine's best guess, see kindOfClue().
+   */
+  kind?: AnswerKind;
+  /** The host's own column: the wrong answers come from the sheet, since the bank knows nothing like this answer. Never padded from the bank. */
+  sheetChoices?: boolean;
+  /** The question builder says it is big and famous enough for the Final Showdown. */
+  final?: boolean;
+}
+
+export interface TriviaCategory {
+  id: string;
+  title: string;
+  /** One line on what the column is about, read out when the round's categories are revealed. */
+  description?: string;
+  sport: SportTag;
+  clues: QuestionClue[];
+}
+
+export interface RawClueData {
+  clue: string;
+  answer: string;
+  distractors: string[];
+  aliases?: string[];
+  difficulty: number; // 1 (easiest) to 5 (hardest)
+}
+
+// ===========================================================================
+// STRING NORMALIZATION & SANITIZATION HELPER
+// ===========================================================================
+
+/**
+ * Strips all parenthetical expressions (e.g. "(18,355 yds)", "(7 rings)", "(1998)", "(109 goals)")
+ * and normalizes whitespace so no answer choice or distractor ever contains giveaway parentheticals.
+ */
+export function sanitizeAnswerChoice(str: string): string {
+  if (!str) return '';
+  return str
+    .replace(/\s*\([^)]*\)/g, '') // remove anything in parentheses
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Tidies a clue's spacing and punctuation. Parentheses stay: the question builder writes hints
+ * in them on purpose ("a first-round pick (11th overall)").
+ */
+export function sanitizeQuestionClue(str: string): string {
+  if (!str) return '';
+  return str
+    .replace(/\s+,/g, ',') // clean up space before comma
+    .replace(/\s+\./g, '.') // clean up space before period
+    .replace(/\s+\?/g, '?') // clean up space before question mark
+    .replace(/,\s*,/g, ',') // clean up duplicate commas
+    .replace(/\s+/g, ' ') // normalize whitespace
+    .trim();
+}
+
+/**
+ * The last word of a person's name ("Mahomes"), skipping endings like "Jr." that would match anything.
+ * Only for people: the last word of a school or stadium ("Florida" in Central Florida, "Stadium")
+ * names something else.
+ */
+const NAME_SUFFIX = /^(jr|sr|ii|iii|iv|v)\.?$/i;
+/** True for "Jr.", "Sr.", "II", "III", "IV" and "V" when they end a name. */
+export const isNameSuffix = (word: string) => NAME_SUFFIX.test(word);
+
+function lastNameAlias(answer: string): string {
+  const words = answer.toLowerCase().trim().split(/\s+/);
+  // "Odell Beckham Jr." goes by "Beckham": the ending doesn't count as the last name.
+  while (words.length > 2 && isNameSuffix(words[words.length - 1])) words.pop();
+  const last = words[words.length - 1] || '';
+  if (words.length < 2 || isNameSuffix(last) || /^st\.?$/.test(last) || /^\d+$/.test(last)) return '';
+  return last;
+}
+
+/** Two answer choices that read the same once parentheses, spacing and capitals are ignored (the way options are shown). */
+export const isSameChoice = (a: string, b: string): boolean =>
+  sanitizeAnswerChoice(a).toLowerCase() === sanitizeAnswerChoice(b).toLowerCase();
+
+export function normalizeAnswer(str: string): string {
+  if (!str) return '';
+  const sanitized = sanitizeAnswerChoice(str);
+  return sanitized
+    .toLowerCase()
+    .replace(/^(the|a|an)\s+/i, '')
+    .replace(/[^a-z0-9]/g, '')
+    .trim();
+}
+
+// ===========================================================================
+// PEER BANKS FOR 8-CHOICE DISTRACTOR GENERATION (7 DISTRACTORS PER QUESTION)
+// ===========================================================================
+
+export const PEER_BANKS = {
+  nfl_qb: [
+    'Tom Brady', 'Patrick Mahomes', 'Aaron Rodgers', 'Drew Brees', 'Peyton Manning',
+    'Joe Montana', 'Dan Marino', 'John Elway', 'Brett Favre', 'Steve Young',
+    'Kurt Warner', 'Jim Kelly', 'Warren Moon', 'Troy Aikman', 'Dan Fouts',
+    'Johnny Unitas', 'Bart Starr', 'Fran Tarkenton', 'Roger Staubach', 'Ken Stabler',
+    'Terry Bradshaw', 'Joe Namath', 'Russell Wilson', 'Josh Allen', 'Lamar Jackson',
+    'Joe Burrow', 'Jalen Hurts', 'Justin Herbert', 'Eli Manning', 'Ben Roethlisberger',
+  ],
+  nfl_rb: [
+    'Emmitt Smith', 'Barry Sanders', 'Walter Payton', 'LaDainian Tomlinson', 'Terrell Davis',
+    'Eric Dickerson', 'Marshall Faulk', 'Adrian Peterson', 'Derrick Henry', 'Christian McCaffrey',
+    'Curtis Martin', 'Jerome Bettis', 'Edgerrin James', 'Thurman Thomas', 'Franco Harris',
+    'Earl Campbell', 'Tony Dorsett', 'Jim Brown', 'Marcus Allen', 'Shaun Alexander',
+    'O.J. Simpson', 'Ricky Williams', 'Priest Holmes', 'Marshawn Lynch', 'Roger Craig',
+  ],
+  nfl_wr_te: [
+    'Jerry Rice', 'Randy Moss', 'Terrell Owens', 'Larry Fitzgerald', 'Calvin Johnson',
+    'Marvin Harrison', 'Cris Carter', 'Steve Largent', 'Tyreek Hill', 'Justin Jefferson',
+    'Davante Adams', 'DeAndre Hopkins', 'Travis Kelce', 'Rob Gronkowski', 'Tony Gonzalez',
+    'Shannon Sharpe', 'Antonio Gates', 'Hines Ward', 'Santonio Holmes', 'Stefon Diggs',
+    'Michael Irvin', 'Isaac Bruce', 'Torry Holt', 'Art Monk', 'Andre Reed',
+  ],
+  nfl_defense: [
+    'Ray Lewis', 'Lawrence Taylor', 'Reggie White', 'Bruce Smith', 'Deion Sanders',
+    'Rod Woodson', 'Ed Reed', 'Troy Polamalu', 'Aaron Donald', 'J.J. Watt',
+    'Michael Strahan', 'Von Miller', 'Richard Sherman', 'Earl Thomas', 'Kam Chancellor',
+    'Mean Joe Greene', 'Ronnie Lott', 'Derrick Brooks', 'Warren Sapp', 'Malcolm Smith',
+    'Richard Dent', 'Paul Krause', 'Bobby Wagner', 'T.J. Watt', 'Champ Bailey',
+  ],
+  nfl_teams: [
+    'Kansas City Chiefs', 'San Francisco 49ers', 'New England Patriots', 'Dallas Cowboys',
+    'Green Bay Packers', 'Pittsburgh Steelers', 'Philadelphia Eagles', 'Baltimore Ravens',
+    'Miami Dolphins', 'Buffalo Bills', 'Denver Broncos', 'Seattle Seahawks',
+    'Chicago Bears', 'Las Vegas Raiders', 'Los Angeles Rams', 'Tampa Bay Buccaneers',
+    'Minnesota Vikings', 'New Orleans Saints', 'Indianapolis Colts', 'Detroit Lions',
+  ],
+  nfl_coaches: [
+    'Bill Belichick', 'Vince Lombardi', 'Don Shula', 'Tom Landry', 'Chuck Noll',
+    'Andy Reid', 'Bill Walsh', 'Mike Tomlin', 'Sean McVay', 'John Madden',
+    'Jimmy Johnson', 'Tony Dungy', 'Mike Ditka', 'Pete Carroll', 'Sean Payton',
+  ],
+};
+
+// ===========================================================================
+// DYNAMIC CONTEXTUAL DISTRACTOR GENERATOR FOR 8-CHOICE & 4-CHOICE FORMATS
+// ===========================================================================
+
+export type AnswerKind = 'number' | 'year' | 'score' | 'team' | 'person' | 'college' | 'stadium' | 'other';
+const ANSWER_KINDS: readonly string[] = ['number', 'year', 'score', 'team', 'person', 'college', 'stadium', 'other'];
+
+export const TEAM_NICKNAMES = [
+  'Cardinals', 'Falcons', 'Ravens', 'Bills', 'Panthers', 'Bears', 'Bengals', 'Browns', 'Cowboys',
+  'Broncos', 'Lions', 'Packers', 'Texans', 'Colts', 'Jaguars', 'Chiefs', 'Raiders', 'Chargers',
+  'Rams', 'Dolphins', 'Vikings', 'Patriots', 'Saints', 'Giants', 'Jets', 'Eagles', 'Steelers',
+  '49ers', 'Seahawks', 'Buccaneers', 'Titans', 'Commanders', 'Redskins', 'Oilers', 'Football Team',
+];
+export const TEAM_NICKNAMES_FOR_TESTS: readonly string[] = TEAM_NICKNAMES;
+const PLACE_WORDS = /\b(stadium|field|park|dome|bowl|coliseum|center|centre|arena|superdome|college|university|state|tech|a&m|round|pick|overall|yards?|points?|wins?|losses?|games?)\b/i;
+
+/**
+ * What kind of thing an answer is, so wrong options can be the same kind:
+ * numbers with numbers, years with years, scores with scores, teams with teams, people with people.
+ * This is a guess from the spelling alone ("Steel Curtain" looks like a name): a clue that
+ * carries its own `kind` is believed over it.
+ */
+export function answerKind(answer: string): AnswerKind {
+  const a = sanitizeAnswerChoice(answer);
+  if (/^(19|20)\d\d$/.test(a)) return 'year';
+  if (/^\d[\d,]*$/.test(a)) return 'number';
+  if (/^\d{1,2}\s*[-\u2013]\s*\d{1,2}$/.test(a)) return 'score';
+  if (TEAM_NICKNAMES.some((n) => a === n || a.endsWith(` ${n}`))) return 'team';
+  if (!/\d/.test(a) && !PLACE_WORDS.test(a) && /^[A-Z][A-Za-z.'\-]*( [A-Z][A-Za-z.'\-]*){1,3}$/.test(a)) return 'person';
+  return 'other';
+}
+
+const NUMERIC_KINDS: AnswerKind[] = ['number', 'year', 'score'];
+
+/** True when offering `b` as a wrong answer to an `a` answer would look out of place. */
+function kindsClash(a: AnswerKind, b: AnswerKind): boolean {
+  if (a === b) return false;
+  if ((a === 'number' && b === 'year') || (a === 'year' && b === 'number')) return false;
+  if (NUMERIC_KINDS.includes(a) || NUMERIC_KINDS.includes(b)) return true;
+  return (a === 'team' && b === 'person') || (a === 'person' && b === 'team');
+}
+
+/** Same-kind number fillers close to the answer, on both sides of it. */
+function nearbyNumbers(answer: string, kind: 'number' | 'year', taken: Set<string>, want: number, random: () => number): string[] {
+  const n = parseInt(answer.replace(/,/g, ''), 10);
+  if (isNaN(n)) return [];
+  const big = n >= 1000 && kind === 'number';
+  const text = (v: number) => (big ? v.toLocaleString('en-US') : String(v));
+  return numbersAround(n, want, random, {
+    step: big ? Math.max(1, Math.round(n * 0.04)) : 1,
+    max: kind === 'year' ? new Date().getFullYear() : Infinity,
+    skip: (v) => taken.has(normalizeAnswer(text(v))),
+  }).map(text);
+}
+
+/**
+ * One key for everything that is the same choice: a franchise under all its names, a person with a
+ * short first name or without the "Jr.". Two of those side by side can't both be wrong.
+ */
+export function choiceKey(answer: string, kind: AnswerKind): string {
+  if (kind === 'team') {
+    const names = FRANCHISE_NAMES.find((group) => group.includes(answer));
+    return normalizeAnswer(names ? names[names.length - 2] : answer);
+  }
+  return kind === 'person' ? personKey(withoutNameSuffix(answer.trim().split(/\s+/)).join(' ')) : normalizeAnswer(answer);
+}
+
+// Which clues list a name, as the answer or a wrong answer. Made when a clue first needs padding.
+interface ChoiceSet { column: string; kind: AnswerKind; year: number; names: string[] }
+interface ChoiceSets { sets: ChoiceSet[]; byName: Map<string, number[]> }
+let choiceSets: ChoiceSets | null = null;
+const yearIn = (text: string) => Number(text.match(/\b(?:19[2-9]|20[0-4])\d\b/)?.[0] ?? 0);
+
+function allChoiceSets() {
+  if (choiceSets) return choiceSets;
+  const sets: ChoiceSet[] = [];
+  const byName = new Map<string, number[]>();
+  for (const spec of EXTERNAL_SPECS) {
+    // Only this device has the host's own column, and an episode code has to give the same choices everywhere.
+    if (spec.id === customColumnId) continue;
+    const isCollege = spec.id.startsWith('nfl_colleges_');
+    for (const raw of spec.entries) {
+      const names = [raw.answer, ...raw.distractors].map((n) => sanitizeAnswerChoice(isCollege ? collegeName(n) : n));
+      names.forEach((n) => (byName.has(n) ? byName.get(n)!.push(sets.length) : byName.set(n, [sets.length])));
+      sets.push({ column: spec.title, kind: kindFor(names[0], raw.kind, isCollege), year: yearIn(raw.clue), names });
+    }
+  }
+  return (choiceSets = { sets, byName });
+}
+
+/**
+ * Fillers for a clue, best first: names the bank puts next to this answer and its wrong answers in
+ * other clues, so of the same kind, position and era. Clues of the same column count for more, and
+ * clues about seasons more than 8 years away don't count.
+ */
+function bankFillers(names: string[], kind: AnswerKind, category: string, clueText: string, random: () => number): string[] {
+  const { sets, byName } = allChoiceSets();
+  const year = yearIn(clueText);
+  const score = new Map<string, number>();
+  const count = (set: ChoiceSet, points: number) => {
+    if (set.kind !== kind || (year && set.year && Math.abs(year - set.year) > 8)) return;
+    if (set.column.toUpperCase() === category.toUpperCase()) points *= 3;
+    for (const n of set.names) score.set(n, (score.get(n) ?? 0) + points);
+  };
+  names.forEach((n, i) => byName.get(n)?.forEach((at) => count(sets[at], i ? 1 : 2)));
+  const ranked = (list: [string, number][]) =>
+    list.map(([n, points]) => ({ n, rank: points * (0.5 + random()) })).sort((a, b) => b.rank - a.rank).map((x) => x.n);
+  const out = ranked([...score]);
+  if (kind !== 'other' && kind !== 'person') {
+    // A stadium, school or team nobody else is listed with: any of the same kind will do.
+    score.clear();
+    for (const set of sets) count(set, 1);
+    out.push(...ranked([...score]));
+  }
+  return out;
+}
+
+/** Every name of this kind a column of the active mode lists, as an answer or a wrong answer. */
+function columnNames(category: string, kind: AnswerKind): string[] {
+  const own = allChoiceSets().sets.filter((set) => set.kind === kind && set.column.toUpperCase() === category.toUpperCase());
+  return [...new Set(own.flatMap((set) => set.names))];
+}
+
+/** Whether one name is the other, or a shorter form of it ("Reebok Pumps" and "Reebok Pump", "Amenhotep" and "Amenhotep IV"). */
+function soundsTheSame(a: string, b: string): boolean {
+  const wordsOf = (s: string) => new Set(s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f']/g, '').split(/[^a-z0-9]+/).filter((w) => w && !/^(the|a|an)$/.test(w)).map((w) => w.replace(/s$/, '')));
+  const [x, y] = [wordsOf(a), wordsOf(b)];
+  const [small, big] = x.size <= y.size ? [x, y] : [y, x];
+  return small.size > 0 && [...small].every((w) => big.has(w));
+}
+
+const PERSON_BANKS = [PEER_BANKS.nfl_qb, PEER_BANKS.nfl_rb, PEER_BANKS.nfl_wr_te, PEER_BANKS.nfl_defense, PEER_BANKS.nfl_coaches];
+
+/**
+ * Returns the question's wrong answers, padded up to 7 when it has fewer.
+ * Padding is always the same kind as the answer. When no same-kind filler makes sense
+ * (a draft round) the question simply shows fewer options.
+ * The same clue (`seed`, its id) gets the same padding on every device. `avoid` holds answers that
+ * must not be offered, by choiceKey: the other answers on the board. `otherNames` are the answer's own
+ * other names, which are not wrong answers either.
+ */
+export function generateSmartDistractors(
+  correctAnswer: string,
+  sport: SportTag,
+  category: string,
+  existingDistractors: string[] = [],
+  clueText = '',
+  knownKind?: AnswerKind,
+  seed = `${correctAnswer}|${clueText}`,
+  avoid: ReadonlySet<string> = new Set(),
+  otherNames: string[] = []
+): string[] {
+  const cleanCorrect = sanitizeAnswerChoice(correctAnswer);
+  const target = normalizeAnswer(cleanCorrect);
+  const kind = knownKind ?? answerKind(cleanCorrect);
+  const random = seededRandom(`padding|${seed}`);
+  const curated: string[] = [];
+  const taken = new Set<string>([target, choiceKey(cleanCorrect, kind), ...avoid]);
+  const isTaken = (d: string) => taken.has(normalizeAnswer(d)) || taken.has(choiceKey(d, kind));
+  const take = (d: string) => taken.add(normalizeAnswer(d)).add(choiceKey(d, kind));
+  // The same franchise under another of its names is not a wrong answer ("Los Angeles Rams" for the St. Louis Rams).
+  for (const twin of franchiseAliases(cleanCorrect)) taken.add(normalizeAnswer(twin));
+  // Anything the clue names is a free elimination ("beat the Tennessee Titans" offering the Titans).
+  const shown = ` ${clueText.toLowerCase().replace(/[^a-z0-9]+/g, ' ')} `;
+  const namedInClue = (d: string) => {
+    const words = d.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    if (words.length > 3 && shown.includes(` ${words} `)) return true;
+    // A team the clue calls by its nickname ("beating the Eagles").
+    const nick = TEAM_NICKNAMES.find((n) => d.endsWith(` ${n}`));
+    return Boolean(nick && shown.includes(` ${nick.toLowerCase()} `));
+  };
+  // A draft steal "lasted until" a later round, so Round 1 can't be the answer.
+  const impossible = (d: string) => /lasted until this round/i.test(clueText) && /^Round 1$/.test(d);
+  for (const d of existingDistractors) {
+    const cleanD = sanitizeAnswerChoice(d);
+    if (cleanD && (namedInClue(cleanD) || impossible(cleanD))) taken.add(normalizeAnswer(cleanD));
+  }
+
+  existingDistractors.forEach((d) => {
+    const cleanD = sanitizeAnswerChoice(d);
+    if (!cleanD || isTaken(cleanD)) return;
+    // Drop a wrong answer of a different kind (a name offered for a "how many" question). Outside
+    // football the kind of a name can't be told from its spelling ("1984" is a novel, "Eagles" a band).
+    if (sport === 'NFL' && kindsClash(kind, answerKind(cleanD))) return;
+    take(cleanD);
+    curated.push(cleanD);
+  });
+
+  const missing = 7 - curated.length;
+  // The clue lists every round its draft had, bar the ones that can't be right.
+  if (missing <= 0 || /^Round \d+$/.test(cleanCorrect)) return curated;
+
+  if (kind === 'number' || kind === 'year') return [...curated, ...nearbyNumbers(cleanCorrect, kind, taken, missing, random)];
+  if (kind === 'score') return [...curated, ...scoresAround(cleanCorrect, missing, random, (score) => taken.has(normalizeAnswer(score)))];
+
+  let pool: string[] = [];
+  if (sport !== 'NFL') {
+    // The other names of this column, which are about the same sort of thing.
+    pool = columnNames(category, kind);
+    // Nobody checked those against this clue: "Polaris" is no wrong answer for the North Star.
+    for (const name of pool) if ([cleanCorrect, ...otherNames].some((right) => soundsTheSame(name, right))) taken.add(normalizeAnswer(name));
+  } else if (kind === 'team') {
+    pool = PEER_BANKS.nfl_teams;
+  } else if (kind === 'person') {
+    // Prefer the bank the answer or its wrong answers come from (tight ends with tight ends).
+    const known = new Set([target, ...curated.map(normalizeAnswer)]);
+    const ranked = PERSON_BANKS.map((bank) => ({
+      bank,
+      hits: bank.filter((p) => known.has(normalizeAnswer(p))).length,
+    })).sort((a, b) => b.hits - a.hits);
+    // A name on the host's own sheet that no football list knows gets no football players in the other modes.
+    pool = ranked[0].hits > 0 ? ranked[0].bank : activeTopic === 'NFL' ? PERSON_BANKS.slice(0, 4).flat() : [];
+  }
+
+  const out = [...curated];
+  for (const peer of [...bankFillers([cleanCorrect, ...curated], kind, category, clueText, random), ...shuffleWith(pool, random)]) {
+    if (out.length >= 7) break;
+    if (isTaken(peer) || namedInClue(peer) || (sport === 'NFL' && kindsClash(kind, answerKind(peer)))) continue;
+    take(peer);
+    out.push(peer);
+  }
+  return out;
+}
+
+// ===========================================================================
+// CATEGORY DEFINITIONS & BUILDER ENGINE
+// ===========================================================================
+
+export interface CategorySpec {
+  id: string;
+  title: string;
+  sport: SportTag;
+  description: string;
+  /** Columns of one family never share a board (a bank built for football has its own list, see categoryFamily). */
+  family?: string;
+  entries: {
+    id?: string;
+    clue: string;
+    answer: string;
+    distractors: string[];
+    aliases?: string[];
+    difficulty: number;
+    hints?: string[];
+    kind?: AnswerKind;
+    final?: boolean;
+  }[];
+}
+
+import { collegeName, collegeAliases } from './colleges';
+import { flaggedIds } from './utils/badQuestions';
+import { seededRandom } from './utils/episode';
+import { numbersAround, scoresAround } from './utils/spread';
+import { TOPICS } from './game/topics';
+import {today, freshestFirst, heldBackCount, isHeldBack, markShown, resetHistory, shownCount, isPersonHeldBack, markPeopleShown, markAnswersShown, wasAnswerLately, recentGameColumns, lastGameAnswers, lastShownDay, categoryUsedDay, rememberColumns} from './utils/questionHistory';
+
+/** Questions the host flagged as bad, left out of games on this device (not for episode codes, which must match everywhere). */
+const flaggedHere = (): Set<string> => (gameRandomSource || typeof localStorage === 'undefined' ? new Set() : flaggedIds());
+
+// ===========================================================================
+// RUNTIME QUESTION BANKS, ONE FOR EACH QUESTION MODE
+// ===========================================================================
+
+// The columns loaded for each mode, such as the NFL bank built from nflverse data by
+// scripts/build-nfl-questions.ts and refreshed every week.
+const BANKS: Record<GameTopic, CategorySpec[]> = {NFL: [], POP: [], CLASSIC: []};
+// The hand-written Finals a bank brings with it (football's live in triviaData.ts).
+const BANK_FINALS: Record<GameTopic, BankFinal[]> = {NFL: [], POP: [], CLASSIC: []};
+const BANK_INFO = new Map<GameTopic, ExternalBankInfo>();
+let activeTopic: GameTopic = 'NFL';
+// The active mode's columns: the only ones the game deals, counts, or takes wrong answers from.
+let EXTERNAL_SPECS = BANKS.NFL;
+let COMPILED_CACHE: TriviaCategory[] | null = null;
+// What each answer in the loaded banks is, where a bank says so ("Lambeau Field" -> stadium).
+let KNOWN_KINDS = new Map<string, AnswerKind>();
+// What was compiled for the modes that aren't on, so that switching back takes no time.
+const COMPILED_BEFORE = new Map<GameTopic, {result: TriviaCategory[]; finals: QuestionClue[]; kinds: Map<string, AnswerKind>; choices: ChoiceSets | null}>();
+
+/** A hand-written Final in a bank file, with a category of its own. */
+type BankFinal = CategorySpec['entries'][number] & {id: string; category: string};
+
+export interface ExternalBankInfo {
+  questionCount: number;
+  dataThrough: string;
+  /** When the bank was built (the weekly refresh), as an ISO date. */
+  generatedAt?: string;
+}
+
+/** Pick'em: three of the coming week's games, and recent winners (game id -> team code or TIE). */
+export interface PickemGame {
+  id: string;
+  day: string;
+  label: string;
+  away: string;
+  home: string;
+  awayName: string;
+  homeName: string;
+}
+export interface PickemInfo {
+  week: string;
+  games: PickemGame[];
+  results: Record<string, string>;
+}
+let pickemInfo: PickemInfo | null = null;
+/** The pick'em games and results from the football bank, once it has loaded. The other modes have no pick'em. */
+export const getPickemInfo = (): PickemInfo | null => (activeTopic === 'NFL' ? pickemInfo : null);
+
+/** The question mode the game deals from. */
+export const getActiveTopic = (): GameTopic => activeTopic;
+
+/** Switches the question mode. The host's own column comes along; everything else is the new mode's own. */
+export function setActiveTopic(topic: GameTopic): void {
+  if (topic === activeTopic) return;
+  const own = customColumn;
+  if (own) setCustomColumn(null);
+  // Compiled with the host's own column in it, a mode has to be compiled again when that column moves.
+  else if (COMPILED_CACHE) COMPILED_BEFORE.set(activeTopic, {result: COMPILED_CACHE, finals: compiledFinals, kinds: KNOWN_KINDS, choices: choiceSets});
+  activeTopic = topic;
+  EXTERNAL_SPECS = BANKS[topic];
+  const before = COMPILED_BEFORE.get(topic);
+  COMPILED_CACHE = before?.result ?? null;
+  if (before) ({finals: compiledFinals, kinds: KNOWN_KINDS, choices: choiceSets} = before);
+  if (own) setCustomColumn(own);
+}
+
+/** What is known about a mode's bank once it has loaded, else null. */
+export const loadedBankInfo = (topic: GameTopic): ExternalBankInfo | null => BANK_INFO.get(topic) ?? null;
+
+/** Loads a mode's questions (once), without making it the active mode. Null when they never load. */
+export async function loadTopicBank(topic: GameTopic, attempts = 3): Promise<ExternalBankInfo | null> {
+  const have = loadedBankInfo(topic);
+  if (have) return have;
+  // Picked, left and picked again while it loads: that is one download, not two.
+  const loading = LOADING.get(topic) ?? loadExternalQuestionBank(TOPICS[topic].bank, attempts, topic).finally(() => LOADING.delete(topic));
+  LOADING.set(topic, loading);
+  return loading;
+}
+const LOADING = new Map<GameTopic, Promise<ExternalBankInfo | null>>();
+
+/**
+ * Loads a question bank JSON file and adds its categories to the pool, trying a few times
+ * on a flaky connection. Resolves null if it never loads (the game can't deal a full board
+ * from the built-in questions alone, so the start menu waits for this).
+ */
+export async function loadExternalQuestionBank(url = TOPICS.NFL.bank, attempts = 3, topic: GameTopic = 'NFL'): Promise<ExternalBankInfo | null> {
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      const res = await fetch(url, { cache: 'no-cache' });
+      if (res.ok) {
+        const bank = await res.json();
+        const known = new Set(BANKS[topic].map((c) => c.id));
+        for (const c of bank.categories as CategorySpec[]) {
+          if (!known.has(c.id)) BANKS[topic].push(c);
+        }
+        if (Array.isArray(bank.finals)) BANK_FINALS[topic] = bank.finals;
+        if (topic === activeTopic) COMPILED_CACHE = null;
+        COMPILED_BEFORE.delete(topic);
+        if (topic === 'NFL' && bank.pickem && Array.isArray(bank.pickem.games)) pickemInfo = bank.pickem;
+        const info = { questionCount: bank.questionCount, dataThrough: bank.dataThrough, generatedAt: bank.generatedAt };
+        BANK_INFO.set(topic, info);
+        return info;
+      }
+    } catch (e) {}
+    if (attempt < attempts) await new Promise((r) => setTimeout(r, 1000 * attempt));
+  }
+  return null;
+}
+
+/** The host's own column (from a Google Sheet, see utils/customColumn.ts), or null to remove it. */
+let customColumnId: string | null = null;
+let customColumn: CategorySpec | null = null;
+export function setCustomColumn(spec: CategorySpec | null): void {
+  const at = EXTERNAL_SPECS.findIndex((c) => c.id === customColumnId);
+  if (at >= 0) EXTERNAL_SPECS.splice(at, 1);
+  // It plays in whichever mode the host picks.
+  customColumn = spec && {...spec, sport: activeTopic};
+  customColumnId = spec ? spec.id : null;
+  if (customColumn) EXTERNAL_SPECS.push(customColumn);
+  COMPILED_CACHE = null;
+}
+/** Where a clue's extra wrong answers come from. The host's own column is football in every mode: "Dallas Cowboys" next to Pizza gives itself away. */
+export const fillersFrom = (categoryId: string | undefined, sport: SportTag): SportTag => (customColumnId !== null && categoryId === customColumnId ? 'NFL' : sport);
+
+/** The active mode's categories. */
+export function getActiveCategories(): TriviaCategory[] {
+  return getAllCompiledCategories().filter((c) => c.sport === activeTopic);
+}
+
+/** The active mode's hand-written Finals that came with its bank (none for football, see triviaData.ts). */
+export function getBankFinals(): QuestionClue[] {
+  getAllCompiledCategories();
+  return compiledFinals;
+}
+
+/**
+ * Compiles every loaded column into categories. Clues with no usable answer are dropped, every
+ * clue gets its aliases and subjects, and each carries up to 7 wrong answers (8 options in all).
+ * Column sizes vary: small ones, such as Waiver Wire, simply come up less often on a board.
+ */
+export function getAllCompiledCategories(): TriviaCategory[] {
+  if (COMPILED_CACHE) return COMPILED_CACHE;
+  const result: TriviaCategory[] = [];
+
+  choiceSets = null;
+  // A clue with no kind of its own borrows it from a clue with the same answer that has one.
+  KNOWN_KINDS = new Map();
+  for (const spec of EXTERNAL_SPECS) {
+    const isCollege = spec.id.startsWith('nfl_colleges_');
+    for (const raw of spec.entries) {
+      const kind = raw.kind && ANSWER_KINDS.includes(raw.kind) ? raw.kind : isCollege ? 'college' : undefined;
+      const answer = sanitizeAnswerChoice(isCollege ? collegeName(raw.answer) : raw.answer);
+      if (kind && !KNOWN_KINDS.has(answer)) KNOWN_KINDS.set(answer, kind);
+    }
+  }
+
+  for (const spec of EXTERNAL_SPECS) {
+    const clues: QuestionClue[] = [];
+
+    // College answers are shown the way a host says them ("Boston College", "Miami of Ohio"),
+    // even in a bank built before the builder did that itself.
+    const isCollege = spec.id.startsWith('nfl_colleges_');
+    spec.entries.forEach((raw, idx) => {
+      const cleanAnswer = sanitizeAnswerChoice(isCollege ? collegeName(raw.answer) : raw.answer);
+      const ansNorm = normalizeAnswer(cleanAnswer);
+      if (!ansNorm) return;
+
+      const signature = `${spec.id}__${idx}__${cleanAnswer}__${raw.difficulty}`;
+      const id = raw.id || `q_${createDeterministicHash(signature)}`;
+      const kind = kindFor(cleanAnswer, raw.kind, isCollege);
+      const padded = generateSmartDistractors(cleanAnswer, fillersFrom(spec.id, spec.sport), spec.title, isCollege ? raw.distractors.map(collegeName) : raw.distractors, raw.clue, kind, id);
+      const fromSheet = spec.id === customColumnId ? sheetWrongAnswers(spec, raw, cleanAnswer, kind, padded, id) : null;
+      const distractors = fromSheet ?? padded;
+
+      clues.push({
+        id,
+        category: spec.title.toUpperCase(),
+        categoryId: spec.id,
+        value: raw.difficulty * 200,
+        clue: sanitizeQuestionClue(raw.clue),
+        correctAnswer: cleanAnswer,
+        distractors,
+        aliases: answerAliases(cleanAnswer, raw.aliases || [], isCollege, kind),
+        sport: spec.sport,
+        difficulty: raw.difficulty,
+        kind,
+        ...(fromSheet ? {sheetChoices: true} : {}),
+        ...(raw.final === true ? {final: true} : {}),
+        ...(raw.hints && raw.hints.length > 1 ? {hints: raw.hints.map(sanitizeQuestionClue)} : {}),
+      });
+
+    });
+
+    result.push({
+      id: spec.id,
+      title: spec.title,
+      description: spec.description,
+      sport: spec.sport,
+      clues,
+    });
+  }
+
+  compiledFinals = BANK_FINALS[activeTopic].map((raw) => {
+    const kind = raw.kind ?? 'other';
+    const answer = sanitizeAnswerChoice(raw.answer);
+    return {
+      id: raw.id,
+      category: raw.category,
+      value: 0,
+      clue: sanitizeQuestionClue(raw.clue),
+      correctAnswer: answer,
+      distractors: generateSmartDistractors(answer, activeTopic, '', raw.distractors, raw.clue, kind, raw.id),
+      aliases: answerAliases(answer, raw.aliases ?? [], false, kind),
+      sport: activeTopic,
+      difficulty: 5,
+      kind,
+      final: true,
+    };
+  });
+
+  if (activeTopic === 'NFL') tagSubjects(result, cluesOutsideBank());
+  else tagWrittenClues([...result.flatMap((cat) => cat.clues), ...cluesOutsideBank()]);
+  COMPILED_CACHE = result;
+  return result;
+}
+
+/**
+ * Wrong answers for a clue of the host's own column that the bank can't help with: too few choices
+ * ("Pizza"), or a name nobody in the bank has, so it may as well be a town ("Sioux Falls" next to
+ * Art Monk). They come from the sheet: the clue's own wrong answers first, then the sheet's other
+ * answers. Null when the bank's wrong answers will do.
+ */
+function sheetWrongAnswers(spec: CategorySpec, raw: CategorySpec['entries'][number], answer: string, kind: AnswerKind, padded: string[], seed: string): string[] | null {
+  const inBank = (name: string) =>
+    allChoiceSets().byName.has(name) || PERSON_BANKS.some((bank) => bank.some((p) => normalizeAnswer(p) === normalizeAnswer(name)));
+  const own = raw.distractors.map(sanitizeAnswerChoice);
+  const strangers = kind === 'person' && ![answer, ...own].some(inBank);
+  if (padded.length >= 3 && !strangers) return null;
+  const others = shuffleWith([...new Set(spec.entries.map((e) => sanitizeAnswerChoice(e.answer)))], seededRandom(`sheet|${seed}`));
+  // Answers of another kind (a year for a town) only make up the numbers.
+  const alike = others.filter((o) => !kindsClash(kind, answerKind(o)));
+  const wrong = generateSmartDistractors(answer, 'NFL', spec.title, [...own, ...alike], raw.clue, 'other', seed);
+  for (const o of others) if (wrong.length < 3 && normalizeAnswer(o) !== normalizeAnswer(answer) && !wrong.includes(o)) wrong.push(o);
+  return wrong.slice(0, 7);
+}
+
+/**
+ * What an answer is. The clue's own `kind` wins (the question builder knows a player from a
+ * stadium). Without one: numbers by their shape, schools by their column, anything a loaded
+ * bank has already named, and only then the guess from the spelling.
+ */
+function kindFor(answer: string, given?: AnswerKind, isCollege = false): AnswerKind {
+  if (given && ANSWER_KINDS.includes(given)) return given;
+  const guess = answerKind(answer);
+  if (guess === 'number' || guess === 'year' || guess === 'score') return guess;
+  if (isCollege) return 'college';
+  const known = KNOWN_KINDS.get(answer);
+  if (known) return known;
+  if (guess === 'team' || FRANCHISE_NAMES.some((names) => names.includes(answer))) return 'team'; // "Washington Football Team"
+  if (VENUE_ANSWER.test(answer)) return 'stadium';
+  return guess;
+}
+
+/** What a clue's answer is: the builder's word when the clue carries it, else the best guess. */
+export function kindOfClue(clue: QuestionClue): AnswerKind {
+  if (clue.kind && ANSWER_KINDS.includes(clue.kind)) return clue.kind;
+  getAllCompiledCategories(); // so answers the loaded bank knows are known here too
+  return kindFor(sanitizeAnswerChoice(clue.correctAnswer), undefined, Boolean(clue.categoryId?.startsWith('nfl_colleges_')));
+}
+
+// First names people shorten or lengthen: "Pat Mahomes" is Patrick Mahomes.
+export const FIRST_NAME_GROUPS: string[][] = [
+  ['pat', 'patrick'], ['mike', 'michael'], ['matt', 'matthew'], ['tom', 'thomas', 'tommy'], ['joe', 'joseph', 'joey'],
+  ['dan', 'daniel', 'danny'], ['dave', 'david'], ['steve', 'steven', 'stephen'], ['chris', 'christopher'], ['tony', 'anthony'],
+  ['rob', 'robert', 'bob', 'bobby'], ['bill', 'william', 'will', 'billy'], ['jim', 'james', 'jimmy'], ['ben', 'benjamin'],
+  ['nick', 'nicholas'], ['josh', 'joshua'], ['drew', 'andrew', 'andy'], ['alex', 'alexander'], ['sam', 'samuel'],
+  ['zach', 'zachary', 'zack'], ['jake', 'jacob'], ['ken', 'kenneth', 'kenny'], ['ron', 'ronald', 'ronnie'], ['don', 'donald', 'donnie'],
+  ['ed', 'edward', 'eddie'], ['rich', 'richard', 'rick', 'ricky'], ['greg', 'gregory'], ['jeff', 'jeffrey'], ['tim', 'timothy'],
+  ['jon', 'jonathan'], ['john', 'johnny'], ['charlie', 'charles', 'chuck'], ['fred', 'frederick', 'freddie'], ['larry', 'lawrence'],
+  ['terry', 'terrence'], ['cam', 'cameron'], ['gabe', 'gabriel'], ['nate', 'nathan', 'nathaniel'], ['phil', 'philip', 'phillip'],
+  ['pete', 'peter'], ['ray', 'raymond'], ['vince', 'vincent'], ['walt', 'walter'], ['randy', 'randall'], ['russ', 'russell'],
+  ['len', 'leonard', 'lenny'], ['mitch', 'mitchell'], ['vic', 'victor'], ['wes', 'wesley'], ['dom', 'dominic'], ['frank', 'frankie'],
+  ['ted', 'teddy', 'theodore'],
+];
+
+/** "pat mahomes" for Patrick Mahomes, and "patrick" for a Pat. */
+function firstNameAliases(answer: string): string[] {
+  const [first, ...rest] = answer.toLowerCase().trim().split(/\s+/);
+  const group = FIRST_NAME_GROUPS.find((g) => g.includes(first));
+  return group && rest.length ? group.filter((n) => n !== first).map((n) => [n, ...rest].join(' ')) : [];
+}
+
+/**
+ * Who a name is, for telling whether two clues are about the same person: nicknames of a first
+ * name count as one ("Matt" and "Matthew" Stafford), but a suffix keeps father and son apart
+ * ("Patrick Surtain" is not "Pat Surtain II").
  */
 export function personKey(name: string): string {
   const [first = '', ...rest] = sanitizeAnswerChoice(name).trim().split(/\s+/);
