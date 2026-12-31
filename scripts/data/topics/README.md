@@ -28,6 +28,7 @@ categories are added faster than people play them. That is what the weekly top-u
    and never rename or reorder what is there: groups' histories go by a category's title.
 3. Check every new clue, both ways (see "Checking" below): someone who hasn't seen the answers answers them blind, then
    every claim is held against a source and recorded with `npm run fact-check -- approve`. Leave out what can't be proven.
+   Then a second reader goes over all of them. Nothing is published before all four steps are done.
 4. Look for old clues the week has made wrong: search the web for the past week's big news (deaths, records broken, new hosts, champions,
    renamed teams, stadiums and companies), and `grep` those names in `scripts/data/topics/` and `scripts/data/legends.json`. A clue that isn't true anymore
    is reworded and checked again.
@@ -122,5 +123,10 @@ npm run fact-check -- approve pop proof.txt              # one line a clue: hash
 - Usual traps: release year against award year, "first", "only" and "most", the date something was founded against its first season, invented origin stories,
   popular misquotes, a second right answer among the wrong ones, a common other name for the answer that isn't accepted.
 - No proof found: change the clue so it leaves the claim out, or write another. A lively detail nobody can prove is the one that embarrasses the host.
+
+**4. A second reader.** A third agent, who neither wrote nor sourced the clues, reads each one beside its proof line (`scripts/data/checked/`): is every
+claim in the clue covered by the proof, down to the lively side detail? What isn't gets looked up, and reworded if it doesn't hold. In December 2026
+this found something to correct in about 4 of every 100 clues that had already passed the steps above: a legend told as fact, an "every", "never" or "first" that
+was too strong, a scene put in the wrong place in the film. Record the reworded clue again with `approve`.
 
 Hand-written football clues (`scripts/data/legends.json` and the Finals in `triviaData.ts`) go the same way, with `nfl` for the mode.
