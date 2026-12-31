@@ -22,7 +22,7 @@ Billy Corgan remembers driving around as a bored suburban teenager in this dream
 == City Limits | A real city is named in every one of these song titles.
 Camila Cabello named this 2017 smash for the city where she was born, on an island south of Florida. | Havana | Budapest; Galway Girl; Barcelona; Allentown; Rio; Kingston Town; Vienna
 Bruce Springsteen won an Oscar for this hushed song, written for a 1993 courtroom drama with Tom Hanks. | Streets of Philadelphia | Walking in Memphis; Allentown; Youngstown; Atlantic City; Private Dancer in Paris; Detroit City; Lights of Cincinnati | philadelphia
-Marc Cohn's 1991 hit tells the true story of visiting Al Green's church and singing gospel with a woman named Muriel. | Walking in Memphis | Streets of Philadelphia; Allentown; Midnight in Harlem; Goin' Back to Houston; Dallas; Nashville Cats; Leaving Las Vegas
+Marc Cohn's 1991 hit tells of a real trip: hearing Al Green preach, then singing gospel in a cafe with a woman named Muriel. | Walking in Memphis | Streets of Philadelphia; Allentown; Midnight in Harlem; Goin' Back to Houston; Dallas; Nashville Cats; Leaving Las Vegas
 This 1985 hit about a chess tournament came from a musical written by two members of ABBA. | One Night in Bangkok | A Night in Tunisia; Vienna; Rio; Moscow Nights; Singapore; Walking in Memphis; Tokyo Drift
 George Ezra named this deep-voiced 2014 hit for a city he never reached on a train trip around Europe. | Budapest | Vienna; Barcelona; Havana; Amsterdam; Prague; Lisbon; Galway Girl
 
@@ -55,7 +55,7 @@ Stevie Nicks scored her first solo hit in 1981 with a song this Florida-born roc
 She sang one movie love song with Joe Cocker in 1982 and another with Bill Medley in 1987, and both won Oscars. | Jennifer Warnes | Linda Ronstadt; Roberta Flack; Irene Cara; Rita Coolidge; Melissa Manchester; Patti Austin; Bonnie Tyler | | p
 
 == Beach Blanket Playlist | Hits full of sun, sand and sweat.
-Katrina and the Waves sound happy enough to float in this 1985 hit, a morning-show favorite ever after. | Walking on Sunshine | Good Day Sunshine; Steal My Sunshine; Wake Me Up Before You Go-Go; Centerfield; Island in the Sun; Here Comes the Sun; Soak Up the Sun
+Katrina and the Waves sound happy enough to float in this 1985 hit, a longtime favorite of advertisers. | Walking on Sunshine | Good Day Sunshine; Steal My Sunshine; Wake Me Up Before You Go-Go; Centerfield; Island in the Sun; Here Comes the Sun; Soak Up the Sun
 The title of this steamy No. 1 for Nelly in 2002 has one more R in it than it needs. | Hot in Herre | Country Grammar; Ride wit Me; Dilemma; Hot Hot Hot; Yeah!; Air Force Ones; Temperature
 Bananarama had a hit with this title in 1984, and Taylor Swift took a different song by the same name to No. 1 in 2023. | Cruel Summer | Venus; Cool for the Summer; August; Hot Summer Nights; Summertime Sadness; The Other Side of Summer; Vacation
 Don Henley spots a Deadhead sticker on a Cadillac as the season ends in this wistful 1984 hit. | The Boys of Summer | Sunset Grill; Dirty Laundry; Summer of '69; The End of the Innocence; Summer Breeze; All She Wants to Do Is Dance; Glory Days
@@ -76,7 +76,7 @@ Seal's Kiss from a Rose had come and gone once, in 1994, before this 1995 superh
 Lisa Loeb had no record deal when Stay played in this 1994 movie about twentysomethings, and it still went to No. 1. | Reality Bites | Singles; Clueless; Empire Records; Before Sunrise; Slacker; St. Elmo's Fire; Threesome
 
 == Lighters Up | Hold it high and sway: these are the power ballads.
-Every time the moon blocks out the sun, radio stations go straight for this 1983 No. 1 by Bonnie Tyler. | Total Eclipse of the Heart | Holding Out for a Hero; Making Love Out of Nothing at All; It's a Heartache; The Power of Love; I'd Do Anything for Love; Black Hole Sun; Moonlight Shadow
+Streams of this 1983 No. 1 by Bonnie Tyler shot up when the moon covered the sun over America in 2017 and in 2024. | Total Eclipse of the Heart | Holding Out for a Hero; Making Love Out of Nothing at All; It's a Heartache; The Power of Love; I'd Do Anything for Love; Black Hole Sun; Moonlight Shadow
 Bret Michaels said he started this country-flavored Poison ballad in a laundromat after a phone call went wrong. | Every Rose Has Its Thorn | Home Sweet Home; I Won't Forget You; Don't Know What You Got; When I Look into Your Eyes; Something to Believe In; Kiss from a Rose; Bed of Roses
 Foreigner brought in a New Jersey gospel choir for this ballad, their first No. 1 in America. | I Want to Know What Love Is | Waiting for a Girl Like You; Is This Love; Open Arms; Say You Will; The Search Is Over; Keep On Loving You; What Is Love
 The Wilson sisters of Heart made this piano ballad a No. 1 in 1987, four years after its writers flopped with it. | Alone | These Dreams; What About Love; Crazy on You; Never; Open Arms; Heaven; Faithfully
@@ -104,7 +104,7 @@ On this 1986 cover you see the tail of a jet. Flip it over and the plane has cra
 New Order put a 19th-century painting of a basket of roses, and a secret color code, on this 1983 album. | Power, Corruption and Lies | Low-Life; Movement; Technique; Brotherhood; Unknown Pleasures; Substance; Republic | power corruption & lies
 
 == Save Me a Dance | Songs you have heard at every wedding you ever went to.
-Kool and the Gang wrote the party song that has filled dance floors, and ended weddings, since 1980. | Celebration | Ladies' Night; Get Down on It; Jungle Boogie; We Are Family; September; Let's Groove; Good Times
+Kool and the Gang wrote the party song that has filled wedding dance floors since 1980. | Celebration | Ladies' Night; Get Down on It; Jungle Boogie; We Are Family; September; Let's Groove; Good Times
 John Legend wrote this 2013 piano ballad for the model he was about to marry, and she stars in the video. | All of Me | Ordinary People; Thinking Out Loud; Perfect; Say You Won't Let Go; Marry You; You Are the Best Thing; Just the Way You Are
 Christina Perri wrote this slow march down the aisle for the vampire wedding in a Twilight movie. | A Thousand Years | Jar of Hearts; Bella's Lullaby; Turning Page; Flightless Bird; Human; Thinking Out Loud; Marry Me
 Lonestar crossed over from country to No. 1 on the pop chart with this swooning ballad of 1999. | Amazed | I Swear; Breathe; I Hope You Dance; From This Moment On; Bless the Broken Road; This Kiss; I Cross My Heart
@@ -113,14 +113,14 @@ Luther Vandross finally cracked the pop Top 10 with this 1989 vow, a slow dance 
 == Sing It Badly | The karaoke machine's greatest hits.
 Journey wrote about South Detroit in this 1981 song, but head south from Detroit and you land in Canada. | Don't Stop Believin' | Any Way You Want It; Open Arms; Separate Ways; Faithfully; More Than a Feeling; Come Sail Away; Living in America
 Tommy used to work on the docks and Gina works at the diner in this 1986 rocker that everyone shouts and nobody can reach. | Livin' on a Prayer | You Give Love a Bad Name; Bad Medicine; Wanted Dead or Alive; It's My Life; Runaway; Like a Prayer; Jack and Diane | living on a prayer
-The B-52's packed a rusty-roofed party place full of singers, RuPaul included, in the video for this 1989 hit. | Love Shack | Rock Lobster; Roam; Private Idaho; Whip It; Our House; Funkytown; Groove Is in the Heart
+The B-52's packed a rusty-roofed party place full of dancers, a not yet famous RuPaul included, in the video for this 1989 hit. | Love Shack | Rock Lobster; Roam; Private Idaho; Whip It; Our House; Funkytown; Groove Is in the Heart
 This jealous rocker by the Killers peaked at No. 10 in Britain, but it has spent more than 500 weeks on the chart there. | Mr. Brightside | Somebody Told Me; Human; When You Were Young; Take Me Out; Last Nite; Dakota; All These Things That I've Done
 Canadian singer Alannah Myles growled her way to No. 1 in 1990 with this bluesy tribute to Elvis Presley. | Black Velvet | Walking in Memphis; Calling Elvis; Velvet Elvis; Bad Case of Loving You; Black Cat; Blue Velvet; Come to My Window
 
 == Boots on the Chart | Country songs that everybody knows by heart.
 Garth Brooks shows up to a black-tie party in the wrong shoes in this 1990 singalong. | Friends in Low Places | The Thunder Rolls; Callin' Baton Rouge; The Dance; Chattahoochee; Neon Moon; If Tomorrow Never Comes; All My Ex's Live in Texas
 Carrie Underwood takes a baseball bat to a man's headlights in this 2006 smash. | Before He Cheats | Jesus, Take the Wheel; Gunpowder and Lead; Blown Away; Goodbye Earl; Mama's Broken Heart; Picture to Burn; Better Dig Two
-Walker Hayes name-checked Applebee's in this 2021 hit, and the restaurant brought a dessert back to say thanks. | Fancy Like | Body Like a Back Road; Honey Bee; Cruise; Chicken Fried; Good Time; Die a Happy Man; Meant to Be
+Walker Hayes name-checked Applebee's in this 2021 hit, which got so big that the restaurant brought back a milkshake. | Fancy Like | Body Like a Back Road; Honey Bee; Cruise; Chicken Fried; Good Time; Die a Happy Man; Meant to Be
 This 1987 Randy Travis love song ends its title the way a preacher ends a prayer. | Forever and Ever, Amen | Three Wooden Crosses; Deeper Than the Holler; On the Other Hand; I Cross My Heart; Look at Us; Love Without End; Diggin' Up Bones
 George Jones told his producer that nobody would buy this sad 1980 ballad. It became the song of his life. | He Stopped Loving Her Today | The Grand Tour; Always on My Mind; The Race Is On; Whiskey Lullaby; Choices; Don't Close Your Eyes; Stand by Your Man
 
@@ -134,7 +134,7 @@ Elvis Crespo wants his kisses soft and gentle in this 1998 merengue, a No. 1 hit
 == Seoul Music | The sounds, the stars and the fans of K-pop.
 In 2018 these seven young men went to the United Nations in New York, where their leader gave a speech. | BTS | EXO; Big Bang; Seventeen; Stray Kids; Super Junior; Shinee; TXT | bangtan boys; bangtan sonyeondan
 The fictional girl group HUNTR/X sang this 2025 smash, the first K-pop song to win a Grammy. | Golden | Soda Pop; Takedown; Dynamite; Butter; How It's Done; Pink Venom; Your Idol
-K-pop crowds wave these glowing battery-powered gadgets at concerts, and every group has its own official design. | Light sticks | Foam fingers; Laser pointers; Flashlights; Paper fans; Lanterns; Glow necklaces; Selfie sticks | lightstick; lightsticks; light stick
+K-pop crowds wave these glowing battery-powered gadgets at concerts, and many groups have their own official design. | Light sticks | Foam fingers; Laser pointers; Flashlights; Paper fans; Lanterns; Glow necklaces; Selfie sticks | lightstick; lightsticks; light stick
 In 2024 this member of Blackpink and Bruno Mars turned a Korean drinking game into the hit APT. | Rosé | Jennie; Lisa; Jisoo; Hwasa; Somi; Taeyeon; Sunmi | rose; roseanne park | p
 Long before K-pop filled American stadiums, this girl group opened for the Jonas Brothers and put Nobody on the American Hot 100 in 2009. | Wonder Girls | Girls' Generation; 2NE1; Kara; T-ara; Sistar; Brown Eyed Girls; Apink | the wonder girls
 
@@ -225,7 +225,7 @@ Fans need no words to chant along with this German techno hit, which borrowed it
 == Head to Toe | There is a body part in every title.
 Shakira told the truth from the waist down on this 2006 No. 1 with Wyclef Jean. | Hips Don't Lie | Whenever, Wherever; She Wolf; My Humps; Beautiful Liar; Shake Your Body; La Tortura; Waka Waka
 Lady Gaga borrowed the language of the card table for this stone-cold 2009 No. 1. | Poker Face | Bad Romance; Can't Feel My Face; Just Dance; Queen of Hearts; Paparazzi; Tears of a Clown; Two Faces
-Miley Cyrus's dad launched a line-dance craze in 1992 with this one about telling his ticker bad news. | Achy Breaky Heart | Boot Scootin' Boogie; Heartbreak Hotel; Unbreak My Heart; Some Gave All; Heart of Glass; Owner of a Lonely Heart; Cold, Cold Heart
+Miley Cyrus's dad launched a line-dance craze in 1992 with this one about keeping bad news from his ticker. | Achy Breaky Heart | Boot Scootin' Boogie; Heartbreak Hotel; Unbreak My Heart; Some Gave All; Heart of Glass; Owner of a Lonely Heart; Cold, Cold Heart
 Kim Carnes had 1981's biggest single by comparing a heartbreaker to a movie star, plus Greta Garbo's sighs. | Bette Davis Eyes | Eyes Without a Face; Private Eyes; In Your Eyes; Angel Eyes; Marilyn Monroe; Eye in the Sky; Brown Eyed Girl
 A cherry-red 1933 Ford and three fairy godmothers rescue a shoe store clerk in the 1984 video for this ZZ Top song. | Legs | Sharp Dressed Man; Gimme All Your Lovin'; Sleeping Bag; Cheap Sunglasses; Tush; Hot Legs; Velcro Fly
 
@@ -254,7 +254,7 @@ P.M. Dawn floated to No. 1 in 1991 with this dreamy rap built on True by Spandau
 Nicki Minaj was meant to fly on this 2012 dance hit that kept telling everyone to put their hands up. | Starships | Super Bass; Spaceship; Rocketeer; Moment 4 Life; Firework; Supernova; Stargazing
 Pat Monahan of the band Train wrote this 2001 hit after his late mother came to him in a dream. | Drops of Jupiter | Calling All Angels; Venus; Hey, Soul Sister; Meet Virginia; Life on Mars; Rings of Saturn; Shooting Star
 Swallowed by a sky gone wrong, melting suburbanites grin through the creepy 1994 video for this Soundgarden song. | Black Hole Sun | Fell on Black Days; Spoonman; Everlasting Gaze; Interstate Love Song; Space Oddity; Walking on the Sun; Dark Star
-Noel Gallagher never could explain this seven-minute Oasis song from 1995, not even the line about walking faster than a cannonball. | Champagne Supernova | Wonderwall; Don't Look Back in Anger; Live Forever; Rock 'n' Roll Star; Some Might Say; Starman; Mr. Blue Sky
+Noel Gallagher has said he doesn't really know what this seven-minute Oasis song from 1995 means, cannonball line and all. | Champagne Supernova | Wonderwall; Don't Look Back in Anger; Live Forever; Rock 'n' Roll Star; Some Might Say; Starman; Mr. Blue Sky
 Germany's Peter Schilling picked up David Bowie's lost astronaut for this 1983 synth hit. | Major Tom | Rocket Man; Space Oddity; Da Da Da; Rock Me Amadeus; Starman; Satellite of Love; Sirius | major tom coming home
 
 == That Sound You Hear | Name the instrument or gadget you remember from the record.
@@ -269,14 +269,14 @@ Drake danced like somebody's dad inside glowing colored boxes in the video for t
 People laughed that Adele used a flip phone in the video for this 2015 comeback single. | Hello | Someone Like You; Telephone; Easy on Me; Send My Love; When We Were Young; Skyfall; Call Your Girlfriend
 Thanks to a Tommy Tutone song that hit the top ten in 1982, people with this number got prank calls asking for Jenny. | 867-5309 | 634-5789; 555-2368; 777-9311; 853-5937; Beechwood 4-5789; Pennsylvania 6-5000; 736-5000 | 8675309; 867 5309
 Blondie's Debbie Harry wrote the words to this 1980 No. 1 for the movie American Gigolo. | Call Me | Heart of Glass; Rapture; The Tide Is High; One Way or Another; Hanging on the Telephone; Don't Stand So Close to Me; Dreaming
-Ray Parker Jr. wrote this song about crossed wires, and the teenagers of New Edition took it to No. 1 on the R&B chart in 1985. | Mr. Telephone Man | Cool It Now; Candy Girl; Operator; If It Isn't Love; Hot Line; Memphis, Tennessee; Is This the End
+Ray Parker Jr. wrote this song about trouble on the line, and the teenagers of New Edition took it to No. 1 on the R&B chart in 1985. | Mr. Telephone Man | Cool It Now; Candy Girl; Operator; If It Isn't Love; Hot Line; Memphis, Tennessee; Is This the End
 
 == Not What You Think | Hits that are really about something else.
 Couples dance to it at weddings, but Sting has said this 1983 Police song is about jealousy and spying. | Every Breath You Take | Don't Stand So Close to Me; Message in a Bottle; Roxanne; Wrapped Around Your Finger; Invisible Touch; Your Song; Time After Time
 It plays at proms and graduations, but Green Day's Billie Joe Armstrong wrote it because he was mad at an ex. | Good Riddance | Boulevard of Broken Dreams; Closing Time; Wake Me Up When September Ends; Graduation; I'll Be There for You; Redundant; When I Come Around | time of your life; good riddance time of your life
 Semisonic's Dan Wilson wasn't only thinking of last call. This 1998 song is also about his baby daughter being born. | Closing Time | Champagne Supernova; Slide; Good Riddance; Secret Smile; The Freshmen; Last Dance; Time After Time
 OutKast had the whole world shaking Polaroid pictures, but this 2003 smash is about couples staying together unhappily. | Hey Ya! | The Way You Move; Roses; Ms. Jackson; Crazy in Love; Yeah!; Where Is the Love; Hey Mama | hey ya
-Crowds wave flags to this 1989 Neil Young rocker, but its verses are an angry look at poverty in America. | Rockin' in the Free World | Heart of Gold; R.O.C.K. in the U.S.A.; Born in the U.S.A.; Harvest Moon; Pink Houses; Free Fallin'; Freedom | keep on rockin in the free world
+People mistake this 1989 Neil Young rocker for a patriotic anthem, but its verses are an angry look at poverty in America. | Rockin' in the Free World | Heart of Gold; R.O.C.K. in the U.S.A.; Born in the U.S.A.; Harvest Moon; Pink Houses; Free Fallin'; Freedom | keep on rockin in the free world
 
 == On Repeat | Songs you couldn't get away from in 2025 and 2026.
 Taylor Swift gave a sad girl from "Hamlet" a happier ending in this No. 1, the first track on "The Life of a Showgirl." | The Fate of Ophelia | Love Story; Opalite; Elizabeth Taylor; Anti-Hero; Father Figure; Willow; Cardigan | fate of ophelia |

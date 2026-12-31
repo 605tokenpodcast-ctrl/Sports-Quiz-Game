@@ -722,7 +722,7 @@ f681a4ea4cb8	2026-12-31	S	Jesse Ventura	lwlies.com, nofilmschool.com: Ventura's 
 1455a83ba001	2026-12-31	S	Shaquille O'Neal	Kazaam: 1996, genie from a boombox, raps
 df8f3ec2991f	2026-12-31	S	Mike Tyson	The Hangover: Tyson demands they return his tiger
 a2878e221b5e	2026-12-31	S	LeBron James	Wikipedia Trainwreck: "LeBron James as himself", friend of sports doctor Aaron; Awful Announcing title "Trainwreck trailer outs LeBron James Downton Abbey fan"
-e2f4d0a41b40	2026-12-31	S	Ray Allen	Ray Allen: Jesus Shuttlesworth in Spike Lee's He Got Game (1998)
+e80b44849ec9	2026-12-31	S	Ray Allen	WP Ray Allen: "co-starred alongside Denzel Washington"; WP He Got Game: "The film revolves around Jake Shuttlesworth (Denzel Washington), father of..."
 3d659e5c9534	2026-12-31	S	Vinnie Jones	Vinnie Jones: "hard man", film debut Lock, Stock and Two Smoking Barrels
 e392387eb56c	2026-12-31	S	Space Jam	Wikipedia Space Jam: 1996 film, Monstars
 5f2a4cb48844	2026-12-31	S	Gatorade	Gatorade: Be Like Mike ads began airing August 1991
@@ -735,7 +735,7 @@ e9e9a12c94a1	2026-12-31	S	Wayne Gretzky	Wayne Gretzky: traded to Los Angeles Kin
 c40af3657683	2026-12-31	S	Shaun White	Shaun White: "The Flying Tomato", red hair, halfpipe golds
 4fe5872d3865	2026-12-31	S	Bette Midler	Bette Midler: "The Divine Miss M"; Beaches 1988 with Barbara Hershey
 4d29ad4736af	2026-12-31	S	Usain Bolt	Usain Bolt: "lightning bolt" pose; gold in Beijing and London
-d4e72f0884c9	2026-12-31	S	Kerri Strug	Kerri Strug: vault on hurt ankle, one foot, carried to the podium by Karolyi
+5036f8bba81b	2026-12-31	S	Kerri Strug	WP Kerri Strug: "She landed the vault briefly on both feet, almost instantly hopping onto only her uninjured foot, saluting the judges"; Karolyi carried her to the podium.
 774d3d73fb24	2026-12-31	S	Muhammad Ali	1996 Summer Olympics opening ceremony: Janet Evans penultimate torchbearer, Ali lit cauldron
 5f8badc6cbda	2026-12-31	S	Stephen Nedoroscik	Stephen Nedoroscik: removes glasses before pommel horse, Clark Kent, Paris 2024
 45efb202eeaf	2026-12-31	S	Eric Moussambani	Eric Moussambani: had never seen a 50 m pool, Sydney 2000 heat
@@ -750,7 +750,7 @@ fea57f893a5e	2026-12-31	S	Steven Bradbury	Steven Bradbury: last place, whole fie
 5d1fba24d231	2026-12-31	S	Hands Across America	Hands Across America: Sunday May 25, 1986, about 5 million people, broken in many places
 c229f3377f05	2026-12-31	S	Baby Jessica	Rescue of Jessica McClure: 58 hours, October 1987, Texas well
 e103402044bc	2026-12-31	S	Cats	Cats (musical): Broadway 1982, junkyard set, rising tyre, leg warmers
-66b728065fd7	2026-12-31	S	The Phantom of the Opera	The Phantom of the Opera (musical): closed April 16, 2023 after 35 years; candles
+a4f4c5f386b9	2026-12-31	S	The Phantom of the Opera	WP The Phantom of the Opera (musical): "The original Broadway production played its final performance on 16 April 2023"; Playbill facts and figures: "281 candles in the show".
 6562ea9ea8f4	2026-12-31	S	Miss Saigon	Miss Saigon: last helicopter leaves while Kim watches; Broadway 1991
 3a26d85843b0	2026-12-31	S	Rent	Wikipedia Rent: 1996; "On Christmas Eve in Manhattan's East Village... Mark, a filmmaker, and Roger, a rock musician-struggle to stay warm"
 dd62230c7ce9	2026-12-31	S	Starlight Express	Starlight Express: actors perform on roller skates as trains, Lloyd Webber
@@ -823,7 +823,7 @@ fecbcaa7c371	2026-12-31	S	Socks	Wikipedia Kaneko: "In Summer 1994, Kaneko closed
 0b371fb78521	2026-12-31	S	Punxsutawney Phil	Punxsutawney Phil: Inner Circle in top hats and tuxedos, February 2
 ae17a8b294a0	2026-12-31	S	Bubbles	Bubbles (chimpanzee): went to Osaka with Jackson; Koons porcelain sculpture with gold suits
 3959cd1dff6d	2026-12-31	S	Koko	Wikipedia Koko: signs from American Sign Language; "Koko's yearning for a cat, her adoption of All-Ball"; Koko's Kitten
-0c00a6bd9d8a	2026-12-31	S	Keiko	Keiko (orca): Free Willy; flown to Oregon 1996 and Iceland 1998, donations
+bdf0a6e85fe9	2026-12-31	S	Keiko	WP Keiko (orca): "With donations from the foundation and millions of school children" the Oregon aquarium built his facilities; cargo plane "donated by United Parcel Service"; C-17 to Iceland. Oregon Encyclopedia: donations "funded the building of a special facility".
 f93bc8fd9bd0	2026-12-31	S	Sphere	Sphere (Las Vegas): opened September 29, 2023 with U2 residency
 b6d1dd4559e1	2026-12-31	S	Celine Dion	The Colosseum at Caesars Palace: opened 2003, about 4,100 seats, for Celine Dion
 da6414385d97	2026-12-31	S	Cirque du Soleil	Cirque du Soleil: founded by street performers in Baie-Saint-Paul; "O" is a water show
@@ -838,7 +838,7 @@ c0e9976ffeb3	2026-12-31	S	Zoom	Zoom (software): major increase in use during the
 a4dde90d5b8a	2026-12-31	S	Zendaya	Zendaya: Shake It Up; Primetime Emmy for Euphoria in 2020
 c54fc535565e	2026-12-31	S	Zumba	Zumba: Beto Perez forgot his music, used salsa and merengue tapes, Cali, Colombia
 45717797f3a0	2026-12-31	S	Zoolander	Yahoo, Marie Claire headlines: Zoolander's Blue Steel look; sheet: 2001 comedy
-4e79ba0fab3d	2026-12-31	S	Zubaz	Zubaz: Truax and Stock, zebra print pants, wrestlers Hegstrand and Laurinaitis
+5113b6a7a0d8	2026-12-31	S	Zubaz	WP Zubaz: wrestlers Hegstrand and Laurinaitis "brainstormed ideas with Bob Truax and Don Stock, managers at gyms the pair owned" and "helped popularize the pants"; WWE.com: "We had two gyms"; Mental Floss: Minnesota gym popular with bodybuilders.
 cb8a78672a25	2026-12-31	S	IKEA	Global News, Gizmodo Feb 2026: Punch the monkey's IKEA orangutan
 0148eff8cddc	2026-12-31	S	New York Knicks	espn.com, cbssports.com June 18, 2026: Knicks parade; sheet: first title in 53 years, beat Spurs
 9819e1532573	2026-12-31	S	Artemis II	Artemis II: April 1 to 11, 2026, four astronauts, flyby of the Moon
@@ -950,7 +950,7 @@ b40b3efab548	2026-12-31	S	The Day After Tomorrow	The Day After Tomorrow: New Yor
 8697cbdb62f4	2026-12-31	S	Dante's Peak	Dante's Peak: volcanologist Harry Dalton (Brosnan), alert refused, Washington; 1997
 1dbf569677e0	2026-12-31	S	The Impossible	Wikipedia The Impossible: María Belón's family, 2004 tsunami, Naomi Watts; Tom Holland born 1 June 1996, "plays a teenager trapped"
 bfd2d7f2b79c	2026-12-31	S	Ocean's Eleven	Ocean's Eleven: three casinos, Bellagio, Mirage, MGM Grand; 2001, remake of 1960 film
-38404084a18b	2026-12-31	S	Now You See Me	Now You See Me (film): four magicians, Las Vegas show, bank vault in Paris; 2013
+149bd1b4ef5f	2026-12-31	S	Now You See Me	WP Now You See Me (film): 'the Horsemen used a mock vault under the stage, stole the real money in advance'
 4a873ad913a6	2026-12-31	S	Inside Man	Inside Man: hostages in masks and coveralls identical to their own; Spike Lee, 2006
 5f95201570d3	2026-12-31	S	Baby Driver	Baby Driver: getaway driver, tinnitus since crash, "advent of the iPod", music throughout; 2017
 cea0e965f6f8	2026-12-31	S	A Fish Called Wanda	A Fish Called Wanda: Kline Oscar; quiz titled "Don't call me stupid"; Cleese, Palin; 1988
@@ -1024,7 +1024,7 @@ e07f213bcf3c	2026-12-31	S	Dirty Dancing	Dirty Dancing: Baby carrying the waterme
 f877a46c548f	2026-12-31	S	Billy Elliot	Billy Elliot: miners' strike, sent to boxing, ballet; 2000
 a90f1eb133b2	2026-12-31	S	Step Up	Step Up (film): Tyler mopping, partner for Nora's senior showcase; Baltimore; 2006
 e9029ef15f0d	2026-12-31	S	Strictly Ballroom	Strictly Ballroom: 1992, dancing his own steps; first of Luhrmann's trilogy
-7c9c83a4c66d	2026-12-31	S	Sully	Sully (film): first ferry's captain plays himself; TheWrap "Hired Actual Miracle on the Hudson Rescuers"
+5da72cb87e23	2026-12-31	S	Sully	WP Sully (film), IMDb trivia, metro.us: Vince Lombardi, captain of the first ferry to reach the plane, plays himself; TheWrap: 'some of the rescuers recreated what they did'. No source found for the boats
 84bacab0413b	2026-12-31	S	The Social Network	The Social Network: dumped by girlfriend, ends refreshing the page; 2010
 ead6c66b7b75	2026-12-31	S	Argo	Argo (2012 film): six diplomats, science fiction film cover, location scouts
 5729fd798cbe	2026-12-31	S	Lion	Lion (2016 film): five-year-old Saroo, Google Earth; Dev Patel
@@ -1065,7 +1065,7 @@ f2cce0071833	2026-12-31	S	Chef	Chef (2014 film): Carl quits, Cuban sandwiches fr
 5c578415fc07	2026-12-31	S	The Menu	The Menu: Fiennes, private island, cheeseburger request; 2022
 58b4e69bb4fb	2026-12-31	S	Big Night	Big Night: 1950s, two Italian brothers, feast, Tucci; 1996
 e577021ff9d2	2026-12-31	S	School of Rock	School of Rock: substitute teacher, "band of fifth-graders"; 2003
-8924f13eafe8	2026-12-31	S	Clueless	Clueless: Austen's Emma, 1995, Beverly Hills; matchmaker for teachers, makeover
+547da7fae172	2026-12-31	S	Clueless	WP Clueless: 'decides to give her [a newcomer] a makeover while playing matchmaker for her teachers'; 'pair Miss Geist and Mr. Hall'
 1b41e9a9a2b4	2026-12-31	S	Dead Poets Society	Dead Poets Society: cave to read poetry, "seize the day"; 1989
 20707ba47163	2026-12-31	S	Election	Election (1999 film): Tracy Flick for student government president, teacher sabotages
 c8aa01640bde	2026-12-31	S	Stand and Deliver	Stand and Deliver: Escalante (Olmos), AP Calculus, East Los Angeles; 1988
@@ -1086,7 +1086,7 @@ bc51869efaf9	2026-12-31	S	Jack and Diane	Jack & Diane: clapping used only to kee
 f938611f0e15	2026-12-31	S	1979	1979 (song): Corgan on being bored in Chicago suburbs, teens driving; single January 1996
 e0bb739cc82a	2026-12-31	S	Havana	Camila Cabello: born in Cojimar, Havana, Cuba; Havana single August 2017
 27a5470166a6	2026-12-31	S	Streets of Philadelphia	Streets of Philadelphia: Academy Award Best Original Song; written for 1993 film with Tom Hanks
-6d48bd40d334	2026-12-31	S	Walking in Memphis	Walking in Memphis: Cohn heard Rev. Al Green preach; Muriel sang gospel; 1991 single
+685747d4334c	2026-12-31	S	Walking in Memphis	WP Walking in Memphis: heard Al Green preach at the Full Gospel Tabernacle; Muriel Wilkins performed at the Hollywood Cafe in Robinsonville, Mississippi
 8bd39ba4f35f	2026-12-31	S	One Night in Bangkok	One Night in Bangkok: from Chess by Rice, Andersson and Ulvaeus; 1985 hit
 b3ef7f6daba5	2026-12-31	S	Budapest	Wikipedia Budapest (song): UK release June 2014; "meant to be getting a train to Budapest... I never got it"
 3418582d2ee6	2026-12-31	S	Mickey	Mickey (Toni Basil song): cheerleader uniform and squad in video; Hot 100 No. 1, 1982
@@ -1109,7 +1109,7 @@ d199e4b33bd8	2026-12-31	S	Kenny Rogers	Islands in the Stream (song): written by 
 75040c975b83	2026-12-31	S	Lionel Richie	Endless Love (song): written by Richie, nine weeks at No. 1 from August 15 1981
 464dcd9b9b3a	2026-12-31	S	Tom Petty	Stop Draggin' My Heart Around: Petty song, first single of Nicks' solo debut 1981; Petty born Gainesville
 d88ce468d2e4	2026-12-31	S	Jennifer Warnes	Up Where We Belong and Time of My Life: both Academy Award for Best Original Song; Warnes sang both
-39e661edd07a	2026-12-31	S	Walking on Sunshine	Walking on Sunshine: single April 1985; very popular in commercials; cheerful song
+663bcb98ef97	2026-12-31	S	Walking on Sunshine	WP Walking on Sunshine: 'very popular in commercials', among EMI's highest earners from advertisements
 06a49cde80d0	2026-12-31	S	Hot in Herre	Hot in Herre: Nelly, Hot 100 No. 1 in 2002
 ff7cf63f44fd	2026-12-31	S	Cruel Summer	Cruel Summer: Swift's peaked atop Hot 100 in 2023; Bananarama's reached US No. 9 in 1984
 cd02bd446e2f	2026-12-31	S	The Boys of Summer	The Boys of Summer (song): Henley 1984 single; Deadhead sticker on a Cadillac lyric
@@ -1124,7 +1124,7 @@ c54396d50f2c	2026-12-31	S	Back to the Future	Wikipedia "The Power of Love (Huey 
 d43403a0023e	2026-12-31	S	Rocky III	Eye of the Tiger: Queen denied Another One Bites the Dust; Stallone enlisted Survivor for Rocky III
 2c50aed5baaf	2026-12-31	S	Batman Forever	Wikipedia Kiss from a Rose: UK "originally reached number 20 in 1994"; 1995 Batman Forever re-release topped Hot 100
 ba66c103eda1	2026-12-31	S	Reality Bites	Stay (I Missed You): first artist to top US chart before signing to a label; Reality Bites 1994
-db592e6a6853	2026-12-31	S	Total Eclipse of the Heart	Total Eclipse of the Heart: attention during solar eclipses; four weeks at US No. 1, 1983
+6e09d3cddbb1	2026-12-31	S	Total Eclipse of the Heart	Rolling Stone headline 2024: 'Solar Eclipse Skyrockets Total Eclipse of the Heart Streams by 480%'; qz.com 2017: Spotify streams up 2,859%
 4383796da041	2026-12-31	S	Every Rose Has Its Thorn	Every Rose Has Its Thorn: laundromat in Dallas, pay phone call to girlfriend, male voice
 0572dc6d8e55	2026-12-31	S	I Want to Know What Love Is	I Want to Know What Love Is: New Jersey Mass Choir; first and only US pop chart-topper
 2cf51a8c3975	2026-12-31	S	Alone	Alone: writers' i-TEN 1983 version drew little attention; Heart's reached No. 1 in 1987
@@ -1144,19 +1144,19 @@ c54342a76a2e	2026-12-31	S	Tears for Fears	Mad World: 1982 hit by Tears for Fears
 74837a9f3402	2026-12-31	S	The Miseducation of Lauryn Hill	The Miseducation of Lauryn Hill: her head etched on a wooden desk; August 1998
 d6f66f1ace64	2026-12-31	S	Licensed to Ill	Licensed to Ill: Boeing 727 tail on front, crashed head-on into mountain; 1986
 ef653839d450	2026-12-31	S	Power, Corruption and Lies	Power, Corruption & Lies: Fantin-Latour's A Basket of Roses, colour-based code; 1983
-ca5da027515e	2026-12-31	S	Celebration	Celebration (Kool & the Gang): October 1980; frequently used in weddings and parties
+2b0868b4b33a	2026-12-31	S	Celebration	WP Celebration: 'frequently used in weddings and parties'
 2b2afeebffc7	2026-12-31	S	All of Me	All of Me: inspired by fiancee Chrissy Teigen; married September 2013; piano ballad
 8907e9a0ed4f	2026-12-31	S	A Thousand Years	A Thousand Years: Perri wrote it for Breaking Dawn Part 1, about Edward and Bella
 6c4b357df521	2026-12-31	S	Amazed	Amazed: No. 1 on country chart 1999, pop remix No. 1 on Hot 100 in 2000
 30a81d04258a	2026-12-31	S	Here and Now	Here and Now: 1989, his first single in the Hot 100 top ten, No. 6
 b4ea7c098ca2	2026-12-31	S	Don't Stop Believin'	Don't Stop Believin': south of downtown Detroit lies Windsor, Canada; Perry on south Detroit
 090409316eee	2026-12-31	S	Livin' on a Prayer	Wikipedia Livin' on a Prayer: 1986; Tommy "dockworker" loses job by strike, "Gina works as a diner waitress"
-081cf3fb8e97	2026-12-31	S	Love Shack	Love Shack: RuPaul cameo in video; tin roof rusted; 1989 single
+6ac00bcbc620	2026-12-31	S	Love Shack	WP RuPaul: 'danced as an extra in the video'; WP Love Shack: 'invited all our friends and had a party. ... RuPaul got the dance line going'
 d2a113cef684	2026-12-31	S	Mr. Brightside	Wikipedia Mr. Brightside: peaked at number 10 in UK; "over 500 weeks" on UK chart; "Flowers' jealousy"
 ca19de086586	2026-12-31	S	Black Velvet	Black Velvet: Alannah Myles, paean to Elvis Presley, No. 1 in the US, 1990
 6ef1f04702d4	2026-12-31	S	Friends in Low Places	extrachill.com: narrator shows up in boots and ruins black-tie affair; released August 1990
 20929352a62c	2026-12-31	S	Before He Cheats	Before He Cheats: smashes headlights with a Louisville Slugger bat; released August 2006
-6751f96d9373	2026-12-31	S	Fancy Like	Fancy Like: 2021; Applebee's brought back its Oreo Cookie Shake
+4c2d120244df	2026-12-31	S	Fancy Like	WP Fancy Like: 'In response to the song's popularity, Applebee's brought back its Oreo Cookie Shake'
 033f92859940	2026-12-31	S	Forever and Ever, Amen	Forever and Ever, Amen: Randy Travis single, March 1987
 5fedb65aba75	2026-12-31	S	He Stopped Loving Her Today	Wikipedia He Stopped Loving Her Today: Sherrill (producer) recalls Jones: "Nobody'll buy that morbid son of a bitch"
 34010a687dfb	2026-12-31	S	Livin' la Vida Loca	Livin' la Vida Loca: February 1999 Grammys Cup of Life ovation; Hot 100 No. 1
@@ -1166,7 +1166,7 @@ c102676018b6	2026-12-31	S	La Bamba	La Bamba: folk song from Veracruz; Valens 195
 f6b479a1cc5c	2026-12-31	S	Suavemente	Wikipedia Suavemente: merengue, 1998, number one on Hot Latin Tracks 16 May; "about the power of a kiss"
 4582cf4acaa5	2026-12-31	S	BTS	BTS: addressed UN General Assembly in New York, September 2018; seven members, leader RM
 49cfee2f7985	2026-12-31	S	Golden	Golden (Huntrix song): first K-pop song to win a Grammy, 68th awards; 2025
-8516883a981b	2026-12-31	S	Light sticks	koreaherald.com: uniquely designed K-pop light sticks for each group, waved at concerts
+b1ec3cb952ea	2026-12-31	S	Light sticks	kpopstarz.com, June 2022: '8 K-pop Groups Without Official Lightsticks' (CLC and April disbanded without one)
 51ea6497cb36	2026-12-31	S	Rosé	APT.: Rose and Bruno Mars, inspired by a South Korean drinking game, October 2024
 aff5887ad9e1	2026-12-31	S	Wonder Girls	Wonder Girls: opened for Jonas Brothers 2009; Nobody No. 76 on Hot 100
 e8bac61048d4	2026-12-31	S	All I Want for Christmas Is You	Wikipedia All I Want for Christmas: topped the Hot 100 for the first time December 21, 2019
@@ -1231,7 +1231,7 @@ d5626c55ce6c	2026-12-31	S	Seven Nation Army	Wikipedia Seven Nation Army: Club Br
 66b93f808b85	2026-12-31	S	Kernkraft 400	Kernkraft 400: German; samples Star Dust from 1984 game Lazy Jones; stadium chant
 21644dc7bf04	2026-12-31	S	Hips Don't Lie	Hips Don't Lie: Shakira with Wyclef Jean, 2006, Hot 100 No. 1
 4e007cc08f1a	2026-12-31	S	Poker Face	Wikipedia Poker Face: topped the Hot 100 April 11, 2009
-4d17ee336a8d	2026-12-31	S	Achy Breaky Heart	Achy Breaky Heart: Billy Ray Cyrus 1992; video led to line dance explosion
+03b84d0dfb03	2026-12-31	S	Achy Breaky Heart	WP Achy Breaky Heart: first recorded as 'Don't Tell My Heart'; the chorus begins with those words
 00582ff03634	2026-12-31	S	Bette Davis Eyes	Bette Davis Eyes: Billboard's No. 1 single of 1981; lyric compares her to Greta Garbo
 de7d661d1279	2026-12-31	S	Legs	Legs: trio of women in Eliminator car help shoe clerk; hot rod articles, red 1933 Ford
 b24e51000954	2026-12-31	S	Old Town Road	Old Town Road: beat bought for $30; record 19 weeks in 2019, since surpassed
@@ -1252,7 +1252,7 @@ fb4c45aedc62	2026-12-31	S	Graceland	Graceland (album): named for Presley's Memph
 45b9a0f13177	2026-12-31	S	Starships	Starships: 2012; minelyrics.com chorus has 'hands up'; starships meant to fly
 2e11b0890783	2026-12-31	S	Drops of Jupiter	Drops of Jupiter: Monahan's late mother; opening lines came to him in a dream
 207ffe45d05a	2026-12-31	S	Black Hole Sun	Black Hole Sun: suburb with exaggerated grins swallowed by the sun; 1994
-528503890219	2026-12-31	S	Champagne Supernova	Champagne Supernova: Gallagher does not know what it means, cannonball line; 1995 album
+a55e00da714b	2026-12-31	S	Champagne Supernova	WP Champagne Supernova: 1995 NME quote 'It's about when you're young ...'; 'in later interviews, he has stated that he does not really know what the song means'
 01d50439f4ee	2026-12-31	S	Major Tom	Major Tom (Coming Home): Schilling, 1983, astronaut from Bowie's Space Oddity
 5ad8e116ed15	2026-12-31	S	Saxophone	Careless Whisper: saxophone part, several players auditioned before Michael was satisfied
 baf3d6ca82a4	2026-12-31	S	Flute	npr.org: Lizzo played James Madison's crystal flute onstage in D.C., September 2022
@@ -1263,12 +1263,12 @@ e98941ecad40	2026-12-31	S	Talk box	Livin' on a Prayer / Talk box: Sambora's riff
 6084d426df49	2026-12-31	S	Hello	Hello: flip phone in the video widely commented on; October 2015
 f47d947451bd	2026-12-31	S	867-5309	Wikipedia "867-5309/Jenny": "1981 single by Tommy Tutone", peaked at number four in April 1982; prank calls asking for "Jenny".
 cc62b836af77	2026-12-31	S	Call Me	Call Me: lyrics by Debbie Harry; theme to American Gigolo; No. 1 six weeks in 1980
-0674084213df	2026-12-31	S	Mr. Telephone Man	Mr. Telephone Man: written by Ray Parker Jr.; New Edition's R&B No. 1 in 1985
+addd32ef604a	2026-12-31	S	Mr. Telephone Man	tvtropes.org Telephone Song, headline: 'There's something wrong with my line' (search result, page not opened); Wikipedia Mr. Telephone Man says nothing of crossed wires
 73a32bd2f38b	2026-12-31	S	Every Breath You Take	Every Breath You Take: possessive lover; Sting: 'sinister', surveillance and control; 1983
 114e7356c5f0	2026-12-31	S	Good Riddance	Good Riddance: about girlfriend who moved to Ecuador, anger; staple at proms
 623b0649e635	2026-12-31	S	Closing Time	Closing Time: Wilson's wife pregnant; 'I realized it was also about being born'; 1998
 9e3710f70fbe	2026-12-31	S	Hey Ya!	Hey Ya!: couple staying together just for tradition; Polaroid line; August 2003
-34a74c0bccc2	2026-12-31	S	Rockin' in the Free World	Rockin' in the Free World: 1989, lyrics criticize Bush's America, homelessness
+35b85394f487	2026-12-31	S	Rockin' in the Free World	loudwire.com Mistaken patriotic rock songs, news.yahoo.com Misunderstood 'patriotic' songs (headlines seen, pages not opened); Wikipedia: lyrics criticize the Bush administration, category Songs about poverty
 8d48246158e9	2026-12-31	S	The Fate of Ophelia	The Fate of Ophelia: opening track of Showgirl; Swift gives Hamlet's Ophelia a rescue; 10 weeks No. 1
 881f69a34f96	2026-12-31	S	Choosin' Texas	Wikipedia Year-End Hot 100 of 2026: no. 1 Choosin' Texas; song article: lover "about to leave her for a Texas woman"
 5e28701879f1	2026-12-31	S	Ordinary	Ordinary: Alex Warren, about his wife; topped Hot 100 for 10 weeks in 2025
@@ -1335,14 +1335,14 @@ e6289209dcca	2026-12-31	S	Sting	Wikipedia Sting: bandleader said "black-and-yell
 46b033329d81	2026-12-31	S	Billy Idol	Billy Idol: born William Broad; chemistry teacher wrote idle on his report card
 6d0048a6fbc8	2026-12-31	S	Elvis Costello	Elvis Costello: born Declan MacManus; Elvis from Presley; dozen songs written with McCartney
 15a603527b8d	2026-12-31	S	Foo Fighters	Foo fighter: Allied pilots' name in World War II for round glowing objects at night
-048809d19862	2026-12-31	S	Fall Out Boy	simpsonswiki.com and americansongwriter.com: Fallout Boy, Radioactive Man's sidekick; band from Wilmette, Illinois
+ecafae087111	2026-12-31	S	Fall Out Boy	Wikipedia List of recurring The Simpsons characters: Fallout Boy mainly a parody of Robin, 'young ward' of Radioactive Man
 d2edc7a918f1	2026-12-31	S	Duran Duran	Duran Duran: named after Dr. Durand Durand in Barbarella (1968)
 a6ba94ce3abf	2026-12-31	S	Radiohead	Radiohead: formerly On a Friday, Oxfordshire; from Talking Heads song Radio Head
 bb0f84d36842	2026-12-31	S	Thompson Twins	Thompson Twins: Thomson and Thompson of Tintin; trio 1982 on, Bailey, Currie, Leeway
 8b6a93c567a6	2026-12-31	K	Detroit	Eminem, the White Stripes and Kid Rock all come from the Detroit area
 65344e939a49	2026-12-31	S	Minneapolis	First Avenue: downtown Minneapolis nightclub; Prince's hometown venue; local bands' stars
 c12cfed63f72	2026-12-31	S	Athens	Athens, Georgia: R.E.M., the B-52's, Widespread Panic listed among its bands
-25042294b71e	2026-12-31	S	Akron	Akron, Ohio: Devo and the Black Keys; Rubber Capital of the World
+4a671f062244	2026-12-31	S	Akron	Wikipedia Akron, Ohio: headquarters of Goodrich, Firestone, General Tire and Goodyear, nicknamed Rubber Capital of the World
 7780ec696665	2026-12-31	S	Versailles	Air: duo from Versailles; Phoenix: began in Mars's house in Versailles
 26456bd54de4	2026-12-31	S	Hanson	Hanson: Tulsa brothers, MMMBop 1997, Mmmhops beer 2013; ages from births 1980, 1983, 1985
 58af771ec107	2026-12-31	K	Oasis	Oasis: Liam Gallagher sang, Noel wrote the songs; 1990s band of feuding brothers
@@ -1416,7 +1416,7 @@ e4ab5cbc0743	2026-12-31	S	Leona Lewis	Leona Lewis: X Factor 2006 winner, Londone
 7216468babaa	2026-12-31	S	Sawyer Brown	Sawyer Brown: Star Search grand prize 1983-84; Some Girls Do No. 1 in 1992
 fdabfde21c07	2026-12-31	S	Pitbull	Wikipedia Pitbull: Mr. Worldwide, Miami; 2012 campaign sent him to Kodiak, Alaska Walmart
 1de815e55382	2026-12-31	S	Def Leppard	Def Leppard: Sheffield; Elliott's Deaf Leopard respelled
-c2e0fca2dcd0	2026-12-31	S	Gorillaz	Gorillaz: Albarn and Jamie Hewlett; four virtual members, 2-D the singer
+4824d355504c	2026-12-31	S	Gorillaz	Wikipedia Gorillaz: 2-D vocals and keyboards, Murdoc Niccals bass; no leader named (Murdoc as boss is from memory)
 172b490c4d17	2026-12-31	S	Counting Crows	Counting Crows: from divination nursery rhyme One for Sorrow; Mr. Jones 1993
 24cab674bbf1	2026-12-31	S	Ratt	Round and Round (Ratt song): Milton Berle plays head of house and the matron
 36dc5e13ad01	2026-12-31	S	Elvis Presley	yahoo.com: Austin Butler needed a dialect coach to get rid of Elvis accent; 2022 film
@@ -1433,13 +1433,13 @@ f3598352003d	2026-12-31	S	The Tragically Hip	The Tragically Hip: Kingston, Augus
 f2094d7d8a7b	2026-12-31	S	Men at Work	Down Under (song): US No. 1 January 1983; Greg Ham's flute; Vegemite sandwich
 c71ea6f7c3d5	2026-12-31	S	Kylie Minogue	Kylie Minogue: Neighbours mechanic Charlene; The Loco-Motion; cnn.com gold hotpants, Spinning Around
 e9f068826922	2026-12-31	S	Crowded House	Crowded House: named for lack of space in small Hollywood Hills house; trio
-0451947df685	2026-12-31	S	Midnight Oil	Midnight Oil: Peter Garrett, singer of Beds Are Burning, later government minister
+e47b9b796bdf	2026-12-31	S	Midnight Oil	Wikipedia Midnight Oil: 'the towering, bald Garrett as lead singer'; Peter Garrett: minister from 2007
 3353f4d00456	2026-12-31	S	Usher	aol.com: Usher's roller-skating halftime show, 2024; Yeah! No. 1 in 2004
 de8e2722ad60	2026-12-31	S	Björk	Swan dress: Bjork at March 2001 Oscars, mimicked laying an egg on red carpet
 a06ff9c476f3	2026-12-31	S	Enya	Guinness page title "Best-selling act with no concert appearances"; Wikipedia: 80 million albums, bought Killiney castle 1997, Bono lives in Killiney
 a873f0b681d3	2026-12-31	S	Yanni	Yanni: Live at the Acropolis filmed September 1993; public television broadcasts
 5540e56d0d42	2026-12-31	S	Robyn	Robyn: Show Me Love, Do You Know in 1997; Dancing on My Own 2010; Swedish
-694f22e5335e	2026-12-31	S	Eddie Van Halen	yahoo.com: Van Halen did Beat It solo for free; his striped home-built Frankenstrat
+7707a2cfe9a7	2026-12-31	S	Eddie Van Halen	guitarplayer.com on the solo: names no guitar, 'I didn't ask for anything'; Wikipedia Frankenstrat does not mention Beat It
 f83dce91a758	2026-12-31	S	Brian May	Brian May: Red Special with father from fireplace; palace roof 2002; PhD zodiacal dust
 cb8fcf82793c	2026-12-31	S	Stevie Ray Vaughan	Wikipedia SRV: played on Let's Dance, then Texas Flood in 1983, leading figure in blues revival; craighopkins.com "SRV's Iconic Black Hats"
 db7349c0d298	2026-12-31	S	Tom Morello	Wikipedia Tom Morello: Harvard "Bachelor of Arts degree in social studies"; used "his guitar to imitate scratching"
@@ -1511,11 +1511,11 @@ ef9de9e0064b	2026-12-31	S	Tom Selleck	Tom Selleck: Magnum contract cost him Indi
 02536cf04c88	2026-12-31	S	Eric Stoltz	Back to the Future: Stoltz filmed about five weeks, replaced by Fox
 8c8e89e36845	2026-12-31	S	Sandra Bullock	Wikipedia Sandra Bullock: Speed (drives the bus), Miss Congeniality, The Proposal
 e213425390c7	2026-12-31	S	Keanu Reeves	Wikipedia Keanu Reeves: Point Break, John Wick; John Wick film: puppy killed
-74c5e72231d0	2026-12-31	S	Julia Roberts	Julia Roberts: Tinker Bell in Hook, wedding films
+a498c40393ab	2026-12-31	S	Julia Roberts	Wikipedia Runaway Bride: 'has left three fiances at the altar on their wedding day'
 a4ac0609c9af	2026-12-31	S	Frances McDormand	Frances McDormand: Dot, Nomadland van
 73f7ccfd87f9	2026-12-31	S	Sam Rockwell	Sam Rockwell, Galaxy Quest: extra Guy, Moon, deputy in Three Billboards
 8e80918a3cb2	2026-12-31	S	Jerry Maguire	Jerry Maguire article: "Show me the money!"
-d34e0a68104c	2026-12-31	S	The Princess Bride	Princess Bride: Vizzini (Shawn) keeps saying "Inconceivable!"
+faf715b3b145	2026-12-31	S	The Princess Bride	Wikipedia The Princess Bride: kills Vizzini 'by tricking him into drinking poison'; that both cups were poisoned is the scene's famous twist (known)
 98bab2e11bca	2026-12-31	S	The Sandlot	Wikipedia The Sandlot: 1993, "short-tempered Hamilton Ham Porter at catcher"; Slashfilm title: "Origins Of Ham Porter's" Smalls quote
 1413877538c0	2026-12-31	S	Mean Girls	Mean Girls: "On Wednesdays, we wear pink"
 8804c6b55ea4	2026-12-31	S	There Will Be Blood	There Will Be Blood: "I drink your milkshake"
@@ -1550,12 +1550,12 @@ cf3284529e6d	2026-12-31	S	Bill Pullman	Wikipedia Independence Day: Pullman as Pr
 2c6d2415a14f	2026-12-31	S	Jack Nicholson	Mars Attacks!: Nicholson as President Dale and Art Land
 0ba640f11fd9	2026-12-31	S	Kevin Kline	Dave: runs a temporary employment agency, double of the President
 c4a6deb6ff29	2026-12-31	S	The Devil Wears Prada	Devil Wears Prada: Streep as Miranda "in a near whisper", 2006
-a3ca96971af4	2026-12-31	S	Julie & Julia	Julie & Julia: all 524 recipes, blog, Streep as Julia Child
+d43b2b48ed19	2026-12-31	S	Julie & Julia	deseret.com A look at the food in Julie & Julia: duck scene toward the end, 'no actual boning takes place on-screen', Streep has two big onion-chopping scenes; smithsonianmag.com: 'ridiculously large pile of onions'
 3e0a7566269c	2026-12-31	S	The Iron Lady	The Iron Lady: Streep's third Oscar, Thatcher
 abd717b303c3	2026-12-31	S	Out of Africa	People, Fox headlines: Out of Africa shampoo scene, Redford and Streep
 ecc5b73289dc	2026-12-31	S	Death Becomes Her	Death Becomes Her: Madeline's head "facing the wrong way"; hole in Helen
 e4446968f03f	2026-12-31	S	E.T.	E.T. article: "E.T. phone home"
-0802f3cba813	2026-12-31	S	Raiders of the Lost Ark	Raiders of the Lost Ark: rolling boulder, fear of snakes
+483b153ea774	2026-12-31	S	Raiders of the Lost Ark	Wikipedia Raiders of the Lost Ark: idol from the Peruvian temple at the start; the snakes are in the Well of Souls, later in Egypt
 35a7e5b9806a	2026-12-31	S	Hook	Hook: grown-up Peter Pan is a lawyer
 94c199acb52a	2026-12-31	S	The Terminal	The Terminal: stuck at JFK after a coup at home
 2fdc42defb02	2026-12-31	S	The Color Purple	Wikipedia The Color Purple: Winfrey's film debut, 11 Academy Award nominations, not a single win
@@ -1568,7 +1568,7 @@ f92fffc989f1	2026-12-31	S	Mrs. Doubtfire	Business Insider headline: "famous cake
 6a811e722244	2026-12-31	S	Jumanji	Jumanji: trapped in the game since 1969, 1995 film
 8772d6896391	2026-12-31	S	Aladdin	Wikipedia "Aladdin (1992 Disney film)": much of Williams's dialogue ad-libbed, "improvised 52 characters"; Genie is blue.
 b0480ff9a115	2026-12-31	S	Good Will Hunting	Good Will Hunting: Sean, therapist, "It's not your fault"; Williams Oscar
-b45a54108071	2026-12-31	S	Popeye	Robin Williams: "first starring performance" was Popeye, 1980
+96c919114a62	2026-12-31	S	Popeye	WP Popeye (film): 'Popeye's hatred of spinach'; 'recognizing Popeye's dislike for spinach, Bluto force-feeds it to him'
 6ef9b1fb9d67	2026-12-31	S	Let It Go	Let It Go: song made writers rework Elsa's character
 d6c751d8cd1c	2026-12-31	S	My Heart Will Go On	Headlines: "recorded My Heart Will Go On in secret", Cameron opposed
 a578439395ae	2026-12-31	S	I Will Always Love You	ET headline: Costner fought for Houston's a cappella moment
@@ -1585,7 +1585,7 @@ cb06b3efad43	2026-12-31	S	The Dark Knight	The Dark Knight: real 18-wheeler flipp
 da5850175bc1	2026-12-31	S	The Fall Guy	The Fall Guy: Guinness record, eight and a half cannon rolls
 2e0d4d886fbc	2026-12-31	S	Zoe Bell	Zoe Bell: Kill Bill double, played herself on car hood
 7dc2d11955f4	2026-12-31	S	Volleyball	Cast Away: Wilson volleyball, bloody handprint face
-86e5ee4b76ff	2026-12-31	S	Hoverboard	Hoverboard: Zemeckis joke fueled rumors that Mattel had them
+54f11383766d	2026-12-31	S	Hoverboard	Mental Floss, When People Thought the BTTF II Hoverboard Was Real: promo aired before the opening; parents called ILM asking where to buy, Mattel's line was bombarded. WP Back to the Future Part II: joke in the behind-the-scenes featurette
 154646428468	2026-12-31	S	Neuralyzer	Men in Black: neuralyzer erases memory
 ef904aa7cbe2	2026-12-31	S	Spinning top	Inception: spinning top is Cobb's totem
 c92a32b5bbf7	2026-12-31	S	Unicorn	Blade Runner: origami unicorn left by Gaff
@@ -1597,7 +1597,7 @@ b0f22d69a778	2026-12-31	S	Margot Tenenbaum	Bustle, Yahoo, Clothes on Film: fur c
 a6cb815b7e4d	2026-12-31	S	Vin Diesel	Vin Diesel: Mark Sinclair, bouncer at Tunnel, nickname
 b89876960f94	2026-12-31	S	Nicolas Cage	Nicolas Cage: born Coppola, name from Luke Cage
 3a4bcd309086	2026-12-31	S	Michael Keaton	Michael Keaton: born Michael Douglas, name already taken
-001074ebd0d7	2026-12-31	S	Natalie Portman	Natalie Portman: born Hershlag in Jerusalem, grandmother's maiden name
+5f8c6377a2e6	2026-12-31	S	Natalie Portman	WP Natalie Portman: 'Natalie Hershlag was born on June 9, 1981, in Mount Scopus, Jerusalem'; note 'Some Hebrew sources claim'; 'began her acting career at age 13'; adopted her grandmother's maiden name for Leon: The Professional; Mental Floss says 11
 2ba49082df3a	2026-12-31	S	Ben Kingsley	Wikipedia Ben Kingsley: "born Krishna Pandit Bhanji"; Gandhi (1982), Academy Award for Best Actor
 b86a69b097ba	2026-12-31	S	Kate Hudson	Kate Hudson: Goldie Hawn's daughter, Penny Lane in Almost Famous
 1e873eea0ec0	2026-12-31	S	Jamie Lee Curtis	Jamie Lee Curtis: Janet Leigh's daughter, EEAAO Oscar
@@ -1667,7 +1667,7 @@ af14ef289189	2026-12-31	S	Gaffer	Gaffer: chief lighting technician; Hamfast "Gaf
 107c74cccc03	2026-12-31	S	Pixar	Luxo Jr. (character): lamp jumps on the letter I
 1a3791e2c0d4	2026-12-31	S	DreamWorks	DreamWorks logo: boy with fishing rod on the moon
 b39c656c3043	2026-12-31	S	Studio Ghibli	Studio Ghibli: Totoro is in its logo
-0386d1cc7b78	2026-12-31	S	New Line Cinema	New Line Cinema: "The House that Freddy Built", Lord of the Rings
+73cb44b63bd7	2026-12-31	S	New Line Cinema	WP New Line Cinema: 'leading the company to be nicknamed The House that Freddy Built'
 901ced0cb38f	2026-12-31	S	A24	A24: named after the Italian autostrada A24
 c33e30500ae9	2026-12-31	S	Toy Story	Toy Story: Pizza Planet and its truck
 1ccd2f98cd7d	2026-12-31	S	Coming to America	Wikipedia Coming to America: 1988; Akeem works at McDowell's, "McDonald's knockoff", owner dodging trademark accusations
@@ -1768,11 +1768,11 @@ f4e78969eaba	2026-12-31	S	Red Forman	Red Forman: Navy veteran, constantly threat
 5150c6d8ea56	2026-12-31	S	Moira Rose	Moira Rose, Schitt's Creek: former soap opera star, wall of wigs
 418536dcac52	2026-12-31	S	Marie Barone	Doris Roberts: four Emmys for Raymond as Marie, who lives across the street
 b2cb3c71596c	2026-12-31	S	Vivian Banks	Fresh Prince: Janet Hubert then Daphne Maxwell Reid as Vivian Banks
-55b60ab9a5de	2026-12-31	S	Lucille Bluth	Lucille Bluth: Jessica Walter; BuzzFeed quote list: I don't care for GOB
+4b2ba3eef5c1	2026-12-31	S	Lucille Bluth	WP Jessica Walter: 'most recently known for her role of Lucille Bluth ... and for providing the voice of Malory Archer'; no source for best-loved
 9e2c7c3c1e14	2026-12-31	S	Ned Flanders	Ned Flanders: mustached neighbor, Homer's borrowing joke, okily dokily speech
 40554e6ca835	2026-12-31	S	Cosmo Kramer	Cosmo Kramer: slides through Jerry's door, eats his food, rebuilt Merv Griffin Show set
 c7bc1f7f317c	2026-12-31	S	Kimmy Gibbler	Full House characters: Kimmy, D.J.'s best friend; Tropedia: running gag that she had smelly feet
-b86692e91f95	2026-12-31	S	Wilson	Wilson W. Wilson: face mostly hidden by the fence in Home Improvement
+a787e2cdacf5	2026-12-31	S	Wilson	WP Home Improvement: 'Wilson is never once seen full-face, with the exception of the final episode'; 'only seen mostly from his eyes upward'
 b2f97e294823	2026-12-31	S	Marcy D'Arcy	List of Married... with Children characters: Marcy loan officer at city bank, Bearse, next door
 77caf091cc6b	2026-12-31	S	Joey Tribbiani	Joey Tribbiani: How you doin'? pickup line, Days of Our Lives, sandwiches
 b16b63f6c91e	2026-12-31	S	Steve Urkel	Steve Urkel: Did I do that?, snort, suspenders, crush on Laura
@@ -1848,7 +1848,7 @@ ccf06131fa6c	2026-12-31	S	Whacking Day	Whacking Day: Barry White's bass singing 
 908be9293d70	2026-12-31	S	Chili	The Office Casual Friday: Kevin's chili spills over the office carpet
 687108f532ed	2026-12-31	S	Trifle	Friends: Rachel's English trifle with beef and peas, two recipe pages stuck together
 11a8c2399dbd	2026-12-31	S	Frozen banana	Frozen banana: Bluth Company stand in Arrested Development, dipped in chocolate
-7f30c251b7eb	2026-12-31	S	Marble rye	The Rye (Seinfeld): Jerry steals the marble rye from an old lady, dinner with the Rosses
+c1e84ddf2c2f	2026-12-31	S	Marble rye	WP The Rye: 'Frank steals it back out of spite'; 'George plans to smuggle a replacement rye into the Rosses' kitchen as though it was there all along'; Jerry 'finally stoops to robbery'
 96c98102ed95	2026-12-31	S	Ms. Frizzle	The Magic School Bus: Ms. Frizzle, themed dresses, lizard Liz, trip inside the human body
 2af0feee7784	2026-12-31	S	Mr. Feeny	Boy Meets World: Mr. Feeny, teacher, principal and neighbor of Cory
 603bac54678b	2026-12-31	S	Mr. Belding	Saved by the Bell characters: Principal Belding, Hey, hey, hey, what is going on here?
@@ -1881,7 +1881,7 @@ fcbe06008f71	2026-12-31	S	Tom Kenny	NPR transcript: Kenny on the laugh, "How abo
 2dd3a65add51	2026-12-31	S	Billy West	Billy West: Stimpy, Doug Funnie, Fry, Zoidberg, Professor Farnsworth
 4f15fc5792a9	2026-12-31	S	Skeletor	Wikipedia "Skeletor": "captures Castle Grayskull, and absorbs the power of the Great Eye"; "obsessive quest to unlock the secrets of Castle Grayskull"; "skull-faced, blue-skinned", archenemy of He-Man.
 095a596d10f6	2026-12-31	S	Shredder	Shredder: leader of the Foot, metal mask, foe of the 1987 cartoon's Ninja Turtles
-347f72cf5889	2026-12-31	S	Dr. Claw	Inspector Gadget wiki: I'll get you next time, Gadget; only arms and gloved hands seen, with M.A.D. Cat
+08c7bc3ddaad	2026-12-31	S	Dr. Claw	Inspector Gadget Wiki, Dr. Claw (DiC): 'only just his arms and gloved hands are visible'; 'a shadow of his body can be seen in' two titles; lists exceptions to the unseen face
 2e2a39e451fe	2026-12-31	S	Cobra Commander	Cobra Commander: featureless chrome mask, hissing voice, blames his men
 0b962031b90f	2026-12-31	S	Mumm-Ra	Mumm-Ra: Ancient Spirits of Evil chant transforms the mummy, ThunderCats
 8ceaaa88567b	2026-12-31	S	Cheesecake	The Golden Girls: talks at the kitchen table late at night, eating cheesecake
@@ -1913,7 +1913,7 @@ b7682165edc4	2026-12-31	S	Law & Order	Law & Order: police first half, prosecutor
 b4f2d850bcfe	2026-12-31	S	CSI	CSI: premiered Oct 6 2000 on CBS, Las Vegas crime lab, graveyard shift
 be2bf3b72b2f	2026-12-31	S	Miami Vice	Miami Vice: legend of the two-word memo MTV cops, NBC; pastel clothes, boats
 c2a611707dba	2026-12-31	S	The Wire	David Simon: Baltimore Sun police reporter; The Wire takes a different institution each season
-f09ded014e5c	2026-12-31	S	Hill Street Blues	Hill Street Blues: roll call, Let's be careful out there, NBC 1981
+2098ac8edcde	2026-12-31	S	Hill Street Blues	WP Hill Street Blues: from Season 1 until Michael Conrad's death partway through Season 4, Esterhaus says it; from Season 5 Jablonski says 'do it to them before they do it to us'
 a3cd3a8e1ccc	2026-12-31	S	Adrian Monk	Adrian Monk: San Francisco, phobias incl. germs, milk, heights (monk.fandom), Shalhoub
 6cc1f194393b	2026-12-31	S	Jessica Fletcher	Jessica Fletcher: Lansbury, widowed mystery writer, Cabot Cove, Maine
 78213b9476e6	2026-12-31	S	Thomas Magnum	Thomas Magnum: thick moustache, aloha shirts, lives in the beach estate's guest house
@@ -1937,7 +1937,7 @@ fcaaf65e7732	2026-12-31	S	ER	ER (TV series): Crichton's 1974 screenplay became t
 dfe63c11c593	2026-12-31	S	Hawkins	Stranger Things: Hawkins, Indiana, Hawkins Laboratory, gate to the Upside Down
 eda3865eb059	2026-12-31	S	Stars Hollow	Stars Hollow: Connecticut, festivals such as Firelight, town troubadour, Luke's coffee
 31c426aafed7	2026-12-31	S	Sunnydale	Sunnydale: built on the Hellmouth, under the high school; low property values (tvtropes)
-457d903f3c2b	2026-12-31	S	Storybrooke	Once Upon a Time: Storybrooke, Maine, residents forgot who they are, Snow White a teacher
+6140552e8494	2026-12-31	S	Storybrooke	WP Once Upon a Time (TV series): residents 'robbed of their memories by Regina, the Evil Queen'; 'most of them have been stripped of their memories'
 8709ba9c568b	2026-12-31	S	Cicely	Northern Exposure: New York doctor, tuition paid by Alaska, sent to Cicely
 551456ddc632	2026-12-31	S	Riverdale	Riverdale (2017 TV series): CW, darker take on the Archie Comics characters
 108c8934e883	2026-12-31	S	Beverly Hills, 90210	Beverly Hills, 90210: Walsh twins from Minnesota, Fox, October 1990
@@ -1983,7 +1983,7 @@ f7b3ab414c15	2026-12-31	S	Are You Smarter than a 5th Grader?	Are You Smarter tha
 59e7c7c4facb	2026-12-31	S	Carmen Sandiego	Carmen Sandiego: PBS 1990s game show, Rockapella, gumshoes, giant map, red hat
 b198d3f7608c	2026-12-31	S	Legends of the Hidden Temple	Legends of the Hidden Temple: Olmec stone head, Purple Parrots, Blue Barracudas
 2aaa551a3bc6	2026-12-31	S	Nickelodeon GUTS	Nickelodeon Guts: bungee events, final climb of the Aggro Crag
-7fe5259bb7bf	2026-12-31	S	Fun House	Fun House: J.D. Roth, twin cheerleaders Jacqueline and Samantha Forrest, 1988
+7c0e1a309003	2026-12-31	S	Fun House	saturdaymorningsforever.com, Fun House: original run had an 'ice mountain' climb, balloon tunnel, lockers and a ball pit; the Whitewater Slide came with season 3. WP and TV Tropes mention no secret doors
 448eb847a969	2026-12-31	S	Simon Cowell	Simon Cowell: American Idol judge, blunt criticism, T-shirts, English
 d9112232f76a	2026-12-31	S	Judge Judy	Judge Judy: Manhattan family court supervising judge, 25 seasons, lace collar
 ab51a34b1a6b	2026-12-31	S	RuPaul	RuPaul's Drag Race: sashay away dismisses a queen; RuPaul 6 ft 4
@@ -1998,7 +1998,7 @@ b9f5f7c357e9	2026-12-31	S	Supermarket Sweep	Supermarket Sweep: David Ruprecht ho
 d09bd52ee4e2	2026-12-31	S	Steve Harvey	Steve Harvey: Family Feud host since September 2010, reactions to answers
 65833e70c614	2026-12-31	S	Bob Barker	Bob Barker: signed off with have your pets spayed or neutered, retired June 2007
 e2f3f1cbf596	2026-12-31	S	Regis Philbin	Regis Philbin: Kathie Lee Gifford, Kelly Ripa, Guinness record most hours on U.S. TV
-3a7de0584adc	2026-12-31	S	Ben Stein	Ben Stein: Win Ben Stein's Money, Nixon speechwriter, Jimmy Kimmel co-host
+b148c8f0d874	2026-12-31	S	Ben Stein	WP Win Ben Stein's Money: prize money 'is paid from a prize budget furnished by the producers'; 'Stein is never in any danger of losing money from his own pocket'
 7dbc70cb0298	2026-12-31	S	Ken Jennings	Ken Jennings: software engineer, Utah, 74 consecutive wins 2004, host
 9364fbb31dfa	2026-12-31	S	James Holzhauer	James Holzhauer: Las Vegas sports gambler, 32 wins in 33 games, $2.46 million, 2019
 69c0c947031c	2026-12-31	S	Richard Hatch	Richard Hatch: corporate trainer and consultant, formed and led the Tagi alliance, 16 castaways
@@ -2011,7 +2011,7 @@ c0b7fcfb122b	2026-12-31	S	Michael Larson	Press Your Luck scandal: Michael Larson
 c87faa8d5c71	2026-12-31	S	Iron Chef	Iron Chef: Chairman Kaga, Japan 1993, secret ingredient; TV Tropes: bites a bell pepper at the start
 1b9562c0beb1	2026-12-31	S	Guy Fieri	Guy Fieri: Flavortown, bleached spiky hair; red 1968 Camaro convertible (GM Authority)
 02185788c4b6	2026-12-31	S	Emeril Lagasse	Emeril Lagasse: Bam!, Kick it up a notch, New Orleans restaurateur, live audience
-a92ab69228ff	2026-12-31	S	Rachael Ray	Rachael Ray: 30 Minute Meals, garbage bowl, EVOO, not a trained chef
+3b335411b277	2026-12-31	S	Rachael Ray	barrypopik.com EVOO: Boston Globe, October 26, 1992, 'EVOO (extra virgin olive oil)'; WP Rachael Ray: 'had helped to popularize'
 972fee99d476	2026-12-31	S	Ina Garten	Ina Garten: White House Office of Management and Budget, bought Barefoot Contessa store
 bde3a1e93cf3	2026-12-31	S	Alton Brown	Georgia Encyclopedia: Brown was cinematographer and director for commercials and music videos
 5c9e4141e44e	2026-12-31	S	Fixer Upper	Fixer Upper: Chip and Joanna Gaines, Waco, HGTV, shiplap
@@ -2031,7 +2031,7 @@ fa00af7684b2	2026-12-31	S	Tom Brokaw	Tom Brokaw: born Webster, South Dakota, anc
 882fe6dc12ca	2026-12-31	S	Ted Koppel	Ted Koppel: Nightline anchor from 1980 to 2005
 7d901771e029	2026-12-31	S	Oprah Winfrey	Oprah: 2004, 276 cars, Pontiac G6 for the whole audience (CBS News, Jalopnik)
 ff21c22770b5	2026-12-31	S	Dr. Phil	Wikipedia Phil McGraw: trial consulting firm CSI, Amarillo beef trial, frequent Oprah guest, own show September 2002 (mustache: K)
-0ff41421aad4	2026-12-31	S	Rosie O'Donnell	Rosie O'Donnell: Queen of Nice, Koosh balls, Tom Cruise crush
+64c142435387	2026-12-31	S	Rosie O'Donnell	WP Rosie O'Donnell: 'professed an infatuation with Tom Cruise'; WP The Rosie O'Donnell Show: Koosh balls, 'The Queen of Nice'
 340115a34aa0	2026-12-31	S	Phil Donahue	Phil Donahue: talk show ended Sept 13 1996, walked the audience with microphone
 f6228c010012	2026-12-31	S	Sally Jessy Raphael	Sally Jessy Raphael: KSDK St. Louis, October 1983, red glasses
 7295c585517a	2026-12-31	S	The Masked Singer	The Masked Singer: Fox, season 1 Peacock (Osmond) and Monster (T-Pain)
@@ -2157,7 +2157,7 @@ e855754f9287	2026-12-31	S	Compact disc	Wikipedia Compact disc: Beethoven's Ninth
 26eafb39cd40	2026-12-31	S	Kendrick Lamar	sheet: Kendrick Lamar, Compton, 2018 Pulitzer, first outside classical and jazz
 79bc3a196d77	2026-12-31	S	Pac-Man	Pac-Man: Puck Man changed for fear vandals would alter the P
 aa179732b12e	2026-12-31	S	Larry Bird	Larry Bird: Twitter's bird logo was named Larry in his honor
-8e70ae0d8890	2026-12-31	S	Lego	Tokio Express: 13 February 1997, Lego octopuses, dragons, Cornwall beaches
+e7acb191f86e	2026-12-31	S	Lego	WP Tokio Express: 'octopuses, dragons, flippers and flowers have been washing up on Cornwall beaches'; 26,600 life preservers; livescience.com: life jackets, no life raft
 f19633ee3223	2026-12-31	S	Milk	Got Milk?: Aaron Burr ad, Michael Bay, 1993, $10,000 question, peanut butter
 218be9b641e5	2026-12-31	S	KFC	KFC in Japan: nationwide Christmas campaign from 1974
 5472d8a42c85	2026-12-31	S	Laser pointer	Wikipedia eBay: first sale a broken laser pointer; buyer: "I'm a collector of broken laser pointers"

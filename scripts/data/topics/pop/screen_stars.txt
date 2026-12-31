@@ -29,13 +29,13 @@ He filmed "Back to the Future" for weeks as Marty McFly before the part was reca
 == Three Films, One Star | Name the actor from three very different roles.
 She took the wheel in "Speed", entered a pageant in "Miss Congeniality" and faked an engagement in "The Proposal". | Sandra Bullock | Julia Roberts; Meg Ryan; Cameron Diaz; Reese Witherspoon; Jennifer Aniston; Kate Hudson; Renee Zellweger | | p
 He went surfing in "Point Break", learned kung fu in "The Matrix" and avenged a puppy in "John Wick". | Keanu Reeves | Patrick Swayze; Tom Cruise; Johnny Depp; Laurence Fishburne; Jason Statham; Nicolas Cage; Brad Pitt | | p
-She was in "Pretty Woman", played Tinker Bell in "Hook", and called off three weddings in "Runaway Bride". | Julia Roberts | Meg Ryan; Goldie Hawn; Michelle Pfeiffer; Andie MacDowell; Sarah Jessica Parker; Maggie Smith; Laura San Giacomo | | p
+She was in "Pretty Woman", played Tinker Bell in "Hook", and left one groom after another at the altar in "Runaway Bride". | Julia Roberts | Meg Ryan; Goldie Hawn; Michelle Pfeiffer; Andie MacDowell; Sarah Jessica Parker; Maggie Smith; Laura San Giacomo |  | p
 She played a pushy friend with wild kids in "Raising Arizona", solved a case in "Fargo" and lived in a van in "Nomadland". | Frances McDormand | Holly Hunter; Laura Dern; Olivia Colman; Laura Linney; Melissa Leo; Tilda Swinton; Joan Allen | | p
 He was a nervous extra in "Galaxy Quest", the lonely worker of "Moon", and a deputy in "Three Billboards". | Sam Rockwell | Alan Rickman; Tony Shalhoub; Woody Harrelson; John Hawkes; Ben Foster; Walton Goggins; Steve Zahn | | p
 
 == You Can Quote Me | Name the movie from one short line.
 "Show me the money!" shouts a sports agent, over and over, into his phone in this 1996 film. | Jerry Maguire | The Color of Money; A Few Good Men; The Firm; Any Given Sunday; Wall Street; Tin Cup; The Cable Guy |
-"Inconceivable!" cries a very short criminal genius, right up until he picks the wrong cup, in this 1987 film. | The Princess Bride | Willow; Labyrinth; The NeverEnding Story; Ladyhawke; Time Bandits; Legend; Robin Hood: Men in Tights | princess bride |
+"Inconceivable!" cries a very short criminal genius again and again, until poisoned wine shuts him up, in this 1987 film. | The Princess Bride | Willow; Labyrinth; The NeverEnding Story; Ladyhawke; Time Bandits; Legend; Robin Hood: Men in Tights | princess bride
 "You're killing me, Smalls!" says a short-tempered catcher to the new kid in town in this 1993 film. | The Sandlot | Rookie of the Year; Little Big League; The Mighty Ducks; Angels in the Outfield; Little Giants; The Bad News Bears; Major League | sandlot
 "On Wednesdays we wear pink" is a lunch table rule in this 2004 comedy. | Mean Girls | Clueless; Legally Blonde; Heathers; Bring It On; Easy A; She's All That; Jawbreaker |
 "I drink your milkshake!" roars Daniel Day-Lewis as a ruthless oil man in this 2007 film. | There Will Be Blood | Gangs of New York; No Country for Old Men; Giant; Phantom Thread; The Last of the Mohicans; Syriana; In the Name of the Father |
@@ -84,14 +84,14 @@ He runs a temp agency until he's hired as the president's look-alike and does th
 
 == Streep Smarts | Meryl Streep on film, minus the thank-you speeches.
 Meryl never raises her voice as a fashion editor who can end a career with a sigh in this 2006 hit. | The Devil Wears Prada | Confessions of a Shopaholic; The September Issue; Working Girl; The Intern; Funny Face; Zoolander; Morning Glory | devil wears prada |
-Meryl learns to bone a duck in Paris, while a New York blogger cooks through all 524 of her recipes, in this 2009 film. | Julie & Julia | It's Complicated; No Reservations; Chocolat; The Hundred-Foot Journey; Chef; Eat Pray Love; Burnt | julie and julia |
+Meryl chops a mountain of onions on her way to being a famous cook, and a New York blogger tries all 524 of her recipes, in this 2009 film. | Julie & Julia | It's Complicated; No Reservations; Chocolat; The Hundred-Foot Journey; Chef; Eat Pray Love; Burnt | julie and julia
 Meryl won her third Oscar as Margaret Thatcher in this 2011 film. | The Iron Lady | The Queen; Elizabeth; The Duchess; Florence Foster Jenkins; Doubt; Suffragette; Darkest Hour | iron lady |
 Robert Redford washes Meryl's hair beside a river in Kenya in this 1985 romance. | Out of Africa | The English Patient; Gorillas in the Mist; The Bridges of Madison County; The River Wild; Sophie's Choice; Indecent Proposal; Silkwood |
 Meryl's head ends up on backward, and Goldie Hawn has a hole right through her, in this 1992 comedy. | Death Becomes Her | She-Devil; The First Wives Club; The Witches of Eastwick; Hocus Pocus; Postcards from the Edge; The Addams Family; Practical Magic |
 
 == Spielberg's Toy Box | Movies directed by Steven Spielberg.
 Flying past the moon in a bicycle basket was his idea, and phoning home was too, in this 1982 hit. | E.T. | Close Encounters of the Third Kind; Mac and Me; Poltergeist; The Goonies; Cocoon; Explorers; Gremlins | et; e.t. the extra-terrestrial; the extra-terrestrial |
-A golden idol, a rolling boulder and a pit full of snakes get this 1981 adventure moving. | Raiders of the Lost Ark | The Temple of Doom; Romancing the Stone; The Last Crusade; King Solomon's Mines; The Goonies; Conan the Barbarian; The Mummy | indiana jones; raiders |
+A golden idol, a rolling boulder and a pit full of snakes all make trouble for the hero of this 1981 adventure. | Raiders of the Lost Ark | The Temple of Doom; Romancing the Stone; The Last Crusade; King Solomon's Mines; The Goonies; Conan the Barbarian; The Mummy | indiana jones; raiders
 Robin Williams plays a grown-up lawyer who has forgotten that he can fly in this 1991 film. | Hook | Always; Jumanji; Toys; Jack; The Rocketeer; Finding Neverland; The BFG |
 Tom Hanks is stuck at a New York airport for months because his country has vanished on paper in this 2004 film. | The Terminal | Catch Me If You Can; Bridge of Spies; Cast Away; Punchline; Larry Crowne; The Post; Moscow on the Hudson | terminal |
 This 1985 drama gave Oprah Winfrey her first film role and got 11 Oscar nominations, but won nothing. | The Color Purple | Beloved; Empire of the Sun; Amistad; Native Son; Driving Miss Daisy; Places in the Heart; A Soldier's Story | color purple |
@@ -108,7 +108,7 @@ He puts his face in a frosted cake so nobody sees that the nanny isn't wearing h
 In this 1995 adventure he has been trapped inside a board game since 1969, and wild animals come out with him. | Jumanji | Hook; Zathura; Flubber; Toys; Night at the Museum; Casper; Jack |
 Robin Williams improvised much of his dialogue and dozens of characters as a big blue wish-granter in this 1992 cartoon. | Aladdin | FernGully; Hercules; Robots; The Lion King; Happy Feet; Mulan; Pocahontas
 He won an Oscar as a Boston therapist who tells a young math genius, "It's not your fault," in this 1997 film. | Good Will Hunting | Dead Poets Society; Awakenings; What Dreams May Come; Patch Adams; Good Morning, Vietnam; A Beautiful Mind; Insomnia |
-His first starring role in a movie came with giant rubber forearms and a taste for spinach in 1980. | Popeye | Flash Gordon; Moscow on the Hudson; Dick Tracy; The World According to Garp; Club Paradise; The Survivors; Annie | popeye the sailor |
+His first starring role in a movie came with giant rubber forearms and a can of spinach in 1980. | Popeye | Flash Gordon; Moscow on the Hudson; Dick Tracy; The World According to Garp; Club Paradise; The Survivors; Annie | popeye the sailor
 
 == Stuck in Your Head | Name the famous song that came from a movie.
 Elsa was going to be the villain of "Frozen" until the filmmakers heard this song and rewrote the story around her. | Let It Go | Into the Unknown; How Far I'll Go; Do You Want to Build a Snowman; Show Yourself; Part of Your World; Reflection; Love Is an Open Door |
@@ -133,7 +133,7 @@ Uma Thurman's stunt double in "Kill Bill" played herself in "Death Proof", cling
 
 == Props to You | Name the object that stole the scene.
 Tom Hanks's best friend in "Cast Away" was one of these, with a red handprint for a face. | Volleyball | Soccer ball; Coconut; Basketball; Beach ball; Football; Ice skate; Bowling ball | wilson; a volleyball |
-After "Back to the Future Part II" the director joked that these pink Mattel items were real, and parents tried to buy them. | Hoverboard | Jet pack; Power Laces; Hot Wheels car; Skateboard; Ray gun; Flying saucer; Roller skates | hover board; a hoverboard |
+To promote "Back to the Future Part II", the director joked that these pink Mattel items were real, and parents tried to buy them. | Hoverboard | Jet pack; Power Laces; Hot Wheels car; Skateboard; Ray gun; Flying saucer; Roller skates | hover board; a hoverboard
 Look right here, please. In "Men in Black", one flash from this shiny little stick wipes your memory. | Neuralyzer | Noisy Cricket; Sonic screwdriver; Tricorder; Lightsaber; Flux capacitor; Deatomizer; Proton pack | neutralizer; the neuralyzer |
 Leonardo DiCaprio carries one of these in "Inception", and the last shot cuts away before we learn if it falls. | Spinning top | Loaded die; Chess piece; Poker chip; Pocket watch; Coin; Compass; Yo-yo | top; totem |
 In "Blade Runner", a detective leaves Harrison Ford a tiny foil origami figure of this animal. | Unicorn | Owl; Crane; Dragon; Swan; Horse; Snake; Butterfly | a unicorn |
@@ -149,7 +149,7 @@ Gwyneth Paltrow wore a long fur coat, a striped tennis dress and heavy eyeliner 
 Bouncers go by nicknames, so Mark Sinclair picked this one at work, long before he was fast or furious. | Vin Diesel | Ice Cube; The Rock; Paul Walker; Jason Statham; Tyrese Gibson; Dave Bautista; Ludacris | | p
 To hide a famous uncle named Coppola, he borrowed a new last name from a comic book hero. | Nicolas Cage | Christian Slater; Kevin Bacon; Charlie Sheen; Matt Dillon; Andy Garcia; Jason Schwartzman; Rob Lowe | | p
 His real last name is Douglas, but another star was already using it, so this future Beetlejuice picked a new one. | Michael Keaton | Michael Caine; Michael J. Fox; Alec Baldwin; Bill Murray; Kevin Kline; Tim Allen; Jeff Goldblum | | p
-Born Neta-Lee Hershlag in Jerusalem, she took her grandmother's last name before her first film, at 12. | Natalie Portman | Winona Ryder; Scarlett Johansson; Mila Kunis; Rachel Weisz; Gal Gadot; Christina Ricci; Kirsten Dunst | | p
+Born in Jerusalem with the last name Hershlag, she took her grandmother's maiden name for her first film, "The Professional". | Natalie Portman | Winona Ryder; Scarlett Johansson; Mila Kunis; Rachel Weisz; Gal Gadot; Christina Ricci; Kirsten Dunst |  | p
 Krishna Bhanji was his birth name, so he may have felt at home in the 1982 role that won him an Oscar. | Ben Kingsley | Omar Sharif; Dev Patel; F. Murray Abraham; Art Malik; Jeremy Irons; Michael Caine; Alfred Molina |  | p
 
 == Family Business | Movie stars with movie star relatives.
@@ -247,7 +247,7 @@ This film crew member with a funny job title is the right hand of the chief elec
 Before the movie starts, a little desk lamp hops in and squashes the letter I in this company's name. | Pixar | DreamWorks; Illumination; Blue Sky Studios; Lucasfilm; Industrial Light & Magic; Laika; Aardman | pixar animation studios |
 A boy sits on a crescent moon and goes fishing in the clouds at the start of this studio's films. | DreamWorks | Amblin; TriStar; Castle Rock; Touchstone; Universal; Illumination; Orion | dreamworks pictures; dreamworks animation |
 A round, furry forest spirit named Totoro smiles from the logo of this Japanese animation house. | Studio Ghibli | Toei; Madhouse; Toho; Aardman; Studio Ponoc; Gainax; Sunrise | ghibli |
-Its owners jokingly called it "the house that Freddy built", and later it bet everything on hobbits. | New Line Cinema | Miramax; Orion; Carolco; Castle Rock; Lionsgate; TriStar; Dimension Films | new line |
+Horror hits got it nicknamed "the house that Freddy built", and later it bet everything on hobbits. | New Line Cinema | Miramax; Orion; Carolco; Castle Rock; Lionsgate; TriStar; Dimension Films | new line
 The studio behind "Moonlight" and "Lady Bird" took its name from an Italian motorway. | A24 | Neon; Focus Features; Searchlight; Blumhouse; Annapurna; Bleecker Street; Plan B |
 
 == Fake It Till You Buy It | Name the movie from a brand that never existed.

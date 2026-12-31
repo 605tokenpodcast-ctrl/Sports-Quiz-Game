@@ -3,7 +3,7 @@ Detectives get the first half, prosecutors get the second, and a 'dun-dun' sound
 Night-shift lab workers in Las Vegas made fingerprint powder look glamorous on this CBS hit that began in 2000. | CSI | NCIS; Bones; Cold Case; Without a Trace; Criminal Minds; Dexter; Law & Order | csi: crime scene investigation; crime scene investigation; csi las vegas |
 Legend has it that a two-word NBC memo, 'MTV cops,' led to this 1980s drama full of pastel suits and speedboats. | Miami Vice | 21 Jump Street; Magnum, P.I.; Simon & Simon; Hunter; Nash Bridges; Hawaii Five-0; Cagney & Lacey | |
 Former Baltimore newspaper reporter David Simon created this HBO drama, where each season explored a new corner of his own city. | The Wire | Oz; Homicide: Life on the Street; The Shield; Boomtown; Southland; True Detective; NYPD Blue | wire |
-'Let's be careful out there,' the sergeant said after each morning roll call on this groundbreaking 1981 NBC drama. | Hill Street Blues | T.J. Hooker; Cagney & Lacey; Barney Miller; St. Elsewhere; Adam-12; Police Story; Hunter | |
+'Let's be careful out there,' Sergeant Esterhaus told his officers as roll call ended on this groundbreaking 1981 NBC drama. | Hill Street Blues | T.J. Hooker; Cagney & Lacey; Barney Miller; St. Elsewhere; Adam-12; Police Story; Hunter
 
 == The Detective Is In | TV sleuths, professional and otherwise.
 Tony Shalhoub played this San Francisco sleuth, who could spot any clue but was afraid of germs, heights and milk. | Adrian Monk | Shawn Spencer; Patrick Jane; Columbo; Robert Goren; Gil Grissom; Rick Castle; Horatio Caine | monk; mr. monk | p
@@ -37,7 +37,7 @@ In this political drama's 1999 premiere, the staff is called in early because th
 Kids on bikes, a secret lab and a gate to another dimension put this Indiana town on the map in 'Stranger Things.' | Hawkins | Pawnee; Derry; Riverdale; Smallville; Twin Peaks; Eerie; Haddonfield | hawkins, indiana; hawkins indiana |
 This Connecticut town has a festival for everything, a troubadour on the corner and coffee for Lorelai and Rory. | Stars Hollow | Capeside; Everwood; Tree Hill; Bluebell; Rosewood; Hartford; Virgin River | |
 Houses are cheap in this California town, probably because Buffy's high school was built on top of the Hellmouth. | Sunnydale | Mystic Falls; Beacon Hills; Riverdale; Neptune; Hill Valley; Bon Temps; Forks | |
-Snow White teaches school and nobody recalls being a fairy tale character in this Maine town on 'Once Upon a Time.' | Storybrooke | Cabot Cove; Castle Rock; Collinsport; Haven; Far Far Away; Mystic Falls; Derry | |
+Snow White teaches school and hardly anybody recalls being a fairy tale character in this Maine town on 'Once Upon a Time.' | Storybrooke | Cabot Cove; Castle Rock; Collinsport; Haven; Far Far Away; Mystic Falls; Derry
 A New York doctor paid off medical school by moving to this quirky Alaska town on 'Northern Exposure.' | Cicely | Juneau; Sitka; Nome; Everwood; Eureka; Cordova; Talkeetna | cicely, alaska; cicely alaska |
 
 == Lockers and Heartbreak | Teen dramas with better hair than anyone at your school.
@@ -101,7 +101,7 @@ Adults who missed an elementary school question had to look into the camera and 
 Rockapella sang along as young gumshoes chased this thief in a red hat across a giant map on a 1990s PBS game. | Carmen Sandiego | Cruella de Vil; Waldo; Natasha Fatale; Catwoman; Miss Scarlet; Dora; Selina Kyle | where in the world is carmen sandiego; where in the world is carmen sandiego? | p
 Olmec, a giant talking stone head, sent the Purple Parrots and Blue Barracudas after lost treasure on this Nick game. | Legends of the Hidden Temple | Nickelodeon GUTS; Pirate Master; Finders Keepers; Wild & Crazy Kids; Fun House; Jungle Run; Figure It Out | hidden temple |
 Kids in bungee cords and elbow pads scrambled up a glowing fake mountain, the Aggro Crag, on this 1990s cable contest. | Nickelodeon GUTS | American Gladiators; Legends of the Hidden Temple; Wild & Crazy Kids; Double Dare; Ultimate Beastmaster; Finders Keepers; Global Challenge | guts; nick guts; global guts |
-J.D. Roth and a pair of twin cheerleaders sent kids down slides and through secret doors for prizes on this 1988 show. | Fun House | Double Dare; Finders Keepers; I'm Telling!; Masters of the Maze; Slime Time; Wild & Crazy Kids; Make the Grade | |
+J.D. Roth and a pair of twin cheerleaders sent kids through a ball pit and up an ice mountain for prizes on this 1988 show. | Fun House | Double Dare; Finders Keepers; I'm Telling!; Masters of the Maze; Slime Time; Wild & Crazy Kids; Make the Grade
 
 == Harsh but Fair | TV judges, from the courtroom to the cake table.
 Tight T-shirts and brutal honesty made this Englishman the judge that early 'American Idol' hopefuls feared most. | Simon Cowell | Randy Jackson; Piers Morgan; Harry Connick Jr.; Nigel Lythgoe; Gordon Ramsay; Louis Walsh; Ryan Seacrest | | p
@@ -122,7 +122,7 @@ This Canadian hosted 'Jeopardy!' for 37 seasons, and shaving off his mustache in
 He took over 'Family Feud' in 2010, and his stunned stare at the contestants' answers became half the fun. | Steve Harvey | Richard Karn; John O'Hurley; Louie Anderson; Ray Combs; Wayne Brady; Al Roker; Richard Dawson | | p
 Until he retired from 'The Price Is Right' in 2007, he signed off by asking viewers to have their pets spayed or neutered. | Bob Barker | Drew Carey; Bob Eubanks; Monty Hall; Dick Clark; Rod Roddy; Gene Rayburn; Bob Saget | | p
 He shared mornings with Kathie Lee and then Kelly, and Guinness once credited him with the most hours ever on U.S. television. | Regis Philbin | Meredith Vieira; Chuck Woolery; Bryant Gumbel; Maury Povich; Dick Clark; Willard Scott; Geraldo Rivera | regis | p
-Players tried to win this droning former Nixon speechwriter's own cash on a cable quiz co-hosted by Jimmy Kimmel. | Ben Stein | Pat Buchanan; William Safire; John McLaughlin; Al Franken; Dennis Miller; Chuck Barris; Penn Jillette | | p
+Players tried to win this droning former Nixon speechwriter's money on a cable quiz he co-hosted with Jimmy Kimmel. | Ben Stein | Pat Buchanan; William Safire; John McLaughlin; Al Franken; Dennis Miller; Chuck Barris; Penn Jillette |  | p
 
 == They Beat the Game | Contestants who made TV history.
 A software engineer from Utah, he won 74 games of 'Jeopardy!' in a row in 2004 and later came back as its host. | Ken Jennings | James Holzhauer; Brad Rutter; Matt Amodio; Arthur Chu; Austin Rogers; Buzzy Cohen; Chuck Forrest | | p
@@ -141,7 +141,7 @@ A chairman in a cape took a bite of a yellow pepper and unveiled the secret ingr
 == Kiss the Cook | Name the TV food star from the kitchen clues.
 Bleached spiky hair and a red Camaro convertible roll up to diners and drive-ins with this mayor of 'Flavortown.' | Guy Fieri | Bobby Flay; Adam Richman; Andrew Zimmern; Tyler Florence; Michael Symon; Robert Irvine; Anthony Bourdain | | p
 'Bam!' shouted this New Orleans restaurant owner whenever he kicked it up a notch in front of his studio audience. | Emeril Lagasse | Paul Prudhomme; Justin Wilson; Mario Batali; Wolfgang Puck; John Besh; Jacques Pepin; Bobby Flay | emeril | p
-A garbage bowl, a word she made of olive oil's initials and dinner in half an hour made this non-chef a star. | Rachael Ray | Giada De Laurentiis; Sandra Lee; Paula Deen; Martha Stewart; Nigella Lawson; Ree Drummond; Molly Yeh | | p
+A garbage bowl, the word 'EVOO' and dinner in half an hour turned this non-chef into a star. | Rachael Ray | Giada De Laurentiis; Sandra Lee; Paula Deen; Martha Stewart; Nigella Lawson; Ree Drummond; Molly Yeh |  | p
 She left a White House budget job to buy a food store in the Hamptons called the Barefoot Contessa. | Ina Garten | Martha Stewart; Nigella Lawson; Giada De Laurentiis; Ree Drummond; Julia Child; Alice Waters; Sara Moulton | | p
 Puppets, science lessons and hardware store gadgets filled 'Good Eats,' hosted by this former director of commercials. | Alton Brown | Tyler Florence; Bobby Flay; Michael Symon; Ming Tsai; Christopher Kimball; Jeff Smith; Sam Kass | | p
 
@@ -169,7 +169,7 @@ For 25 years starting in 1980, this calm interviewer with a famous head of hair 
 == Let's Talk About It | Daytime talk show hosts who ran the afternoon.
 'You get a car!' she told the crowd in 2004, and all 276 people in the audience went home with a new Pontiac. | Oprah Winfrey | Ellen DeGeneres; Ricki Lake; Martha Stewart; Queen Latifah; Tyra Banks; Wendy Williams; Kelly Ripa | oprah | p
 This mustached jury consultant helped Oprah win a Texas court case about beef, became her regular guest and got his own show in 2002. | Dr. Phil | Dr. Oz; Montel Williams; Maury Povich; Jerry Springer; Steve Wilkos; Geraldo Rivera; Dr. Drew | phil mcgraw; dr. phil mcgraw; doctor phil; phillip mcgraw | p
-Koosh balls flew into the seats, and Tom Cruise got a swoon at every mention, on the 1990s talk show of this 'Queen of Nice.' | Rosie O'Donnell | Kathie Lee Gifford; Ricki Lake; Jenny Jones; Roseanne Barr; Joan Rivers; Leeza Gibbons; Caroline Rhea | rosie | p
+Koosh balls flew into the seats, and the host swooned over Tom Cruise, on the 1990s talk show of this 'Queen of Nice.' | Rosie O'Donnell | Kathie Lee Gifford; Ricki Lake; Jenny Jones; Roseanne Barr; Joan Rivers; Leeza Gibbons; Caroline Rhea | rosie | p
 Dashing through the audience with a microphone, this silver-haired pioneer kept daytime talking until he signed off in 1996. | Phil Donahue | Regis Philbin; Morton Downey Jr.; Mike Douglas; Merv Griffin; Montel Williams; Dick Cavett; Geraldo Rivera | donahue | p
 Giant red eyeglasses were the trademark of this host, whose daytime talk show started out in St. Louis in 1983. | Sally Jessy Raphael | Jenny Jones; Joan Rivers; Dr. Ruth; Leeza Gibbons; Vicki Lawrence; Jane Whitney; Sally Struthers | sally jesse raphael; sally; sally jessy | p
 
