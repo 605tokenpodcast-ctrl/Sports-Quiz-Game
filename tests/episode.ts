@@ -22,13 +22,13 @@ const live = liveColumns(bank);
 fresh.forEach((game, i) => {
   const boards = JSON.parse(game).slice(0, 2) as [string, string[]][][];
   // With a code nothing counts as seen, so both current columns are always on while they are in season.
-  assert.equal(boards[0].some(([id]) => id === 'nfl_this_week'), live.thisWeek, `${codes[i]}: This Week in the NFL ${live.thisWeek ? 'is missing' : 'out of season'}`);
+  assert.equal(boards[0].some(([id]) => id === 'nfl_this_week'), live.thisWeek, `${codes[i]}: Lately in the NFL ${live.thisWeek ? 'is missing' : 'out of season'}`);
   assert.equal(boards[1].some(([id]) => id === 'nfl_this_season'), live.season, `${codes[i]}: the season so far ${live.season ? 'is missing' : 'out of season'}`);
   // With or without them the boards are full.
   const [columns, tiles] = codes[i].startsWith('S') ? [5, 3] : [6, 5];
   for (const b of boards) assert.ok(b.length === columns && b.every(([, ids]) => ids.length === tiles), `${codes[i]}: a board with holes`);
 });
-console.log(`ok   coded boards are full, ${live.thisWeek ? 'with' : 'and out of season without'} This Week in the NFL and ${live.season ? 'with' : 'without'} the season so far`);
+console.log(`ok   coded boards are full, ${live.thisWeek ? 'with' : 'and out of season without'} Lately in the NFL and ${live.season ? 'with' : 'without'} the season so far`);
 // A device that has seen half the bank still gets the same game.
 markQuestionsSeen(getActiveCategories().flatMap((c) => c.clues.filter((_, i) => i % 2 === 0).map((q) => q.id)));
 assert.equal(deal('F-7KQ2'), first);

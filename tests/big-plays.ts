@@ -1,4 +1,4 @@
-// Checks the play-by-play reader behind the "This Week in the NFL" big-play clues.
+// Checks the play-by-play reader behind the "Lately in the NFL" big-play clues.
 import assert from 'node:assert/strict';
 import { bigPlays, clockText, comebacks, type Play } from '../scripts/big-plays';
 

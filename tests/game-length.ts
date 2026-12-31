@@ -37,7 +37,7 @@ for (const length of ['FULL', 'SHORT'] as const) {
     const ids = [...s.round1Board, ...s.round2Board].flatMap((c) => c.clues.map((q) => q.id));
     assert.equal(new Set(ids).size, ids.length, 'no question repeats in a game');
     // In season This Week is on every Round 1 board; out of season neither current column is on any.
-    assert.equal(s.round1Board.some((c) => c.id === T.CURRENT_CATEGORY_IDS.ROUND_1), live.thisWeek, `${length} round 1 ${live.thisWeek ? 'has' : 'is without'} This Week in the NFL`);
+    assert.equal(s.round1Board.some((c) => c.id === T.CURRENT_CATEGORY_IDS.ROUND_1), live.thisWeek, `${length} round 1 ${live.thisWeek ? 'has' : 'is without'} Lately in the NFL`);
     if (!live.season) assert.ok(!s.round2Board.some((c) => c.id === T.CURRENT_CATEGORY_IDS.ROUND_2), `${length} round 2 has a season column out of season`);
     // Early in a season there may not be enough season-so-far questions for a column yet.
     if (live.season && seasonAnswers >= want.r2.length) {
@@ -62,5 +62,5 @@ for (const length of ['FULL', 'SHORT'] as const) {
   const pot = cats * (r1.reduce((a, b) => a + b) + r2.reduce((a, b) => a + b));
   console.log(`ok   ${length.toLowerCase()} game: ${cats} categories x ${r1.length} clues, $${pot.toLocaleString()} on the boards, ${live.thisWeek ? 'current columns' : 'full without the current columns'}, varied boards, no repeat players`);
 }
-if (!live.thisWeek) console.log('note: This Week in the NFL is out of season, so the boards were checked for being full without it');
+if (!live.thisWeek) console.log('note: Lately in the NFL is out of season, so the boards were checked for being full without it');
 if (!live.season) console.log('note: the season so far is not in this bank yet, so the boards were checked for being full without it');

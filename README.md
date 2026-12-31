@@ -83,7 +83,7 @@ npm run questions -- --history    # also rebuilds scripts/data/history.json (see
   touchdowns and returns, Hail Marys, last-second winners and biggest comebacks, boiled down from
   play-by-play (Highlight Reel, Comeback Kings). Finished seasons never change, so the weekly
   build only reads play-by-play for a season the file doesn't have yet.
-- **Fantasy.** Fantasy Studs comes from each season's fantasy points. This Week in the NFL
+- **Fantasy.** Fantasy Studs comes from each season's fantasy points. Lately in the NFL
   includes a few of the week's most-added players from Sleeper's public trending list; if Sleeper
   can't be reached they are left out until the next build.
 - **Show Me the Money** uses nflverse's contract history (from Over the Cap).
@@ -99,7 +99,7 @@ again each time the game opens, and episode codes leave it out (`npm run test:cu
 
 The **Refresh NFL questions** GitHub Action does this every Tuesday, which keeps the
 "this week" and "this season" categories current. Each board has one current
-column: **This Week in the NFL** in Round 1 and the **season so far** in Round 2. A group that has
+column: **Lately in the NFL** in Round 1 and the **season so far** in Round 2. A group that has
 seen too much of one to fill it with new clues gets another column there until the next refresh.
 
 **Question freshness.** Every device remembers each question it was shown and the day it was

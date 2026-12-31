@@ -1,5 +1,6 @@
 // The main stage: the clue board, or the Final Showdown wager, clue and results.
 import type React from 'react';
+import BoardHeader from './BoardHeader';
 import {Zap, CheckCircle2, Clock, Flame, Star, Edit3} from 'lucide-react';
 import TimeLeft from '../utils/TimeLeft';
 import FinalWagerBox from '../ui/FinalWagerBox';
@@ -122,12 +123,10 @@ export default function Stage() {
                   <div
                     key={cat.title}
                     style={{'--d': `${catIdx * 70}ms`} as React.CSSProperties}
-                    className={`anim-tile-in endzone bg-gradient-to-b from-blue-900 to-slate-900 border rounded-md p-1 sm:p-1.5 shadow-md flex items-center justify-center min-h-[52px] sm:min-h-[44px] short:min-h-[30px] ${
+                    className={`anim-tile-in endzone min-w-0 bg-gradient-to-b from-blue-900 to-slate-900 border rounded-md px-0.5 py-1 sm:p-1.5 shadow-md flex items-center justify-center min-h-[52px] sm:min-h-[44px] short:min-h-[30px] ${
                       categoryIntro && catIdx === categoryIntro.shown - 1 ? 'border-amber-300 ring-2 ring-amber-300/70' : 'border-blue-600'
                     }`}>
-                    <span className={`${shortBoard ? 'text-[10px]' : 'text-[8px]'} sm:text-[11px] md:text-xs short:text-[10px] font-black tracking-tight text-amber-300 line-clamp-4 sm:line-clamp-2 short:line-clamp-3 uppercase leading-tight break-words hyphens-auto`} title={hiddenColumn(catIdx) ? '' : cat.title}>
-                      {hiddenColumn(catIdx) ? '' : cat.title}
-                    </span>
+                    <BoardHeader shortBoard={shortBoard} title={hiddenColumn(catIdx) ? '' : cat.title} />
                   </div>
                 ))}
               </div>

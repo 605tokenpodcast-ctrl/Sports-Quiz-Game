@@ -1,7 +1,7 @@
 == Myths in the Dictionary | Everyday words that walked straight out of Greek myth.
 A Titan condemned to hold up the sky lent his name to this kind of book full of maps. | Atlas | Globe; Almanac; Gazetteer; Compass; Chart; Encyclopedia; Thesaurus
 A chatty nymph was cursed to repeat only what others said, and canyons have done it ever since. | Echo | Siren; Chorus; Mimic; Murmur; Chime; Whisper; Harmony
-The goat-legged god of the woods could scare travelers silly, which gave us this word for sudden fright. | Panic | Terror; Alarm; Dread; Shock; Frenzy; Horror; Phobia
+The nine sister goddesses of music, poetry and art gave us this word for anyone who inspires a writer or a painter. | Muse | Oracle; Siren; Grace; Nymph; Fury; Fate; Titan
 A king stood forever under fruit he couldn't quite reach, so to tease someone that way is to do this. | Tantalize | Torment; Mesmerize; Hypnotize; Frustrate; Provoke; Entice; Taunt
 The goddess who humbled the proud left us this word for the one rival you can never beat. | Nemesis | Adversary; Fury; Hubris; Harpy; Hydra; Antagonist; Juggernaut
 
@@ -49,7 +49,7 @@ The T in CAPTCHA honors this British codebreaker, who wondered whether machines 
 
 == A Murder of Crows | Animal groups have odd names. We give the group, you name the animal.
 A group of these is called a pride, and the ladies do most of the hunting. | Lions | Tigers; Wolves; Elephants; Peacocks; Zebras; Hyenas; Leopards
-A group of these is called a parliament, which presumably meets at night and is very wise. | Owls | Ravens; Eagles; Geese; Hawks; Penguins; Bats; Doves
+A group of these laughing African scavengers is called a cackle, and the females lead the pack. | Hyenas | Wolves; Lions; Jackals; Vultures; Cheetahs; Meerkats; Baboons
 A group of these is called a flamboyance, and they come dressed for it, standing on one leg. | Flamingos | Peacocks; Parrots; Swans; Toucans; Hummingbirds; Storks; Ostriches
 A group of these is called a prickle, and with up to 30,000 quills on each one, nobody in it is getting a hug. | Porcupines | Skunks; Armadillos; Badgers; Raccoons; Lobsters; Beavers; Crocodiles
 A group of these long, skinny pets is called a business, and its business is mostly stealing socks. | Ferrets | Hamsters; Weasels; Gerbils; Otters; Chinchillas; Mice; Dachshunds
@@ -140,7 +140,7 @@ Around 1910, hip people who wanted you to scram said this number and then "skido
 
 == Phrases in Color | Every answer is a saying with a color in it.
 With cookie crumbs all over your shirt, you've been caught this way. | Red-handed | Green with envy; In the pink; Black and blue; Yellow-bellied; White as a sheet; Out of the blue; In the black
-The old saying promises that every dark cloud comes with one of these. | Silver lining | Golden touch; Blue streak; White lie; Red flag; Gray area; Golden opportunity; Blue moon | a silver lining
+A fire ruins the old restaurant, but the owners get to build a better one: this phrase names the good thing hiding in bad news. | Silver lining | Golden touch; Blue streak; White lie; Red flag; Gray area; Golden opportunity; Blue moon | a silver lining
 You won't enjoy getting this at work, because it means you no longer work there. | Pink slip | Blue ribbon; White flag; Green card; Red carpet; Black eye; Brown bag; Yellow light | a pink slip
 Kings of Siam supposedly gave this pricey pet to people they disliked. Now it's a bad gift at a party. | White elephant | Black sheep; Red herring; Golden goose; Black swan; Blue whale; Silver fox; Brown bear | a white elephant
 Old Spanish nobles bragged about their "sangre azul," which gave us this term for an aristocrat. | Blue blood | Silver spoon; Golden boy; White knight; Purple prose; Black tie; Red carpet; Gray eminence | blue-blooded
@@ -267,7 +267,7 @@ Deer innards called "umbles" were once baked in a crust, so to apologize meekly 
 == There's a Word for That | Little things you see every day, and their real names.
 The last slice at the end of the bread loaf shares its name with this part of your foot. | Heel | Toe; Sole; Arch; Ankle; Instep; Ball; Bunion | the heel
 It's the plastic or metal tip that keeps your shoelace from coming undone. | Aglet | Eyelet; Grommet; Ferrule; Toggle; Lanyard; Gusset; Cleat | an aglet
-Two scientists in Australia named this in 1964, the pleasant earthy smell when rain hits dry ground. | Petrichor | Ozone; Humus; Miasma; Petroleum; Dew point; Mildew; Terroir
+Put together from the Greek words for "stone" and for the blood of the gods, this term describes what you notice in the air just after a downpour. | Petrichor | Ozone; Humus; Miasma; Petroleum; Dew point; Mildew; Terroir
 It's the tiny dot over a small "i" or "j," often mentioned along with a "jot." | Tittle | Umlaut; Serif; Iota; Stem; Speck; Ascender; Pixel | a tittle
 The cardboard sleeve that saves your fingers from hot coffee goes by this short, zippy name. | Zarf | Trivet; Coaster; Doily; Napkin; Saucer; Caddy; Stirrer | a zarf
 

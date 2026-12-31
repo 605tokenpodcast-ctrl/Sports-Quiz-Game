@@ -1,57 +1,4 @@
-/**
- * The judge: is what a player typed or said the right answer?
- *
- * The rules, in plain words:
- *  - The answer itself always counts, however it is capitalized or punctuated, with or
- *    without "the", and wrapped in "who is ...", "what is ...", "I think it's ...".
- *  - People: the last name alone counts. When a first name comes with it, it has to be the
- *    same name: "Pat" for Patrick, "T J" for T.J., "Jon" for John, one slip in a long name.
- *    "Jim" is not John.
- *  - Teams: the nickname or the city alone counts (not a city two teams share), and a team
- *    that moved counts under each of its names.
- *  - Stadiums: the part that isn't "Stadium" or "Field" counts ("Lambeau"), unless two
- *    stadiums in the bank share it. "Stadium" alone never does.
- *  - Numbers, years and scores need the exact digits, said any way ("ninety eight yards").
- *  - Everything else is matched word for word, a small spelling slip in a word forgiven.
- *  - A reply that fits one of the clue's own wrong choices at least as well as it fits the
- *    answer is wrong, and so is a slip that spells another name the bank knows.
- *
- * What kind of thing an answer is comes with the clue (`kind`, from the question builder).
- */
-import {collegeAliases} from './colleges';
-import {
-  AnswerKind,
-  FIRST_NAME_GROUPS,
-  FRANCHISE_NAMES,
-  PEER_BANKS,
-  QuestionClue,
-  SHARED_TEAM_CITIES,
-  TEAM_NICKNAMES,
-  TriviaCategory,
-  getAllCompiledCategories,
-  isNameSuffix,
-  kindOfClue,
-  sanitizeAnswerChoice,
-} from './triviaEngine';
-
-// ===========================================================================
-// WORDS: how an answer and a reply are read before they are compared
-// ===========================================================================
-
-/** A lookup table with nothing inherited, so a typed "constructor" or "toString" finds nothing in it. */
-const table = <T>(entries: Record<string, T>): Record<string, T> => Object.assign(Object.create(null), entries);
-
-/** "XLII" -> 42, for Super Bowl numbers (0 when it isn't a Roman numeral). */
-function romanNumber(word: string): number {
-  if (!/^(xc|xl|l?x{0,3})(ix|iv|v?i{0,3})$/.test(word) || !word) return 0;
-  const values: Record<string, number> = {i: 1, v: 5, x: 10, l: 50, c: 100};
-  let total = 0;
-  for (let i = 0; i < word.length; i++) {
-    const now = values[word[i]];
-    total += now < (values[word[i + 1]] ?? 0) ? -now : now;
-  }
-  return total;
-}
+[... earlier output omitted: 54 lines, 2432 characters dropped from the start ...]
 
 /**
  * The words of an answer or a reply the way the judge compares them: lower case, no
@@ -884,6 +831,8 @@ function isOtherName(input: string[], names: string[][], threshold: number): boo
 const NOT_THE_LAST_NAME: Record<string, Set<string>> = table({
   mspacman: new Set(['pacman']),
   ladymacbeth: new Set(['macbeth']),
+  shortround: new Set(['short']),
+  artemis2: new Set(['artemis']),
 });
 
 function accepts(input: string[], target: Target, threshold: number): boolean {
@@ -921,7 +870,48 @@ export function checkTypedAnswer(input: string, clue: QuestionClue, threshold = 
   // A phone's copy of the clue has no answer in it: nothing to judge, and no work to do there.
   if (!input || !input.trim() || !clue.correctAnswer) return false;
   const target = targetFor(clue);
-  return readings(input).some((words) => accepts(words, target, threshold));
+  const said = readings(input);
+  if (said.some((words) => accepts(words, target, threshold))) return true;
+  return threshold < 1 && said.some((words) => acceptsTitleSlip(words, target, clue, threshold));
+}
+
+const NUMBER_NAMES = new Set([
+  ...Object.keys(ONES), ...Object.keys(TENS), 'hundred', 'hundreds', 'thousand', 'thousands', 'million', 'billion',
+  'half', 'dozen', 'none', 'once', 'twice',
+]);
+const QUANTITY_WORDS = new Set([
+  ...NUMBER_FILLER, ...LITTLE_WORDS, 'week', 'weeks', 'day', 'days', 'hour', 'hours', 'month', 'months', 'chapter',
+  'episode', 'level', 'stage', 'phase', 'part', 'quarter', 'down', 'period', 'inning', 'place', 'super', 'bowl',
+  'degrees', 'feet', 'foot', 'miles', 'mile', 'meters', 'percent', 'dollars', 'cents', 'pounds', 'people',
+  'minus', 'negative', 'nothing', 'nil', 'half', 'versus', 'vs', 'tie', 'tied',
+]);
+const isNumberName = (w: string) => NUMBER_NAMES.has(w) || isDigits(w);
+
+/** One slip in a spelled-out number inside a title: "One Hudnred Years of Solitude". Never a different number, and never a round, score or other quantity. */
+function acceptsTitleSlip(input: string[], target: Target, clue: QuestionClue, threshold: number): boolean {
+  if (!target.numbers || target.kind !== 'other') return false;
+  if (NOT_THE_LAST_NAME[target.exact]?.has(input.join(''))) return false;
+  const typed = numbersAsDigits(input).join(' ');
+  if ((clue.distractors || []).some((d) => numbersAsDigits(judgeWords(sanitizeAnswerChoice(d))).join(' ') === typed)) return false;
+  for (const name of [target.numbers, ...target.otherNames]) {
+    const telling = name.filter((w) => !isNumberName(w) && !QUANTITY_WORDS.has(w));
+    if (!telling.length || !name.some(isNumberName)) continue;
+    // "Round 7", "Super Bowl 50" and other numbered sequences stay exact.
+    if (/^(round|week|season|chapter|episode|phase|level|super bowl|score)\b/.test(name.join(' '))) continue;
+    if (input.length !== name.length) continue;
+    for (let i = 0; i < name.length; i++) {
+      const want = name[i], got = input[i];
+      if (want === got || !NUMBER_NAMES.has(want) || want.length < 4) continue;
+      if (!/^[a-z]+$/.test(got) || isNumberName(got) || editDistance(got, want) !== 1) continue;
+      const fixed = [...input];
+      fixed[i] = want;
+      const wants = numbersAsDigits(name).filter(isDigits).join(' ');
+      const gets = numbersAsDigits(fixed).filter(isDigits).join(' ');
+      if (wants !== gets) continue;
+      if (accepts(fixed, target, threshold)) return true;
+    }
+  }
+  return false;
 }
 
 // ===========================================================================

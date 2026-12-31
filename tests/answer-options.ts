@@ -25,10 +25,10 @@ for (const cat of getAllCompiledCategories()) {
     checked++;
     if (!opts.includes(clue.correctAnswer)) problems.push(`${cat.title}: answer missing for "${clue.clue}"`);
     if (new Set(opts.map(normalizeAnswer)).size !== opts.length) problems.push(`${cat.title}: repeated option ${opts.join(' / ')}`);
-    // Every clue shows 8 choices, except a draft round: a draft has 7 rounds these days, and Round 1 can't be right.
+    // Every clue, including Draft Steals rounds, shows 8 choices.
     if (opts.length < 8) {
       fewer++;
-      if (!/^Round \d+$/.test(clue.correctAnswer)) problems.push(`${cat.title}: only ${opts.length} choices in 8-Choice for "${clue.clue}"`);
+      problems.push(`${cat.title}: only ${opts.length} choices in 8-Choice for "${clue.clue}"`);
     }
     const keys = opts.map((o) => choiceKey(o, kindOfClue(clue)));
     if (new Set(keys).size !== opts.length) problems.push(`${cat.title}: the same person or team twice in ${opts.join(' / ')}`);
@@ -76,7 +76,7 @@ if (unique.length) {
   unique.slice(0, 40).forEach((p) => console.error('  ' + p));
   process.exit(1);
 }
-console.log(`answer options ok: ${checked} option sets checked, ${fewer} show fewer than 8 choices (draft rounds)`);
+console.log(`answer options ok: ${checked} option sets checked, ${fewer} show fewer than 8 choices`);
 
 // ---- What the bank itself lists (before the game pads it) -------------------
 // A bank says `choices: 'fair'` when its builder ran every clue through scripts/choices.ts. An older

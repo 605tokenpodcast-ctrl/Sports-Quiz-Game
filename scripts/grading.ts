@@ -566,6 +566,22 @@ export class Grader {
   // ---- The templates, by the start of the builder's key ----
 
   private templates: Template[] = [
+    // Deep cuts for columns that otherwise run out of level-5 clues.
+    { re: /^deep_conqb_/, name: 'losing quarterback of a conference final', grade: (c) => this.who(c, { base: 2.0, year: this.yearOf(c), group: 'QB', ageWeight: 1.5 }) },
+    { re: /^deep_concoach_/, name: 'losing coach of a conference final', grade: (c) => this.who(c, { base: 2.0, year: this.yearOf(c), group: 'COACH', ageWeight: 1.5 }) },
+    { re: /^deep_conscore_/, name: 'conference final score', grade: (c) => this.other(c, 4.6 + this.age(this.yearOf(c)) * 0.5, 'an exact score') },
+    { re: /^deep_coachnow_/, name: 'current coach of one game', grade: (c) => this.other(c, 3.6 + 0.4 * (this.fameOf(c.in.answer, { group: 'COACH' }) ?? UNKNOWN), 'one game, without his team named') },
+    { re: /^deep_coach_/, name: 'current coach in an older game', grade: (c) => this.other(c, 3.8 + 0.45 * (this.fameOf(c.in.answer, { group: 'COACH' }) ?? UNKNOWN) + 0.7 * this.age(Number(c.in.clue.match(/of ((?:19|20)\d\d), he coached/)?.[1] ?? this.now.season)), 'an older game, without his team named') },
+    { re: /^deep_stadium_/, name: 'former home stadium', grade: (c) => this.other(c, 4.2 + 0.25 * stadiumFame(c.in.answer) + 0.3 * this.age(this.yearOf(c)), 'a stadium or a name the team no longer uses') },
+    { re: /^deep_star_/, name: 'current player unnamed', grade: (c) => this.who(c, { base: 2.9, year: this.now.season, current: true }) },
+    { re: /^deep_draftpick_/, name: 'recent draft pick, by slot', grade: (c) => this.who(c, { base: 2.7, year: this.yearOf(c) }) },
+    { re: /^deep_draft_/, name: 'drafted by, lesser-known player', grade: (c) => this.playerTeam(c, { base: 4.4, help: 1.1, year: this.yearOf(c), ageWeight: 0.7 }) },
+    { re: /^deep_college_/, name: 'college of a lesser-known Pro Bowler', grade: (c) => this.college(c) },
+    { re: /^deep_who_/, name: 'Who Am I?, lesser-known Pro Bowler', grade: (c) => this.who(c, { base: this.byPosition(c, 1.35, 1.7), star: 0.3 }) },
+    { re: /^deep_divqb_/, name: "division champion's quarterback", grade: (c) => this.who(c, { base: 1.9, year: this.yearOf(c), group: 'QB', ageWeight: 1.5 }) },
+    { re: /^deep_fantasy_/, name: 'third-best fantasy season', grade: (c) => this.who(c, { base: 2.0, year: this.yearOf(c) }) },
+    { re: /^deep_cold_/, name: 'losing quarterback in the cold', grade: (c) => this.who(c, { base: 1.9, year: this.yearOf(c), group: 'QB', ageWeight: 1.3 }) },
+
     // Super Bowls. Every fan knows the last few; the numerals blur after that.
     { re: /^sb_\d+_winner$/, name: 'Super Bowl winner', final: true, grade: (c) => this.team(c, { base: 1.4, year: this.yearOf(c), help: 0.45, ageWeight: 1.6, event: 0 }) },
     { re: /^sb_\d+_loser$/, name: 'Super Bowl loser', final: true, grade: (c) => this.team(c, { base: 2.1, year: this.yearOf(c), help: 0.45, ageWeight: 1.6, event: 0 }) },
@@ -603,7 +619,7 @@ export class Grader {
     { re: /^catch(TE|RB)_/, name: "a position's best receiver", grade: (c) => this.who(c, { base: /^catchTE/.test(c.in.key) ? 1.3 : 1.7, year: this.yearOf(c), team: this.teamIn(c.in.clue) }) },
     { re: /^(intlead|sacked)_\d+$/, name: 'most interceptions thrown or sacks taken', grade: (c) => this.who(c, { base: 1.8, year: this.yearOf(c), team: this.teamIn(c.in.clue), group: 'QB' }) },
 
-    // This Week in the NFL: last week is fresh, two weeks back a little less so.
+    // Lately in the NFL: last week is fresh, two weeks back a little less so.
     { re: /^wkteam_/, name: "this week's team story", grade: (c) => this.team(c, { base: 2.2, help: 0.5, year: this.now.season, current: true }) + this.weeksAgo(c) * 0.15 },
     { re: /^wk(play)?_/, name: "this week's player story", grade: (c) => this.who(c, { base: this.byPosition(c, 1.1, 1.4, 1.6), team: this.teamIn(c.in.clue), year: this.now.season, current: true }) + this.weeksAgo(c) * 0.15 },
 
@@ -618,7 +634,7 @@ export class Grader {
     // Stars of Today: where this season's top 100 play. The template's level is how far down the list he is (1 to 4).
     { re: /^team_\d+_/, name: "a star's team now", grade: (c) => this.playerTeam(c, { base: 3.3 + (c.in.base - 1) * 0.2, help: 0.95, year: this.now.season, current: true }) },
     { re: /^stardef_/, name: "a top defender's team now", grade: (c) => this.playerTeam(c, { base: 3.8, help: 0.9, year: this.now.season, current: true }) },
-    // The week's fantasy pickups (This Week in the NFL) are mostly names only fantasy players know.
+    // The week's fantasy pickups (Lately in the NFL) are mostly names only fantasy players know.
     { re: /^waiver_/, name: 'waiver pickup', grade: (c) => this.who(c, { base: this.byPosition(c, 1.3, 1.5, 1.7), team: this.teamIn(c.in.clue), year: this.now.season, current: true }) },
 
     // Big games and big plays: "this Seahawks running back" in a given game.

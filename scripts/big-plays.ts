@@ -1,7 +1,7 @@
 /**
  * Finds a week's big plays in nflverse play-by-play: long touchdowns, pick-sixes, fumble and
  * return touchdowns, Hail Marys, late go-ahead scores, walk-offs, and big comebacks.
- * build-nfl-questions.ts turns them into "This Week in the NFL" clues.
+ * build-nfl-questions.ts turns them into "Lately in the NFL" clues.
  *
  * Only the columns below are kept from the play-by-play file (it has ~370), to save memory.
  */

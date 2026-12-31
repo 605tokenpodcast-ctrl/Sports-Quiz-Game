@@ -132,3 +132,9 @@
 }
 
 .score-delta::after { content: attr(data-delta); }
+
+.board-category-title {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}

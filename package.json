@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "tsc --noEmit -p . && npm run -s test:typed && npm run -s test:voice && npm run -s test:rules && npm run -s test:length && npm run -s test:leaderboard && npm run -s test:speech && npm run -s test:options && npm run -s test:bank && npm run -s test:season && npm run -s test:ice && npm run -s test:choices && npm run -s test:episode && npm run -s test:history && npm run -s test:variety && npm run -s test:custom && npm run -s test:big-plays && npm run -s test:daily && npm run -s test:show-notes && npm run -s test:pickem && npm run -s test:fixes && npm run -s test:game-show && npm run -s test:judging && npm run -s test:builder-facts && npm run -s test:levels && npm run -s test:hand-written && npm run -s test:names && npm run -s test:topics && npm run -s test:pop-classic",
+    "test": "tsc --noEmit -p . && npm run -s test:typed && npm run -s test:voice && npm run -s test:rules && npm run -s test:length && npm run -s test:leaderboard && npm run -s test:speech && npm run -s test:options && npm run -s test:bank && npm run -s test:season && npm run -s test:ice && npm run -s test:choices && npm run -s test:episode && npm run -s test:history && npm run -s test:variety && npm run -s test:custom && npm run -s test:big-plays && npm run -s test:daily && npm run -s test:show-notes && npm run -s test:pickem && npm run -s test:fixes && npm run -s test:game-show && npm run -s test:judging && npm run -s test:builder-facts && npm run -s test:levels && npm run -s test:hand-written && npm run -s test:names && npm run -s test:topics && npm run -s test:pop-classic && npm run -s test:audit-fixes",
     "dev": "vite",
     "build": "vite build",
     "questions": "tsx scripts/build-nfl-questions.ts",
@@ -23,6 +23,7 @@
     "test:season": "tsx tests/season.ts",
     "test:host-only": "node tests/host-only-game.mjs",
     "test:phone-fit": "node tests/phone-fit.mjs",
+    "test:board-headers": "node tests/board-headers.mjs",
     "test:reconnect": "node tests/reconnect.mjs",
     "test:host-reload": "node tests/host-reload.mjs",
     "test:stream-extras": "node tests/stream-extras.mjs",
@@ -56,6 +57,7 @@
     "test:names": "tsx tests/phone-names.ts",
     "test:topics": "tsx tests/topic-banks.ts && tsx tests/topic-games.ts",
     "test:pop-classic": "tsx tests/pop-classic-fixes.ts",
+    "test:audit-fixes": "tsx tests/audit-fixes.ts",
     "test:phone-names": "node tests/phone-names.mjs",
     "test:modes": "node tests/modes.mjs"
   },

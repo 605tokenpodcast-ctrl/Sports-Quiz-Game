@@ -108,7 +108,8 @@ export function aiSettings(difficulty: AIDifficulty): AISettings {
     case 'HARD':
       return {coachSpeed: 1.4, analystSpeed: 1.4, coachAcc: 0.77, analystAcc: 0.75, eagerness: 0.85, finalAcc: 0.42};
     case 'EXPERT':
-      return {coachSpeed: 0.75, analystSpeed: 0.8, coachAcc: 0.8, analystAcc: 0.78, eagerness: 0.67, finalAcc: 0.55};
+      // Coach Dave is quicker on the buzzer; Stats Riley waits longer but is more often right.
+      return {coachSpeed: 0.7, analystSpeed: 0.9, coachAcc: 0.77, analystAcc: 0.81, eagerness: 0.67, finalAcc: 0.55};
     case 'MEDIUM':
     default:
       return {coachSpeed: 2.3, analystSpeed: 2.2, coachAcc: 0.72, analystAcc: 0.71, eagerness: 0.8, finalAcc: 0.28};

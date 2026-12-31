@@ -362,7 +362,7 @@ if (byId.get('nfl_who_am_i')?.entries.some((e) => /^I /.test(e.clue))) {
 }
 
 // Who Am I? is told in hints, each one a different fact, and the last one says the position and the team.
-// Only names a table can come up with: no deep cuts to speak of.
+// Mostly names a table can come up with, with a small share of deep cuts for the bottom row.
 {
   const who = (byId.get('nfl_who_am_i')?.entries ?? []) as { clue: string; answer: string; hints?: string[]; difficulty: number }[];
   if (who.some((e) => /^I /.test(e.clue))) {
@@ -375,7 +375,7 @@ if (byId.get('nfl_who_am_i')?.entries.some((e) => /^I /.test(e.clue))) {
       if (new RegExp(`\\b${last}\\b`).test(e.clue)) fail(`Who Am I?: the clue says his name: ${e.clue} => ${e.answer}`);
     }
     const deep = who.filter((e) => e.difficulty === 5).length;
-    if (deep > who.length * 0.05) fail(`Who Am I? has ${deep} deep cuts`);
+    if (deep > who.length * 0.10) fail(`Who Am I? has ${deep} deep cuts`);
   }
 }
 
