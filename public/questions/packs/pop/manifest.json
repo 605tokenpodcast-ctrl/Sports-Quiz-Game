@@ -1,0 +1,262 @@
+{
+  "version": 1,
+  "topic": "POP",
+  "generatedAt": "2026-12-31T05:59:24.144Z",
+  "source": "Wikidata (SPARQL build-time extract)",
+  "license": "CC0 1.0 Universal",
+  "totalClues": 96582,
+  "packs": [
+    {
+      "packId": "album_titles_1",
+      "family": "album_titles",
+      "file": "album_titles_1.json",
+      "clueCount": 3500,
+      "bytes": 203144
+    },
+    {
+      "packId": "album_titles_2",
+      "family": "album_titles",
+      "file": "album_titles_2.json",
+      "clueCount": 3500,
+      "bytes": 203045
+    },
+    {
+      "packId": "album_titles_3",
+      "family": "album_titles",
+      "file": "album_titles_3.json",
+      "clueCount": 193,
+      "bytes": 11500
+    },
+    {
+      "packId": "album_years",
+      "family": "album_years",
+      "file": "album_years.json",
+      "clueCount": 3270,
+      "bytes": 187613
+    },
+    {
+      "packId": "fandom_books",
+      "family": "fandom_books",
+      "file": "fandom_books.json",
+      "clueCount": 810,
+      "bytes": 46267
+    },
+    {
+      "packId": "film_directors_1",
+      "family": "film_directors",
+      "file": "film_directors_1.json",
+      "clueCount": 3500,
+      "bytes": 217213
+    },
+    {
+      "packId": "film_directors_2",
+      "family": "film_directors",
+      "file": "film_directors_2.json",
+      "clueCount": 3500,
+      "bytes": 213779
+    },
+    {
+      "packId": "film_directors_3",
+      "family": "film_directors",
+      "file": "film_directors_3.json",
+      "clueCount": 3500,
+      "bytes": 208639
+    },
+    {
+      "packId": "film_directors_4",
+      "family": "film_directors",
+      "file": "film_directors_4.json",
+      "clueCount": 3500,
+      "bytes": 209762
+    },
+    {
+      "packId": "film_directors_5",
+      "family": "film_directors",
+      "file": "film_directors_5.json",
+      "clueCount": 3113,
+      "bytes": 189792
+    },
+    {
+      "packId": "film_years_1",
+      "family": "film_years",
+      "file": "film_years_1.json",
+      "clueCount": 3500,
+      "bytes": 212307
+    },
+    {
+      "packId": "film_years_2",
+      "family": "film_years",
+      "file": "film_years_2.json",
+      "clueCount": 3500,
+      "bytes": 207873
+    },
+    {
+      "packId": "film_years_3",
+      "family": "film_years",
+      "file": "film_years_3.json",
+      "clueCount": 979,
+      "bytes": 60229
+    },
+    {
+      "packId": "game_publishers",
+      "family": "game_publishers",
+      "file": "game_publishers.json",
+      "clueCount": 3285,
+      "bytes": 207927
+    },
+    {
+      "packId": "game_titles",
+      "family": "game_titles",
+      "file": "game_titles.json",
+      "clueCount": 2535,
+      "bytes": 162558
+    },
+    {
+      "packId": "games_toys_1",
+      "family": "games_toys",
+      "file": "games_toys_1.json",
+      "clueCount": 3500,
+      "bytes": 224331
+    },
+    {
+      "packId": "games_toys_2",
+      "family": "games_toys",
+      "file": "games_toys_2.json",
+      "clueCount": 1631,
+      "bytes": 105394
+    },
+    {
+      "packId": "internet_brands",
+      "family": "internet_brands",
+      "file": "internet_brands.json",
+      "clueCount": 1897,
+      "bytes": 102143
+    },
+    {
+      "packId": "life_and_times",
+      "family": "life_and_times",
+      "file": "life_and_times.json",
+      "clueCount": 151,
+      "bytes": 12728
+    },
+    {
+      "packId": "movies_1",
+      "family": "movies",
+      "file": "movies_1.json",
+      "clueCount": 3500,
+      "bytes": 217103
+    },
+    {
+      "packId": "movies_2",
+      "family": "movies",
+      "file": "movies_2.json",
+      "clueCount": 3500,
+      "bytes": 211429
+    },
+    {
+      "packId": "movies_3",
+      "family": "movies",
+      "file": "movies_3.json",
+      "clueCount": 3500,
+      "bytes": 208799
+    },
+    {
+      "packId": "movies_4",
+      "family": "movies",
+      "file": "movies_4.json",
+      "clueCount": 3500,
+      "bytes": 210942
+    },
+    {
+      "packId": "movies_5",
+      "family": "movies",
+      "file": "movies_5.json",
+      "clueCount": 1132,
+      "bytes": 69924
+    },
+    {
+      "packId": "music_hits_1",
+      "family": "music_hits",
+      "file": "music_hits_1.json",
+      "clueCount": 3500,
+      "bytes": 197712
+    },
+    {
+      "packId": "music_hits_2",
+      "family": "music_hits",
+      "file": "music_hits_2.json",
+      "clueCount": 2929,
+      "bytes": 162473
+    },
+    {
+      "packId": "music_makers_1",
+      "family": "music_makers",
+      "file": "music_makers_1.json",
+      "clueCount": 3500,
+      "bytes": 202597
+    },
+    {
+      "packId": "music_makers_2",
+      "family": "music_makers",
+      "file": "music_makers_2.json",
+      "clueCount": 3500,
+      "bytes": 202827
+    },
+    {
+      "packId": "music_makers_3",
+      "family": "music_makers",
+      "file": "music_makers_3.json",
+      "clueCount": 3500,
+      "bytes": 188889
+    },
+    {
+      "packId": "music_makers_4",
+      "family": "music_makers",
+      "file": "music_makers_4.json",
+      "clueCount": 944,
+      "bytes": 47931
+    },
+    {
+      "packId": "screen_stars_1",
+      "family": "screen_stars",
+      "file": "screen_stars_1.json",
+      "clueCount": 3500,
+      "bytes": 188868
+    },
+    {
+      "packId": "screen_stars_2",
+      "family": "screen_stars",
+      "file": "screen_stars_2.json",
+      "clueCount": 70,
+      "bytes": 4317
+    },
+    {
+      "packId": "song_titles",
+      "family": "song_titles",
+      "file": "song_titles.json",
+      "clueCount": 2514,
+      "bytes": 142502
+    },
+    {
+      "packId": "tv_comedy",
+      "family": "tv_comedy",
+      "file": "tv_comedy.json",
+      "clueCount": 2962,
+      "bytes": 174818
+    },
+    {
+      "packId": "tv_drama_reality_1",
+      "family": "tv_drama_reality",
+      "file": "tv_drama_reality_1.json",
+      "clueCount": 3500,
+      "bytes": 199807
+    },
+    {
+      "packId": "tv_drama_reality_2",
+      "family": "tv_drama_reality",
+      "file": "tv_drama_reality_2.json",
+      "clueCount": 1667,
+      "bytes": 93454
+    }
+  ]
+}
