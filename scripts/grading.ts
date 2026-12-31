@@ -184,7 +184,7 @@ export const FAME_BY_HAND: Record<string, number> = {
 const STADIUM_FAME: [RegExp, number][] = [
   [/Lambeau|Arrowhead|Soldier|Mile High|Superdome|AT&T|Gillette/, 0],
   [/Lincoln Financial|Allegiant|SoFi|MetLife|Levi's|Hard Rock|Lucas Oil|U\.S\. Bank|Ford Field|Raymond James|Mercedes-Benz/, 0.5],
-  [/M&T Bank|NRG|State Farm|Bank of America/, 1],
+  [/M&T Bank|NRG|Reliant|State Farm|Bank of America/, 1],
   [/Lumen|Highmark|Nissan/, 1.5],
   [/Acrisure/, 2],
   [/Paycor|EverBank/, 2.5],

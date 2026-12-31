@@ -46,9 +46,10 @@ export function roughYards(yards: number): string {
 
 /**
  * A season's sacks, said so that half a sack either way keeps the clue true (Elvis Dumervil's 2009
- * is 16.5 here and 17 in the record book): "more than 16" for 16.5 and for 17.
+ * is 16.5 here and 17 in the record book): "more than 16" for 16.5, and "about 12" for 12, which a
+ * fan who knows he had 12 would not hear in "more than 11".
  */
-export const roughSacks = (sacks: number): string => `more than ${Math.ceil(sacks) - 1}`;
+export const roughSacks = (sacks: number): string => (Number.isInteger(sacks) ? `about ${sacks}` : `more than ${Math.floor(sacks)}`);
 
 /** A count added up from play-by-play is one to three off the official one (Jon Kitna was sacked 51 times in
     2007, not 48), so "the most in the league" from such counts needs a lead no miscount can turn around. */

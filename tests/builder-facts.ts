@@ -137,9 +137,9 @@ import { fixArticles, roughCount, roughSacks, roughYards, takesAn } from '../scr
   }
   // Elvis Dumervil, 2009: 16.5 here, 17 officially.
   assert.equal(roughSacks(16.5), 'more than 16');
-  assert.equal(roughSacks(17), 'more than 16');
+  assert.equal(roughSacks(17), 'about 17');
   assert.equal(roughSacks(22.5), 'more than 22');
-  assert.equal(roughSacks(8), 'more than 7');
+  assert.equal(roughSacks(8), 'about 8');
 
   // Counts from play-by-play, one to three off: Kitna's sacks in 2007 (51 officially), Forte's 2008 catches (63), Bell's 2017 (85).
   assert.equal(roughCount(48), 'more than 40');

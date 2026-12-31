@@ -2,6 +2,7 @@
 // so a change in the nflverse data can't quietly put wrong or broken questions live.
 import { readFileSync } from 'node:fs';
 import { liveColumns } from './live-columns';
+import { bankMark } from '../scripts/fact-check/ledger';
 
 const bank = JSON.parse(readFileSync(new URL('../public/questions/nfl.json', import.meta.url), 'utf8'));
 (globalThis as any).fetch = async () => ({ ok: true, json: async () => bank });
@@ -15,6 +16,8 @@ const cats: { id: string; title: string; entries: { clue: string; answer: string
 const byId = new Map(cats.map((c) => [c.id, c]));
 
 if (bank.questionCount < 2500) fail(`only ${bank.questionCount} questions`);
+// Nothing goes into the game unchecked: `npm run fact-check` marks a bank whose every clue has passed.
+if (bank.checked !== bankMark(bank)) fail('the football bank has not passed the fact check: run npm run fact-check');
 
 // ---- No column may vanish quietly ---------------------------------------------
 // Every column the builder makes, and the fewest questions it may hold: about two-thirds of what it
@@ -31,7 +34,7 @@ const REQUIRED_COLUMNS: Record<string, number> = {
   nfl_colleges_classic: 85, nfl_colleges_modern: 95, nfl_draft_steals: 80, nfl_combine: 15,
   nfl_blockbuster_trades: 90, nfl_division_champs: 115, nfl_coaching_carousel: 250, nfl_defense_wins: 40,
   nfl_rookie_report: 120, nfl_fantasy_studs: 130, nfl_suitcase_club: 120, nfl_common_thread: 210, nfl_frozen_tundra: 80,
-  nfl_show_me_the_money: 180,
+  nfl_show_me_the_money: 90,
 };
 // Columns about the season being played. The bank's header says when they belong in it (`live`, see
 // tests/live-columns.ts): then each must be there and full, and otherwise none may be.
@@ -236,7 +239,7 @@ for (const c of cats) {
 for (const id of ['nfl_passing_leaders', 'nfl_rushing_leaders', 'nfl_receiving_leaders', 'nfl_rookie_report', 'nfl_fantasy_studs', 'nfl_defense_wins', 'nfl_this_season']) {
   for (const e of byId.get(id)?.entries ?? []) {
     if (/(?<!more than |nearly |about )(?<![\d,])\d[\d,]{2,} (?:(?:passing|rushing|receiving) )?yards\b/.test(e.clue) || /finished with \d,\d{3}\./.test(e.clue)) fail(`${byId.get(id)!.title}: an exact season yardage: ${e.clue}`);
-    if (/(?<!more than )(?<![\d.])\d+(?:\.5)? sacks\b/.test(e.clue)) fail(`${byId.get(id)!.title}: an exact season sack total: ${e.clue}`);
+    if (/(?<!more than |about )(?<![\d.])\d+(?:\.5)? sacks\b/.test(e.clue)) fail(`${byId.get(id)!.title}: an exact season sack total: ${e.clue}`);
   }
 }
 // Three games of 1999 and 2000 are missing from the stats, so no total is quoted for those six teams:

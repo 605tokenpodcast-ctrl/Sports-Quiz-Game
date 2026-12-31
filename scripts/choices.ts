@@ -207,6 +207,13 @@ export interface ChoiceContext {
  * suggested. People of another position or era go, and the data fills their places with players or
  * coaches about as well known as the answer.
  */
+/**
+ * Players who went to prison for killing or for violent sexual crimes, or who killed someone and
+ * themselves: a party game does not celebrate their touchdowns. No generated clue is about them and none
+ * offers them as a wrong answer. "Kellen Winslow" is the son here: the draft file starts in 1980, after the Hall of Famer.
+ */
+export const LEFT_OUT = new Set(['Aaron Hernandez', 'Darren Sharper', 'Rae Carruth', 'Kellen Winslow', 'Kellen Winslow II', 'Kellen Winslow Jr.', 'Lawrence Phillips', 'Henry Ruggs III', 'Henry Ruggs', 'Jovan Belcher', 'Dave Meggett', 'Robert Rozier', 'Phillip Adams']);
+
 export function fairChoices(ctx: ChoiceContext, facts: ClueFacts, id: string, answer: string, kind: string | undefined, wrong: string[]): string[] {
   const random = seededRandom(`choices|${id}`);
   const count = 7;
@@ -223,8 +230,10 @@ export function fairChoices(ctx: ChoiceContext, facts: ClueFacts, id: string, an
     (kind === 'team' && franchiseKey(a) === franchiseKey(b)) ||
     (kind === 'stadium' && Boolean(ctx.stadiumId(a)) && ctx.stadiumId(a) === ctx.stadiumId(b));
   const out: string[] = [];
-  const take = (names: string[]) => {
-    for (const n of names) if (out.length < count && !same(n, answer) && !facts.fitsToo?.some((f) => samePerson(f, n)) && !out.some((o) => same(o, n))) out.push(n);
+  // Not a second Peterson beside the right one, while there are enough others: a last name alone is a right answer.
+  const lastName = (n: string) => n.toLowerCase().replace(/[ ,]+(?:jr\.?|sr\.?|i{2,3}|iv|v)$/, '').split(' ').pop();
+  const take = (names: string[], namesakes = false) => {
+    for (const n of names) if (out.length < count && !same(n, answer) && !(kind === 'person' && LEFT_OUT.has(n)) && (namesakes || kind !== 'person' || lastName(n) !== lastName(answer)) && !facts.fitsToo?.some((f) => samePerson(f, n)) && !out.some((o) => same(o, n))) out.push(n);
   };
 
   if (kind === 'team') {
@@ -238,6 +247,7 @@ export function fairChoices(ctx: ChoiceContext, facts: ClueFacts, id: string, an
   const s = kind === 'person' ? ctx.people.subject(facts, answer) : null;
   if (!s) {
     take(wrong);
+    take(wrong, true);
     return out;
   }
   const known = ctx.fame(answer, s.groups);
@@ -263,5 +273,6 @@ export function fairChoices(ctx: ChoiceContext, facts: ClueFacts, id: string, an
     take(others.sort((a, b) => a.gap - b.gap).map((o) => o.name));
   }
   take(wrong);
+  take(wrong, true);
   return out;
 }

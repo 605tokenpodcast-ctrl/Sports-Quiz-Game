@@ -6,6 +6,7 @@
 // Usage: npx tsx tests/hand-written.ts  (add --list to print every clue by column and level)
 import {readFileSync} from 'node:fs';
 import {FINAL_SHOWDOWN_QUESTIONS, buildQuestionOptions, checkTypedAnswer} from '../triviaData';
+import {unchecked} from '../scripts/fact-check/ledger';
 import {answerAliases, answerKind, generateSmartDistractors, normalizeAnswer, sanitizeAnswerChoice, AnswerKind, QuestionClue, TEAM_NICKNAMES_FOR_TESTS} from '../triviaEngine';
 
 interface HandClue {clue: string; answer: string; wrong: string[]; level: number; also?: string[]; kind?: AnswerKind}
@@ -131,6 +132,9 @@ const finalAnswers = new Map<string, number>();
 for (const q of FINAL_SHOWDOWN_QUESTIONS) finalAnswers.set(q.correctAnswer, (finalAnswers.get(q.correctAnswer) ?? 0) + 1);
 console.log(`  ${'Final Showdown'.padEnd(20)} ${String(FINAL_SHOWDOWN_QUESTIONS.length).padStart(4)} hand-written Finals, ${finalAnswers.size} different answers`);
 if (list) for (const q of FINAL_SHOWDOWN_QUESTIONS) console.log(`    ${q.category.padEnd(24)} ${q.correctAnswer.padEnd(22)} ${q.clue}`);
+
+// ---- Held against a source --------------------------------------------------
+for (const c of unchecked('nfl')) fail(`${c.where} [${c.answer}]`, `nobody has checked this clue against a source as it stands now (npm run fact-check -- pending nfl): "${c.clue}"`);
 
 if (problems.length) {
   console.error(`hand-written clues: ${problems.length} problem(s)`);

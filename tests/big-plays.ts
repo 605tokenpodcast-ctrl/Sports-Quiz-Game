@@ -1,6 +1,6 @@
 // Checks the play-by-play reader behind the "Lately in the NFL" big-play clues.
 import assert from 'node:assert/strict';
-import { bigPlays, clockText, comebacks, type Play } from '../scripts/big-plays';
+import { bigPlays, clockPhrase, comebacks, type Play } from '../scripts/big-plays';
 
 let id = 0;
 /** A play in a KC (home) vs DEN (away) game; scores are the totals after the play. */
@@ -147,14 +147,8 @@ const ret = bigPlays([
 ]);
 assert.deepEqual(ret.map((b) => [b.kind, b.playerId, b.yards, b.team]), [['kickReturnTd', 'kr1', 95, 'DEN'], ['puntReturnTd', 'pr1', 71, 'KC']]);
 
-assert.equal(clockText(45), '45 seconds');
-// "With 1 second left" and "With no time left" (a score on an untimed down), never "1 seconds" or "0 seconds".
-assert.equal(clockText(1), '1 second');
-assert.equal(clockText(0), 'no time');
-assert.equal(clockText(2), '2 seconds');
-assert.equal(clockText(59), '59 seconds');
-assert.equal(clockText(60), '1:00');
-assert.equal(clockText(70), '1:10');
-assert.equal(clockText(120), '2:00');
+// The snap clock never as a number of seconds: a box score has the touchdown a few seconds later.
+assert.deepEqual([0, 1, 10, 11, 30, 31, 60, 61, 120].map(clockPhrase), ['with no time left', 'in the final 10 seconds', 'in the final 10 seconds', 'in the final 30 seconds',
+  'in the final 30 seconds', 'in the final minute', 'in the final minute', 'in the final two minutes', 'in the final two minutes']);
 
 console.log('big plays: ok');

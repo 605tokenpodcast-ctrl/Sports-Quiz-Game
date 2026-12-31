@@ -59,7 +59,7 @@ const RAW_FINAL_SHOWDOWN_QUESTIONS: QuestionClue[] = [
     id: 'final_nfl_unbeaten_7',
     category: 'PERFECT SEASONS',
     value: 0,
-    clue: 'Under Hall of Fame head coach Don Shula, which 1972 NFL team achieved the only perfect, undefeated and untied season in modern NFL history, finishing 17-0 with a Super Bowl VII victory?',
+    clue: 'Coached by Don Shula, this team went 17-0 in 1972, the only unbeaten and untied season ever capped by a Super Bowl win.',
     correctAnswer: 'Miami Dolphins',
     distractors: ['New England Patriots', 'Chicago Bears', 'Pittsburgh Steelers', 'Green Bay Packers', 'Dallas Cowboys', 'San Francisco 49ers', 'Baltimore Colts'],
     aliases: ['dolphins', 'miami dolphins', '72 dolphins', '1972 miami dolphins'],

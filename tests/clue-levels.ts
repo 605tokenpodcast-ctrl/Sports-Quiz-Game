@@ -65,7 +65,7 @@ const ANCHORS: [string, string, string, number, number][] = [
   ['nfl_records', 'Cam Cameron', '1-15', 4, 5],
   ['nfl_highlight_reel', 'Pharoh Cooper', '', 5, 5],
   ['nfl_prime_time', 'Glenn Cadrez', '', 5, 5],
-  ['nfl_combine', 'Yamon Figurs', '', 5, 5],
+  ['nfl_combine', 'Tim Jennings', '', 5, 5],
   ['nfl_monster_games', 'Antwan Odom', '', 5, 5],
   ['nfl_coaching_carousel', 'Rob Chudzinski', '', 4, 5],
   ['nfl_blockbuster_trades', 'New Orleans Saints', 'Max Unger', 4, 5],

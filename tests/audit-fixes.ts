@@ -38,7 +38,9 @@ await load('NFL');
   for (const e of rounds) {
     const all = [e.answer, ...e.distractors];
     assert.equal(new Set(all).size, 8, e.clue + ': ' + all.join(', '));
-    assert.ok(all.every((x: string) => /^Round [0-9]+$/.test(x)), e.clue);
+    assert.ok(all.every((x: string) => /^Round [0-9]+$/.test(x) || x === 'He went undrafted'), e.clue);
+    // The draft has had seven rounds since 1994, so "Round 8" gives itself away.
+    if (+e.clue.match(/\b(?:19|20)\d\d\b/)[0] >= 1994) assert.ok(!all.some((x: string) => /^Round (?:[89]|1\d)$/.test(x)), e.clue);
   }
   const cat = T.getActiveCategories().find((c: any) => c.id === 'nfl_draft_steals')!;
   for (const q of cat.clues) {
