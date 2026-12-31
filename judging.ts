@@ -62,7 +62,7 @@ function romanNumber(word: string): number {
  */
 const I_VERBS = new Set(['think', 'guess', 'believe', 'say', 'said', 'would', 'am', 'know', 'dont', 'mean']);
 
-export function judgeWords(raw: string): string[] {
+export function judgeWords(raw: string, numerals = true): string[] {
   const text = (raw || '')
     .toLowerCase()
     .normalize('NFD')
@@ -112,8 +112,9 @@ export function judgeWords(raw: string): string[] {
   // A sequel or a king's number at the end reads the same in Roman numerals and digits:
   // "Spider-Man III" is "Spider-Man 3", "Rocky 3" is "Rocky III". Only a numeral of two or
   // more letters, so the "I" of "The King and I" and the "X" of "Malcolm X" stay words.
+  // No sequel is numbered 50 or more, and the "Li" of "Chun-Li" is a name.
   const last = out[out.length - 1];
-  if (out.length > 1 && last.length > 1 && /^[ivxlc]+$/.test(last) && romanNumber(last)) out[out.length - 1] = String(romanNumber(last));
+  if (numerals && out.length > 1 && last.length > 1 && /^[ivx]+$/.test(last) && romanNumber(last)) out[out.length - 1] = String(romanNumber(last));
   return out;
 }
 
@@ -818,6 +819,8 @@ interface Target {
   /** The other accepted names of an answer judged by its digits ("1d", "t2"), as words. */
   otherNames: string[][];
   exact: string;
+  /** The answer's letters with no spaces and its Roman numerals left alone: "richardiii". */
+  letters: string;
   answer: Thing;
   wrong: {name: string; thing: Thing}[];
   /** Wrong choices that are the answer under another name (a fault in the bank, never held against a reply). */
@@ -844,6 +847,7 @@ function targetFor(clue: QuestionClue): Target {
     titleWords: numbers && kind === 'other' && clue.sport !== 'NFL' ? numbersAsDigits(numbers).filter((w) => !isDigits(w) && !LITTLE_WORDS.has(w)) : [],
     otherNames: numbers ? (clue.aliases || []).map((a) => judgeWords(a)).filter((a) => a.length > 0) : [],
     exact: words.join(''),
+    letters: judgeWords(shown, false).join(''),
     answer,
     wrong: [],
     sameAsAnswer: [],
@@ -895,6 +899,11 @@ function accepts(input: string[], target: Target, threshold: number): boolean {
   // "Macbeth" is not Lady Macbeth, even though a last name alone usually counts.
   if (NOT_THE_LAST_NAME[target.exact]?.has(typed)) return false;
   if (target.numbers) {
+    if (target.otherNames.some((name) => name.join('') === typed)) return true;
+    // Where the answer ends in a number, so does the reply: "Grand Theft Auto V" is number 5, not a
+    // slip in Grand Theft Auto VI, and "Maroon V" is Maroon 5.
+    const end = input[input.length - 1];
+    if (input.length > 1 && /^[ivx]$/.test(end) && isDigits(numbersAsDigits(target.numbers).pop() ?? '')) input = [...input.slice(0, -1), String(romanNumber(end))];
     if (isOtherName(input, target.otherNames, threshold)) return true;
     const said = numbersAsDigits(input).filter((w) => !isDigits(w));
     const titled = target.titleWords.length === 0 || said.some((w) => target.titleWords.some((t) => similarity(w, t) >= 0.6));
@@ -925,6 +934,9 @@ export function checkTypedAnswer(input: string, clue: QuestionClue, threshold = 
   const target = targetFor(clue);
   const said = readings(input);
   if (said.some((words) => accepts(words, target, threshold))) return true;
+  // Typed without the space, "RichardIII" is still Richard III.
+  const letters = judgeWords(input, false);
+  if ([letters, withoutPhrasing(letters)].some((words) => words.join('') === target.letters)) return true;
   return threshold < 1 && said.some((words) => acceptsTitleSlip(words, target, clue, threshold));
 }
 

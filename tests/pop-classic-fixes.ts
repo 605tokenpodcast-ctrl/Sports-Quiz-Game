@@ -124,9 +124,10 @@ await typed('CLASSIC', 'Achilles tendon', 'Achilles heel', false);
 await typed('CLASSIC', 'Achilles tendon', 'Achilles', true);
 await typed('CLASSIC', 'Lady Macbeth', 'Macbeth', false);
 await typed('CLASSIC', 'Lady Macbeth', 'Lady Macbeth', true);
-await typed('CLASSIC', 'Russia', 'Soviet Union', false);
+// The same country under its other names: a table says "Russia" for the one Hitler invaded in 1941.
+await typed('CLASSIC', 'Russia', 'Soviet Union', true);
 await typed('CLASSIC', 'Russia', 'USSR', true);
-await typed('CLASSIC', 'The Soviet Union', 'Russia', false);
+await typed('CLASSIC', 'The Soviet Union', 'Russia', true);
 await typed('CLASSIC', 'The Soviet Union', 'USSR', true);
 ok('loose alternate answers no longer count');
 
@@ -141,6 +142,18 @@ await typed('CLASSIC', 'Henry VIII', 'Henry 8', true);
 await typed('CLASSIC', 'Charles II', 'Charles 2', true);
 await typed('POP', 'Spider-Man 3', 'Spider-Man II', false);
 await typed('CLASSIC', 'Richard III', 'Richard 2', false);
+// Typed without the space, and "Li" is a name, not 51.
+await typed('CLASSIC', 'Richard III', 'RichardIII', true);
+await typed('CLASSIC', 'Henry VIII', 'what is henryviii', true);
+await typed('POP', 'Rocky III', 'rockyiii', true);
+await typed('POP', 'Chun-Li', 'chunli', true);
+await typed('POP', 'Chun-Li', 'Chun Li', true);
+// A one-letter numeral is a number too when the answer ends in one.
+await typed('POP', 'Grand Theft Auto VI', 'Grand Theft Auto V', false);
+await typed('POP', 'Grand Theft Auto VI', 'Grand Theft Auto 5', false);
+await typed('POP', 'Grand Theft Auto VI', 'GTA VI', true);
+await typed('POP', 'Street Fighter II', 'Street Fighter V', false);
+await typed('POP', 'Maroon 5', 'Maroon V', true);
 await typed('CLASSIC', 'Mount Everest', 'Mt Everest', true);
 await typed('CLASSIC', 'Mount Everest', 'Mt. Everest', true);
 await typed('CLASSIC', 'Mount Everest', 'Everest', true);
