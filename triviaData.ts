@@ -19,7 +19,6 @@ import {
   getActiveCategories,
   getActiveTopic,
   getChampionshipFinalClues,
-  pickGeneratedFinalClue,
   clueOverlaps,
   markClueUsed,
   getSeenQuestionsCount,
@@ -562,21 +561,16 @@ export function getFreshFinalShowdownClue(
   // That goes for the hand-written ones too, but they still come first when all of them have to wait.
   const handWrittenNewPeople = freshHandWritten.filter((q) => !isAboutRecentPerson(q));
   const handWritten = handWrittenNewPeople.length > 0 ? handWrittenNewPeople : freshHandWritten;
-  let picked: QuestionClue | null = null;
-  if (candidates.length === 0 && (topic === 'POP' || topic === 'CLASSIC')) {
-    picked = pickGeneratedFinalClue(usedQuestionIds, usedAnswers);
-  }
-  if (!picked) {
-    const pool =
-      handWritten.length > 0 && gameRandom() < HAND_WRITTEN_FINAL_SHARE
-        ? handWritten
-        : candidates.length > 0
-        ? candidates
-        : fallbackCandidates.length > 0
-        ? fallbackCandidates
-        : finalPool;
-    picked = pool[Math.floor(gameRandom() * pool.length)];
-  }
+  const pool =
+    handWritten.length > 0 && gameRandom() < HAND_WRITTEN_FINAL_SHARE
+      ? handWritten
+      : candidates.length > 0
+      ? candidates
+      : fallbackCandidates.length > 0
+      ? fallbackCandidates
+      : finalPool;
+
+  const picked = pool[Math.floor(gameRandom() * pool.length)];
 
   usedQuestionIds.add(picked.id);
   markClueUsed(picked, usedAnswers);

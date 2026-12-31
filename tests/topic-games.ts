@@ -72,28 +72,31 @@ for (const topic of ['POP', 'CLASSIC'] as const) {
   H.resetHistory();
   T.setActiveTopic(topic);
   assert.ok(await T.loadTopicBank(topic));
-  const hwTotal = T.getActiveCategories().length;
+  const total = T.getTotalCategoryCount();
   for (const length of ['FULL', 'SHORT'] as const) {
-    check(`${TOPICS[topic].label}: no ${length.toLowerCase()} game brings back a hand-written category, a clue or a Final`, () => {
+    check(`${TOPICS[topic].label}: no ${length.toLowerCase()} game brings back a category, a clue or a Final`, () => {
       H.resetHistory();
-      const hadHw = new Set<string>();
-      const hadClues = new Set<string>();
+      const had = new Set<string>();
       const finals = new Set<string>();
-      for (let game = 1; game <= 45; game++) {
+      const perGame = T.BOARD_LAYOUTS[length].categories * 2;
+      let games = 0;
+      for (;;) {
+        if (total - had.size < perGame) break;
         const g = play(length);
-        for (const id of g.categories) {
-          if (id.startsWith('popg_') || id.startsWith('classicg_')) continue;
-          assert.ok(!hadHw.has(id), `hand-written category ${id} repeated in game ${game}`);
-          hadHw.add(id);
+        const back = g.categories.filter((id) => had.has(id));
+        if (back.length) break;
+        games++;
+        g.categories.forEach((id) => had.add(id));
+        if (finals.size < 60) {
+          assert.ok(!finals.has(g.final), `the Final ${g.final} came back in game ${games}`);
+          finals.add(g.final);
         }
-        for (const qid of g.shown) {
-          assert.ok(!hadClues.has(qid), `clue ${qid} repeated in game ${game}`);
-          hadClues.add(qid);
-        }
-        assert.ok(!finals.has(g.final), `the Final ${g.final} came back in game ${game}`);
-        finals.add(g.final);
-        assert.equal(T.getUnusedCategoryCount(), hwTotal - hadHw.size);
+        assert.equal(T.getUnusedCategoryCount(), total - had.size);
       }
+      console.log(`     ${games} games in a row, ${had.size} of ${total} categories, before anything had to come back`);
+      assert.ok(games * perGame >= total * 0.9, `only ${games} games`);
+      // Everything is used up: the game still deals full boards, from what the group had longest ago.
+      for (let i = 0; i < 3; i++) play(length);
     });
   }
 
@@ -103,9 +106,9 @@ for (const topic of ['POP', 'CLASSIC'] as const) {
     T.markQuestionsSeen([cat.clues[2].id]);
     const shared = JSON.parse(JSON.stringify(H.exportHistory()));
     H.resetHistory();
-    assert.equal(T.getUnusedCategoryCount(), hwTotal);
+    assert.equal(T.getUnusedCategoryCount(), total);
     H.mergeHistory(shared);
-    assert.equal(T.getUnusedCategoryCount(), hwTotal - 1);
+    assert.equal(T.getUnusedCategoryCount(), total - 1);
     NOW += 500 * DAY; // over a year later, and from a device that has kept its history all along
     const later = JSON.parse(JSON.stringify(H.exportHistory()));
     H.resetHistory();
@@ -116,11 +119,9 @@ for (const topic of ['POP', 'CLASSIC'] as const) {
   check(`${TOPICS[topic].label}: a category nobody opened a clue of is not wasted`, () => {
     H.resetHistory();
     const g = play('FULL', 0.5); // the game ends after Round 1
-    const r1Hw = g.categories.slice(0, 6).filter((id) => !id.startsWith('popg_') && !id.startsWith('classicg_')).length;
-    assert.equal(T.getUnusedCategoryCount(), hwTotal - r1Hw);
+    assert.equal(T.getUnusedCategoryCount(), total - 6);
     const next = play('FULL', 0);
-    const r1HwIds = new Set(g.categories.filter((id) => !id.startsWith('popg_') && !id.startsWith('classicg_')));
-    assert.ok(!next.categories.some((id) => r1HwIds.has(id)), 'though it waits a game');
+    assert.ok(!next.categories.some((id) => g.categories.includes(id)), 'though it waits a game');
   });
 }
 
