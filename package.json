@@ -4,11 +4,13 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "tsc --noEmit -p . && npm run -s test:typed && npm run -s test:voice && npm run -s test:rules && npm run -s test:length && npm run -s test:leaderboard && npm run -s test:speech && npm run -s test:options && npm run -s test:bank && npm run -s test:season && npm run -s test:ice && npm run -s test:choices && npm run -s test:episode && npm run -s test:history && npm run -s test:variety && npm run -s test:custom && npm run -s test:big-plays && npm run -s test:daily && npm run -s test:show-notes && npm run -s test:pickem && npm run -s test:fixes && npm run -s test:game-show && npm run -s test:judging && npm run -s test:builder-facts && npm run -s test:levels && npm run -s test:hand-written && npm run -s test:names && npm run -s test:topics && npm run -s test:pop-classic && npm run -s test:audit-fixes",
+    "test": "tsc --noEmit -p . && npm run -s test:typed && npm run -s test:voice && npm run -s test:rules && npm run -s test:length && npm run -s test:leaderboard && npm run -s test:speech && npm run -s test:options && npm run -s test:bank && npm run -s test:season && npm run -s test:ice && npm run -s test:choices && npm run -s test:episode && npm run -s test:history && npm run -s test:variety && npm run -s test:custom && npm run -s test:big-plays && npm run -s test:daily && npm run -s test:show-notes && npm run -s test:pickem && npm run -s test:fixes && npm run -s test:game-show && npm run -s test:judging && npm run -s test:builder-facts && npm run -s test:levels && npm run -s test:hand-written && npm run -s test:names && npm run -s test:topics && npm run -s test:pop-classic && npm run -s test:audit-fixes && npm run -s test:packs",
     "dev": "vite",
     "build": "vite build",
     "questions": "tsx scripts/build-nfl-questions.ts",
     "questions:topics": "tsx tests/topic-banks.ts --sources && tsx scripts/build-topic-banks.ts",
+    "questions:packs": "tsx scripts/build-generated-packs.ts",
+    "questions:wikidata": "tsx scripts/fetch-wikidata.ts --refresh && tsx scripts/build-generated-packs.ts",
     "simulate": "tsx tests/repeat-simulation.ts",
     "test:voice": "tsx tests/spoken-answers.ts",
     "test:typed": "tsx tests/typed-answers.ts",
@@ -57,6 +59,7 @@
     "test:names": "tsx tests/phone-names.ts",
     "test:topics": "tsx tests/topic-banks.ts && tsx tests/topic-games.ts",
     "test:pop-classic": "tsx tests/pop-classic-fixes.ts",
+    "test:packs": "tsx tests/generated-packs.ts",
     "test:audit-fixes": "tsx tests/audit-fixes.ts",
     "test:phone-names": "node tests/phone-names.mjs",
     "test:modes": "node tests/modes.mjs"
